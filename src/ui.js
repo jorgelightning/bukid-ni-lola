@@ -1,8 +1,9 @@
 // Everything that is text or a button. Plain HTML over the game canvas.
 import*as A from'./art.js';
+import*as B from'./bayan.js';
 import*as st from'./state.js';
-import{CROPS,ITEMS,ENG,DISH,SEASONS,SEASON_NOTE,DAYS,GOALS,LOLA,WISH,FOLK}from'./data.js';
-import{TOOLS,D,W,TEACH,LEVEL,greet}from'./lang.js';
+import{CROPS,ITEMS,ENG,DISH,SEASONS,SEASON_NOTE,DAYS,GOALS,LOLA,WISH,FOLK,TAO}from'./data.js';
+import{TOOLS,D,W,TEACH,LEVEL,RIDE,SIGN,HAGGLE,greet}from'./lang.js';
 import{sfx}from'./audio.js';
 const $=id=>document.getElementById(id);
 // small element builder: h('div.card',{onclick},child,...). Text always goes in as text, never as markup.
@@ -15,7 +16,7 @@ const stars=n=>h('span.stars',{'aria-label':n+' of 3 stars',role:'img'},'★'.re
 const peso=n=>'₱'+n.toLocaleString('en');
 const btn=(label,fn,cls='',o={})=>h('button.btn'+(cls?'.'+cls:''),{type:'button',...o,onclick:()=>{sfx('tap');fn();}},label);
 const TREEFRUIT=['niyog','mangga','sampalok','papaya','malunggay'];
-const where=k=>CROPS[k]?'grow':TREEFRUIT.includes(k)?'tree':k==='itlog'?'hens':k==='gatas'?'kalabaw':'store';
+const where=k=>CROPS[k]?'grow':TREEFRUIT.includes(k)?'tree':k==='itlog'?'hens':k==='gatas'?'kalabaw':k==='bangus'?'bayan':'store';
 let open=null,talk=null,toastT=0,toolI=0,chosen=false,tips=3,warned=false,back=null;
 const close=()=>{if(!open)return;open.remove();open=null;ui.hud();if(back){back.focus?.();back=null;}};
 const panel=(title,body,o={})=>{
@@ -90,7 +91,7 @@ export const ui={scene:null,
   const S=st.S,show=S.lang<1,help=h('p.help',{role:'status'},show&&en?en:'Tap a word to see what it means.');if(!text.includes('['))help.hidden=true;
   const foot=h('div.menu',{},reps.map(r=>{const hid=S.lang>1||(r.w&&r.w.length&&r.w.every(k=>st.isRipe(k)));return btn([h('span',{},r.t),r.en?h('small',{},hid?'':r.en):null],()=>{close();r.go&&r.go();},'reply'+(reps.length>1||r.plain?'.plain':''));}),
    en&&!show?btn([h('span',{},'Ano po?'),h('small',{},'what was that?')],()=>{help.textContent=en;help.hidden=false;[...foot.children].forEach((b,i)=>{const s=b.querySelector('small');if(s&&!s.textContent)s.textContent=reps[i].en;});},'reply.plain'):null);
-  panel(who==='lola'?'Lola':FOLK[who].n,[h('div.speech',{},pic(A.FACE(who),3,'face'),h('div.line',{},words(text,help))),help,note||null,body||null],{small:true,locked:true,foot}).classList.add('low');
+  panel(who==='lola'?'Lola':who==='me'?'Bayan':who==='ikaw'?'Ikaw (you)':st.person(who).n,[h('div.speech',{},pic(who==='me'?B.SIMBAHAN():A.FACE(who==='ikaw'?'me':who),who==='me'?.55:3,'face'),h('div.line',{},words(text,help))),help,note||null,body||null],{small:true,locked:true,foot}).classList.add('low');
  },
  level(text,then){this.speak({who:'lola',text,reps:['Not yet. English, please','A little','I understand it'].map((t,i)=>({t,go:()=>{st.S.lang=i;then();}}))});},
  // the first day: you come home from America
@@ -126,6 +127,67 @@ export const ui={scene:null,
   this.speak({who:id,text:'['+L.l+']',en:L.e,reps:L.r.map(([t,en,w])=>({t,en,w,go:()=>{this.grew(st.use(w));if(!L.a)return done();this.speak({who:id,text:'['+L.a+']',en:L.ae,reps:[{t:'Salamat po!',en:'thank you',w:['salamat'],go:done}]});}}))});
  },
  visit(){this.teach('nena',()=>this.store());},
+ // ---- the jeepney. Nothing here is timed: the jeep waits at the last stop until you call out
+ sakay(){
+  const note=st.rideNote(),S=st.S,home=S.map==='bayan';if(note){sfx('no');return this.toast(note);}
+  const been=(S.stat.sakay||0)>1;
+  this.speak({who:'dong',text:home?'[Sakay na!] Ready to go home?':'[Sakay na!] Going to the [bayan?]',en:home?'Hop on! Ready to go home?':'Hop on! Going to the town?',note:h('p.note',{},'₱'+st.FARE+', and half an hour on the road.'),reps:[{t:'Sakay po ako.',en:'I will ride',w:['bayan'],go:()=>this.ride(home)},been?{t:'Iidlip lang po ako.',en:'I will just nap (skip the ride)',go:()=>{st.ride();this.arriveAt(home);}}:null,{t:'Mamaya na po.',en:'later',go:after}].filter(Boolean)});
+ },
+ arriveAt(home){const sc=this.scene;home?sc.go('farm',360,414,'u'):sc.go('bayan',144,318,'d');sc.fade.end=()=>{sc.after();if(!home&&st.marketDay())this.toast('It is market day! Better prices at the palengke.');};},
+ ride(home){
+  const S=st.S,cv=h('canvas',{width:156,height:214,role:'img','aria-label':'Inside the jeepney'}),g=cv.getContext('2d'),line=h('div.line',{}),who=h('strong',{}),face=h('div',{}),help=h('p.help',{role:'status'}),foot=h('div.menu',{}),t0=performance.now();let k=0,last=t0,d=0,coin=null,paid=false,leg=0,stop=false,raf=0,msg='';
+  const tell=(id,key)=>{msg=key;const[t,e]=RIDE[key];who.textContent=st.person(id).n;face.replaceChildren(pic(A.FACE(id),2.4,'face'));line.replaceChildren(...words('['+t+']',help));help.textContent=S.lang<1?e:'Tap a word to see what it means.';};
+  const opt=(t,e,fn,hot)=>btn([h('span',{},t),h('small',{},S.lang>1?'':e)],fn,'reply'+(hot?'':'.plain'));
+  const out=()=>{cancelAnimationFrame(raf);close();this.grew(st.use(['para','bayad','bayan']));this.arriveAt(home);};
+  const para=()=>{if(leg<2)return tell('dong','malayo');stop=true;tell('dong','ingat');foot.replaceChildren(opt('Salamat po!','thank you, get off',out,true));};
+  const pay=()=>{const r=st.ride();paid=true;st.learn(['bayad','sukli','para','bayan']);this.hud();if(r.free)tell('dong','libre');else{coin=0;sfx('coin');tell('puring','abot');}foot.replaceChildren(opt('Para po!','stop here, please',para));};
+  const draw=n=>{raf=requestAnimationFrame(draw);const dt=Math.min(.05,(n-last)/1000);last=n;if(!stop)k+=dt;if(coin!=null){const was=coin;coin+=dt;if(was<2.2&&coin>=2.2){sfx('coin');if(msg==='abot')tell('dong','sukli');}}
+   if(paid&&!stop){d+=dt;const l=d>11?2:d>5?1:0;if(l!==leg){leg=l;tell(l===1?'joy':'andres',l===1?'tulay':'dito');if(l===2)foot.firstChild.classList.remove('plain');}}
+   B.ride(g,{k,leg,near:Math.max(0,Math.min(1,(d-11)/5)),home,coin,stop});};
+  foot.append(opt('Bayad po!','here is my fare',pay,true),opt('Magkano po?','how much is it?',()=>{this.grew(st.use(['magkano']));tell('dong','kinse');}));
+  panel(home?'Pauwi: going home':'Sakay: to the bayan',[h('div.jeep',{},cv),h('div.speech',{},face,h('div',{},who,line)),help],{small:true,locked:true,foot});tell('puring','start');raf=requestAnimationFrame(draw);
+ },
+ // ---- people of the bayan
+ hearts(id){const n=st.S.hearts[id]||0;return h('p.hearts',{'aria-label':n+' of 10 hearts',role:'img'},'♥'.repeat(n),h('i',{},'♥'.repeat(10-n)));},
+ tao(id){
+  const S=st.S;if(S.map==='farm')return this.sakay();st.meet(id);if(st.lessonFor(id))return this.teach(id,()=>this.tao(id));
+  if(id==='dong')return this.sakay();if(['puring','ben','tonyo'].includes(id))return this.tinda(id);
+  const f=st.person(id),text=greet(S.min).replace(', apo','')+' '+(f.talk||(id==='liza'?'I come to see my nanay here. The baby likes the jeepney.':''));
+  this.speak({who:id,text,note:this.hearts(id),reps:[S.gave[id]?null:{t:'Para po sa inyo.',en:'this is for you (give food)',go:()=>this.bigay(id)},{t:'Paalam po!',en:'goodbye',go:after}].filter(Boolean)});
+ },
+ // give someone a dish you cooked, once a day
+ bigay(id){
+  const S=st.S,f=st.person(id),ks=Object.keys(S.inv).filter(k=>k.startsWith('d_')),back=()=>['puring','ben','tonyo'].includes(id)?this.tinda(id):this.tao(id);
+  if(S.gave[id]){sfx('no');return this.toast('You already brought '+f.n+' food today.');}
+  panel('For '+f.n,ks.length?[this.hearts(id),h('p',{},(S.hearts[id]||0)>2?f.n+' loves '+f.love.map(d=>DISH[d].n.toLowerCase()).join(' and ')+'.':'Bring food a few times and you will learn what they love.'),h('ul.rows',{},ks.map(k=>{const i=st.info(k);return h('li',{},item(k),h('div.what',{},h('strong',{},i.name+' ',stars(i.stars)),h('span',{},DISH[i.dish].eng)),btn('Give',()=>{const r=st.give(id,k);if(!r)return;sfx('goal');
+   panel(f.n,h('div.served',{},pic(A.FACE(id),4,'face'),h('p',{},'“'+r.line+'”'),this.hearts(id),h('p.new',{},(r.love?'A favorite! ':'')+'+'+r.gain+(r.gain===1?' heart':' hearts')),h('p.note',{},'They gave you '+r.gift.map(x=>r.n+' '+st.info(x).name.toLowerCase()).join(' and ')+'.')),{small:true,foot:btn('Walang anuman (you are welcome)',()=>{close();after();if(r.story)this.say(r.story,id);})});after();}));}))]:h('p.empty',{},'You have no cooked dish with you. Cook one at home, and bring it along.'),{onclose:back,foot:ks.length?null:btn('Back',back,'plain')});
+ },
+ // ---- the palengke
+ tinda(id,tab){
+  const S=st.S,f=st.person(id),sells=id==='puring';tab=tab||(sells?'sell':'buy');const again=()=>keepScroll(()=>this.tinda(id,tab)),w=st.wanted(),mine=Object.keys(S.inv).filter(k=>st.PRODUCE.includes(k)).sort((a,b)=>w.includes(b)-w.includes(a));
+  const sell=(k,n)=>{const g=st.trade(k,n);if(g){sfx('coin');this.toast('+'+peso(g));after();again();}};
+  const get=(it,n)=>{const e=st.buy(it,n);if(e){sfx('no');return this.toast(e);}sfx('coin');this.toast('+'+n+' '+st.info(it.k).name);after();again();};
+  const list=tab==='sell'?[h('p',{},h('strong.red',{},'Wanted today: '),w.map(k=>ITEMS[k][0].toLowerCase()).join(', ')+'. '+(st.marketDay()?'It is market day, so everything pays more.':'Market days are 3, 6 and 9.')),
+    mine.length?h('ul.rows',{},mine.map(k=>{const p=st.offer(k);return h('li',{},item(k),h('div.what',{},h('strong',{},ITEMS[k][0],w.includes(k)?h('em',{},' wanted'):null),h('span',{},peso(p)+' each'+(p>ITEMS[k][1]?', '+peso(ITEMS[k][1])+' at home':', enough of these today')+' · have '+S.inv[k])),btn('Sell 1',()=>sell(k,1),'plain'),S.inv[k]>1?btn('All '+S.inv[k],()=>sell(k,S.inv[k]),'',{'aria-label':'Sell all '+S.inv[k]+' for '+peso(st.offers(k,S.inv[k]))}):null);})):h('p.empty',{},'You have no crops, fruit, eggs or milk with you.')]
+   :[h('p',{},sells?'Vegetables that do not grow on your farm this season.':f.talk||'Bangus from this morning. Good for paksiw and sinigang.'),h('ul.rows',{},st.tinda(id).map(it=>h('li',{},item(it.k),h('div.what',{},h('strong',{},ITEMS[it.k][0],h('em',{},' '+peso(it.p))),h('span',{},ENG[it.k]+(S.inv[it.k]?' · have '+S.inv[it.k]:''))),btn('Buy 1',()=>get(it,1),S.gold<it.p?'plain.dim':'plain',{'aria-label':'Buy 1 '+ITEMS[it.k][0]}),btn('5',()=>get(it,5),S.gold<it.p*5?'plain.dim':'plain',{'aria-label':'Buy 5 '+ITEMS[it.k][0]}))))];
+  panel(f.n,[sells?tabs([['sell','Sell'],['buy','Buy']],tab,k=>this.tinda(id,k)):null,...list],{side:gold(),foot:[tab==='buy'?btn(S.tawad[id]?'10% off today':'Ask for tawad',()=>S.tawad[id]?this.toast('You already have a discount today.'):this.tawad(id),S.tawad[id]?'plain.dim':''):null,btn(S.gave[id]?'Fed today':'Give food',()=>this.bigay(id),S.gave[id]?'plain.dim':'plain')]});
+ },
+ // asking nicely is what works
+ tawad(id){
+  const back=()=>this.tinda(id,'buy'),say=(k,go,t,e)=>this.speak({who:id,text:'['+HAGGLE[k][0]+']',en:HAGGLE[k][1],note:k==='nice'?h('p.new',{},'10% off here for today'):h('p.note',{},'Try asking politely. Remember po.'),reps:[{t,en:e,go}]});
+  this.speak({who:'ikaw',text:'How will you ask for a discount?',reps:[{t:'May tawad po ba?',en:'is there a discount?',go:()=>{st.S.tawad[id]=true;st.learn(['tawad']);this.grew(st.use(['tawad','suki']));sfx('good');say('nice',()=>{after();back();},'Salamat po!','thank you');}},{t:'Ang mahal naman!',en:'that is so expensive!',go:()=>{sfx('no');say('no',()=>this.tawad(id),'Ay, sorry po.','oh, sorry');}}]});
+ },
+ // ---- places in the bayan
+ lugar(id){
+  const S=st.S,sign=(k,more,reps)=>this.speak({who:'me',text:'['+SIGN[k][0]+'] '+more,en:SIGN[k][1],reps:reps||[{t:'Sige po.',en:'okay',go:after}]});
+  if(id==='simbahan')return S.dasal?this.toast('You already sat here today. The candles are still burning.'):sign('simbahan','Rest here for a while?',[{t:'Opo.',en:'yes',go:()=>{S.dasal=true;S.en=Math.min(S.max,S.en+20);sfx('good');after();this.toast('You light a candle for Lola. +20 lakas');}},{t:'Mamaya na po.',en:'later',go:after}]);
+  if(id==='eskwela'){const l=st.due().slice(0,5);return l.length?this.review(l):this.toast('All your words are watered. Come back tomorrow.');}
+  if(id==='panaderya')return sign('sarado','The oven is cold and the window is boarded up. It still smells a little of pandesal.');
+  if(id==='damuhan')return sign('damo','There was a basketball court here once.');
+  if(id==='rizal')return this.say('Dr. Jose Rizal. He wrote two books, and a country woke up. Somebody leaves him fresh flowers.');
+  if(id==='lote')return this.say('An empty spot in the market, with a sign: For rent. It would fit a small food stall.');
+  if(id==='pier')return this.say('Mang Ben’s bangka. He goes out before the sun is up.');
+ },
  // ---- kwaderno: your words, growing
  plant(k){const l=Object.keys(CROPS);let c=0;for(const x of k)c+=x.charCodeAt(0);return A.cropArt(l[c%l.length],st.S.words[k].n);},
  words(sel){
@@ -164,7 +226,7 @@ export const ui={scene:null,
  },
  board(){
   const S=st.S,left=DAYS-S.day;panel('Barangay board',[h('p',{},`${SEASONS[S.season]} (${SEASON_NOTE[S.season]}), year ${S.year}. `+(left?`The fiesta is in ${left} day${left>1?'s':''}.`:'The fiesta is today. Bring a dish to the long table.')),h('p',{},'Growing well now: '+Object.keys(CROPS).filter(k=>CROPS[k].in.includes(S.season)).map(k=>ITEMS[k][0].toLowerCase()).join(', ')+'.'),
-   h('p',{},`This season the judges hope for ${WISH[S.season].t}. A dish that won a ribbon before scores a little less.`),h('h3',{},'Friends'),h('ul.plain',{},Object.keys(FOLK).map(k=>h('li',{},h('strong',{},FOLK[k].n),`, ${FOLK[k].job}: ${S.hearts[k]||0} of 10 hearts`))),h('h3',{},'Fiesta ribbons'),S.ribbons.length?h('ul.plain',{},S.ribbons.slice().reverse().map(r=>h('li',{},`${['','First','Second','Third'][r.place]} place: ${DISH[r.dish].n}, ${SEASONS[r.season]} of year ${r.year}`))):h('p',{},'None yet. Every season ends with a fiesta.')]);
+   h('p',{},`This season the judges hope for ${WISH[S.season].t}. A dish that won a ribbon before scores a little less.`),h('h3',{},'Friends'),h('ul.plain',{},[...Object.keys(FOLK),...Object.keys(TAO).filter(k=>S.met[k])].map(k=>h('li',{},h('strong',{},st.person(k).n),`, ${st.person(k).job}: ${S.hearts[k]||0} of 10 hearts`))),h('h3',{},'Fiesta ribbons'),S.ribbons.length?h('ul.plain',{},S.ribbons.slice().reverse().map(r=>h('li',{},`${['','First','Second','Third'][r.place]} place: ${DISH[r.dish].n}, ${SEASONS[r.season]} of year ${r.year}`))):h('p',{},'None yet. Every season ends with a fiesta.')]);
  },
  // ---- cooking
  kitchen(sel){
@@ -235,7 +297,7 @@ export const ui={scene:null,
   if(!this.scene.live)return;const S=st.S;panel('Menu',h('div.menu',{},btn('Keep playing',close),btn('Kwaderno: my words',()=>this.words(),'plain'),btn('Cookbook',()=>this.book(),'plain'),btn('How to play',()=>this.help(),'plain'),btn(S.mute?'Sound: off':'Sound: on',()=>{S.mute=!S.mute;this.scene.save();this.menu();},'plain'),btn('Back up or move my farm',()=>this.backup(),'plain'),btn('Play offline',()=>this.offline(),'plain'),h('p.note',{},'Your farm saves by itself on this device.')),{small:true});
  },
  book(){const S=st.S;panel('Cookbook',h('div.dishes',{},Object.keys(DISH).map(k=>h('div.dish'+(S.best[k]?'':'.locked'),{},pic(A.plate(k),2),h('span',{},S.best[k]?DISH[k].n:'Not cooked yet'),S.best[k]?stars(S.best[k]):null))),{side:h('span',{},st.cooked()+' of '+Object.keys(DISH).length),onclose:()=>this.menu()});},
- help(){const L=(a,b)=>h('li',{},h('strong',{},a),' '+b);panel('How to play',h('ul.plain',{},L('Tap the ground','to walk there.'),L('Pick a tool, then tap.','Each tool does only its own job. If you miss by a little, it finds the closest thing it can work on.'),L('Kamay (hand)','picks crops and eggs, shakes trees and pets animals.'),L('Asarol (hoe)','digs new soil.'),L('Binhi (seeds)','plants. Choose a seed first.'),L('Tubig (water)','waters plants. Dry ones have blue corners.'),L('Itak (farm knife)','clears weeds, stumps and rocks.'),L('Swipe across a row','to do the job on every tile.'),L('Lakas','is your energy. Eat, or sleep at home, to get it back. Pound rice at the lusong once a day to raise it for good.'),L('Guests','come for hapunan on some evenings, 5 to 10 pm. Have kanin and one ulam ready, then tap the table at home.'),L('Lola','asks for something in Tagalog every day. Tap an underlined word for its meaning. Words you use on different days grow ripe in your kwaderno, in the menu.'),L('The kalabaw','likes to be petted and fed kangkong once a day. With '+st.TRUST+' hearts she plows whole rows for you. Tap her to ask.'),L('Crops grow overnight','if you watered them.'),L('The crate','by the house buys what you grow. Aling Nena, down the road, sells seeds.'),L('On a computer:','click, or use arrow keys or WASD to walk, 1 to 5 to pick a tool, Space to use what is in front of you, B for bayong, Esc for menu.')),{onclose:()=>this.menu()});},
+ help(){const L=(a,b)=>h('li',{},h('strong',{},a),' '+b);panel('How to play',h('ul.plain',{},L('Tap the ground','to walk there.'),L('Pick a tool, then tap.','Each tool does only its own job. If you miss by a little, it finds the closest thing it can work on.'),L('Kamay (hand)','picks crops and eggs, shakes trees and pets animals.'),L('Asarol (hoe)','digs new soil.'),L('Binhi (seeds)','plants. Choose a seed first.'),L('Tubig (water)','waters plants. Dry ones have blue corners.'),L('Itak (farm knife)','clears weeds, stumps and rocks.'),L('Swipe across a row','to do the job on every tile.'),L('Lakas','is your energy. Eat, or sleep at home, to get it back. Pound rice at the lusong once a day to raise it for good.'),L('Guests','come for hapunan on some evenings, 5 to 10 pm. Have kanin and one ulam ready, then tap the table at home.'),L('Lola','asks for something in Tagalog every day. Tap an underlined word for its meaning. Words you use on different days grow ripe in your kwaderno, in the menu.'),L('The kalabaw','likes to be petted and fed kangkong once a day. With '+st.TRUST+' hearts she plows whole rows for you. Tap her to ask.'),L('Crops grow overnight','if you watered them.'),L('The bayan','is a jeepney ride away. Tap Kuya Dong’s jeepney at the end of the road. The palengke pays more than your crate, most of all on days 3, 6 and 9, and sells fish and vegetables you cannot grow right now.'),L('The crate','by the house buys what you grow. Aling Nena, down the road, sells seeds.'),L('On a computer:','click, or use arrow keys or WASD to walk, 1 to 5 to pick a tool, Space to use what is in front of you, B for bayong, Esc for menu.')),{onclose:()=>this.menu()});},
  offline(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ready=!!window.offlineReady;
   panel('Play offline',[h('p.state'+(ready?'.ok':''),{},ready?'This device has the whole game saved. It works without internet.':'Not saved for offline yet. Keep this page open with internet for a few seconds, then look here again.'),app?h('p',{},'You are playing the installed app.'):h('ol.plain',{},(ios?['Open this page in Safari.','Tap the Share button.','Tap Add to Home Screen.']:['Open the browser menu (⋮) in Chrome.','Tap Add to Home screen, then Install.']).map(t=>h('li',{},t)),h('li',{},'Open the game from its new icon once while you still have internet. Then test it in airplane mode.')),ios&&!app?h('p.note',{},'On iPhone the Home Screen app keeps its own save. If you have already started a farm here, copy your backup code first.'):null],{onclose:()=>this.scene.live?this.menu():this.title()});},
  backup(){
