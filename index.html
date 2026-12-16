@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content">
+<title>Bukid ni Lola</title>
+<meta name="description" content="Grow the ingredients, cook the dishes. A Filipino farm game that works offline.">
+<meta name="theme-color" content="#1c120c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bukid ni Lola">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Bukid ni Lola">
+<meta property="og:description" content="Grow the ingredients, cook the dishes. A Filipino farm game that works offline.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-180.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="game"></div>
+<div id="ui">
+ <div id="hud">
+  <div id="clock" class="tag"><strong id="day"></strong><span id="time"></span><div id="lakas" role="img"><i id="en"></i></div></div>
+  <div id="right"><button id="bag" class="tag" type="button"><strong id="gold"></strong><span>Bayong</span></button><button id="menu" class="tag" type="button" aria-label="Menu">≡</button></div>
+ </div>
+ <div id="toast" role="status" hidden></div>
+ <div id="low"><div id="goal" hidden></div><div id="tray" role="group" aria-label="Seeds" hidden></div></div>
+</div>
+<noscript>This game needs JavaScript.</noscript>
+<script src="./vendor/phaser.min.js" defer></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

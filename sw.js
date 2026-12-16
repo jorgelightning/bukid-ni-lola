@@ -1,0 +1,7 @@
+// Made by tools/build.mjs. Do not edit by hand.
+const CACHE='bukid-b88c6f4c59',FILES=["./","./style.css","./manifest.webmanifest","./vendor/phaser.min.js","./vendor/jersey-15.woff2","./icons/icon-192.png","./icons/icon-512.png","./icons/apple-180.png","./src/main.js","./src/play.js","./src/ui.js","./src/state.js","./src/maps.js","./src/data.js","./src/art.js","./src/audio.js"];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('bukid-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+// The saved copy answers first, so the game opens the same with or without internet.
+self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
+ e.respondWith(caches.open(CACHE).then(async c=>(r.mode==='navigate'?await c.match('./'):await c.match(r,{ignoreSearch:true}))||fetch(r)));});

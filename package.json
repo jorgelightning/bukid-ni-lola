@@ -1,0 +1,1 @@
+{"name":"bukid-ni-lola","private":true,"type":"module","scripts":{"test":"node test/rules.mjs"}}

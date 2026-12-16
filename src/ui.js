@@ -1,0 +1,127 @@
+// Everything that is text or a button. Plain HTML over the game canvas.
+import*as A from'./art.js';
+import*as st from'./state.js';
+import{CROPS,ITEMS,ENG,DISH,SEASONS,SEASON_NOTE,DAYS,GOALS,LOLA}from'./data.js';
+import{sfx}from'./audio.js';
+const $=id=>document.getElementById(id);
+// small element builder: h('div.card',{onclick},child,...). Text always goes in as text, never as markup.
+const h=(t,p,...c)=>{const[tag,...cl]=t.split('.'),e=document.createElement(tag||'div');if(cl.length)e.className=cl.join(' ');
+ for(const k in p||{}){const v=p[k];if(v===false||v==null)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='style')e.style.cssText=v;else e.setAttribute(k,v===true?'':v);}
+ for(const x of c.flat(9))if(x!=null&&x!==false)e.append(x);return e;};
+const pic=(c,s=2,cls='')=>h('img'+(cls?'.'+cls:''),{src:A.url(c),width:Math.round(c.width*s),height:Math.round(c.height*s),alt:'',draggable:'false'});
+const item=(k,s=2)=>k.startsWith('d_')?pic(A.plate(k.split('_')[1]),1.25):k==='hen'?pic(A.HEN(0,false),s*.8):pic(A.icon(k),s);
+const stars=n=>h('span.stars',{'aria-label':n+' of 3 stars',role:'img'},'★'.repeat(n),h('i',{},'★'.repeat(3-n)));
+const peso=n=>'₱'+n.toLocaleString('en');
+const btn=(label,fn,cls='',o={})=>h('button.btn'+(cls?'.'+cls:''),{type:'button',...o,onclick:()=>{sfx('tap');fn();}},label);
+const TREEFRUIT=['niyog','mangga','sampalok','papaya','malunggay'];
+const where=k=>CROPS[k]?'grow':TREEFRUIT.includes(k)?'tree':k==='itlog'?'hens':k==='gatas'?'kalabaw':'store';
+let open=null,talk=null,toastT=0,trayOn=false,warned=false,back=null;
+const close=()=>{if(!open)return;open.remove();open=null;ui.hud();if(back){back.focus?.();back=null;}};
+const panel=(title,body,o={})=>{
+ if(open)open.remove();else back=document.activeElement;
+ const box=h('div.panel'+(o.small?'.small':''),{role:'dialog','aria-modal':'true','aria-label':title,tabindex:'-1'},
+  h('header',{},h('h2',{},title),o.side||null,o.locked?null:h('button.x',{type:'button','aria-label':'Close',onclick:()=>{sfx('tap');(o.onclose||close)();}},'✕')),h('div.body',{},body),o.foot?h('footer',{},o.foot):null);
+ open=h('div.veil',{},box);open._locked=o.locked;open._close=o.onclose||close;
+ open.addEventListener('pointerdown',e=>{if(e.target===open&&!o.locked)open._close();});
+ $('ui').append(open);$('tray').hidden=true;box.focus({preventScroll:true});return open;};
+const keepScroll=f=>{const y=open?.querySelector('.body')?.scrollTop||0;f();const b=open?.querySelector('.body');if(b)b.scrollTop=y;};
+const tabs=(list,cur,go)=>h('div.tabs',{role:'tablist'},list.map(([k,n])=>h('button',{type:'button',role:'tab','aria-selected':String(k===cur),onclick:()=>{sfx('tap');go(k);}},n)));
+const gold=()=>h('span.gold',{},peso(st.S.gold));
+const after=()=>ui.scene.after();
+
+export const ui={scene:null,
+ busy:()=>!!(open||talk),
+ hud(){
+  const S=st.S;if(!S)return;const t=Math.floor(S.min/10)*10,H=Math.floor(t/60),m=t%60;
+  $('day').textContent=SEASONS[S.season]+', day '+S.day;$('time').textContent=((H+11)%12+1)+':'+String(m).padStart(2,'0')+(H<12?' am':' pm')+(S.rain?' · rain':st.isFiesta()?' · fiesta':'');
+  $('gold').textContent=peso(S.gold);const n=Math.round(S.en);$('en').style.width=n+'%';$('en').className=n<20?'low':'';$('lakas').setAttribute('aria-label','Lakas '+n+' of 100');
+  const g=GOALS[S.goal],have=g?Math.min(g[2],S.stat[g[1]]||0):0;$('goal').hidden=!g||!this.scene?.live;if(g)$('goal').textContent=g[0]+(g[2]>1?'  '+have+'/'+g[2]:'');
+  this.tray(trayOn);
+ },
+ tray(on){
+  trayOn=on;const S=st.S,l=st.seedList(),el=$('tray'),show=on&&S.map==='farm'&&l.length>0&&!this.busy();el.hidden=!show;if(!show)return;
+  if(!l.includes(S.seed))S.seed=l[0];const n=k=>S.inv[k==='patubig'?k:'s_'+k],sig=l.map(k=>k+n(k)).join()+S.seed+S.season;if(el._sig===sig)return;el._sig=sig;const x=el.scrollLeft;
+  el.replaceChildren(...l.map(k=>{const bad=k!=='patubig'&&!CROPS[k].in.includes(S.season);return h('button'+(bad?'.off':''),{type:'button','aria-pressed':String(k===S.seed),onclick:()=>{S.seed=k;sfx('tap');if(bad)this.toast(ITEMS[k][0]+' will not grow in '+SEASONS[S.season]+'.');this.tray(true);}},pic(A.icon(k),2),h('span',{},ITEMS[k][0]),h('b',{},String(n(k))));}),h('button.hide',{type:'button','aria-label':'Put the seeds away',onclick:()=>this.tray(false)},'✕'));el.scrollLeft=x;
+ },
+ toast(t){const e=$('toast');e.textContent=t;e.hidden=false;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true;},2600);},
+ say(text,who,then){
+  if(talk)talk._end();const p=h('p',{},'');let i=0,tm;
+  const full=()=>{clearInterval(tm);i=text.length;p.textContent=text;};
+  const end=()=>{clearInterval(tm);talk.remove();talk=null;removeEventListener('keydown',key,true);};
+  const next=()=>{if(i<text.length)return full();end();this.hud();then&&then();};
+  const key=e=>{if([' ','Enter','e','E','Escape'].includes(e.key)){e.preventDefault();e.stopPropagation();if(!e.repeat)next();}};
+  talk=h('div.talkveil',{onclick:next},h('div.talk',{role:'dialog','aria-label':text},who?pic(A.FACE(who),3,'face'):null,p,h('span.more',{},'▼')));talk._end=end;$('ui').append(talk);$('tray').hidden=true;addEventListener('keydown',key,true);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)full();else tm=setInterval(()=>{i++;p.textContent=text.slice(0,i);if(i%3===0)sfx('text');if(i>=text.length)clearInterval(tm);},22);
+ },
+ // before the game starts, "no" leads back to the title instead of into the game
+ ask(q,yes,fn,no='Not yet'){const out=this.scene.live?close:()=>this.title();panel(q,null,{small:true,onclose:out,foot:[btn(no,out,'plain'),btn(yes,()=>{close();fn();})]});},
+ lola(){const S=st.S;S.lola=(S.lola||0)%LOLA.length;this.say(LOLA[S.lola++],'lola');},
+
+ // ---- bayong
+ bag(sel){
+  if(!this.scene.live)return;const S=st.S,ks=Object.keys(S.inv),rank=k=>k.startsWith('d_')?0:k.startsWith('s_')?2:1;ks.sort((a,b)=>rank(a)-rank(b));if(!ks.includes(sel))sel=ks[0];const i=sel&&st.info(sel);
+  panel('Bayong',!ks.length?h('p.empty',{},'Your bayong is empty. Pick a crop, shake a fruit tree or visit Aling Nena.'):h('div.grid',{},ks.map(k=>h('button.cell',{type:'button','aria-pressed':String(k===sel),'aria-label':st.info(k).name+', '+S.inv[k],onclick:()=>{sfx('tap');keepScroll(()=>this.bag(k));}},item(k),h('b',{},String(S.inv[k]))))),
+   {side:gold(),foot:sel?h('div.detail',{},h('div',{},h('strong',{},i.name,i.stars?[' ',stars(i.stars)]:null),h('span',{},[i.dish?DISH[i.dish].eng:ENG[i.seed||sel]||'',i.seed?'ripe in '+CROPS[i.seed].d+' days, grows in '+CROPS[i.seed].in.map(q=>SEASONS[q]).join(' and '):i.e?'+'+i.e+' lakas':''].filter(Boolean).join(' · '))),i.e?btn('Eat',()=>{if(S.en>=100)return this.toast('You are already full of lakas.');st.eat(sel);sfx('good');this.toast('+'+i.e+' lakas');after();keepScroll(()=>this.bag(sel));}):null):null});
+ },
+ // ---- crate by the house: sell
+ crate(){
+  const S=st.S,ks=Object.keys(S.inv).filter(k=>!k.startsWith('s_')&&k!=='darak'&&k!=='patubig'),all=ks.filter(k=>CROPS[k]||TREEFRUIT.includes(k)||k==='itlog'||k==='gatas');
+  const go=(k,n)=>{const g=st.sell(k,n);if(g){sfx('coin');this.toast('+'+peso(g));after();keepScroll(()=>this.crate());}};
+  panel('Sell from the crate',ks.length?h('ul.rows',{},ks.map(k=>{const i=st.info(k);return h('li',{},item(k),h('div.what',{},h('strong',{},i.name,i.stars?[' ',stars(i.stars)]:null),h('span',{},peso(i.p)+' each · you have '+S.inv[k])),btn('Sell 1',()=>go(k,1),'plain'),S.inv[k]>1?btn('All '+S.inv[k],()=>go(k,S.inv[k])):null);})):h('p.empty',{},'Nothing to sell yet. Ripe crops, eggs, fruit and cooked dishes all sell here. Dishes sell for the most.'),
+   {side:gold(),foot:all.length>1?btn('Sell all raw produce  +'+peso(all.reduce((s,k)=>s+st.info(k).p*S.inv[k],0)),()=>this.ask('Sell all your raw crops, fruit, eggs and milk?','Sell',()=>{let g=0;for(const k of all)g+=st.sell(k,S.inv[k]);sfx('coin');this.toast('+'+peso(g));after();},'Keep them')):null});
+ },
+ // ---- Aling Nena
+ store(tab='seeds'){
+  const S=st.S,get=(it,n)=>{const e=st.buy(it,n);if(e){sfx('no');return this.toast(e);}sfx('coin');if(it.k==='hen'){this.toast('A new hen is settling in by the coop.');const p=this.scene.p;this.scene.enter('farm',p.x,p.y,'u');}else this.toast('+'+n+' '+st.info(it.k).name);after();keepScroll(()=>this.store(tab));};
+  const row=it=>{const c=it.k.slice(2),hen=it.k==='hen',seed=tab==='seeds',nm=hen?'Hen':seed?ITEMS[c][0]:ITEMS[it.k][0],sub=hen?'lays an egg each morning when fed · you have '+S.hens:seed?`${ENG[c]} · ripe in ${it.d} days${it.re?', fruits again':''}`:ENG[it.k]+(it.mat?' · also needs '+Object.entries(it.mat).map(([a,b])=>b+' '+ITEMS[a][0].toLowerCase()).join(', '):'');
+   return h('li',{},item(seed?c:it.k),h('div.what',{},h('strong',{},nm,h('em',{},' '+peso(it.p))),h('span',{},sub+(S.inv[it.k]?' · have '+S.inv[it.k]:''))),btn('Buy 1',()=>get(it,1),S.gold<it.p?'plain.dim':'plain',{'aria-label':'Buy 1 '+nm}),hen||it.mat?null:btn('5',()=>get(it,5),S.gold<it.p*5?'plain.dim':'plain',{'aria-label':'Buy 5 '+nm}));};
+  panel('Aling Nena’s sari-sari',[tabs([['seeds','Seeds'],['kitchen','Kitchen'],['farm','Farm']],tab,k=>this.store(k)),h('ul.rows',{},st.stock()[tab].map(row))],{side:gold()});
+ },
+ board(){
+  const S=st.S,left=DAYS-S.day;panel('Barangay board',[h('p',{},`${SEASONS[S.season]} (${SEASON_NOTE[S.season]}), year ${S.year}. `+(left?`The fiesta is in ${left} day${left>1?'s':''}.`:'The fiesta is today. Bring a dish to the long table.')),h('p',{},'Growing well now: '+Object.keys(CROPS).filter(k=>CROPS[k].in.includes(S.season)).map(k=>ITEMS[k][0].toLowerCase()).join(', ')+'.'),
+   h('h3',{},'Fiesta ribbons'),S.ribbons.length?h('ul.plain',{},S.ribbons.slice().reverse().map(r=>h('li',{},`${['','First','Second','Third'][r.place]} place: ${DISH[r.dish].n}, ${SEASONS[r.season]} of year ${r.year}`))):h('p',{},'None yet. Every season ends with a fiesta.')]);
+ },
+ // ---- cooking
+ kitchen(sel){
+  const S=st.S,ids=Object.keys(DISH);sel=sel||ids.find(k=>st.recipe(k).ok)||ids.find(k=>st.recipe(k).open);const d=DISH[sel],r=st.recipe(sel);
+  panel('Lola’s kalan',h('div.dishes',{},ids.map(k=>{const q=st.recipe(k);return h('button.dish'+(q.open?'':'.locked'),{type:'button','aria-pressed':String(k===sel),onclick:()=>{sfx('tap');keepScroll(()=>this.kitchen(k));}},pic(A.plate(k),2),h('span',{},q.open?DISH[k].n:'Cook '+q.left+' more'),q.ok?h('small',{},'Ready'):S.best[k]?stars(S.best[k]):null);})),
+   {foot:h('div.cook',{},h('div',{},h('strong',{},d.n),h('span',{},d.eng+' · sells for '+peso(d.p))),r.open?h('ul.need',{},Object.keys(d.need).map(k=>h('li'+(st.has(k,d.need[k])?'.ok':''),{},pic(A.icon(k),1.5),h('span',{},ITEMS[k][0]),h('b',{},st.has(k,d.need[k])?'✓':where(k))))):h('p',{},`Lola will teach you this after ${r.left} more new ${r.left>1?'dishes':'dish'}.`),r.open?btn(r.ok?'Cook':'Missing ingredients',()=>{if(r.ok)this.cook(sel);},r.ok?'':'plain.dim',{disabled:!r.ok}):null)});
+ },
+ cook(id){
+  const firstTime=!st.S.best[id];if(!st.spend(id))return;const d=DISH[id],still=matchMedia('(prefers-reduced-motion: reduce)').matches;let n=0,score=0,raf=0,t0=0,wait=false,c=50,w=15;
+  const mark=h('i.mark'),zone=h('i.zone'),perfect=h('i.perfect'),res=h('p.res',{role:'status'},'Stop in the green. The gold line is perfect.'),step=h('h3',{},''),go=btn('Stop',()=>hit(),'big');
+  const pos=()=>{const q=((performance.now()-t0)/1000*(still?.35:.55+n*.14))%2;return(q<1?q:2-q)*100;};
+  const set=()=>{c=25+Math.random()*50;w=15-n*2;zone.style.cssText=`left:${c-w}%;width:${w*2}%`;perfect.style.left=c+'%';step.textContent=`${n+1}. ${d.steps[n]}`;t0=performance.now()-Math.random()*700;wait=false;};
+  const draw=()=>{if(!wait)mark.style.left=pos()+'%';raf=requestAnimationFrame(draw);};
+  const key=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)hit();}};
+  const serve=()=>{cancelAnimationFrame(raf);removeEventListener('keydown',key,true);const s=score>=5?3:score>=2?2:1,k=st.finish(id,s),i=st.info(k);sfx('goal');
+   panel(d.n,h('div.served',{},pic(A.plate(id),5),stars(s),h('p',{},['','Lola eats it anyway.','Masarap! Lola wants seconds.','Perfect. Lola is wiping her eyes.'][s]),firstTime?h('p.new',{},'New dish in your cookbook'):null,h('p',{},`Eat it for ${i.e} lakas, sell it for ${peso(i.p)}, or save it for the fiesta.`)),{small:true,foot:btn('Into the bayong',close)});after();};
+  const hit=()=>{if(wait)return;wait=true;const off=Math.abs(pos()-c),q=off<4?2:off<w?1:0;score+=q;res.textContent=['Missed, but still edible.','Good.','Perfect!'][q];sfx(q?'good':'no');n++;setTimeout(n<3?set:serve,750);};
+  panel(d.n,h('div.cooking',{},pic(A.plate(id),4),step,h('div.bar',{},zone,perfect,mark),res),{small:true,locked:true,foot:go});addEventListener('keydown',key,true);set();draw();
+ },
+ fiesta(){
+  const S=st.S,ks=Object.keys(S.inv).filter(k=>k.startsWith('d_'));if(S.fiesta)return this.say('You have already shared a dish today. Everyone is still talking about it.','nena');
+  panel('Fiesta table',ks.length?[h('p',{},'Choose one dish to share. The judges give a prize for the dish and how well it was cooked.'),h('ul.rows',{},ks.map(k=>{const i=st.info(k);return h('li',{},item(k),h('div.what',{},h('strong',{},i.name+' ',stars(i.stars)),h('span',{},DISH[i.dish].eng)),btn('Share',()=>{const r=st.judge(k);close();sfx('goal');after();this.say(`${['','First','Second','Third'][r.place]} place for your ${r.name}! The barangay gives you ${peso(r.prize)}.`,'nena');}));}))]:h('p.empty',{},'The table is waiting, but you have no cooked dish. Go home, cook something at the kalan, and come back before midnight.'));
+ },
+ // ---- menu, saves
+ menu(){
+  if(!this.scene.live)return;const S=st.S;panel('Menu',h('div.menu',{},btn('Keep playing',close),btn('Cookbook',()=>this.book(),'plain'),btn('How to play',()=>this.help(),'plain'),btn(S.mute?'Sound: off':'Sound: on',()=>{S.mute=!S.mute;this.scene.save();this.menu();},'plain'),btn('Back up or move my farm',()=>this.backup(),'plain'),btn('Play offline',()=>this.offline(),'plain'),h('p.note',{},'Your farm saves by itself on this device.')),{small:true});
+ },
+ book(){const S=st.S;panel('Cookbook',h('div.dishes',{},Object.keys(DISH).map(k=>h('div.dish'+(S.best[k]?'':'.locked'),{},pic(A.plate(k),2),h('span',{},S.best[k]?DISH[k].n:'Not cooked yet'),S.best[k]?stars(S.best[k]):null))),{side:h('span',{},st.cooked()+' of '+Object.keys(DISH).length),onclose:()=>this.menu()});},
+ help(){const L=(a,b)=>h('li',{},h('strong',{},a),' '+b);panel('How to play',h('ul.plain',{},L('Tap the ground','to walk there.'),L('Tap a crop, rock, weed or animal','to use the right tool on it.'),L('Swipe across a row','to do the same job on every tile.'),L('Hold grass, then drag,','to dig new soil.'),L('Lakas','is your energy. Eat, or sleep at home, to get it back.'),L('Crops grow overnight','if you watered them.'),L('The crate','by the house buys what you grow. Aling Nena, down the road, sells seeds.'),L('On a computer:','click, or use arrow keys or WASD to walk, Space to use what is in front of you, B for bayong, Esc for menu.')),{onclose:()=>this.menu()});},
+ offline(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ready=!!window.offlineReady;
+  panel('Play offline',[h('p.state'+(ready?'.ok':''),{},ready?'This device has the whole game saved. It works without internet.':'Not saved for offline yet. Keep this page open with internet for a few seconds, then look here again.'),app?h('p',{},'You are playing the installed app.'):h('ol.plain',{},(ios?['Open this page in Safari.','Tap the Share button.','Tap Add to Home Screen.']:['Open the browser menu (⋮) in Chrome.','Tap Add to Home screen, then Install.']).map(t=>h('li',{},t)),h('li',{},'Open the game from its new icon once while you still have internet. Then test it in airplane mode.')),ios&&!app?h('p.note',{},'On iPhone the Home Screen app keeps its own save. If you have already started a farm here, copy your backup code first.'):null],{onclose:()=>this.scene.live?this.menu():this.title()});},
+ backup(){
+  this.scene.save();const out=h('textarea',{readonly:true,rows:4,'aria-label':'Your backup code'}),inp=h('textarea',{rows:4,placeholder:'Paste a backup code','aria-label':'Paste a backup code'}),msg=h('p.note',{role:'status'},'');out.value=st.code();
+  panel('Back up or move my farm',[h('p',{},'This code is your whole farm. Keep it in your notes, or send it to your other device.'),out,btn('Copy code',async()=>{try{await navigator.clipboard.writeText(out.value);msg.textContent='Copied.';}catch(e){out.focus();out.select();msg.textContent='Press and hold the code to copy it.';}}),h('h3',{},'Load a farm'),inp,btn('Load this code',()=>{const t=inp.value;if(!t.trim().startsWith('BNL1.')){msg.textContent='That is not a complete backup code.';return;}this.ask('Replace the farm on this device?','Replace',()=>{if(st.fromCode(t)){const S=st.S;this.scene.enter(S.map,S.x,S.y,'d');this.toast('Farm loaded.');}else this.toast('That code is damaged or incomplete. Your farm was not changed.');},'Keep mine');},'plain'),msg],{onclose:()=>this.menu()});
+ },
+ warnSave(){if(warned)return;warned=true;this.say('This browser is not letting the game save. Private browsing is the usual reason. Open the game in a normal window to keep your farm.');},
+ title(){
+  const has=!!st.S.stat.begun;
+  const start=()=>{st.count('begun');close();document.body.classList.add('playing');this.scene.live=true;this.scene.save();this.hud();if(!has)this.say('You are home, anak! The farm grew wild while you were away. Start with the kangkong below the house. It is ripe, just tap it.','lola');};
+  panel('Bukid ni Lola',h('div.title',{},h('div.parade',{},pic(A.person(A.WHO.lola,'d'),3),pic(A.plate('sinigang'),3),pic(A.person(A.WHO.me,'d'),3)),h('p',{},'Clear the land, grow the ingredients, cook with Lola.')),{small:true,locked:true,foot:h('div.menu',{},
+   btn(has?'Continue · '+SEASONS[st.S.season]+', day '+st.S.day:'Start farming',start,'big'),
+   has?btn('Start over',()=>this.ask('Start over? This erases the farm on this device.','Erase',()=>{st.newGame();this.scene.enter('farm',st.S.x,st.S.y,'d');st.save();this.title();},'Keep it'),'plain'):null,btn('Play offline',()=>this.offline(),'plain'))}).classList.add('titleveil');
+ }};
+addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'&&!open._locked){e.preventDefault();e.stopImmediatePropagation();open._close();}
+ else if(e.key==='Tab'){const f=[...open.querySelectorAll('button:not(:disabled),textarea')];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}},true);

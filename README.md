@@ -1,0 +1,29 @@
+# Bukid ni Lola
+
+Grow the ingredients, cook the dishes. A Filipino farm game for phones and computers that keeps working without internet.
+
+## Play offline
+
+1. Open the game's link once while online.
+2. iPhone: in Safari, Share, then Add to Home Screen. Android: in Chrome, menu, then Add to Home screen.
+3. Open it from the new icon once while online, then test it in airplane mode.
+
+Each device keeps its own farm. Menu, "Back up or move my farm" gives you a code that copies it.
+
+## Change the game
+
+- `src/data.js`: crops, dishes, prices, goals, Lola's lines
+- `src/maps.js`: places, trees, what can be tapped
+- `src/state.js`: rules and saving (no drawing)
+- `src/play.js`: the Phaser scene: walking, tapping, animals, weather
+- `src/ui.js`: menus and dialogue
+- `src/art.js`: all pictures, drawn in code
+
+Before publishing a change, run:
+
+    node test/rules.mjs
+    node tools/build.mjs
+
+The second command updates the offline copy. Skip it and players keep the old version.
+
+Made with Phaser 4 (MIT) and the Jersey 15 font (OFL). Their licences are in `vendor/`.
