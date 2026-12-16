@@ -1,0 +1,95 @@
+// Mini games: pangingisda (fishing), tumbang preso (knock down the can) and sungka.
+// Nothing here starts a clock before the player presses a button, and the first try is always a slow practice.
+import*as A from'./art.js';
+import*as st from'./state.js';
+import{ITEMS}from'./data.js';
+import{sfx}from'./audio.js';
+const{R,O,L,N}=A;
+// ---- pictures
+const pond=(g,o)=>{const{T,mode,prog,tens,x=86}=o,reel=mode==='reel',b=mode==='bite';R(g,'#a9def2',0,0,132,30);for(let i=0;i<132;i++)R(g,'#6fa877',i,24-Math.sin(i/13)*4-Math.sin(i/5)*2,1,12);R(g,'#4fb3d6',0,30,132,74);
+ for(let i=0;i<26;i++)R(g,i%2?'#7fcbe4':'#3fa0c6',(N(i,4)*140+T*3)%140-8,33+N(4,i)*62,6,1);
+ const far=reel?1-prog:1,bx=Math.round(x-(x-58)*(1-far)+(reel?Math.sin(T*5)*5:0)),by=Math.round(50+(1-far)*26+(b?3+Math.sin(T*18)*2:Math.sin(T*2)));
+ if(reel||b){const fx=bx+(reel?0:3),fy=by+6;O(g,'rgba(20,60,80,.55)',fx,fy,9,3);R(g,'rgba(20,60,80,.55)',fx+9,fy-3,4,6);}
+ for(let i=0;i<5;i++){R(g,'#c79a5a',0,84+i*4,46,3);R(g,'#dfb877',0,84+i*4,46,1);}R(g,'#5a3419',6,96,3,6);R(g,'#5a3419',38,96,3,6);
+ g.drawImage(A.person(A.WHO.me,'r',0,reel?'lift':'work'),12,58);const tx=reel?50:56,ty=reel?46:52;L(g,'#2b1a12',31,78,tx,ty,3);L(g,'#b98955',31,78,tx,ty,1);
+ if(mode!=='ready'){L(g,reel&&tens>.72?'#e5503f':'#fffdf5',tx+1,ty,bx,by,1);if(!reel){O(g,'#2b1a12',bx,by,3,3);O(g,'#e5503f',bx,by,2,2);R(g,'#fff',bx-2,by,5,1);}}
+ if(b){R(g,'#2b1a12',bx-3,by-21,7,15);R(g,'#ffd257',bx-2,by-20,5,13);R(g,'#8a3d1c',bx,by-18,1,6);R(g,'#8a3d1c',bx,by-10,1,2);for(let i=0;i<6;i++)R(g,'#fff',bx+(i-3)*4,by-2-Math.abs(Math.sin(T*9+i))*5,2,2);}
+ if(reel){R(g,'#2b1a12',8,5,116,9);R(g,'#8d6a42',9,6,114,7);R(g,'#7cc455',9,6,114*prog,7);R(g,'#2b1a12',8,16,116,7);R(g,'#5a3419',9,17,114,5);R(g,tens>.72?'#e5503f':'#ffd257',9,17,114*Math.min(1,tens),5);R(g,'#fff',9+114*.72,16,1,7);}};
+const court=(g,o)=>{const{a,fly,hit,cx,T,cheer}=o;R(g,'#86cf5a',0,0,132,100);for(let i=0;i<50;i++)R(g,i%2?'#6dbb49':'#a5e374',N(i,3)*130,N(i,7)*20,1,2);R(g,'#e6c88c',4,14,124,86);for(let i=0;i<90;i++)R(g,i%2?'#d1ae6c':'#f3ddaa',6+N(i,5)*118,16+N(5,i)*82,3,1);
+ const hop=k=>cheer?-Math.abs(Math.round(Math.sin(T*9+k)*5)):0;g.drawImage(A.person(A.WHO.totoy,'d'),1,10+hop(0));g.drawImage(A.person(A.WHO.nene,'d'),105,10+hop(1));
+ for(let i=0;i<36;i++){const t=i/36*6.283;R(g,'#fffdf5',cx+Math.cos(t)*11,32+Math.sin(t)*5,1,1);}
+ const k=hit==null?0:Math.min(1,hit*2.2),y=32-Math.sin(k*3.14)*16;if(k){O(g,'rgba(40,60,30,.25)',cx+k*13,34,5,1);R(g,'#2b1a12',cx+k*13-6,y-5,13,9);R(g,'#c9d1d6',cx+k*13-5,y-4,11,7);R(g,'#e5503f',cx+k*13-2,y-4,5,7);}else{O(g,'rgba(40,60,30,.25)',cx,33,6,2);R(g,'#2b1a12',cx-5,19,11,14);R(g,'#c9d1d6',cx-4,20,9,12);R(g,'#e5503f',cx-4,23,9,6);R(g,'#fff',cx-3,24,2,4);}
+ const ox=66,oy=74,d=q=>[ox+Math.sin(a)*q,oy-Math.cos(a)*q];if(fly==null)for(let q=12;q<46;q+=6){const[x,yy]=d(q);R(g,'#2b1a12',x-1,yy-1,4,4);R(g,'#fff',x,yy,2,2);}
+ const[sx,sy]=d(fly==null?4:4+fly*42/Math.cos(a)),up=fly==null?0:Math.sin(fly*3.14)*12;g.drawImage(A.person(A.WHO.me,'u',0,fly!=null&&fly<.5?'lift':''),53,66);if(fly==null||fly<1){R(g,'#2b1a12',sx-4,sy-up-6,9,12);R(g,'#3f8fd0',sx-3,sy-up-5,7,10);R(g,'#fff',sx-2,sy-up-3,2,2);R(g,'#fff',sx+1,sy-up-3,2,2);R(g,'#ffd257',sx,sy-up-5,1,3);}};
+// ---- sungka rules. 16 places in a ring: 0-6 your houses, 7 your bahay, 8-14 Lolo's houses, 15 his
+export const board=()=>Array.from({length:16},(_,i)=>i%8===7?0:7);
+export const own=(who,i)=>who?i>7&&i<15:i<7;
+export const sow=(b0,who,i)=>{const b=b0.slice(),steps=[],head=who?15:7,skip=who?7:15;let n=b[i],p=i,caught=0;b[i]=0;steps.push([b.slice(),i]);
+ for(let lap=0;lap<60;lap++){while(n>0){p=(p+1)%16;if(p===skip)continue;b[p]++;n--;steps.push([b.slice(),p]);}
+  if(p===head)return{b,steps,again:true,caught};if(b[p]>1&&lap<59){n=b[p];b[p]=0;steps.push([b.slice(),p]);continue;}
+  if(own(who,p)&&b[14-p]){caught=b[14-p]+b[p];b[head]+=caught;b[14-p]=b[p]=0;steps.push([b.slice(),head]);}break;}
+ return{b,steps,again:false,caught};};
+export const canMove=(b,who)=>b.some((n,i)=>n&&own(who,i));
+export const finish=b=>[0,1].map(w=>b.reduce((s,n,i)=>s+(i===(w?15:7)||own(w,i)?n:0),0));
+export const lolo=(b,rnd=Math.random)=>{const l=[];for(let i=8;i<15;i++)if(b[i]){const r=sow(b,1,i);l.push([r.b[15]-b[15]+(r.again?3:0)+rnd()*9,i]);}return l.sort((x,y)=>y[0]-x[0])[0][1];}; // good, not perfect
+// ---- screens
+export const games=({h,pic,btn,stars,panel,close,after})=>{
+ const canvas=(w,hh,label)=>{const cv=h('canvas',{width:w,height:hh,role:'img','aria-label':label});return[cv,cv.getContext('2d')];};
+ const loop=f=>{let raf=0,t0=performance.now(),last=t0;const go=n=>{raf=requestAnimationFrame(go);const dt=Math.min(.05,(n-last)/1000);last=n;f(dt,(n-t0)/1000);};raf=requestAnimationFrame(go);return()=>cancelAnimationFrame(raf);};
+ return{
+ // ---- fishing at the pier
+ isda(){
+  const no=st.castNote();if(no){sfx('no');return this.toast(no);}
+  const[cv,g]=canvas(132,104,'Fishing from the pier'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),go=btn('',()=>{},'big'),out=btn('Enough for now',()=>quit(),'plain');let mode='ready',t=0,fish=null,prog=0,tens=0,hold=false,T=0;const first=!st.S.stat.isda;
+  const set=(m,a,b,c,hot)=>{mode=m;t=0;step.textContent=a;res.textContent=b;go.textContent=c;go.classList.toggle('plain',!hot);out.hidden=m!=='ready';};
+  const ready=msg=>{const n=st.castNote();set('ready',msg||'Pangingisda',n||`Cast the line, then wait for a bite. Uses ${st.CAST} lakas. Casts left today: ${st.castsLeft()}.`,n?'Done for today':'Ihagis! (cast)',!n);};
+  const quit=()=>{stop();removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('keydown',key,true);removeEventListener('keyup',up);close();after();};
+  const wait=m=>set('wait','Sandali lang... (just a moment)',m||'Watch the red float. Wait until it goes under.','Wait...',false);
+  const down=()=>{
+   if(mode==='ready'){if(st.castNote())return quit();fish=st.cast();this.hud();sfx('water');wait();}
+   else if(mode==='wait'&&t>.5)wait('Too early, but no harm done. Wait for the float to go under.');
+   else if(mode==='bite'){prog=.12;tens=0;hold=true;sfx('good');set('reel','Hila! (pull!)','Hold the button to pull. Let go when the lower bar turns red.','Hold to pull',true);}
+   else if(mode==='reel')hold=true;};
+  const up=()=>{hold=false;},key=e=>{if(e.key!==' '&&e.key!=='Enter')return;if(document.activeElement===out&&!out.hidden)return;e.preventDefault();e.stopPropagation();if(!e.repeat)down();};
+  go.addEventListener('pointerdown',e=>{e.preventDefault();down();});go.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('keydown',key,true);addEventListener('keyup',up);
+  const bite=()=>1.6+Math.random()*2.6;let at=bite();
+  const stop=loop((dt,n)=>{T=n;t+=dt;
+   if(mode==='wait'&&t>at){at=bite();sfx('pick');set('bite','Hila na! (pull now!)','It is biting!','Hila!',true);}
+   if(mode==='bite'&&!first&&t>2.6)wait('It took the bait and swam off. Another one will come.');
+   if(mode==='reel'){if(hold){prog+=dt*.3;tens+=dt*fish.pull;}else{prog=Math.max(.02,prog-dt*.04);tens=Math.max(0,tens-dt*.9);}
+    if(tens>=1){hold=false;sfx('no');ready('The line snapped!');}else if(prog>=1){hold=false;st.land(fish.k);sfx('goal');this.hud();ready('+1 '+ITEMS[fish.k][0]+'!');step.prepend(pic(A.icon(fish.k),2),' ');this.scene.goal();}}
+   pond(g,{T,mode,prog,tens});});
+  panel('Pangingisda: fishing',h('div.cooking.laro',{},cv,h('div',{},step,res)),{small:true,locked:true,foot:[out,go]});ready();
+ },
+ // ---- tumbang preso with the kids at the old court. The first game each day makes you stronger
+ preso(){
+  const[cv,g]=canvas(132,100,'Throwing a slipper at a can'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),go=btn('',()=>tap(),'big'),out=btn('Not now',()=>quit(),'plain'),counts=!st.presoNote();let mode='learn',a=0,n=0,hits=0,fly=null,hit=null,cx=66,T=0,ph=0,good=false,rest=0;
+  const quit=()=>{stop();removeEventListener('keydown',key,true);close();after();},key=e=>{if((e.key===' '||e.key==='Enter')&&document.activeElement!==out){e.preventDefault();e.stopPropagation();if(!e.repeat)tap();}};
+  const learn=()=>{mode='learn';step.textContent='Practice';res.textContent='The dots swing side to side. Tap when they point at the lata (can).';go.textContent='Throw';};
+  const ready=f=>{mode='ready';cx=66;fly=hit=null;step.textContent=f?'You have it!':'Tumbang preso';res.textContent='Five throws of your tsinelas. '+(counts?`The first game today uses ${st.PRESO} lakas and makes you stronger.`:st.presoNote()+' Play just for fun.');go.textContent='Start';out.hidden=false;};
+  const tap=()=>{if(mode==='ready'){mode='go';n=hits=0;out.hidden=true;next();return;}if(fly!=null||mode==='end')return;fly=0;rest=0;sfx('cut');const d=66+Math.tan(a)*42-cx;good=Math.abs(d)<9;res.textContent=good?(Math.abs(d)<3?'Sapul! Right in the middle.':'Tumba! The can is down.'):'Missed, a little to the '+(d<0?'left.':'right.');};
+  const next=()=>{fly=hit=null;cx=40+Math.round(Math.random()*52);step.textContent=`Throw ${n+1} of 5`;go.textContent='Throw';};
+  const end=()=>{mode='end';stop();removeEventListener('keydown',key,true);const s=hits>=5?3:hits>=3?2:1,r=st.preso(s);sfx('goal');this.scene.goal();panel('Tumbang preso',h('div.served',{},h('div.parade',{},pic(A.person(A.WHO.totoy,'d'),3),pic(A.person(A.WHO.nene,'d'),3)),stars(s),h('p',{},hits+' of 5. '+['','“One more game! One more!”','“Ang galing mo! Again tomorrow?”','“Nobody ever got all five!”'][s]),r?h('p.new',{},r.gain?`Stronger for good: your lakas bar now holds ${r.max} (+${r.gain})`:'You are as strong as a kalabaw already.'):null,r?h('p',{},`Tired for today: -${st.PRESO} lakas`):null),{small:true,foot:[btn('Play again',()=>{after();this.preso();},'plain'),btn('Paalam!',()=>{close();after();})]});after();};
+  const stop=loop((dt,t)=>{T=t;if(fly==null){ph+=dt*(mode==='learn'?1.1:1.5+n*.14);a=Math.sin(ph)*.72;}
+   else{const was=fly;fly=Math.min(1,fly+dt*2.4);if(was<1&&fly>=1){if(good){hit=0;sfx('break');}else sfx('no');}
+    if(fly>=1){if(good)hit+=dt;rest+=dt;if(rest>1.1){rest=0;if(mode==='learn'){if(good)ready(true);else fly=hit=null;}else if(mode==='go'){hits+=good?1:0;n++;n<5?next():end();}}}}
+   if(mode!=='end')court(g,{a,fly,hit,cx,T,cheer:hit!=null});});
+  panel('Tumbang preso',h('div.cooking.laro',{},cv,h('div',{},step,res)),{small:true,locked:true,foot:[out,go]});addEventListener('keydown',key,true);st.S.stat.preso?ready():learn();
+ },
+ // ---- sungka with Lolo Andres. No clock at all
+ sungka(){
+  let b=board(),turn=0,live=true,busy=false,tm=0;const who=h('h3',{},''),msg=h('p.res',{role:'status'},'');
+  const shell=n=>h('span.sigay',{'aria-hidden':'true'},...Array.from({length:Math.min(n,9)},()=>h('i',{}))),cell=i=>h('button.bahay',{type:'button',onclick:()=>move(i)}),C=b.map((_,i)=>i%8===7?h('div.ulo'+(i>7?'.his':''),{}):cell(i));
+  const draw=hot=>{C.forEach((e,i)=>{const n=b[i];if(i%8===7)e.replaceChildren(h('span',{},i>7?'Lolo Andres':'Your bahay'),shell(n),h('b',{},String(n)));else{e.replaceChildren(shell(n),h('b',{},String(n)));e.disabled=busy||turn!==0||i>7||!n;e.setAttribute('aria-label',(i>7?'Lolo’s house ':'Your house ')+(i%8+1)+', '+n+' shells');}e.classList.toggle('hot',i===hot);});};
+  const say=(a,c)=>{who.textContent=a;if(c!=null)msg.textContent=c;};
+  const quit=()=>{live=false;clearTimeout(tm);close();after();};
+  const mine=t=>{busy=false;turn=0;if(!canMove(b,0)||!canMove(b,1))return end();say('Ikaw na! (your turn)',t);draw();};
+  const his=t=>{busy=true;turn=1;if(!canMove(b,0)||!canMove(b,1))return end();say('Lolo Andres is thinking...',t);draw();tm=setTimeout(()=>play(1,lolo(b)),1300);};
+  const play=(w,i)=>{if(!live)return;busy=true;const r=sow(b,w,i);let k=0;const tick=()=>{if(!live)return;b=r.steps[k][0];sfx('text');draw(r.steps[k][1]);k++;if(k<r.steps.length){tm=setTimeout(tick,k<14?190:95);return;}
+    tm=setTimeout(()=>{const g=r.caught?` ${w?'He':'You'} caught ${r.caught} shells.`:'';if(r.again){sfx('good');(w?his:mine)(w?'His last shell landed in his bahay, so he goes again.':'Your last shell landed in your bahay. Go again!');}else(w?mine:his)((w?'Lolo is done.':'Your last shell landed in an empty house.')+g);},500);};tick();};
+  const move=i=>{if(busy||turn!==0||!b[i])return;sfx('tap');play(0,i);};
+  const end=()=>{live=false;const[m,l]=finish(b),r=st.sungka(m>l);sfx('goal');this.scene.goal();panel('Sungka',h('div.served',{},pic(A.FACE('andres'),4,'face'),h('h3',{},m>l?'You win!':m===l?'A tie!':'Lolo wins!'),h('p',{},`You ${m}, Lolo Andres ${l}.`),h('p',{},m>l?'“Ay! Who taught you that? It was your Lola, I know it.”':'“Sixty years of practice, apo. Sit, sit. One more.”'),r?h('p.new',{},'+1 heart with Lolo Andres'):null),{small:true,foot:[btn('Play again',()=>{after();this.sungka();},'plain'),btn('Salamat po, Lolo',()=>{close();after();})]});after();};
+  panel('Sungka',[h('div.sungka',{},C[15],h('div.hanay',{},[14,13,12,11,10,9,8].map(i=>C[i])),h('div.hanay.akin',{},[0,1,2,3,4,5,6].map(i=>C[i])),C[7]),h('div.sabi',{},who,msg)],{small:true,locked:true,foot:btn('Leave the game',quit,'plain')});
+  mine(st.S.stat.laro?'Choose one of your houses.':'Choose one of your gold houses. Its shells drop one by one to the right, and around. Every shell in your bahay is a point.');
+ }};
+};

@@ -3,7 +3,7 @@
 // so any change reaches players the next time they open the game online.
 import{readFileSync,writeFileSync}from'node:fs';
 import{createHash}from'node:crypto';
-const files=['index.html','style.css','manifest.webmanifest','vendor/phaser.min.js','vendor/jersey-15.woff2','icons/icon-192.png','icons/icon-512.png','icons/apple-180.png',...['main','play','ui','state','maps','data','lang','bayan','art','audio'].map(f=>'src/'+f+'.js')];
+const files=['index.html','style.css','manifest.webmanifest','vendor/phaser.min.js','vendor/jersey-15.woff2','icons/icon-192.png','icons/icon-512.png','icons/apple-180.png',...['main','play','ui','laro','state','maps','data','lang','bayan','art','audio'].map(f=>'src/'+f+'.js')];
 const h=createHash('sha256');for(const f of files)h.update(f).update(readFileSync(f));const v=h.digest('hex').slice(0,10);
 writeFileSync('sw.js',`// Made by tools/build.mjs. Do not edit by hand.
 const CACHE='bukid-${v}',FILES=${JSON.stringify(['./',...files.slice(1).map(f=>'./'+f)])};

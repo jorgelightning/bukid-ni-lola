@@ -2,9 +2,10 @@
 import*as A from'./art.js';
 import*as B from'./bayan.js';
 import*as st from'./state.js';
-import{CROPS,ITEMS,ENG,DISH,SEASONS,SEASON_NOTE,DAYS,GOALS,LOLA,WISH,FOLK,TAO}from'./data.js';
-import{TOOLS,D,W,TEACH,LEVEL,RIDE,SIGN,HAGGLE,greet}from'./lang.js';
+import{CROPS,ITEMS,ENG,DISH,SEASONS,SEASON_NOTE,DAYS,GOALS,LOLA,WISH,FOLK,TAO,ALAGA,KAL_NAMES,HEN_NAMES}from'./data.js';
+import{TOOLS,D,W,TEACH,LEVEL,RIDE,SIGN,HAGGLE,AMPON,greet}from'./lang.js';
 import{sfx}from'./audio.js';
+import{games}from'./laro.js';
 const $=id=>document.getElementById(id);
 // small element builder: h('div.card',{onclick},child,...). Text always goes in as text, never as markup.
 const h=(t,p,...c)=>{const[tag,...cl]=t.split('.'),e=document.createElement(tag||'div');if(cl.length)e.className=cl.join(' ');
@@ -16,7 +17,7 @@ const stars=n=>h('span.stars',{'aria-label':n+' of 3 stars',role:'img'},'★'.re
 const peso=n=>'₱'+n.toLocaleString('en');
 const btn=(label,fn,cls='',o={})=>h('button.btn'+(cls?'.'+cls:''),{type:'button',...o,onclick:()=>{sfx('tap');fn();}},label);
 const TREEFRUIT=['niyog','mangga','sampalok','papaya','malunggay'];
-const where=k=>CROPS[k]?'grow':TREEFRUIT.includes(k)?'tree':k==='itlog'?'hens':k==='gatas'?'kalabaw':k==='bangus'?'bayan':'store';
+const where=k=>CROPS[k]?'grow':TREEFRUIT.includes(k)?'tree':k==='itlog'?'hens':k==='gatas'?'kalabaw':['bangus','tilapia','hito'].includes(k)?'bayan':'store';
 let open=null,talk=null,toastT=0,toolI=0,chosen=false,tips=3,warned=false,back=null;
 const close=()=>{if(!open)return;open.remove();open=null;ui.hud();if(back){back.focus?.();back=null;}};
 const panel=(title,body,o={})=>{
@@ -66,10 +67,32 @@ export const ui={scene:null,
  hint(t,cancel){const e=$('hint');e.hidden=!t;if(t)e.replaceChildren(h('span',{},t),h('button',{type:'button','aria-label':'Stop',onclick:()=>{sfx('tap');cancel();}},'✕'));},
  kalabaw(){
   const S=st.S,m=st.plowNote(),n=S.inv.kangkong||0,trust=S.bond>=st.TRUST;
-  panel('Kalabaw',h('div.served',{},pic(A.KAL(0,true),3),h('p.hearts',{'aria-label':S.bond+' of 10 hearts',role:'img'},'♥'.repeat(S.bond),h('i',{},'♥'.repeat(10-S.bond))),
+  panel(st.petName('kal'),h('div.served',{},pic(A.KAL(0,true),3),h('p.hearts',{'aria-label':S.bond+' of 10 hearts',role:'img'},'♥'.repeat(S.bond),h('i',{},'♥'.repeat(10-S.bond))),
    h('p',{},trust?(m||`She will plow ${st.rowsLeft()} more row${st.rowsLeft()>1?'s':''} today, up to ${st.ROW} tiles each. Weeds are no problem for her.`):`Pet her and bring kangkong every day. At ${st.TRUST} hearts she will pull the araro for you.`),
    h('p.note',{},'Petted today'+(S.kfed?', and full of kangkong.':n?'. You have '+n+' kangkong.':'. She would love some kangkong.'))),
-   {small:true,foot:[btn(S.kfed?'She has eaten':'Feed kangkong',()=>{const r=st.feedKal();if(!r){sfx('no');return this.toast(S.kfed?'She has eaten today.':'You have no kangkong. Grow some, it is her favorite.');}sfx('pet');after();this.kalabaw();this.toast(r.ready?'She trusts you now! She will pull the araro.':r.gain?'She loves it! +1 heart':'She loves it!');},S.kfed||!n?'plain.dim':trust?'plain':''),trust?btn('Plow a row',()=>{if(m){sfx('no');return this.toast(m);}close();this.scene.plowMode(true);},m?'plain.dim':''):null]});
+   {small:true,foot:[btn(S.kfed?'She has eaten':'Feed kangkong',()=>{const r=st.feedKal();if(!r){sfx('no');return this.toast(S.kfed?'She has eaten today.':'You have no kangkong. Grow some, it is her favorite.');}sfx('pet');after();this.kalabaw();this.toast(r.ready?'She trusts you now! She will pull the araro.':r.gain?'She loves it! +1 heart':'She loves it!');},S.kfed||!n?'plain.dim':trust?'plain':''),btn('Name',()=>this.pangalan('kal',()=>this.kalabaw()),'plain'),trust?btn('Plow a row',()=>{if(m){sfx('no');return this.toast(m);}close();this.scene.plowMode(true);},m?'plain.dim':''):null]});
+ },
+ // ---- alaga: the animals you look after
+ petPic:(id,s=3)=>pic(id==='kal'?A.KAL(0,true):ALAGA[id]?A.HAYOP(id,0,false):A.HEN(0,false),s),
+ heartRow:n=>h('p.hearts',{'aria-label':n+' of 10 hearts',role:'img'},'♥'.repeat(n),h('i',{},'♥'.repeat(10-n))),
+ hayop(id,back){
+  const a=ALAGA[id],p=st.pet(id),fed=a&&p.f===st.today(),t=a&&st.treat(id),shut=back||close;
+  panel(st.petName(id),h('div.served',{},this.petPic(id,4),this.heartRow(p.b),a?h('p',{},a.n+' means '+a.e+'. '+a.does):h('p',{},'Feed the hens at the coop. At '+st.LAMBING+' hearts she sometimes leaves an extra egg.'),
+   a?h('p.note',{},p.b<st.TIWALA?'She starts helping at '+st.TIWALA+' hearts. Pet her and feed her every day.':p.b<st.LAMBING?'At '+st.LAMBING+' hearts she does even more.':'She is as happy as can be.'):null,
+   a?h('p.note',{},fed?'She has eaten today.':'Likes: '+a.eat.map(k=>ITEMS[k][0].toLowerCase()).join(', ')+'.'):null),
+   {small:true,onclose:shut,foot:[btn('Name',()=>this.pangalan(id,()=>this.hayop(id,back)),'plain'),a?btn(fed?'Full':t?'Feed '+ITEMS[t][0].toLowerCase():'No food',()=>{const r=st.feed(id);if(!r){sfx('no');return this.toast(fed?st.petName(id)+' has eaten today.':'You have nothing she likes.');}sfx('pet');after();this.hayop(id,back);this.toast(r.b===st.TIWALA?st.petName(id)+' trusts you now!':'She loves it! '+r.b+' of 10 hearts');},fed||!t?'plain.dim':''):null]});
+ },
+ pangalan(id,then){
+  const l=id==='kal'?KAL_NAMES:ALAGA[id]?ALAGA[id].names:HEN_NAMES,inp=h('input',{type:'text',maxlength:'12',autocomplete:'off',autocapitalize:'words',spellcheck:'false',enterkeyhint:'done','aria-label':'Name',placeholder:'Type a name'});inp.value=st.S.pets[id]&&st.S.pets[id].n||'';
+  const ok=()=>{if(!inp.value.trim()){sfx('no');return this.toast('Pick a name, or type your own.');}st.rename(id,inp.value);sfx('good');after();then();};inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ok();}});
+  panel('Ano ang pangalan niya?',h('div.served',{},this.petPic(id,3),h('p.note',{},'What is her name?'),inp,h('div.chips',{},l.map(n=>btn(n,()=>{inp.value=n;},'plain')))),{small:true,onclose:then,foot:btn('That is her name',ok)});
+ },
+ ampon(k,then){ // someone has an animal for you
+  const a=ALAGA[k],[t,e]=AMPON(k);this.speak({who:a.who,text:a.say+' ['+t+']',en:e,body:h('div.served',{},this.petPic(k,3)),reps:[{t:'Salamat po!',en:'thank you',w:['salamat'],go:()=>{const m=st.adopt(k);if(m){sfx('no');return this.toast(m);}st.learn([k]);sfx('goal');after();this.pangalan(k,()=>{close();after();this.toast(st.petName(k)+' is waiting for you at the farm.');});}},{t:'Mamaya na po.',en:'later',go:then}]});
+ },
+ alaga(){
+  const S=st.S,ids=['kal',...Array.from({length:S.hens},(_,i)=>'h'+i)],back=()=>this.alaga(),row=(id,t,b)=>h('li',{},this.petPic(id,id==='kal'?1.1:1.5),h('div.what',{},h('strong',{},st.petName(id)),h('span',{},t)),b);
+  panel('Mga alaga: your animals',h('ul.rows',{},ids.map(id=>row(id,(id==='kal'?S.bond:(S.pets[id]||{b:0}).b)+' of 10 hearts',btn('Name',()=>this.pangalan(id,back),'plain',{'aria-label':'Name '+st.petName(id)}))),Object.keys(ALAGA).map(k=>S.pets[k]?row(k,S.pets[k].b+' of 10 hearts'+(S.pets[k].f===st.today()?' · fed':' · hungry'),btn('See',()=>this.hayop(k,back),'plain')):h('li.locked',{},this.petPic(k,1.5),h('div.what',{},h('strong',{},ALAGA[k].n+' ('+ALAGA[k].e+')'),h('span',{},ALAGA[k].hint))))),{onclose:()=>this.menu()});
  },
  seedReady:()=>chosen&&st.seedList().includes(st.S.seed),
  askSeed(){if(!st.seedList().length){this.toast('No seeds left. Aling Nena sells them down the road.');return false;}chosen=false;toolI=2;this.hud();return true;},
@@ -149,11 +172,11 @@ export const ui={scene:null,
  },
  // ---- people of the bayan
  hearts(id){const n=st.S.hearts[id]||0;return h('p.hearts',{'aria-label':n+' of 10 hearts',role:'img'},'♥'.repeat(n),h('i',{},'♥'.repeat(10-n)));},
- tao(id){
-  const S=st.S;if(S.map==='farm')return this.sakay();st.meet(id);if(st.lessonFor(id))return this.teach(id,()=>this.tao(id));
+ tao(id,no){
+  const S=st.S;if(S.map==='farm')return this.sakay();st.meet(id);if(st.lessonFor(id))return this.teach(id,()=>this.tao(id));const of=st.offerFrom(id);if(of&&!no)return this.ampon(of,()=>this.tao(id,true));
   if(id==='dong')return this.sakay();if(['puring','ben','tonyo'].includes(id))return this.tinda(id);
   const f=st.person(id),text=greet(S.min).replace(', apo','')+' '+(f.talk||(id==='liza'?'I come to see my nanay here. The baby likes the jeepney.':''));
-  this.speak({who:id,text,note:this.hearts(id),reps:[S.gave[id]?null:{t:'Para po sa inyo.',en:'this is for you (give food)',go:()=>this.bigay(id)},{t:'Paalam po!',en:'goodbye',go:after}].filter(Boolean)});
+  this.speak({who:id,text,note:this.hearts(id),reps:[id==='andres'?{t:'Laro po tayo ng sungka!',en:'play sungka',go:()=>{st.learn(['laro']);this.sungka();}}:null,S.gave[id]?null:{t:'Para po sa inyo.',en:'this is for you (give food)',go:()=>this.bigay(id)},{t:'Paalam po!',en:'goodbye',go:after}].filter(Boolean)});
  },
  // give someone a dish you cooked, once a day
  bigay(id){
@@ -169,7 +192,7 @@ export const ui={scene:null,
   const get=(it,n)=>{const e=st.buy(it,n);if(e){sfx('no');return this.toast(e);}sfx('coin');this.toast('+'+n+' '+st.info(it.k).name);after();again();};
   const list=tab==='sell'?[h('p',{},h('strong.red',{},'Wanted today: '),w.map(k=>ITEMS[k][0].toLowerCase()).join(', ')+'. '+(st.marketDay()?'It is market day, so everything pays more.':'Market days are 3, 6 and 9.')),
     mine.length?h('ul.rows',{},mine.map(k=>{const p=st.offer(k);return h('li',{},item(k),h('div.what',{},h('strong',{},ITEMS[k][0],w.includes(k)?h('em',{},' wanted'):null),h('span',{},peso(p)+' each'+(p>ITEMS[k][1]?', '+peso(ITEMS[k][1])+' at home':', enough of these today')+' · have '+S.inv[k])),btn('Sell 1',()=>sell(k,1),'plain'),S.inv[k]>1?btn('All '+S.inv[k],()=>sell(k,S.inv[k]),'',{'aria-label':'Sell all '+S.inv[k]+' for '+peso(st.offers(k,S.inv[k]))}):null);})):h('p.empty',{},'You have no crops, fruit, eggs or milk with you.')]
-   :[h('p',{},sells?'Vegetables that do not grow on your farm this season.':f.talk||'Bangus from this morning. Good for paksiw and sinigang.'),h('ul.rows',{},st.tinda(id).map(it=>h('li',{},item(it.k),h('div.what',{},h('strong',{},ITEMS[it.k][0],h('em',{},' '+peso(it.p))),h('span',{},ENG[it.k]+(S.inv[it.k]?' · have '+S.inv[it.k]:''))),btn('Buy 1',()=>get(it,1),S.gold<it.p?'plain.dim':'plain',{'aria-label':'Buy 1 '+ITEMS[it.k][0]}),btn('5',()=>get(it,5),S.gold<it.p*5?'plain.dim':'plain',{'aria-label':'Buy 5 '+ITEMS[it.k][0]}))))];
+   :[h('p',{},sells?'Vegetables that do not grow on your farm this season.':f.talk||'Bangus from this morning. Good for paksiw and sinigang.'),h('ul.rows',{},sells&&!S.pets.kambing?h('li',{},this.petPic('kambing',1.5),h('div.what',{},h('strong',{},'Kambing',h('em',{},' '+peso(ALAGA.kambing.price))),h('span',{},'a goat for your farm, eats weeds')),btn('Meet her',()=>{if(S.gold<ALAGA.kambing.price){sfx('no');return this.toast('Not enough money yet. She will wait for you.');}this.ampon('kambing',()=>this.tinda(id,'buy'));},S.gold<ALAGA.kambing.price?'plain.dim':'')):null,st.tinda(id).map(it=>h('li',{},item(it.k),h('div.what',{},h('strong',{},ITEMS[it.k][0],h('em',{},' '+peso(it.p))),h('span',{},ENG[it.k]+(S.inv[it.k]?' · have '+S.inv[it.k]:''))),btn('Buy 1',()=>get(it,1),S.gold<it.p?'plain.dim':'plain',{'aria-label':'Buy 1 '+ITEMS[it.k][0]}),btn('5',()=>get(it,5),S.gold<it.p*5?'plain.dim':'plain',{'aria-label':'Buy 5 '+ITEMS[it.k][0]}))))];
   panel(f.n,[sells?tabs([['sell','Sell'],['buy','Buy']],tab,k=>this.tinda(id,k)):null,...list],{side:gold(),foot:[tab==='buy'?btn(S.tawad[id]?'10% off today':'Ask for tawad',()=>S.tawad[id]?this.toast('You already have a discount today.'):this.tawad(id),S.tawad[id]?'plain.dim':''):null,btn(S.gave[id]?'Fed today':'Give food',()=>this.bigay(id),S.gave[id]?'plain.dim':'plain')]});
  },
  // asking nicely is what works
@@ -186,7 +209,7 @@ export const ui={scene:null,
   if(id==='damuhan')return sign('damo','There was a basketball court here once.');
   if(id==='rizal')return this.say('Dr. Jose Rizal. He wrote two books, and a country woke up. Somebody leaves him fresh flowers.');
   if(id==='lote')return this.say('An empty spot in the market, with a sign: For rent. It would fit a small food stall.');
-  if(id==='pier')return this.say('Mang Ben’s bangka. He goes out before the sun is up.');
+  if(id==='pier'){st.learn(['hila']);return this.isda();}if(id==='preso'){st.learn(['tsinelas','lata','laro']);return this.preso();}
  },
  // ---- kwaderno: your words, growing
  plant(k){const l=Object.keys(CROPS);let c=0;for(const x of k)c+=x.charCodeAt(0);return A.cropArt(l[c%l.length],st.S.words[k].n);},
@@ -294,10 +317,10 @@ export const ui={scene:null,
  },
  // ---- menu, saves
  menu(){
-  if(!this.scene.live)return;const S=st.S;panel('Menu',h('div.menu',{},btn('Keep playing',close),btn('Kwaderno: my words',()=>this.words(),'plain'),btn('Cookbook',()=>this.book(),'plain'),btn('How to play',()=>this.help(),'plain'),btn(S.mute?'Sound: off':'Sound: on',()=>{S.mute=!S.mute;this.scene.save();this.menu();},'plain'),btn('Back up or move my farm',()=>this.backup(),'plain'),btn('Play offline',()=>this.offline(),'plain'),h('p.note',{},'Your farm saves by itself on this device.')),{small:true});
+  if(!this.scene.live)return;const S=st.S;panel('Menu',h('div.menu',{},btn('Keep playing',close),btn('Kwaderno: my words',()=>this.words(),'plain'),btn('Mga alaga: my animals',()=>this.alaga(),'plain'),btn('Cookbook',()=>this.book(),'plain'),btn('How to play',()=>this.help(),'plain'),btn(S.mute?'Sound: off':'Sound: on',()=>{S.mute=!S.mute;this.scene.save();this.menu();},'plain'),btn('Back up or move my farm',()=>this.backup(),'plain'),btn('Play offline',()=>this.offline(),'plain'),h('p.note',{},'Your farm saves by itself on this device.')),{small:true});
  },
  book(){const S=st.S;panel('Cookbook',h('div.dishes',{},Object.keys(DISH).map(k=>h('div.dish'+(S.best[k]?'':'.locked'),{},pic(A.plate(k),2),h('span',{},S.best[k]?DISH[k].n:'Not cooked yet'),S.best[k]?stars(S.best[k]):null))),{side:h('span',{},st.cooked()+' of '+Object.keys(DISH).length),onclose:()=>this.menu()});},
- help(){const L=(a,b)=>h('li',{},h('strong',{},a),' '+b);panel('How to play',h('ul.plain',{},L('Tap the ground','to walk there.'),L('Pick a tool, then tap.','Each tool does only its own job. If you miss by a little, it finds the closest thing it can work on.'),L('Kamay (hand)','picks crops and eggs, shakes trees and pets animals.'),L('Asarol (hoe)','digs new soil.'),L('Binhi (seeds)','plants. Choose a seed first.'),L('Tubig (water)','waters plants. Dry ones have blue corners.'),L('Itak (farm knife)','clears weeds, stumps and rocks.'),L('Swipe across a row','to do the job on every tile.'),L('Lakas','is your energy. Eat, or sleep at home, to get it back. Pound rice at the lusong once a day to raise it for good.'),L('Guests','come for hapunan on some evenings, 5 to 10 pm. Have kanin and one ulam ready, then tap the table at home.'),L('Lola','asks for something in Tagalog every day. Tap an underlined word for its meaning. Words you use on different days grow ripe in your kwaderno, in the menu.'),L('The kalabaw','likes to be petted and fed kangkong once a day. With '+st.TRUST+' hearts she plows whole rows for you. Tap her to ask.'),L('Crops grow overnight','if you watered them.'),L('The bayan','is a jeepney ride away. Tap Kuya Dong’s jeepney at the end of the road. The palengke pays more than your crate, most of all on days 3, 6 and 9, and sells fish and vegetables you cannot grow right now.'),L('The crate','by the house buys what you grow. Aling Nena, down the road, sells seeds.'),L('On a computer:','click, or use arrow keys or WASD to walk, 1 to 5 to pick a tool, Space to use what is in front of you, B for bayong, Esc for menu.')),{onclose:()=>this.menu()});},
+ help(){const L=(a,b)=>h('li',{},h('strong',{},a),' '+b);panel('How to play',h('ul.plain',{},L('Tap the ground','to walk there.'),L('Pick a tool, then tap.','Each tool does only its own job. If you miss by a little, it finds the closest thing it can work on.'),L('Kamay (hand)','picks crops and eggs, shakes trees and pets animals.'),L('Asarol (hoe)','digs new soil.'),L('Binhi (seeds)','plants. Choose a seed first.'),L('Tubig (water)','waters plants. Dry ones have blue corners.'),L('Itak (farm knife)','clears weeds, stumps and rocks.'),L('Swipe across a row','to do the job on every tile.'),L('Lakas','is your energy. Eat, or sleep at home, to get it back. Pound rice at the lusong once a day to raise it for good.'),L('Guests','come for hapunan on some evenings, 5 to 10 pm. Have kanin and one ulam ready, then tap the table at home.'),L('Lola','asks for something in Tagalog every day. Tap an underlined word for its meaning. Words you use on different days grow ripe in your kwaderno, in the menu.'),L('The kalabaw','likes to be petted and fed kangkong once a day. With '+st.TRUST+' hearts she plows whole rows for you. Tap her to ask.'),L('Alaga','are the animals you look after. Pet and feed each one once a day and they help you back. Name them, and see where to find more, in the menu.'),L('Games','in the bayan: fish at the pier, play tumbang preso with the kids at the old court, and sungka with Lolo Andres.'),L('Crops grow overnight','if you watered them.'),L('The bayan','is a jeepney ride away. Tap Kuya Dong’s jeepney at the end of the road. The palengke pays more than your crate, most of all on days 3, 6 and 9, and sells fish and vegetables you cannot grow right now.'),L('The crate','by the house buys what you grow. Aling Nena, down the road, sells seeds.'),L('On a computer:','click, or use arrow keys or WASD to walk, 1 to 5 to pick a tool, Space to use what is in front of you, B for bayong, Esc for menu.')),{onclose:()=>this.menu()});},
  offline(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ready=!!window.offlineReady;
   panel('Play offline',[h('p.state'+(ready?'.ok':''),{},ready?'This device has the whole game saved. It works without internet.':'Not saved for offline yet. Keep this page open with internet for a few seconds, then look here again.'),app?h('p',{},'You are playing the installed app.'):h('ol.plain',{},(ios?['Open this page in Safari.','Tap the Share button.','Tap Add to Home Screen.']:['Open the browser menu (⋮) in Chrome.','Tap Add to Home screen, then Install.']).map(t=>h('li',{},t)),h('li',{},'Open the game from its new icon once while you still have internet. Then test it in airplane mode.')),ios&&!app?h('p.note',{},'On iPhone the Home Screen app keeps its own save. If you have already started a farm here, copy your backup code first.'):null],{onclose:()=>this.scene.live?this.menu():this.title()});},
  backup(){
@@ -312,5 +335,6 @@ export const ui={scene:null,
    btn(has?'Continue · '+SEASONS[st.S.season]+', day '+st.S.day:'Start farming',start,'big'),
    has?btn('Start over',()=>this.ask('Start over? This erases the farm on this device.','Erase',()=>{st.newGame();this.scene.enter('farm',st.S.x,st.S.y,'d');st.save();this.title();},'Keep it'),'plain'):null,btn('Play offline',()=>this.offline(),'plain'))}).classList.add('titleveil');
  }};
+Object.assign(ui,games({h,pic,btn,stars,panel,close,after}));
 addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'&&!open._locked){e.preventDefault();e.stopImmediatePropagation();open._close();}
- else if(e.key==='Tab'){const f=[...open.querySelectorAll('button:not(:disabled),textarea')];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}},true);
+ else if(e.key==='Tab'){const f=[...open.querySelectorAll('button:not(:disabled),textarea,input')];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}},true);
