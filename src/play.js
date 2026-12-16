@@ -26,7 +26,7 @@ export class Play extends Phaser.Scene{
   this.under=this.pen(1);this.toolG=this.pen(2);this.over=this.pen(8e5);this.sky=this.pen(9e5,true);this.iris=this.pen(1e6,true);
   this.me=this.add.image(0,0,this.tex(A.person(A.WHO.me,'d'))).setOrigin(.5,32/34);this.held=this.add.image(0,0,this.tex(A.icon('kamatis'))).setVisible(false);
   this.input.on('pointerdown',e=>{sfx('wake');this.down(e);});this.input.on('pointermove',e=>this.drag(e));for(const n of['pointerup','pointerupoutside','gameout'])this.input.on(n,()=>{this.hold=false;this.sw=null;});
-  addEventListener('keydown',e=>{if(ui.busy()||!this.live||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();this.run=e.shiftKey;if(KEY[k]){e.preventDefault();if(!this.keys.includes(KEY[k]))this.keys.push(KEY[k]);}else if(k===' '||k==='enter'||k==='e'){e.preventDefault();if(!e.repeat)this.front();}else if(/^[1-5]$/.test(k))ui.pickTool(+k-1);else if(k==='b')ui.bag();else if(k==='escape'){if(this.mode)this.plowMode(false);else ui.menu();}});
+  addEventListener('keydown',e=>{if(ui.busy()||!this.live||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();this.run=e.shiftKey;if(KEY[k]){e.preventDefault();if(!this.keys.includes(KEY[k]))this.keys.push(KEY[k]);}else if(k===' '||k==='enter'||k==='e'){e.preventDefault();if(!e.repeat)this.front();}else if(/^[1-5]$/.test(k))ui.pickTool(+k-1);else if(k==='b')ui.bag();else if(k==='c')ui.ako();else if(k==='escape'){if(this.mode)this.plowMode(false);else ui.menu();}});
   addEventListener('keyup',e=>{const k=e.key.toLowerCase();this.run=e.shiftKey;this.keys=this.keys.filter(z=>z!==KEY[k]);});addEventListener('blur',()=>{this.keys=[];});
   for(const n of['pointerdown','keydown'])addEventListener(n,()=>this.wake(),true);
   this.shade=this.add.image(0,0,this.tex(A.SHADE(7,2))).setDepth(1.5);ui.scene=this;this.warm();this.enter(st.S.map,st.S.x,st.S.y,'d');ui.title();
@@ -207,7 +207,7 @@ export class Play extends Phaser.Scene{
   if(kind==='plant'&&!ui.seedReady()){const l=[q,...this.q.filter(z=>z.kind==='plant')];this.q=this.q.filter(z=>z.kind!=='plant');this.pend=l.map(z=>({x:z.x,y:z.y}));if(!ui.askSeed())this.pend=[];return;}
   sfx(kind==='fill'?'dig':kind==='pull'?'cut':kind);this.act={p:'work',t:0,d:kind==='water'||kind==='plant'?.46:.4,kind,hit:done};
  }
- goal(){const g=st.checkGoal();if(g){sfx('goal');ui.toast('Done: '+g+'. +₱40');return;}if(this.live&&st.S.asked){const k=st.newSuit();if(k){sfx('goal');ui.toast('New clothes in your aparador at home: '+SUIT[k].n+'!');}}}
+ goal(){const g=st.checkGoal();if(g){sfx('goal');ui.toast('Done: '+g+'. +₱40');return;}if(this.live&&st.S.asked){const k=st.newSuit();if(k){sfx('goal');ui.toast('New clothes: '+SUIT[k].n+'! Tap your face at the top to wear them.');}}}
  after(){this.goal();ui.hud();this.saveT=.8;}
  // ---- every frame
  update(t){const dt=Math.min(.05,Math.max(0,(t-(this.t0||t))/1000));this.t0=t;this.step(dt);this.paint();}

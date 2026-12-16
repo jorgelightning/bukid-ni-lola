@@ -88,3 +88,10 @@ input{width:100%;min-height:48px;font:inherit;font-size:24px;text-align:center;b
 .tabs.anyo{gap:4px}.tabs.anyo button{min-width:0;padding:3px 0 4px;line-height:1}.anyo span,.anyo small{display:block}.anyo small{font-size:16px;color:var(--soft)}.kulay{display:flex;gap:5px}.kulay button{flex:1;min-width:0;height:44px;padding:0;border:3px solid #b98955;border-radius:10px}.kulay [aria-pressed=true]{border:4px solid var(--ink);box-shadow:0 0 0 2px var(--gold)}
 .tabing{display:flex;align-items:flex-end;justify-content:center;gap:0;padding:6px 4px 4px;border:3px solid var(--edge);border-radius:10px;background:linear-gradient(#a9def2 45%,#86cf5a 45% 70%,#e6c88c 70%)}
 @media(max-height:480px){.six{grid-template-columns:repeat(6,1fr)}.four{grid-template-columns:repeat(8,1fr)}}
+/* you */
+#left{display:flex;gap:6px;align-items:flex-start;min-width:0}#ako{width:50px;height:50px;padding:0;display:grid;place-items:center;background:#bfe3b0;overflow:hidden}
+.lakas{height:12px;background:#d9bf8c;border-radius:6px;overflow:hidden}.lakas i{display:block;height:100%;background:var(--leaf)}.lakas i.low{background:var(--red)}
+.dalawa{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left}.dalawa small{font-size:18px;color:var(--soft)}.menu h3{margin-top:4px}
+@media(max-width:374px){#right{gap:5px}#hud .tag{padding-inline:7px}#hud #ako,#hud #menu{width:44px;padding:0}}
+@media(max-height:480px){.menu h3{grid-column:1/-1}}
+.harap>.salamin{flex:none}
