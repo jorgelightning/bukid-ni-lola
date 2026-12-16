@@ -16,7 +16,8 @@ export const SUIT={
  malong:{n:'Malong',e:'woven wrap',how:'Reach 5 hearts with Aling Puring.',of:5,have:S=>S.hearts.puring||0,t:'[Malambot ito.]',te:'This is soft.',say:'Aling Puring wove the gold in herself.',o:{hat:3,hatc:1,top:1,topc:5,leg:4}},
  barong:{n:'Barong',e:'for the fiesta',how:'Win first place at a fiesta.',of:1,have:S=>S.ribbons.filter(r=>r.place===1).length,t:'[Ang ganda!]',te:'So beautiful!',say:'Lola kept this safe for a day like that.',o:{hat:0,top:5,leg:0,legc:7}},
  handaan:{n:'Panghanda',e:'party clothes',how:'Cook 6 different dishes.',of:6,have:S=>Object.keys(S.best).length,t:'[Kain tayo!]',te:'Let us eat!',say:'Covered in banderitas, like the street at fiesta time.',o:{hat:0,top:7,leg:0,legc:1}},
- simba:{n:'Pansimba',e:'church clothes',how:'Light a candle at the simbahan on 9 days.',of:9,have:S=>S.stat.kandila||0,t:'[Malamig|cold ang umaga.]',te:'The morning is cold.',say:'A warm shawl and a sampaguita flower.',o:{hat:3,hatc:4,top:6,leg:0,legc:7,extra:2}}};
+ simba:{n:'Pansimba',e:'church clothes',how:'Light a candle at the simbahan on 9 days.',of:9,have:S=>S.stat.kandila||0,t:'[Malamig|cold ang umaga.]',te:'The morning is cold.',say:'A warm shawl and a sampaguita flower.',o:{hat:3,hatc:4,top:6,leg:0,legc:7,extra:2}},
+ lolo:{n:'Kay Lolo',e:'Lolo’s fishing hat',how:'Find 4 kinds of fish at the pier.',of:4,have:S=>Object.keys(S.baul||{}).length,t:'[Sa Lolo mo iyan.]',te:'That was your Lolo’s.',say:'It still smells a little of the lake.',o:{hat:1,hatc:2,top:2,topc:2,leg:1,legc:7}}};
 const dark=(c,k=.78)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
 // 26x34, feet at y=32, the same as everyone else in the game
 export const drawMe=(g,R,O,o,dir,fr,pose)=>{

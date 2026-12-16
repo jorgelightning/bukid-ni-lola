@@ -110,3 +110,14 @@ input{width:100%;min-height:48px;font:inherit;font-size:24px;text-align:center;b
 /* visiting a friend */
 .dalaw #bag,.dalaw #ako,.dalaw #menu,.dalaw #lakas{display:none}.dating{display:flex;align-items:center;gap:10px;text-align:left}.dating strong{display:block}
 .dalaw #hint button:last-child,.dalaw #goal{display:none}.dalaw #hint{padding-right:6px}
+/* things to hope for */
+#clock{pointer-events:auto;cursor:pointer}.playing:not(.dalaw) #day::after{content:" ›";color:var(--red)}
+.araw{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.araw button,.isda button{position:relative;min-width:0;min-height:72px;padding:16px 1px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:3px solid #d9bf8c;border-radius:10px;background:#fff8e6;line-height:1}.araw b{position:absolute;top:2px;left:6px;font-size:18px}.araw small,.isda small{font-size:16px;color:var(--soft)}.araw .lipas{background:#e9d9b4}.araw .lipas img{opacity:.45}
+.araw [aria-pressed=true],.isda [aria-pressed=true]{border-color:var(--red);background:var(--gold)}.araw [aria-pressed=true] small,.isda [aria-pressed=true] small{color:inherit}
+.isda{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.isda button{padding:6px 1px 5px;min-height:82px}.isda .ok{background:#eaf2cc}.isda .wala img{filter:brightness(0);opacity:.28}.tanong{font-size:34px;color:#a88a55}
+.kuha{flex:none;width:58px;display:grid;place-items:center}.gawa .mamaya .kuha{opacity:.55}.what>.ok,span.ok{color:#256b35}.what em{font-style:normal;color:var(--red)}.gawa em{color:var(--soft)}
+.tanaw{min-height:60px}.luma img{filter:grayscale(.85) brightness(.82)}
+.kuwento{display:flex;flex-direction:column;gap:12px}.kuwento canvas{width:100%;image-rendering:pixelated;border:3px solid var(--edge);border-radius:10px}.kuwento .handa{min-height:104px;align-items:flex-start}.sagot{display:flex;align-items:center;justify-content:center;gap:12px;min-height:50px;font-size:22px}
+.handa .face{flex:none}.bukas .what span{font-size:20px;color:var(--ink)}
+@media(max-height:480px){.araw{grid-template-columns:repeat(10,1fr)}.isda{grid-template-columns:repeat(8,1fr)}.kuwento:not(.served){flex-direction:row}.kuwento:not(.served) canvas{width:46%}}
+@media(max-height:480px){.araw small{display:none}.araw button{min-height:58px;justify-content:flex-end}}

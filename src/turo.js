@@ -3,6 +3,7 @@
 import*as A from'./art.js';
 import*as st from'./state.js';
 import{DISH}from'./data.js';
+import{hagis}from'./gusali.js';
 import{pond,court,board,sow}from'./laro.js';
 const{R,O,N}=A;
 const tri=(t,d)=>{const q=t/d%2;return q<1?q:2-q;};
@@ -27,7 +28,7 @@ export const TURO={
   ['Stop in the green','A marker slides side to side. Tap Stop when it is in the green part. The gold line in the middle is perfect.',kalan(true)],
   ['More stars','You cannot burn the dish. Better timing gives more stars, and more stars means more lakas and a better price.',(g,t)=>{kalan(true)(g,1.5+t%1.6);}]]},
  isda:{who:'dong',n:'Pangingisda',e:'fishing',q:'[Marunong ka bang mangisda?]',en:'Do you know how to fish?',h:104,pages:[
-  ['What is it?','Catch your dinner from the pier: tilapia, hito (catfish) or bangus (milkfish).',fish({mode:'ready'})],
+  ['What is it?','Catch your dinner from the pier: tilapia, bangus (milkfish), even a river prawn. Other fish come out in the morning, at night and in the rain.',fish({mode:'ready'})],
   ['Cast, then wait','Tap Ihagis to cast the line. The red float sits on the water. Do nothing yet.',fish({mode:'wait'})],
   ['Pull when it goes under','When a fish bites, the float goes under and you see a yellow mark. Now tap Hila!',fish(t=>({mode:t%3<1.2?'wait':'bite'}))],
   ['Hold, and let go','Hold the button to pull the fish in. The green bar fills up. When the lower bar turns red, let go for a moment, or the line snaps.',fish(t=>{const q=t%2.4,u=q<1.5?q/1.5:1-(q-1.5)/.9;return{mode:'reel',prog:Math.min(.95,(t%9.6)/9.6+u*.04),tens:u*.88};})]]},
@@ -35,6 +36,10 @@ export const TURO={
   ['What is it?','Filipino kids play this in the street with a lata (can) and their own tsinelas (slippers). Knock the can down with your slipper. Here it is just you and your aim.',can()],
   ['Find your aim','White dots show where your slipper will go. They swing side to side by themselves.',can()],
   ['Tap at the can','Tap Throw when the dots point at the can. You get five throws, and the can moves each time.',can(t=>{const q=t%3;return q<1.2?{a:Math.sin((1.2-q)*1.6)*.6}:{a:0,fly:Math.min(1,(q-1.2)*2.4),hit:q>1.62?q-1.62:null,cheer:q>1.62};})]]},
+ bola:{who:'rey',n:'Liga',e:'basketball free throws',q:'[Marunong ka bang mag-basketbol?]',en:'Do you know how to play basketball?',h:100,pages:[
+  ['What is it?','Every barangay has a court, and every court has a liga. You get five free throws for your team.',(g,t)=>hagis(g,{e:104,fly:null,good:false,T:t})],
+  ['Watch the dots','White dots show where the ball will go. They reach out and come back by themselves.',(g,t)=>hagis(g,{e:93+Math.sin(t*1.2)*31,fly:null,good:false,T:t})],
+  ['Shoot','Tap Shoot when the last dot, the gold one, is in the ring. A miss costs nothing.',(g,t)=>{const q=t%3.4;hagis(g,q<1.2?{e:104-(1.2-q)*30,fly:null,good:false,T:t}:{e:104,fly:(q-1.2)*1.5,good:true,T:t});}]]},
  sungka:{who:'andres',n:'Sungka',e:'the shell game',q:'[Marunong ka bang magsungka?]',en:'Do you know how to play sungka?',h:100,last:'Play with help',pages:[
   ['What is it?','An old Filipino board game for two, played with shells. Whoever collects more shells wins. There is no clock, so take your time.',g=>tabla(g,board(),-1)],
   ['Your side','The seven small houses in the lower row are yours. The long one at the bottom is your bahay, your home. Every shell in it is one point.',g=>tabla(g,board(),-1,true)],

@@ -21,7 +21,7 @@ aral:['Aral','study','joy'],pangalan:['Pangalan','name','joy'],magaling:['Magali
 for(const k in ENG)if(ITEMS[k]){D[k]=D[k]||ENG[k];W[k]=W[k]||[ITEMS[k][0],ENG[k],'lola'];}
 // the tool belt: [id, Tagalog, what it does, the jobs it does]
 export const TOOLS=[['kamay','Kamay','hand',['pick','egg','lift']],['asarol','Asarol','dig',['dig']],['binhi','Binhi','plant',['plant']],['tubig','Tubig','water',['water']],['itak','Itak','clear',['cut','chop','break','pull']]];
-Object.assign(D,{nandiyan:'there',pala:'(surprise)','na-miss':'missed',tagal:'long time',tanghalian:'lunch',tanghali:'noon',merienda:'afternoon snack',hanggang:'until',pahinga:'rest',duyan:'hammock',init:'hot'});
+Object.assign(D,{'mag-basketbol':'to play basketball',marunong:'know how',nandiyan:'there',pala:'(surprise)','na-miss':'missed',tagal:'long time',tanghalian:'lunch',tanghali:'noon',merienda:'afternoon snack',hanggang:'until',pahinga:'rest',duyan:'hammock',init:'hot'});
 // what is said when you rest in the duyan, and when you come back: [Tagalog, English]
 export const DUYAN={ask:['[Ang init! Pahinga muna.]','So hot! Rest for now.'],cool:['[Pahinga muna.]','Rest for now.'],tanghali:['[Tanghalian na!]','Lunch is ready!','Lola brings rice and fried fish.'],merienda:['[Merienda na!]','Snack time!','Lola brings turon, still warm.'],gabi:['[Gabi|evening na, apo.]','It is evening, dear.','Lola is lighting the kalan for hapunan.']};
 export const BALIK=[['[Nandiyan ka na pala!]','Oh, there you are!'],['[Na-miss ka namin!]','We missed you!'],['[Ang tagal mo, apo!]','You took so long, dear!']];

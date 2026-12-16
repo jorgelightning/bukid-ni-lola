@@ -60,7 +60,7 @@ export const games=({h,pic,btn,stars,panel,close,after})=>{
    if(mode==='wait'&&t>at){at=bite();sfx('pick');set('bite','Hila na! (pull now!)','It is biting!','Hila!',true);}
    if(mode==='bite'&&!drill&&t>2.6)wait('It took the bait and swam off. Another one will come.');
    if(mode==='reel'){if(hold){prog+=dt*.3;tens+=dt*fish.pull;}else{prog=Math.max(.02,prog-dt*.04);tens=Math.max(0,tens-dt*.9);}
-    if(tens>=1){hold=false;sfx('no');ready('The line snapped!');}else if(prog>=1&&drill){hold=drill=false;st.S.alam.isda=1;sfx('goal');ready('You have it!');}else if(prog>=1){hold=false;st.land(fish.k);sfx('goal');this.hud();ready('+1 '+ITEMS[fish.k][0]+'!');step.prepend(pic(A.icon(fish.k),2),' ');this.scene.goal();}}
+    if(tens>=1){hold=false;sfx('no');ready('The line snapped!');}else if(prog>=1&&drill){hold=drill=false;st.S.alam.isda=1;sfx('goal');ready('You have it!');}else if(prog>=1){hold=false;const r=st.land(fish.k);sfx('goal');this.hud();ready('+'+r.n+' '+ITEMS[fish.k][0]+'!');step.prepend(pic(A.icon(fish.k),2),' ');if(r.bago)res.textContent='New in Baul ni Lola: '+r.ilan+' of 8 fish. '+(r.ilan===4?'Lola left Lolo’s hat in your aparador!':r.ilan===8?'All of them! Lola gives you Lolo’s rod: two fish every cast.':'')+' '+res.textContent;this.scene.goal();}}
    pond(g,{T,mode,prog,tens});});
   panel('Pangingisda: fishing',h('div.cooking.laro',{},cv,h('div',{},step,res)),{small:true,locked:true,foot:[out,more,go]});ready();
  },

@@ -52,6 +52,15 @@ const dish=(g,o)=>{O(g,'rgba(0,0,0,.25)',16,21,13,2);if(o.leaf){O(g,'#2f8f3a',16
 const mk=(w,h,f,ol='#2b1a12')=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});f(g);g.setTransform(1,0,0,1,0,0);
  if(ol){const d=g.getImageData(0,0,w,h).data,a=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d[(y*w+x)*4+3]>200;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!a(x,y)&&(a(x-1,y)||a(x+1,y)||a(x,y-1)||a(x,y+1)))R(g,ol,x,y);}return c;};
 const memo={},art=(k,f)=>{let c=memo[k];if(!c){c=memo[k]=f();c._k=k;}return c;};
+// fish: [body, belly, fin, shape]
+const ISDANG=(a,b,c,k)=>g=>{if(k==='ulang'){for(let i=0;i<5;i++)O(g,i%2?a:b,12-i*2,5+Math.round(i*1.6),3,2);L(g,c,13,4,15,0);L(g,c,11,4,10,0);R(g,c,2,12,3,2);R(g,'#2b1a12',13,4,1,1);for(let i=0;i<3;i++)R(g,c,7+i*2,11-i,1,3);return;}if(k==='igat'){for(let i=0;i<14;i++)R(g,i%3?a:b,1+i,7+Math.round(Math.sin(i*.7)*3),2,4);R(g,'#fff',2,8,1,1);return;}const h=k==='long'?2:5;O(g,a,6,8,6,h);O(g,b,6,9,5,Math.max(1,h-2));R(g,a,11,5,3,2);R(g,a,11,10,3,2);R(g,a,11,7,2,3);R(g,c,4,8-h,5,1);R(g,'#1d2a33',2,7,1,1);if(k==='long')for(let i=0;i<3;i++)R(g,c,4+i*3,8,1,1);};
+Object.assign(ICON,{gurami:ISDANG('#d9a24a','#f2cf8a','#b5702a','tall'),biya:ISDANG('#a98a5a','#d9c08a','#6e5230','long'),dalag:ISDANG('#4f5a3a','#8a945a','#2b3320','long'),ulang:ISDANG('#7fa3b0','#a9c8d2','#4a6a8a','ulang'),igat:ISDANG('#3f4a4a','#5f6e6a','#2b3333','igat'),
+pandesal:g=>{O(g,'#b5702a',8,10,6,4);O(g,'#e0a050',8,9,6,4);O(g,'#f2c98a',7,7,4,1);for(const[x,y]of[[5,9],[9,10],[11,8],[7,11]])R(g,'#fbe6b8',x,y,1,1);},
+harina:g=>{R(g,'#d9c49a',3,4,10,11);R(g,'#f7efd8',3,6,10,8);R(g,'#d9c49a',5,2,6,2);R(g,'#b98955',4,4,8,1);R(g,'#5cb83f',7,8,2,5);R(g,'#5cb83f',5,9,6,1);R(g,'#5cb83f',5,11,6,1);},
+atsara:g=>{R(g,'#cfe6ee',3,4,10,11);R(g,'#f2b93f',4,6,8,8);for(const[x,y,c]of[[5,7,'#e5503f'],[9,9,'#5cb83f'],[6,11,'#fff1c0'],[10,12,'#e5503f']])R(g,c,x,y,2,1);R(g,'#8a5a35',4,1,8,3);R(g,'#fffdf5',4,6,1,6);},
+maalat:g=>{O(g,'#b02d4a',8,9,5,6);O(g,'#d8577a',7,8,3,4);R(g,'#f3a9bd',6,5,2,2);},
+daing:g=>{O(g,'#b5702a',7,8,6,5);O(g,'#e0a050',7,8,5,4);R(g,'#8a4f1c',2,8,10,1);for(const x of[4,6,8,10])R(g,'#8a4f1c',x,5,1,7);R(g,'#b5702a',12,5,3,7);R(g,'#1d2a33',3,6,1,1);},
+pamingwit:g=>{L(g,'#8a5a35',2,14,12,2,2);L(g,'#c98d52',2,13,11,2,1);R(g,'#cfd8dd',13,3,1,8);O(g,'#e5503f',13,12,1,1);R(g,'#fffdf5',13,11,1,1);R(g,'#5a6068',4,10,3,3);}});
 ICON.kamay=g=>{const s='#e0a878',d='#2b1a12';for(const[x,y,h]of[[4,2,8],[7,1,9],[10,2,8]]){R(g,d,x-1,y-1,4,h);R(g,s,x,y,2,h);}R(g,d,1,6,3,5);R(g,s,2,7,2,3);R(g,d,3,8,10,7);R(g,s,3,8,9,6);R(g,'#f2c79c',4,9,3,3);R(g,'#3f74b5',4,14,7,2);};
 const icon=k=>art('i_'+k,()=>mk(18,18,g=>{g.translate(1,1);if(k.startsWith('s_')){ICON.binhi(g);g.drawImage(mk(16,16,ICON[k.slice(2)],null),4,5,8,8);}else if(ICON[k])ICON[k](g);}));
 // cup: 1 = a coconut, 2 = a glass, 3 = a mug. A key like adobo_2 is your own timpla: the same dish in another color
@@ -182,9 +191,9 @@ const SEAT=shut=>art('seat'+shut+WHO.me.code,()=>{const c=document.createElement
 const DINE=(who,dish,drink)=>{const c=document.createElement('canvas');c.width=132;c.height=78;const g=c.getContext('2d');
  for(let j=0;j<40;j+=4)for(let i=0;i<132;i+=10)R(g,(i/10+j/4)%2?'#8a6238':'#9c7245',i,j,10,4);R(g,'#6e4526',0,38,132,3);for(let y=41;y<78;y+=6){R(g,y/6%2<1?'#8f6034':'#99683a',0,y,132,6);R(g,'#75492a',0,y+5,132,1);}
  R(g,'#5a3820',50,4,32,22);R(g,'#1d2450',52,6,28,18);R(g,'#fff3c9',71,9,4,4);R(g,'#1d2450',70,8,3,3);for(const[x,y]of[[55,9],[61,14],[66,19],[57,20]])R(g,'#cfd8ff',x,y,1,1);
- const put=(a,x,y)=>g.drawImage(a,Math.round(x-a.width/2),Math.round(y-a.height)),all=['lola',...who],w=all.length;all.forEach((id,i)=>put(person(WHO[id],'d',0),66+(i-(w-1)/2)*34,58));
+ const put=(a,x,y)=>g.drawImage(a,Math.round(x-a.width/2),Math.round(y-a.height)),all=['lola',...who],w=all.length,X=i=>Math.round(66+(i-(w-1)/2)*(w>3?25:34));all.forEach((id,i)=>put(person(WHO[id],'d',0),X(i),58));
  R(g,'#6e4526',18,60,4,12);R(g,'#6e4526',110,60,4,12);R(g,'#8a5a35',12,50,108,14);R(g,'#b5763a',12,48,108,13);R(g,'#3f9b46',16,50,100,9);for(let i=0;i<100;i+=6)R(g,'#62bd54',16+i,50,1,9);
- all.forEach((_,i)=>O(g,'#f4f8f8',66+(i-(w-1)/2)*34,60,5,1));O(g,'#5a6068',42,56,9,3);O(g,'#fffdf2',42,53,8,3);if(dish)g.drawImage(plate(dish),80,40);if(drink)all.forEach((_,i)=>g.drawImage(plate(drink),Math.round(66+(i-(w-1)/2)*34-16),46,17,13));put(person(WHO.me,'u',0),66,90);return c;};
+ all.forEach((_,i)=>O(g,'#f4f8f8',X(i),60,5,1));O(g,'#5a6068',42,56,9,3);O(g,'#fffdf2',42,53,8,3);if(dish)g.drawImage(plate(dish),80,40);if(drink)all.forEach((_,i)=>g.drawImage(plate(drink),X(i)-16,46,17,13));put(person(WHO.me,'u',0),66,90);return c;};
 // you and Lola taking turns at the lusong. a, b = how high each pestle is (0 = in the rice)
 const bayo=(g,a,b,ring,hit)=>{R(g,'#86cf5a',0,0,132,84);for(let i=0;i<60;i++){const x=N(i,3)*130,y=N(i,7)*82;R(g,'#6dbb49',x,y,1,2);R(g,'#a5e374',x+1,y-1,1,2);}O(g,'rgba(40,60,30,.28)',66,74,16,3);O(g,'rgba(40,60,30,.28)',32,74,8,2);O(g,'rgba(40,60,30,.28)',100,74,8,2);
  g.drawImage(person(WHO.me,'r',0,a>.5?'lift':'work'),23,42);g.drawImage(person(WHO.lola,'l',0,b>.5?'lift':'work'),83,42);
