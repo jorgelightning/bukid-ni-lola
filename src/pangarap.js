@@ -14,6 +14,11 @@ pan:{n:'Panaderya',e:'bakery',who:'tonyo',w:'The oven is fine. It only needs peo
 esk:{n:'School',e:'garden',who:'joy',w:'They want to learn to plant. Could they visit your farm?',p:'The children water 6 of your plants every morning.',ok:'Mine has a leaf! Mine has a leaf!',need:[['binhi',10],['kangkong',12],['talong',8],['bato',10],['piso',4000]]},
 kort:{n:'Court',e:'liga nights',who:'rey',w:'No lights, no liga. No liga, no bayan.',p:'A basketball game on days 2, 5 and 8. Play, or sell food to the hungry teams.',ok:'The lights came on, and everyone cheered before the game even started.',need:[['kahoy',15],['bato',12],['sitaw',15],['adobo',4],['piso',8000]]},
 salo:{n:'Salu-salo',e:'the feast',who:'lola',w:'One table. Everybody. I have wanted this since your Lolo was here.',p:'The story of coming home ends here, with one photo to keep. The farm goes on.',ok:'Lola looked at the long table and said nothing. She only held your hand.',need:[['kanin',20],['sinigang',3],['lechon',1],['mangga',10],['palay',30]]}};
+// ---- Palamuti: pretty things for the farm. w, h = tiles it stands on, ok = you can walk through it
+export const PALAMUTI={bakod:{n:'Bakod',e:'fence',p:40,w:1,h:1},paso:{n:'Paso',e:'flower pot',p:60,w:1,h:1},sampay:{n:'Sampayan',e:'clothes line',p:180,w:3,h:1,ok:1},bangko:{n:'Bangko',e:'bench',p:250,w:2,h:1},banga:{n:'Banga',e:'clay jar',p:300,w:1,h:1},parol:{n:'Parol',e:'star lantern',p:400,w:1,h:1},bander:{n:'Banderitas',e:'party flags',p:800,w:4,h:1,ok:1},bukal:{n:'Bukal',e:'fountain',p:5000,w:3,h:2}};
+export const PALMAX=80;
+// ---- Katulong: the two children who like to help. They work as long as you need them that day
+export const KATULONG={totoy:{n:'Totoy',g:'waters',p:120,at:[56,238]},nene:{n:'Nene',g:'picks',p:150,at:[56,270]}};
 // ---- the calendar. [season, day]. Everyone has one birthday a year
 export const KAARAWAN={ben:[0,4],joy:[0,8],nena:[1,2],lola:[1,4],tonyo:[1,5],liza:[1,8],puring:[2,2],andres:[2,4],dong:[2,5],rey:[2,8]};
 export const HILIG={ben:'likes maasim (sour)',joy:'loves sinangag',nena:'wants something with gulay',lola:'wants you to sit down and eat with her',tonyo:'loves a good adobo',liza:'loves tinola',puring:'loves torta',andres:'loves paksiw',dong:'loves adobo',rey:'loves kare-kare'};

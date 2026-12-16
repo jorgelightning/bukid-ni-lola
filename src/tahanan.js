@@ -51,10 +51,10 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
   panel('Balik-sigla',[h('p.note',{},'Help the town come back to life. Each place needs any 3 of its 5 gifts.'),tabs([['pan','Bakery'],['esk','School'],['kort','Court'],['salo','Feast']],id,k=>this.sigla(k,back)),
    h('div.served',{},h('div.tanaw'+(done?'':'.luma'),{},fit(KUHA[id](),118)),h('h3',{},p.n+': '+p.e)),sabi(p.who,done?p.ok:p.w),
    h('p',{},h('strong.red',{},id==='salo'?'That night: ':done?'It is open: ':'When it opens: '),p.p),
-   !open?h('p.state',{},'This one starts after the bakery, the school and the court are open.'):done?null:[h('h3',{},l.length+' of 3 given'),h('ul.rows',{},p.need.map(([k,n],i)=>{const got=l.includes(i),has=st.dala(k),ok=has>=n;return row(ico(k),name(k)+' '+amt(k,n),got?'Given. Salamat!':'You have '+amt(k,has),got?h('span.ok',{},'✓'):btn('Give',()=>{
+   id==='salo'&&!done?this.handaan(again):!open?h('p.state',{},'This one starts after the bakery, the school and the court are open.'):done?null:[h('h3',{},l.length+' of 3 given'),h('ul.rows',{},p.need.map(([k,n],i)=>{const got=l.includes(i),has=st.dala(k),ok=has>=n;return row(ico(k),name(k)+' '+amt(k,n),got?'Given. Salamat!':'You have '+amt(k,has),got?h('span.ok',{},'✓'):btn('Give',()=>{
      if(!ok){sfx('no');return this.toast('You need '+(k==='piso'?peso(n-has)+' more.':(n-has)+' more.'));}if(!here){sfx('no');return this.toast('You have enough! Ride the jeepney and give it in the bayan.');}
      const r=st.ambag(id,i);if(!r)return;after();if(r.open){document.getElementById('toast').hidden=true;return this.bukasNaTo(id);}sfx('goal');this.toast('Salamat! '+(3-st.S.proy[id].length)+' more and it opens.');again();},ok&&here?'':'plain.dim',{'aria-label':'Give '+name(k)+' '+amt(k,n)}));}))],
-   here||done||!open?null:h('p.note',{},'You give these in the bayan. Carry them in your bayong and ride with Kuya Dong.')],{onclose:back||close,foot:done&&id==='salo'?btn('See that night again',()=>this.salusalo()):null});
+   here||done||!open||id==='salo'?null:h('p.note.keep',{},'You give these in the bayan. Carry them in your bayong and ride with Kuya Dong.')],{onclose:back||close,foot:done&&id==='salo'?btn('See that night again',()=>this.salusalo()):null});
  },
  bukasNaTo(id){
   if(id==='salo')return this.salusalo(true);const p=PROYEKTO[id],S=st.S,sc=this.scene,q=sc.p;sc.enter('bayan',q.x,q.y,'u');sfx('goal');const left=['pan','esk','kort'].filter(k=>!st.tapos(k)).length;

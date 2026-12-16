@@ -96,3 +96,16 @@ export const hagis=(g,o)=>{const{e,fly,good,T}=o;R(g,'#2a3560',0,0,132,46);for(l
  const x0=34,y0=58,P=q=>[x0+(e-x0)*q,y0+(32-y0)*q-Math.sin(q*Math.PI)*34];if(fly==null)for(let q=.12;q<1.01;q+=.11){const[x,y]=P(q);R(g,'#2b1a12',x-1,y-1,4,4);R(g,q>.97?'#ffd257':'#fff',x,y,2,2);}
  put(g,person(WHO.me,'r',0,fly!=null&&fly<.4?'lift':''),26,90);let b=[x0,y0+6];if(fly!=null){b=P(Math.min(1,fly));if(fly>1)b=good?[104,32+(fly-1)*70]:[e+(fly-1)*(e<104?-26:20),32+(fly-1)*(fly-1)*110];}if(b[1]<92){O(g,'#2b1a12',b[0],b[1],5);O(g,'#e0782a',b[0],b[1],4);R(g,'#8a3d1c',b[0],b[1]-4,1,9);R(g,'#8a3d1c',b[0]-4,b[1],9,1);}
  R(g,'#2b1a12',95,32,19,3);R(g,'#e0782a',95,32,18,2);};
+// ---- palamuti: the pretty things you can put on the farm
+const PAL={
+bakod:()=>mk(18,18,g=>{for(const x of[1,7,13]){R(g,'#d9a05c',x,2,3,14);R(g,'#f0c78a',x,2,1,14);}R(g,'#b5763a',0,6,18,2);R(g,'#b5763a',0,11,18,2);}),
+paso:()=>mk(16,20,g=>{R(g,'#c96a3a',4,12,8,7);R(g,'#e08a55',3,11,10,2);O(g,'#3f9a3f',8,8,4,3);for(const[x,y,c]of[[5,5,'#ff7aa8'],[9,3,'#ffd257'],[11,7,'#ff7aa8']]){R(g,c,x-1,y,3,1);R(g,c,x,y-1,1,3);}}),
+bangko:()=>mk(30,18,g=>{R(g,'#b5763a',2,2,26,3);R(g,'#d9a05c',2,8,26,3);for(const x of[4,23])R(g,'#8a5a35',x,3,3,14);}),
+parol:()=>mk(22,34,g=>{R(g,'#8a5a35',10,14,2,19);const p=[];for(let i=0;i<10;i++){const a=-1.571+i*.628,r=i%2?4:9;p.push([11+Math.cos(a)*r,10+Math.sin(a)*r]);}g.fillStyle='#e5503f';g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.fill();O(g,'#ffd257',11,10,3,3);R(g,'#3f8fd0',3,18,2,5);R(g,'#5cb83f',17,18,2,5);}),
+banga:()=>mk(18,20,g=>{O(g,'#a8552c',9,12,7,7);O(g,'#c9743f',7,10,4,4);R(g,'#8a4322',5,2,8,4);R(g,'#c9743f',4,2,10,2);}),
+sampay:()=>mk(46,28,g=>{R(g,'#8a5a35',2,3,3,24);R(g,'#8a5a35',41,3,3,24);R(g,'#fff6df',5,6,36,1);R(g,'#e5503f',8,7,8,10);R(g,'#3f8fd0',19,7,7,12);R(g,'#ffd257',29,7,8,9);}),
+bander:()=>mk(62,32,g=>{R(g,'#8a5a35',1,4,3,27);R(g,'#8a5a35',58,4,3,27);for(let i=0;i<9;i++){const y=6+Math.round(Math.sin(i/8*3.14)*5),c=['#e5503f','#ffd257','#3a9a6c','#3f8fd0'][i%4];R(g,'#fff6df',4+i*6,y,6,1);for(let j=0;j<5;j++)R(g,c,5+i*6+(j>>1),y+1+j,5-(j>>1)*2,1);}}),
+bukal:()=>mk(44,40,g=>{O(g,'#9aa0a8',22,31,20,7);O(g,'#5fb4dd',22,30,17,5);R(g,'#b3b9c0',19,13,6,18);O(g,'#b3b9c0',22,14,10,3);O(g,'#8fdcff',22,13,8,2);R(g,'#b3b9c0',20,6,4,8);O(g,'#ffd257',22,5,2,2);})};
+export const PALA=k=>art('pal_'+k,PAL[k]);
+// signs over plants: a check on a ripe one, a drop on a dry one. The shape says it, not the color
+export const SENYAS=k=>art('sny'+k,()=>k==='ok'?mk(11,9,g=>{R(g,'#3b2414',1,0,9,9);R(g,'#3b2414',0,1,11,7);R(g,'#fffdf5',1,1,9,7);for(const[i,j]of[[0,3],[1,4],[2,5],[3,4],[4,3],[5,2],[6,1]])R(g,'#1f7a35',i+2,j,1,2);}):mk(8,11,g=>{R(g,'#1d1410',3,0,2,11);R(g,'#1d1410',2,2,4,8);R(g,'#1d1410',1,4,6,5);R(g,'#8fdcff',3,2,2,7);R(g,'#8fdcff',2,5,4,3);R(g,'#ffffff',3,5,1,2);}));

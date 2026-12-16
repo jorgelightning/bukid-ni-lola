@@ -84,3 +84,66 @@ export const SIGN={simbahan:['Tahimik dito.','It is quiet here.'],sarado:['Sarad
 export const HAGGLE={nice:['Sige, para|for sa suki!','Okay, for my favorite customer!'],no:['Mura na iyan, apo.','That is already cheap, dear.']};
 export const LEVEL=[['More English','English is always shown.'],['Halo-halo','Tagalog first. Tap a word, or Ano po?, for help.'],['Tagalog','No English unless you ask for it.']];
 export const greet=m=>'[Magandang '+(m<720?'umaga':m<1080?'hapon':'gabi|evening')+', apo!]';
+// ---- Usap: after their three lessons, each neighbor asks something and you build the answer, word by word.
+// l = the question, e = its meaning, m = what you want to say, s = the words in order [Tagalog, meaning], w = words that grow in the kwaderno,
+// o = other right orders, as places in s
+const U=(l,e,m,s,w,o)=>({l,e,m,s:s.split(' / ').map(q=>q.split('=')),w:w.split(' ').filter(Boolean),...(o?{o}:{})});
+export const USAP={
+nena:[
+U('Ano ang gusto mo?','What do you want?','I want tomatoes, please.','Gusto=want / ko=I / po=respect / ng=(links) / kamatis=tomato','gusto kamatis'),
+U('Ilan ang kailangan mo?','How many do you need?','I need three, please.','Tatlo=three / po=respect / ang=the / kailangan=need / ko=I','tatlo kailangan ilan'),
+U('Kumusta ang Lola mo?','How is your Lola?','My Lola is well.','Mabuti=well / po=respect / ang=the / Lola=Lola / ko=my','mabuti kumusta'),
+U('Saan ka pupunta?','Where are you going?','I am going to the town.','Pupunta=will go / po=respect / ako=I / sa=to / bayan=town','bayan'),
+U('May itlog ka ba?','Do you have eggs?','Yes, I have many eggs.','Opo,=yes / marami=many / po=respect / akong=I / itlog=egg','opo marami itlog')],
+dong:[
+U('Sasakay ka ba?','Will you ride?','Yes, I will ride.','Opo,=yes / sasakay=will ride / po=respect / ako=I','opo'),
+U('Saan ka bababa?','Where will you get off?','I will get off at the market.','Bababa=will get off / po=respect / ako=I / sa=at / palengke=market',''),
+U('Sino ang kasama mo?','Who is with you?','Lola is with me.','Kasama=with / ko=me / po=respect / si=(a name) / Lola=Lola',''),
+U('Malayo ba ang bukid ninyo?','Is your farm far?','The farm is just near.','Malapit=near / lang=just / po=respect / ang=the / bukid=farm','malapit malayo'),
+U('Bakit ka nagmamadali?','Why are you in a hurry?','We have a guest later.','May=have / bisita=guest / po=respect / kami=we / mamaya=later','')],
+ben:[
+U('Nasaan ang Lola mo?','Where is your Lola?','Lola is in the kitchen.','Nasa=is in / kusina=kitchen / po=respect / si=(a name) / Lola=Lola',''),
+U('Marunong ka bang mangisda?','Do you know how to fish?','Yes, I know how to fish.','Opo,=yes / marunong=know how / po=respect / akong=I / mangisda=to fish','opo isda'),
+U('Ano ang nahuli mo?','What did you catch?','I caught a big fish.','Malaking=big / isda=fish / po=respect / ang=the / nahuli=caught / ko=I','isda'),
+U('Umuulan ba sa bukid?','Is it raining at the farm?','Yes, the rain is strong there.','Opo,=yes / malakas=strong / ang=the / ulan=rain / doon=there','opo'),
+U('Kailan ka babalik?','When will you come back?','I will come back in the morning.','Babalik=will come back / po=respect / ako=I / sa=in / umaga=morning','balik')],
+liza:[
+U('Kumain ka na ba?','Have you eaten yet?','I ate at home already.','Kumain=ate / na=already / po=respect / ako=I / sa=at / bahay=home','kain'),
+U('Pagod ka ba?','Are you tired?','I am a little tired today.','Medyo=a little / pagod=tired / po=respect / ako=I / ngayon=today','pagod'),
+U('Ano ang ginawa mo kanina?','What did you do earlier?','I watered plants.','Nagdilig=watered / po=respect / ako=I / ng=(links) / halaman=plants','halaman tubig'),
+U('Sino ang nagturo sa iyo?','Who taught you?','Lola taught me.','Si=(a name) / Lola=Lola / po=respect / ang=the one who / nagturo=taught','aral'),
+U('Masaya ka ba rito?','Are you happy here?','I am very happy here.','Masayang-masaya=very happy / po=respect / ako=I / rito=here','')],
+puring:[
+U('Ano ang dala mo?','What did you bring?','I brought vegetables.','May=have / dala=brought / po=respect / akong=I / gulay=vegetables',''),
+U('Sariwa ba ang ani mo?','Is your harvest fresh?','My harvest is fresh.','Sariwa=fresh / po=respect / ang=the / ani=harvest / ko=my','sariwa'),
+U('Ilang kilo ang bibilhin mo?','How many kilos will you buy?','I will buy two kilos.','Dalawang=two / kilo=kilo / po=respect / ang=the / bibilhin=will buy / ko=I','kilo dalawa bili'),
+U('Mahal|expensive ba ang talong?','Is the eggplant expensive?','No, the eggplant is cheap.','Hindi=no / po,=respect / mura=cheap / ang=the / talong=eggplant','mura talong'),
+U('Kailan ka aani?','When will you harvest?','I will harvest tomorrow morning.','Aani=will harvest / po=respect / ako=I / bukas=tomorrow / ng=of / umaga=morning','bukas')],
+tonyo:[
+U('Ano ang lulutuin mo?','What will you cook?','I will cook adobo.','Magluluto=will cook / po=respect / ako=I / ng=(links) / adobo=adobo','luto'),
+U('Para|for kanino ang karne?','Who is the meat for?','This is for the guest.','Para=for / po=respect / ito=this / sa=(to) / bisita=guest','karne'),
+U('Masarap ba ang niluto mo?','Was your cooking good?','All our food was eaten.','Naubos=all gone / po=respect / ang=the / pagkain=food / namin=our','luto'),
+U('Kaya mo bang buhatin ito?','Can you carry this?','I can do that.','Kaya=can do / ko=I / po=respect / iyan=that',''),
+U('Nagustuhan ba ng Lola mo?','Did your Lola like it?','She liked what I cooked.','Nagustuhan=liked / po=respect / niya=she / ang=the / luto=cooking / ko=my','luto gusto',[[0,2,1,3,4,5]])],
+rey:[
+U('Kumusta ang bukid?','How is the farm?','The harvest is good now.','Maganda=good / po=respect / ang=the / ani=harvest / ngayon=now','kumusta'),
+U('Pupunta ba kayo sa pista?','Will you all go to the fiesta?','Yes, Lola and I will go.','Opo,=yes / pupunta=will go / po=respect / kami=we / ni=(with) / Lola=Lola','opo pista'),
+U('Ano ang maitutulong mo?','What can you help with?','I will bring food.','Magdadala=will bring / po=respect / ako=I / ng=(links) / pagkain=food','tulong'),
+U('Sino ang mga kaibigan mo rito?','Who are your friends here?','You are all my friends.','Kaibigan=friend / ko=my / po=respect / kayong=you / lahat=all',''),
+U('Bakit ka umuwi?','Why did you come home?','I came home for Lola.','Umuwi=came home / po=respect / ako=I / para=for / kay=(to) / Lola=Lola','')],
+andres:[
+U('Babalik ka ba bukas?','Will you come back tomorrow?','Yes, I will come back tomorrow.','Opo,=yes / babalik=will come back / po=respect / ako=I / bukas=tomorrow','opo balik bukas',[[0,4,2,3,1]]),
+U('Gusto mo ba ng kuwento?','Do you want a story?','I want to listen.','Gusto=want / ko=I / pong=respect / makinig=to listen','gusto kuwento'),
+U('Sino ang nagturo sa iyo ng sungka?','Who taught you sungka?','You taught me.','Tinuruan=taught / po=respect / ninyo=you / ako=me','aral laro'),
+U('Ano ang naaalala mo sa Amerika?','What do you remember about America?','I remember my friends.','Naaalala=remember / ko=I / po=respect / ang=the / mga=(more than one) / kaibigan=friend / ko=my','alala'),
+U('Ano ang paborito mong ulam?','What is your favorite dish?','My favorite is paksiw.','Paborito=favorite / ko=my / po=respect / ang=the / paksiw=paksiw','')],
+joy:[
+U('Ano ang niluluto mo?','What are you cooking?','I am cooking sinigang.','Nagluluto=cooking / po=respect / ako=I / ng=(links) / sinigang=sinigang','luto'),
+U('Marami ba kayong manok?','Do you have many chickens?','We have many chickens.','Marami=many / po=respect / kaming=we / manok=chicken','marami manok'),
+U('Ano ang ginawa mo kagabi?','What did you do last night?','I studied Tagalog.','Nag-aral=studied / po=respect / ako=I / ng=(links) / Tagalog=Tagalog','aral'),
+U('Ano ang ginagawa ng mga bata?','What are the children doing?','The children are playing.','Naglalaro=playing / po=respect / ang=the / mga=(more than one) / bata=child','laro bata'),
+U('Sino ang magaling?','Who is good at this?','We are all very good.','Magaling=very good / po=respect / kaming=we / lahat=all','magaling')]};
+// what the two helpers say, and a few words around the new things: [Tagalog, English]
+export const TULONG={alok:['[Gusto po naming tumulong!]','We want to help!'],ako:['[Ako na po!]','Let me do it!'],tapos:['Tapos na po!','all done'],bukas:['[Bukas po ulit!]','Tomorrow again!']};
+export const LISTA={una:'Three things for you, apo. Start with the one you like.',palit:'Not today? It goes to the back of my notebook. Nothing is lost.',tama:'[Ang galing mo!]',tawag:['[Tawagin mo na sila, apo.]','Call them now, dear.'],ganda:'Ang ganda! So pretty!'};
+Object.assign(D,{kuwento:'story',marami:'many',gusto:'want, like',tumulong:'to help',naming:'we',ulit:'again',saan:'where',pupunta:'will go',sasakay:'will ride',bababa:'will get off',sino:'who',kasama:'with, together',bukid:'farm',ninyo:'your',bakit:'why',nagmamadali:'in a hurry',nasaan:'where is',mangisda:'to fish',nahuli:'caught',umuulan:'raining',kailan:'when',babalik:'will come back',ginawa:'did',kanina:'earlier',nagturo:'taught',masaya:'happy',rito:'here',dala:'brought',ani:'harvest',aani:'will harvest',lulutuin:'will cook',kanino:'for whom',masarap:'delicious',niluto:'cooked',kaya:'can do',buhatin:'carry',nagustuhan:'liked',maitutulong:'can help with',kaibigan:'friend',umuwi:'came home',sungka:'a shell game',amerika:'America',naaalala:'remember',paborito:'favorite',mong:'your',ulam:'the dish you eat with rice',niluluto:'cooking',kayong:'you all',kagabi:'last night',ginagawa:'doing',tawagin:'call',sila:'them',bibilhin:'will buy',talong:'eggplant',bang:'(makes it a question)'});

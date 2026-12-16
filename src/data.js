@@ -60,8 +60,61 @@ itak:{n:'Itak',e:'clear',s:'clear',at:[0,25,60,120],p:['Rocks and stumps take 2 
 export const LUTO={at:[0,3,6,10],p:['Follow the steps with Lola.','A slower timing bar, and half the lakas.','One pot makes 2 servings.','Your own timpla. It sells for more and gives +1 heart.']};
 export const STAR=[0,.8,1,1.25];
 // Lola's list, in order: [text, stat, how many]
-export const GOALS=[['Kamay: tap the 3 ripe kangkong','pick',3],['Binhi: choose a seed, then tap dug soil 3 times','plant',3],['Tubig: tap 3 plants to water them','water',3],['Asarol: tap the grass to dig 3 tiles','dig',3],['Itak: clear 5 weeds, rocks or stumps','clear',5],['Sleep in the bed at home','sleep',1],['Sell something at the crate','sold',1],['Pick up an egg by the coop','egg',1],['Cook rice: go in the house and tap the kalan (stove)','rice',1],['Cook a dish at the kalan','cook',1],['Serve dinner to a guest at home, 5 to 10 pm','dinner',1],['Pound rice with Lola at the lusong','bayo',1],['Kamay: shake a fruit tree','tree',1],['Cook 3 different dishes','dishes',3],['Ride the jeepney to the bayan','sakay',1],['Sell 5 things at the palengke','palengke',5],['Give 2 animals a home','alaga',2],['Catch 5 fish at the pier','isda',5],['Bring a dish to the fiesta on day 10','fiesta',1],['Feed the kalabaw some kangkong','kal',1],['Plow a row with the kalabaw','araro',1],['Do 3 things Lola asks in Tagalog','utos',3],['Grow 5 words until they are ripe','ripe',5],['Meet 8 people in the bayan','kilala',8],['Play sungka with Lolo Andres','laro',1],['Cook 9 different dishes','dishes',9],
-['Look at the kalendaryo: tap the clock','kalendaryo',1],['Fill a banga, the clay jars by the house','banga',1],['Pagandahin: build the dirty kitchen','gawa',1],['Balik-sigla: give something to the town','ambag',1],['Open a banga and take out what is ready','bukas',1],['Balik-sigla: open one place in town','proy',1],['Pagandahin: build the balon','gawa',2],['Find 4 kinds of fish at the pier','uri',4],['Make something with the children on day 7','likha',1],['Reach 10 hearts with someone and hear the story','kwento',1],['Pagandahin: build the punlaan','gawa',3],['Balik-sigla: open all three places','proy',3],['Find all 8 kinds of fish','uri',8],['Pagandahin: build the bahay na bato','gawa',4],['Salu-salo: one table, everybody','salo',1]];
+export const GOALS=[['Kamay: tap the 3 ripe kangkong','pick',3],
+['Binhi: choose a seed, then tap dug soil 3 times','plant',3],
+['Tubig: tap 3 plants to water them','water',3],
+['Asarol: tap the grass to dig 3 tiles','dig',3],
+['Itak: clear 5 weeds, rocks or stumps','clear',5],
+['Sleep in the bed at home','sleep',1],
+['Sell something at the crate','sold',1],
+['Pick up an egg by the coop','egg',1],
+['Cook rice: go in the house and tap the kalan (stove)','rice',1],
+['Cook a dish at the kalan','cook',1],
+['Serve dinner to a guest at home, 5 to 10 pm','dinner',1],
+['Pound rice with Lola at the lusong','bayo',1],
+['Kamay: shake a fruit tree','tree',1],
+['Cook 3 different dishes','dishes',3],
+['Ride the jeepney to the bayan','sakay',1],
+['Sell 5 things at the palengke','palengke',5],
+['Give 2 animals a home','alaga',2],
+['Catch 5 fish at the pier','isda',5],
+['Bring a dish to the fiesta on day 10','fiesta',1],
+['Feed the kalabaw some kangkong','kal',1],
+['Plow a row with the kalabaw','araro',1],
+['Hire Totoy or Nene for a day in the field','upa',1],
+['Do 3 things Lola asks in Tagalog','utos',3],
+['Grow 5 words until they are ripe','ripe',5],
+['Meet 8 people in the bayan','kilala',8],
+['Play sungka with Lolo Andres','laro',1],
+['Make 3 Tagalog sentences with the neighbors','usap',3],
+['Palamuti: put something pretty on the farm','palamuti',1],
+['Cook 9 different dishes','dishes',9],
+['Look at the kalendaryo: tap the clock','kalendaryo',1],
+['Serve dinner on 5 evenings','dinner',5],
+['Fill a banga, the clay jars by the house','banga',1],
+['Pagandahin: build the dirty kitchen','gawa',1],
+['Balik-sigla: give something to the town','ambag',1],
+['Open a banga and take out what is ready','bukas',1],
+['Balik-sigla: open one place in town','proy',1],
+['Set food aside for the big feast','tabi',1],
+['Pagandahin: build the balon','gawa',2],
+['Find 4 kinds of fish at the pier','uri',4],
+['Cook 15 different dishes','dishes',15],
+['Make something with the children on day 7','likha',1],
+['Reach 10 hearts with someone and hear the story','kwento',1],
+['Pagandahin: build the punlaan','gawa',3],
+['Balik-sigla: open all three places','proy',3],
+['Make 20 Tagalog sentences','usap',20],
+['Palamuti: have 12 pretty things on the farm','palamuti',12],
+['Find all 8 kinds of fish','uri',8],
+['Pagandahin: build the bahay na bato','gawa',4],
+['Salu-salo: one table, everybody','salo',1]];
+// the list as it was before version 17, when it went in one line. A farm from then has done the first S.goal of these
+export const DATING=['pick3','plant3','water3','dig3','clear5','sleep1','sold1','egg1','rice1','cook1','dinner1','bayo1','tree1','dishes3','sakay1','palengke5','alaga2','isda5','fiesta1','kal1','araro1','utos3','ripe5','kilala8','laro1','dishes9','kalendaryo1','banga1','gawa1','ambag1','bukas1','proy1','gawa2','uri4','likha1','kwento1','gawa3','proy3','uri8','gawa4','salo1'];
+// after the first six, three cards are open at once: one for the farm, one for the kitchen, one for the town
+export const GRUPO={bukid:['Bukid','farm',['sold','egg','bayo','tree','alaga','kal','araro','upa','utos','ripe','palamuti','kalendaryo','gawa']],kusina:['Kusina','kitchen',['rice','cook','dinner','dishes','fiesta','banga','bukas','tabi']],bayan:['Bayan','town',['sakay','palengke','isda','kilala','laro','usap','ambag','proy','uri','likha','kwento','salo']]};
+// the same goals in as few words as possible, for Fewer words
+export const MAIKLI={pick3:'Pick 3 kangkong',plant3:'Plant 3 seeds',water3:'Water 3 plants',dig3:'Dig 3 tiles',clear5:'Clear 5 weeds or rocks',sleep1:'Sleep at home',sold1:'Sell one thing',egg1:'Pick up an egg',rice1:'Cook rice',cook1:'Cook a dish',dinner1:'Serve dinner',bayo1:'Pound rice',tree1:'Shake a tree',dishes3:'Cook 3 dishes',sakay1:'Ride the jeepney',palengke5:'Sell 5 in the bayan',alaga2:'Get 2 animals',isda5:'Catch 5 fish',fiesta1:'Dish to the fiesta, day 10',kal1:'Feed the kalabaw',araro1:'Plow a row',upa1:'Hire a helper',utos3:'Help Lola 3 times',ripe5:'Grow 5 words',kilala8:'Meet 8 people',laro1:'Play sungka',usap3:'Make 3 sentences',palamuti1:'Place a decoration',dishes9:'Cook 9 dishes',kalendaryo1:'Tap the clock',dinner5:'Serve 5 dinners',banga1:'Fill a jar',gawa1:'Build the kitchen',ambag1:'Give to the town',bukas1:'Open a jar',proy1:'Open 1 place',tabi1:'Save food for the feast',gawa2:'Build the balon',uri4:'Find 4 kinds of fish',dishes15:'Cook 15 dishes',likha1:'Make a toy, day 7',kwento1:'10 hearts with someone',gawa3:'Build the punlaan',proy3:'Open 3 places',usap20:'Make 20 sentences',palamuti12:'12 decorations',uri8:'Find all 8 fish',gawa4:'Build the stone house',salo1:'The big feast'};
 // Lola gives this many of her list each day, after the first six
 export const PARAMI=3;
 // the star crop of each season: buyers want it every day, and the crate pays more for it
