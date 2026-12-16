@@ -80,3 +80,5 @@ input{width:100%;min-height:48px;font:inherit;font-size:24px;text-align:center;b
 @media(max-height:480px){#toast{top:calc(10px + var(--t))}#top{top:calc(8px + var(--t));padding:0 150px}#goal{font-size:17px;padding:5px 12px}#belt button{min-height:58px}#belt small{display:none}}
 @media(max-height:480px){.cook{flex-direction:row;align-items:center;flex-wrap:wrap}.cook .need{flex:1}.panel{width:min(100%,680px)}.panel.small{width:min(100%,520px)}.panel header{min-height:46px;padding-block:4px}.panel footer{padding:8px 16px}.parade img{height:68px;width:auto}.cooking img{display:none}.bayo{flex-direction:row}.bayo canvas{width:56%}.scene{max-height:150px;width:auto}.menu{display:grid;grid-template-columns:1fr 1fr}.menu .note,.menu .big{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#hud,#top,#low{transition:opacity 1.5s}.dim #hud,.dim #top,.dim #low{opacity:.3}

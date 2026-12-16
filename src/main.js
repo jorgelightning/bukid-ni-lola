@@ -8,8 +8,8 @@ const start=()=>{
  if(!st.load())st.newGame();const v=size();
  const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:v.w,height:v.h,zoom:v.z,backgroundColor:'#1c120c',pixelArt:true,roundPixels:false,powerPreference:'high-performance',banner:false,audio:{noAudio:true},scale:{mode:Phaser.Scale.NONE},input:{activePointers:1},scene:[Play]});
  const fit=()=>{const n=size();game.scale.setZoom(n.z);game.scale.resize(n.w,n.h);};addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));
- const keep=()=>{if(ui.scene?.live)ui.scene.save();};document.addEventListener('visibilitychange',()=>document.hidden&&keep());addEventListener('pagehide',keep);
- document.getElementById('bag').onclick=()=>ui.bag();document.getElementById('menu').onclick=()=>ui.menu();
+ const keep=()=>{if(ui.scene?.live)ui.scene.save();};document.addEventListener('visibilitychange',()=>{if(document.hidden)keep();else if(ui.scene?.live)ui.balik(st.away());});addEventListener('pagehide',keep);
+ document.getElementById('bag').onclick=()=>ui.scene.nap||ui.bag();document.getElementById('menu').onclick=()=>ui.scene.nap||ui.menu();
  if(['localhost','127.0.0.1'].includes(location.hostname))window.dbg={game,ui,st};
 };
 document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault();});document.addEventListener('gesturestart',e=>e.preventDefault());

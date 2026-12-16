@@ -20,7 +20,11 @@ upo:['Upo','sit','andres'],matanda:['Matanda','old','andres'],alala:['Alala','re
 aral:['Aral','study','joy'],pangalan:['Pangalan','name','joy'],magaling:['Magaling','very good','joy'],ulit:['Ulit','again','joy']};
 for(const k in ENG)if(ITEMS[k]){D[k]=D[k]||ENG[k];W[k]=W[k]||[ITEMS[k][0],ENG[k],'lola'];}
 // the tool belt: [id, Tagalog, what it does, the jobs it does]
-export const TOOLS=[['kamay','Kamay','hand',['pick','egg','lift']],['asarol','Asarol','dig',['dig']],['binhi','Binhi','plant',['plant']],['tubig','Tubig','water',['water']],['itak','Itak','clear',['cut','chop','break']]];
+export const TOOLS=[['kamay','Kamay','hand',['pick','egg','lift']],['asarol','Asarol','dig',['dig']],['binhi','Binhi','plant',['plant']],['tubig','Tubig','water',['water']],['itak','Itak','clear',['cut','chop','break','pull']]];
+Object.assign(D,{nandiyan:'there',pala:'(surprise)','na-miss':'missed',tagal:'long time',tanghalian:'lunch',tanghali:'noon',merienda:'afternoon snack',hanggang:'until',pahinga:'rest',duyan:'hammock',init:'hot'});
+// what is said when you rest in the duyan, and when you come back: [Tagalog, English]
+export const DUYAN={ask:['[Ang init! Pahinga muna.]','So hot! Rest for now.'],cool:['[Pahinga muna.]','Rest for now.'],tanghali:['[Tanghalian na!]','Lunch is ready!','Lola brings rice and fried fish.'],merienda:['[Merienda na!]','Snack time!','Lola brings turon, still warm.'],gabi:['[Gabi|evening na, apo.]','It is evening, dear.','Lola is lighting the kalan for hapunan.']};
+export const BALIK=[['[Nandiyan ka na pala!]','Oh, there you are!'],['[Na-miss ka namin!]','We missed you!'],['[Ang tagal mo, apo!]','You took so long, dear!']];
 Object.assign(W,{kamay:['Kamay','hand','lola'],asarol:['Asarol','hoe','lola'],binhi:['Binhi','seeds','lola'],tubig:['Tubig','water','lola'],itak:['Itak','big farm knife','lola']});
 export const TEACH={lola:'Lola teaches food, work and respect',nena:'Aling Nena teaches buying and money',dong:'Kuya Dong teaches getting around',ben:'Mang Ben teaches fish and time',liza:'Ate Liza teaches family and feelings',puring:'Aling Puring teaches the market',tonyo:'Mang Tonyo teaches amounts',rey:'Kapitan Rey teaches how to greet',andres:'Lolo Andres teaches time and memory',joy:'Teacher Joy teaches school words'};
 export const NUM=['','isang','dalawang','tatlong'],NUMW=['','isa','dalawa','tatlo'],NUME=['','one','two','three'];

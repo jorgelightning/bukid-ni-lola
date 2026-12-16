@@ -8,7 +8,7 @@ export const rng={f:Math.random};
 const rnd=()=>rng.f(),N=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s);};
 export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
-const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0});
+const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 const upgrade=s=>({...fresh(),intro:s.intro===undefined,...s});
 export const newGame=()=>{
@@ -37,13 +37,16 @@ export const diggable=(x,y)=>MAPS.farm.field(x,y)&&!S.grid[x+','+y];
 // empty dug soil can be covered with grass again, for free. Left alone for BARE nights it grows over by itself
 export const BARE=5;
 export const fillable=(x,y)=>{const o=S.grid[x+','+y];return!!o&&o.t==='soil'&&!o.k;};
-export const fits=(kind,x,y)=>kind==='dig'?diggable(x,y):kind==='fill'?fillable(x,y):can(x,y)===kind;
+// any plant can be pulled out with the itak. A fresh seed comes back, a ripe crop is kept, the soil stays dug
+export const pullable=(x,y)=>!!S.grid[x+','+y]?.k;
+export const fits=(kind,x,y)=>kind==='dig'?diggable(x,y):kind==='fill'?fillable(x,y):kind==='pull'?pullable(x,y):can(x,y)===kind;
 // do it; returns {ok, msg, item, broke}
 export const act=(kind,x,y)=>{
  const k=x+','+y,o=S.grid[k],c=COST[kind]||0;if(c&&S.en<c)return{ok:false,msg:'You are out of lakas. Eat something from your bayong, or go to bed.'};
  let r={ok:true};
  if(kind==='dig'){if(!diggable(x,y))return{ok:false};S.grid[k]={t:'soil',wet:S.rain};count('dig');}
  else if(kind==='fill'){if(!fillable(x,y))return{ok:false};delete S.grid[k];}
+ else if(kind==='pull'){if(!pullable(x,y))return{ok:false};r.item=ripe(o)?o.k:o.age?null:'s_'+o.k;if(r.item)add(r.item);S.grid[k]={t:'soil',wet:o.wet};}
  else if(kind!==can(x,y))return{ok:false};
  else if(kind==='cut'){delete S.grid[k];count('clear');count('weed');r.broke=true;}
  else if(kind==='chop'||kind==='break'){o.h=(o.h||0)+1;if(o.h>1){delete S.grid[k];count('clear');r.broke=true;r.item=kind==='chop'?'kahoy':'bato';add(r.item,kind==='chop'?2:1);}}
@@ -113,7 +116,9 @@ export const TIWALA=3,LAMBING=8;
 export const mine=()=>Object.keys(ALAGA).filter(k=>S.pets[k]);
 export const pet=id=>S.pets[id]||(S.pets[id]={n:'',b:0});
 export const petName=id=>S.pets[id]&&S.pets[id].n||(id==='kal'?'Kalabaw':ALAGA[id]?ALAGA[id].n:'Hen');
-export const rename=(id,n)=>{pet(id).n=String(n).replace(/\s+/g,' ').trim().slice(0,12).trim();};
+// a name is for good: once given it cannot be changed
+export const named=id=>!!S.pets[id]?.n;
+export const rename=(id,n)=>{if(named(id))return false;pet(id).n=String(n).replace(/\s+/g,' ').trim().slice(0,12).trim();return named(id);};
 export const offerFrom=who=>Object.keys(ALAGA).find(k=>{const a=ALAGA[k];return a.who===who&&!S.pets[k]&&!a.price&&(S.stat.sakay||0)>=(a.rides||0)&&(S.hearts[who]||0)>=(a.hearts||0);});
 export const adopt=k=>{const a=ALAGA[k];if(S.pets[k])return'';if(a.price){if(S.gold<a.price)return'Not enough money.';S.gold-=a.price;}pet(k);count('alaga');return'';};
 export const stroke=id=>{const p=pet(id);if(p.p===today())return null;p.p=today();p.b=Math.min(10,p.b+1);count('lambing');const r={b:p.b,en:0};if(id==='pusa'&&p.b>=TIWALA){r.en=p.b>=LAMBING?25:15;S.en=Math.min(S.max,S.en+r.en);}return r;};
@@ -195,9 +200,18 @@ export const nextDay=late=>{
  if(S.intro&&S.lang>=0&&!S.utos)note.push('Lola has something to ask you.');
  if(late)note.unshift('You fell asleep outside and woke up tired.');if(isFiesta())note.push('Fiesta today! Bring a dish to the long table by the road.');
  return note;};
+// ---- resting. The duyan skips part of the day and gives lakas back while you swing
+export const NAP=[['tanghali',720],['merienda',900],['gabi',1080]],SWING=8;
+export const naps=()=>NAP.filter(n=>n[1]>S.min+10);
+export const doze=m=>{S.min+=m;S.en=Math.min(S.max,S.en+m*SWING/60);};
+// ---- coming back after time away. Nothing on the farm changes while the game is closed
+export const away=()=>S.seen?Math.max(0,Date.now()-S.seen)/36e5:0; // hours
+export const todo=()=>{const g=Object.values(S.grid).filter(o=>o.k),n=(l,a,b)=>a+' '+l+' '+b+(l>1?'s':''),a=[],r=g.filter(ripe).length,d=g.filter(o=>!ripe(o)&&!o.wet).length;
+ if(S.utos&&S.lang>=0)a.push(lolaWaits()?'Lola is waiting for you inside':'Lola asked: '+utosText().e);if(r)a.push(n(r,'Pick','ripe plant'));if(d)a.push(n(d,'Water','dry plant'));
+ if(S.guest.length&&!S.served&&S.min<CLOSE)a.push(S.guest.map(k=>FOLK[k].n).join(' and ')+(S.min<OPEN?(S.guest.length>1?' come':' comes')+' for hapunan at 5 pm':' at the house for hapunan'));if(!S.fed&&has('darak'))a.push('Feed the hens');if(!S.petted)a.push('Pet '+(petName('kal')==='Kalabaw'?'the kalabaw':petName('kal')));return a.slice(0,3);};
 const good=s=>s&&s.v===1&&s.grid&&s.inv&&s.stat&&Number.isFinite(s.day)&&Number.isFinite(s.gold)&&MAPS[s.map];
 let store=null;try{store=globalThis.localStorage;}catch(e){}
-export const save=()=>{if(!S)return false;try{store.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}};
+export const save=()=>{if(!S)return false;S.seen=Date.now();try{store.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}};
 export const load=()=>{try{const s=JSON.parse(store.getItem(KEY));if(good(s)){S=upgrade(s);return true;}}catch(e){}return false;};
 export const code=()=>'BNL1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 export const fromCode=t=>{try{t=t.trim();if(!t.startsWith('BNL1.'))return false;const s=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));if(!good(s))return false;S=upgrade(s);save();return true;}catch(e){return false;}};

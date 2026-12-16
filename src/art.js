@@ -156,6 +156,12 @@ const TABLE=()=>art('tbl',()=>mk(38,24,g=>{R(g,'#b5763a',2,4,34,10);R(g,'#d9a05c
 // your suitcase and the balikbayan box
 const BAGAHE=()=>art('bagahe',()=>mk(44,27,g=>{R(g,'#c99a5c',1,4,24,22);R(g,'#e6c48c',1,4,24,5);R(g,'#b0392e',1,12,24,3);R(g,'#f4ead0',11,4,4,22);R(g,'#3f74b5',30,9,11,17);R(g,'#7fb0e0',31,10,2,15);R(g,'#4a3020',32,3,7,2);R(g,'#4a3020',32,3,2,6);R(g,'#4a3020',37,3,2,6);R(g,'#f2c83f',35,15,4,3);}));
 const LUSONG=()=>art('lusong',()=>mk(24,30,g=>{L(g,'#8a5a35',5,2,13,17,3);L(g,'#c98d52',5,2,13,17,1);R(g,'#8a5a35',5,17,14,7);R(g,'#6e4526',8,23,8,5);R(g,'#8a5a35',6,26,12,3);O(g,'#b5763a',12,16,8,3);O(g,'#5a3820',12,16,6,2);O(g,'#f4e6c0',12,16,4,1);}));
+// the duyan hangs from a post to the sampalok. full = you are in it
+const DUYAN=full=>art('duyan'+full,()=>{const c=mk(66,42,g=>{L(g,'#f4e2c0',2,14,12,22,1);L(g,'#f4e2c0',62,17,52,22,1);if(full){g.save();g.beginPath();for(let x=8;x<57;x++)g.rect(x,0,1,25+Math.sin(Math.max(0,Math.min(1,(x-12)/40))*Math.PI)*8);g.clip();g.imageSmoothingEnabled=false;g.translate(33,23);g.rotate(-1.42);g.drawImage(person(WHO.me,'r'),-13,-20);g.restore();}
+ for(let i=0;i<41;i++){const y=Math.round(21+Math.sin(i/40*Math.PI)*8);R(g,i%6<3?'#e5503f':'#fff1d8',12+i,y,1,7);}});return c;});
+const POST=()=>art('post',()=>mk(10,34,g=>{R(g,'#8a5a35',3,2,4,31);R(g,'#b5763a',3,2,2,31);R(g,'#f4e2c0',2,8,6,2);R(g,'#6e4526',2,30,6,3);}));
+// sitting down to rest
+const SEAT=shut=>art('seat'+shut,()=>{const c=document.createElement('canvas');c.width=26;c.height=34;const g=c.getContext('2d'),w=WHO.me,s=w.skin||'#e0a070';g.drawImage(person(w,'d'),0,0,26,26,0,4,26,26);if(shut)for(const x of[8,14]){R(g,s,x,17,4,4);R(g,'#4a2a18',x,19,4,1);}R(g,'#2b1a12',4,28,18,6);for(const x of[5,14]){R(g,w.pants,x,28,7,4);R(g,'#4a2d1a',x,31,7,2);}return c;});
 // the dinner table. who = guest ids
 const DINE=(who,dish)=>{const c=document.createElement('canvas');c.width=132;c.height=78;const g=c.getContext('2d');
  for(let j=0;j<40;j+=4)for(let i=0;i<132;i+=10)R(g,(i/10+j/4)%2?'#8a6238':'#9c7245',i,j,10,4);R(g,'#6e4526',0,38,132,3);for(let y=41;y<78;y+=6){R(g,y/6%2<1?'#8f6034':'#99683a',0,y,132,6);R(g,'#75492a',0,y+5,132,1);}
@@ -181,4 +187,4 @@ const drawTile=(g,x,y,M,grid,season)=>{const X=x*16,Y=y*16,gnd=M.ground,t=gnd(x,
  if(t==='w'){R(g,'#4fb0dc',X,Y,16,16);if(gnd(x-1,y)!=='w'){R(g,'#b98955',X,Y,3,16);R(g,'#8a5a35',X+3,Y,2,16);R(g,'#d6f3fb',X+5,Y,2,16);}if(y&&gnd(x,y-1)!=='w'){R(g,'#b98955',X,Y,16,4);R(g,'#8a5a35',X,Y+4,16,2);R(g,'#d6f3fb',X,Y+6,16,1);}}
  if(S(x,y)){const w=grid[x+','+y].wet,[a,b,c]=w?['#85583a','#6b432a','#98694a']:['#c08a58','#a06d40','#d9a873'];R(g,a,X,Y,16,16);for(let j=2;j<16;j+=5){R(g,b,X+1,Y+j+2,14,1);R(g,c,X+1,Y+j,14,1);}const e='#7a4c2a';if(!S(x,y-1))R(g,e,X,Y,16,1);if(!S(x,y+1))R(g,e,X,Y+15,16,1);if(!S(x-1,y))R(g,e,X,Y,1,16);if(!S(x+1,y))R(g,e,X+15,Y,1,16);}};
 const url=c=>c._u||(c._u=c.toDataURL());
-export{mk,art,R,O,N,L,icon,plate,person,WHO,tree,KUBO,COOP,STALL,OBJ,HEN,KAL,HAYOP,cropArt,ROOM,BED,KALAN,TABLE,FACE,SHADE,BAGAHE,LUSONG,DINE,bayo,drawTile,url};
+export{mk,art,R,O,N,L,icon,plate,person,WHO,tree,KUBO,COOP,STALL,OBJ,HEN,KAL,HAYOP,cropArt,ROOM,BED,KALAN,TABLE,FACE,SHADE,BAGAHE,LUSONG,DUYAN,POST,SEAT,DINE,bayo,drawTile,url};
