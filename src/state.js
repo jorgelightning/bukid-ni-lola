@@ -2,13 +2,14 @@
 import{CROPS,ITEMS,DISH,SEASONS,DAYS,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA}from'./data.js';
 import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME}from'./lang.js';
 import{MAPS,FRUIT,fiestaTiles}from'./maps.js';
+import{CLASSIC,SUIT,goodLook}from'./anyo.js';
 const KEY='bukid-ni-lola-1';
 export let S=null;
 export const rng={f:Math.random};
 const rnd=()=>rng.f(),N=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s);};
 export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
-const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0});
+const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 const upgrade=s=>({...fresh(),intro:s.intro===undefined,...s});
 export const newGame=()=>{
@@ -209,6 +210,12 @@ export const away=()=>S.seen?Math.max(0,Date.now()-S.seen)/36e5:0; // hours
 export const todo=()=>{const g=Object.values(S.grid).filter(o=>o.k),n=(l,a,b)=>a+' '+l+' '+b+(l>1?'s':''),a=[],r=g.filter(ripe).length,d=g.filter(o=>!ripe(o)&&!o.wet).length;
  if(S.utos&&S.lang>=0)a.push(lolaWaits()?'Lola is waiting for you inside':'Lola asked: '+utosText().e);if(r)a.push(n(r,'Pick','ripe plant'));if(d)a.push(n(d,'Water','dry plant'));
  if(S.guest.length&&!S.served&&S.min<CLOSE)a.push(S.guest.map(k=>FOLK[k].n).join(' and ')+(S.min<OPEN?(S.guest.length>1?' come':' comes')+' for hapunan at 5 pm':' at the house for hapunan'));if(!S.fed&&has('darak'))a.push('Feed the hens');if(!S.petted)a.push('Pet '+(petName('kal')==='Kalabaw'?'the kalabaw':petName('kal')));return a.slice(0,3);};
+// ---- you: a name and a look, changed whenever you like, and clothes you earn
+export const cleanName=n=>String(n||'').replace(/[\[\]|<>]/g,'').replace(/\s+/g,' ').trim().slice(0,12).trim();
+export const setMe=(o,n)=>{if(goodLook(o))S.me={...o};S.name=cleanName(n)||S.name;S.suit='';S.asked=true;};
+export const look=()=>({...CLASSIC,...(goodLook(S.me)?S.me:{}),...(SUIT[S.suit]?SUIT[S.suit].o:{})});
+export const earned=k=>!!SUIT[k]&&SUIT[k].have(S)>=SUIT[k].of;
+export const newSuit=()=>{const k=Object.keys(SUIT).find(q=>!S.suits[q]&&earned(q));if(k)S.suits[k]=1;return k;};
 const good=s=>s&&s.v===1&&s.grid&&s.inv&&s.stat&&Number.isFinite(s.day)&&Number.isFinite(s.gold)&&MAPS[s.map];
 let store=null;try{store=globalThis.localStorage;}catch(e){}
 export const save=()=>{if(!S)return false;S.seen=Date.now();try{store.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}};

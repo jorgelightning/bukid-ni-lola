@@ -17,6 +17,8 @@ Each device keeps its own farm. Menu, "Back up or move my farm" gives you a code
 - `src/maps.js`: places, trees, what can be tapped
 - `src/bayan.js`: pictures of the town and the jeepney
 - `src/laro.js`: the mini games in the town
+- `src/anyo.js`: how you can look, and the clothes you earn
+- `src/salamin.js`: the screens for picking a look, and the wardrobe
 - `src/state.js`: rules and saving (no drawing)
 - `src/play.js`: the Phaser scene: walking, tapping, animals, weather
 - `src/ui.js`: menus and dialogue
