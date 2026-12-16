@@ -1,0 +1,48 @@
+// Visiting: a farm packed into a link, and the friends saved on this device. No drawing here.
+// The farm travels inside the link itself, after the #, so it is never sent to a server.
+// A link can come from anyone, so everything in it is checked before it is used.
+import{CROPS,ALAGA}from'./data.js';
+import{CLASSIC,PARTS,SUIT,goodLook}from'./anyo.js';
+import{MAPS}from'./maps.js';
+import*as st from'./state.js';
+const KEY='bukid-ni-lola-friends',MAX=30,X0=4,X1=25,Y0=10,Y1=19,CELLS=(X1-X0+1)*(Y1-Y0+1);
+const T={weed:'w',rock:'r',stump:'s',patubig:'p',egg:'e'},BACK=Object.fromEntries(Object.entries(T).map(([a,b])=>[b,a]));
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+const to64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const from64=s=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+// only what a visitor can see: name, look, field, animals, the season and how many dishes and ribbons
+export const pack=S=>{
+ const c=[],out=[],cell=o=>{if(!o)return'.';if(o.t!=='soil')return T[o.t]||'.';if(!o.k)return o.wet?'o':'d';let i=c.indexOf(o.k);if(i<0)i=c.push(o.k)-1;return String.fromCharCode(65+i)+(st.stage(o)+(o.wet?4:0));};
+ for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const q=cell(S.grid[x+','+y]),l=out[out.length-1];if(q.length===1&&l&&l[0]===q)l[1]++;else out.push([q,1]);}
+ const pets={};for(const k in S.pets)if(S.pets[k])pets[k]=[S.pets[k].n||'',S.pets[k].b||0];
+ return to64(JSON.stringify({v:1,i:S.id,n:S.name||'',l:PARTS.map(k=>(S.me||CLASSIC)[k]),s:S.suit||'',d:[S.season,S.day],h:S.hens,b:[Object.keys(S.best).length,S.ribbons.length],k:S.bond,c,g:out.map(([q,n])=>(n>1?n:'')+q).join(''),e:Object.keys(S.grid).filter(k=>S.grid[k].t==='egg'&&!MAPS.farm.field(...k.split(',').map(Number))).map(k=>k.split(',').map(Number)),p:pets}));};
+// the packed farm as a checked object, or null if anything in it is wrong
+export const unpack=code=>{try{
+ if(typeof code!=='string'||code.length>8000)return null;const o=JSON.parse(from64(code));
+ if(!o||o.v!==1||typeof o.i!=='string'||!/^[a-z0-9]{6,30}$/.test(o.i)||typeof o.g!=='string'||!Array.isArray(o.c)||o.c.length>26||!o.c.every(k=>typeof k==='string'&&own(CROPS,k))||!Array.isArray(o.l)||o.l.length!==PARTS.length)return null;
+ const me=Object.fromEntries(PARTS.map((k,i)=>[k,o.l[i]]));if(!goodLook(me)||!Array.isArray(o.d)||!int(o.d[0],0,2)||!int(o.d[1],1,10)||!int(o.h,0,6))return null;
+ const grid={};let n=0;const left=o.g.replace(/([A-Z])([0-7])|(\d{0,3})([.wrspedo])/g,(_,c,s,r,t)=>{
+  const many=c?1:+(r||1);if(n+many>CELLS)throw 0;for(let i=0;i<many;i++,n++){const k=(X0+n%(X1-X0+1))+','+(Y0+Math.floor(n/(X1-X0+1)));
+   if(c){const id=o.c[c.charCodeAt(0)-65];if(!id)throw 0;const d=CROPS[id].d,g=s%4;grid[k]={t:'soil',k:id,age:[0,1,Math.ceil(d/2),d][g],...(s>3?{wet:1}:{})};}
+   else if(t==='d'||t==='o')grid[k]={t:'soil',...(t==='o'?{wet:1}:{})};else if(t!=='.')grid[k]={t:BACK[t]};}return'';});
+ if(left||n!==CELLS)return null;
+ for(const e of Array.isArray(o.e)?o.e.slice(0,12):[])if(Array.isArray(e)&&int(e[0],0,27)&&int(e[1],3,27)&&!st.solidAt('farm',e[0],e[1]))grid[e[0]+','+e[1]]={t:'egg'};
+ const pets={};for(const k in o.p||{})if(own(ALAGA,k)||k==='kal'||/^h[0-5]$/.test(k)){const[a,b]=o.p[k];pets[k]={n:st.cleanName(a),b:int(b,0,10)?b:0};}
+ const num=v=>int(v,0,999)?v:0;
+ return{id:o.i,name:st.cleanName(o.n)||'Kaibigan',me,suit:typeof o.s==='string'&&own(SUIT,o.s)?o.s:'',season:o.d[0],day:o.d[1],hens:o.h,bond:int(o.k,0,10)?o.k:0,dishes:num(o.b?.[0]),ribbons:num(o.b?.[1]),grid,pets};
+}catch(e){return null;}};
+export const link=S=>location.origin+location.pathname+'#dalaw='+pack(S);
+// a whole message can be pasted, the link is found inside it
+export const codeIn=text=>(/#dalaw=([A-Za-z0-9_-]+)/.exec(String(text||''))||[])[1]||'';
+// ---- friends, kept apart from the farm, so starting over does not lose them
+let store=null;try{store=globalThis.localStorage;}catch(e){}
+const read=()=>{try{const o=JSON.parse(store.getItem(KEY));return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(e){return{};}};
+const write=o=>{try{store.setItem(KEY,JSON.stringify(o));return true;}catch(e){return false;}};
+export const friends=()=>Object.values(read()).map(q=>{const f=q&&unpack(q.c);return f&&{...f,at:+q.at||0};}).filter(Boolean).sort((a,b)=>b.at-a.at);
+export const friend=id=>friends().find(f=>f.id===id);
+// {f} saved, {f,isNew}, or {why}: bad, self, full or store. A newer link from the same friend replaces the old one
+export const addFriend=(text,myId)=>{const c=codeIn(text),f=c&&unpack(c);if(!f)return{why:'bad'};if(f.id===myId)return{why:'self'};const o=read(),isNew=!own(o,f.id);if(isNew&&Object.keys(o).length>=MAX)return{why:'full'};o[f.id]={c,at:Date.now()};return write(o)?{f,isNew}:{why:'store'};};
+export const dropFriend=id=>{const o=read();delete o[id];write(o);};
+export const all=read;
+export const merge=l=>{const o=read();for(const id in l||{}){const f=l[id]&&unpack(l[id].c);if(f&&f.id===id&&Object.keys(o).length<MAX&&(!own(o,id)||o[id].at<l[id].at))o[id]={c:l[id].c,at:+l[id].at||0};}write(o);};
+export const WHY={bad:'That farm link is broken or incomplete. Ask your friend to send it again.',self:'That is your own farm. Send the link to a friend.',full:'You have '+MAX+' friends saved. Remove one first.',store:'This browser is not letting the game save your friend.'};

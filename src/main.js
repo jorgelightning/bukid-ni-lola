@@ -6,10 +6,12 @@ import{ui}from'./ui.js';
 const size=()=>{const w=innerWidth,h=innerHeight,d=devicePixelRatio||1,t=Math.max(2,Math.min(4,Math.min(w,h)/156)),z=view.z=Math.max(1,Math.round(t*d));return{w:Math.ceil(w*d),h:Math.ceil(h*d),z:1/d};};
 const start=()=>{
  if(!st.load())st.newGame();const v=size();
+ // a friend's farm arrives after the # in the link. It is taken out of the address once it is saved
+ const link=()=>{const t=location.hash;if(!t.startsWith('#dalaw='))return;history.replaceState(null,'',location.pathname+location.search);ui.linkIn(t);};addEventListener('hashchange',link);link();
  const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:v.w,height:v.h,zoom:v.z,backgroundColor:'#1c120c',pixelArt:true,roundPixels:false,powerPreference:'high-performance',banner:false,audio:{noAudio:true},scale:{mode:Phaser.Scale.NONE},input:{activePointers:1},scene:[Play]});
  const fit=()=>{const n=size();game.scale.setZoom(n.z);game.scale.resize(n.w,n.h);};addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));
- const keep=()=>{if(ui.scene?.live)ui.scene.save();};document.addEventListener('visibilitychange',()=>{if(document.hidden)keep();else if(ui.scene?.live)ui.balik(st.away());});addEventListener('pagehide',keep);
- document.getElementById('bag').onclick=()=>ui.scene.nap||ui.bag();document.getElementById('ako').onclick=()=>ui.scene.nap||ui.ako();document.getElementById('menu').onclick=()=>ui.scene.nap||ui.menu();
+ const keep=()=>{if(ui.scene?.live)ui.scene.save();};document.addEventListener('visibilitychange',()=>{if(document.hidden)keep();else if(ui.scene?.live&&!st.visiting())ui.balik(st.away());});addEventListener('pagehide',keep);
+ for(const k of['bag','ako','menu'])document.getElementById(k).onclick=()=>ui.scene.nap||ui.scene.fade||st.visiting()||ui[k]();
  if(['localhost','127.0.0.1'].includes(location.hostname))window.dbg={game,ui,st};
 };
 document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault();});document.addEventListener('gesturestart',e=>e.preventDefault());

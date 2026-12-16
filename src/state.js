@@ -5,11 +5,15 @@ import{MAPS,FRUIT,fiestaTiles}from'./maps.js';
 import{CLASSIC,SUIT,goodLook}from'./anyo.js';
 const KEY='bukid-ni-lola-1';
 export let S=null;
+// while you visit a friend, S is a copy of their farm and your own waits in HOME. Nothing is saved until you are back
+let HOME=null;
+export const ako=()=>HOME||S;
+export const visiting=()=>HOME&&S.dalaw;
 export const rng={f:Math.random};
 const rnd=()=>rng.f(),N=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s);};
 export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
-const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},lapad:{},yaman:[0,0]});
+const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0]});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
@@ -17,12 +21,14 @@ const upgrade=s=>{const o={...fresh(),intro:s.intro===undefined,...s},b=Object.k
  if(!s.bukas){o.bukas=Object.keys(DATI).filter(k=>b.length>=DATI[k]);for(const k of b)o.luto[k]=Math.max(1,Math.min(9,Math.floor((o.stat.cook||0)/b.length)));}
  // a new tree grows on 1,12: nobody should load the game inside it
  if(o.map==='farm'&&o.x<38&&o.y>190&&o.y<216)o.x=40;return o;};
-export const newGame=()=>{
+const make=()=>{
  const g={},F=MAPS.farm;
  for(let i=0;i<3;i++)g[(5+i)+',10']={t:'soil',k:'kangkong',age:2};for(let i=0;i<4;i++)g[(9+i)+',10']={t:'soil'};
  for(let y=10;y<20;y++)for(let x=4;x<26;x++){const k=x+','+y,r=N(x+3,y+9);if(g[k]||(x<14&&y<14))continue;if(r<.2)g[k]={t:'weed'};else if(r<.29)g[k]={t:'rock'};else if(r<.36)g[k]={t:'stump'};}
- S={v:1,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:'',day:1,season:0,year:1,min:360,gold:300,en:100,inv:{s_kamatis:4,s_kangkong:4,s_bawang:3,palay:2,bawang:1,darak:3},seed:'kamatis',grid:g,hens:2,love:0,fed:false,petted:false,milk:false,rest:false,trees:{},rain:false,best:{},stat:{},goal:0,fiesta:false,ribbons:[],map:'farm',x:F.start[0],y:F.start[1],lola:0,mute:false,...fresh()};
- return S;};
+ return{v:1,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:'',day:1,season:0,year:1,min:360,gold:300,en:100,inv:{s_kamatis:4,s_kangkong:4,s_bawang:3,palay:2,bawang:1,darak:3},seed:'kamatis',grid:g,hens:2,love:0,fed:false,petted:false,milk:false,rest:false,trees:{},rain:false,best:{},stat:{},goal:0,fiesta:false,ribbons:[],map:'farm',x:F.start[0],y:F.start[1],lola:0,mute:false,...fresh()};};
+export const newGame=()=>S=make();
+export const visit=f=>{if(!HOME)HOME=S;S={...make(),id:f.id,name:f.name,me:f.me,suit:f.suit,season:f.season,day:f.day,hens:f.hens,bond:f.bond,grid:f.grid,pets:f.pets,inv:{},gold:0,min:600,goal:999,intro:true,asked:true,mute:HOME.mute,dalaw:f};};
+export const uwi=()=>{if(HOME){S=HOME;HOME=null;}};
 export const add=(k,n=1)=>{S.inv[k]=(S.inv[k]||0)+n;if(S.inv[k]<=0)delete S.inv[k];};
 export const has=(k,n=1)=>(S.inv[k]||0)>=n;
 export const count=(k,n=1)=>{S.stat[k]=(S.stat[k]||0)+n;};
@@ -31,6 +37,8 @@ export const info=k=>{if(k.startsWith('s_')){const c=k.slice(2);return{name:ITEM
  if(k.startsWith('d_')){const[,id,s,t]=k.split('_'),d=DISH[id],w=t&&d.tw[t-1];return{name:w?w[0]:d.n,p:Math.round(d.p*STAR[s]*(w?1.25:1)),e:Math.round(d.e*STAR[s]),dish:id,stars:+s,mine:!!w,pl:id+(w?'_'+t:'')};}
  const i=ITEMS[k];return{name:i[0],p:i[1],e:i[2]};};
 export const isFiesta=()=>S.day===DAYS;
+// the place itself, without what has grown or been dug on it
+export const solidAt=(map,x,y)=>{const M=MAPS[map];return x<0||y<3||x>=M.w||y>=M.h||M.ground(x,y)==='w'||M.solid.has(x+','+y);};
 export const solid=(map,x,y)=>{const M=MAPS[map],k=x+','+y;if(M.inside)return!M.inside(x,y)||M.solid.has(k);
  if(x<0||y<3||x>=M.w||y>=M.h||M.ground(x,y)==='w'||M.solid.has(k)||(isFiesta()&&fiestaTiles.includes(k)))return true;const o=S.grid[k];return!!o&&(o.t==='rock'||o.t==='stump');};
 // the patubig waters the 8 tiles around it: at once when you set it up, anything you plant there later, and every morning
@@ -53,12 +61,9 @@ export const fits=(kind,x,y)=>kind==='dig'?diggable(x,y):kind==='fill'?fillable(
 const TOOLOF={dig:'asarol',plant:'binhi',water:'tubig',cut:'itak',chop:'itak',break:'itak'};
 export const practice=t=>S.stat[HUSAY[t].s]||0;
 export const antas=t=>HUSAY[t].at.filter(n=>practice(t)>=n).length-1;
-export const widest=t=>HUSAY[t].w[antas(t)];
-export const reach=t=>Math.min(widest(t),S.lapad[t]||9);
+// skilled hands work faster
+export const mabilis=kind=>{const t=TOOLOF[kind];return!!t&&t!=='itak'&&antas(t)>1;};
 export const costOf=kind=>{const t=TOOLOF[kind],c=COST[kind]||0;return t&&t!=='binhi'&&antas(t)?c/2:c;};
-// the other tiles one tap works on: the same kind of tile, side by side in the row, nothing skipped
-export const spread=(kind,x,y)=>{const l=[];if(!['dig','plant','water'].includes(kind)||!fits(kind,x,y)||(kind==='plant'&&S.seed==='patubig'))return l;const n=Math.min(reach(TOOLOF[kind]),kind==='plant'?S.inv['s_'+S.seed]||0:9)-1;
- for(const d of[1,-1])for(let i=x+d;l.length<n&&fits(kind,i,y);i+=d)l.push([i,y]);return l;};
 // a level you have reached but not been told about
 export const newLevel=()=>{const t=Object.keys(HUSAY).find(k=>antas(k)>(S.husay[k]||0));if(t)S.husay[t]=antas(t);return t||null;};
 // do it; returns {ok, msg, item, broke}
@@ -265,12 +270,15 @@ export const todo=()=>{const g=Object.values(S.grid).filter(o=>o.k),n=(l,a,b)=>a
 // ---- you: a name and a look, changed whenever you like, and clothes you earn
 export const cleanName=n=>String(n||'').replace(/[\[\]|<>]/g,'').replace(/\s+/g,' ').trim().slice(0,12).trim();
 export const setMe=(o,n)=>{if(goodLook(o))S.me={...o};S.name=cleanName(n)||S.name;S.suit='';S.asked=true;};
-export const look=()=>({...CLASSIC,...(goodLook(S.me)?S.me:{}),...(SUIT[S.suit]?SUIT[S.suit].o:{})});
+const dress=o=>({...CLASSIC,...(goodLook(o.me)?o.me:{}),...(SUIT[o.suit]?SUIT[o.suit].o:{})});
+export const look=()=>dress(ako());
+export const lookOfFriend=f=>dress(f);
 export const earned=k=>!!SUIT[k]&&SUIT[k].have(S)>=SUIT[k].of;
 export const newSuit=()=>{const k=Object.keys(SUIT).find(q=>!S.suits[q]&&earned(q));if(k)S.suits[k]=1;return k;};
 const good=s=>s&&s.v===1&&s.grid&&s.inv&&s.stat&&Number.isFinite(s.day)&&Number.isFinite(s.gold)&&MAPS[s.map];
 let store=null;try{store=globalThis.localStorage;}catch(e){}
-export const save=()=>{if(!S)return false;S.seen=Date.now();try{store.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}};
+export const save=()=>{if(HOME)return true;if(!S)return false;S.seen=Date.now();try{store.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}};
 export const load=()=>{try{const s=JSON.parse(store.getItem(KEY));if(good(s)){S=upgrade(s);return true;}}catch(e){}return false;};
-export const code=()=>'BNL1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-export const fromCode=t=>{try{t=t.trim();if(!t.startsWith('BNL1.'))return false;const s=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));if(!good(s))return false;S=upgrade(s);save();return true;}catch(e){return false;}};
+// the backup also carries your saved friends
+export const code=kalaro=>'BNL1.'+btoa(unescape(encodeURIComponent(JSON.stringify({...ako(),...(kalaro?{kalaro}:{})}))));
+export const fromCode=t=>{try{t=t.trim();if(!t.startsWith('BNL1.'))return false;const s=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));if(!good(s))return false;const{kalaro,...o}=s;S=upgrade(o);save();return{kalaro};}catch(e){return false;}};

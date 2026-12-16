@@ -195,6 +195,8 @@ const bayo=(g,a,b,ring,hit)=>{R(g,'#86cf5a',0,0,132,84);for(let i=0;i<60;i++){co
 const SHADE=(a,b)=>art('sh'+a+'_'+b,()=>mk(a*2+3,b*2+3,g=>O(g,'rgba(40,60,30,.29)',a+1,b+1,a,b),null));
 // change what you wear everywhere at once
 const wear=(l,name)=>{Object.assign(WHO.me,lookOf(l),{sign:signText(name)});};
+// the friend whose farm you visit
+const kalaro=l=>{WHO.kalaro={id:'kalaro',...lookOf(l)};};
 const FACE=id=>art('face'+id+(WHO[id].code||''),()=>mk(22,22,g=>g.drawImage(person(WHO[id],'d',0),-2,-1),null));
 // season tints: [base, dark tuft, light tuft]
 const GRASS=[['#86cf5a','#6dbb49','#a5e374'],['#c3cf5c','#a8b648','#dbe37c'],['#6fc05a','#54a646','#90d977']];
@@ -205,4 +207,4 @@ const drawTile=(g,x,y,M,grid,season)=>{const X=x*16,Y=y*16,gnd=M.ground,t=gnd(x,
  if(t==='w'){R(g,'#4fb0dc',X,Y,16,16);if(gnd(x-1,y)!=='w'){R(g,'#b98955',X,Y,3,16);R(g,'#8a5a35',X+3,Y,2,16);R(g,'#d6f3fb',X+5,Y,2,16);}if(y&&gnd(x,y-1)!=='w'){R(g,'#b98955',X,Y,16,4);R(g,'#8a5a35',X,Y+4,16,2);R(g,'#d6f3fb',X,Y+6,16,1);}}
  if(S(x,y)){const w=grid[x+','+y].wet,[a,b,c]=w?['#85583a','#6b432a','#98694a']:['#c08a58','#a06d40','#d9a873'];R(g,a,X,Y,16,16);for(let j=2;j<16;j+=5){R(g,b,X+1,Y+j+2,14,1);R(g,c,X+1,Y+j,14,1);}const e='#7a4c2a';if(!S(x,y-1))R(g,e,X,Y,16,1);if(!S(x,y+1))R(g,e,X,Y+15,16,1);if(!S(x-1,y))R(g,e,X,Y,1,16);if(!S(x+1,y))R(g,e,X+15,Y,1,16);}};
 const url=c=>c._u||(c._u=c.toDataURL());
-export{wear,lookOf,APARADOR,mk,art,R,O,N,L,icon,plate,person,WHO,tree,KUBO,COOP,STALL,OBJ,HEN,KAL,HAYOP,cropArt,ROOM,BED,KALAN,TABLE,FACE,SHADE,BAGAHE,LUSONG,DUYAN,POST,SEAT,DINE,bayo,drawTile,url};
+export{kalaro,wear,lookOf,APARADOR,mk,art,R,O,N,L,icon,plate,person,WHO,tree,KUBO,COOP,STALL,OBJ,HEN,KAL,HAYOP,cropArt,ROOM,BED,KALAN,TABLE,FACE,SHADE,BAGAHE,LUSONG,DUYAN,POST,SEAT,DINE,bayo,drawTile,url};

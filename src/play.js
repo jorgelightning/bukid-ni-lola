@@ -7,10 +7,12 @@ import{MAPS,FRUIT}from'./maps.js';
 import{ui}from'./ui.js';
 import{sfx,hush}from'./audio.js';
 import{SUIT}from'./anyo.js';
+import{HELLO}from'./kalaro.js';
 const{R,O,L}=A,DIR={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]},KEY={arrowleft:'l',a:'l',arrowright:'r',d:'r',arrowup:'u',w:'u',arrowdown:'d',s:'d'};
 const TOOL={cut:'itak',dig:'asarol',chop:'palakol',break:'maso',water:'regadera',plant:'binhi',fill:'asarol',pull:'itak'},SWING={pull:'#e3e8eb',cut:'#e3e8eb',fill:'#a4adb5',dig:'#a4adb5',chop:'#a4adb5',break:'#767f88'};
 // lets the canvas drawing helpers draw on a Phaser Graphics
 // where each animal lives on the farm, and how to draw it
+const KAIBIGAN=[232,350]; // where your friend waits for you
 const HOME={aso:[128,152],pusa:[72,150],kambing:[222,334],itik:[428,236],biik:[352,334]};
 const LOOK=(q,fr)=>q.k==='kal'?A.KAL(fr,q.f):q.k==='hen'?A.HEN(fr,!q.f,+q.id[1]):A.HAYOP(q.k,fr,!q.f);
 class Pen{constructor(g){this.g=g;}set fillStyle(c){let h,a=1;if(c[0]==='#')h=parseInt(c.length===4?c.slice(1).replace(/./g,'$&$&'):c.slice(1),16);else{const n=c.match(/[\d.]+/g).map(Number);h=n[0]<<16|n[1]<<8|n[2];a=n[3]??1;}this.g.fillStyle(h,a);}fillRect(x,y,w,h){if(w>0&&h>0)this.g.fillRect(x,y,w,h);}}
@@ -26,7 +28,7 @@ export class Play extends Phaser.Scene{
   this.under=this.pen(1);this.toolG=this.pen(2);this.over=this.pen(8e5);this.sky=this.pen(9e5,true);this.iris=this.pen(1e6,true);
   this.me=this.add.image(0,0,this.tex(A.person(A.WHO.me,'d'))).setOrigin(.5,32/34);this.held=this.add.image(0,0,this.tex(A.icon('kamatis'))).setVisible(false);
   this.input.on('pointerdown',e=>{sfx('wake');this.down(e);});this.input.on('pointermove',e=>this.drag(e));for(const n of['pointerup','pointerupoutside','gameout'])this.input.on(n,()=>{const r=this.row;this.row=null;if(this.mode==='plow'&&r&&this.hold&&n!=='gameout'){if(r.l)this.pickRow(r.l,r.y);else{sfx('no');ui.toast('She needs open grass or weeds here, with no rocks, stumps or plants.');}}this.hold=false;this.sw=null;});
-  addEventListener('keydown',e=>{if(ui.busy()||!this.live||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();this.run=e.shiftKey;if(KEY[k]){e.preventDefault();if(!this.keys.includes(KEY[k]))this.keys.push(KEY[k]);}else if(k===' '||k==='enter'||k==='e'){e.preventDefault();if(!e.repeat)this.front();}else if(/^[1-5]$/.test(k))ui.pickTool(+k-1);else if(k==='b')ui.bag();else if(k==='c')ui.ako();else if(k==='escape'){if(this.mode)this.plowMode(false);else ui.menu();}});
+  addEventListener('keydown',e=>{if(ui.busy()||!this.live||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();this.run=e.shiftKey;if(KEY[k]){e.preventDefault();if(!this.keys.includes(KEY[k]))this.keys.push(KEY[k]);}else if(k===' '||k==='enter'||k==='e'){e.preventDefault();if(!e.repeat)this.front();}else if(st.visiting()){if(k==='escape')ui.uwi();}else if(/^[1-5]$/.test(k))ui.pickTool(+k-1);else if(k==='b')ui.bag();else if(k==='c')ui.ako();else if(k==='escape'){if(this.mode)this.plowMode(false);else ui.menu();}});
   addEventListener('keyup',e=>{const k=e.key.toLowerCase();this.run=e.shiftKey;this.keys=this.keys.filter(z=>z!==KEY[k]);});addEventListener('blur',()=>{this.keys=[];});
   for(const n of['pointerdown','keydown'])addEventListener(n,()=>this.wake(),true);
   this.shade=this.add.image(0,0,this.tex(A.SHADE(7,2))).setDepth(1.5);ui.scene=this;this.warm();this.enter(st.S.map,st.S.x,st.S.y,'d');ui.title();
@@ -44,7 +46,7 @@ export class Play extends Phaser.Scene{
  }
  // ---- places
  enter(map,x,y,d){
-  A.wear(st.look(),st.S.name);
+  A.wear(st.look(),st.ako().name);
   if(st.solid(map,Math.floor(x/16),Math.floor((y-4)/16)))[x,y]=MAPS[map].start; // something new was built where you stood
   const S=st.S,M=this.M=MAPS[map];this.map=map;S.map=map;Object.assign(this.p,{x,y,d,mv:false});this.stop();this.off=null;
   for(const i of this.still)i.destroy();this.still=[];for(const k in this.objs)this.objs[k].destroy();this.objs={};this.pets=[];this.treeImg={};this.pend=[];
@@ -56,7 +58,7 @@ export class Play extends Phaser.Scene{
    put(A.KUBO(),104,113,40);put(A.COOP(),216,96,22);put(A.LUSONG(),56,111,8);put(A.POST(),248,95,4);this.duyan=put(A.DUYAN(false),280,102).setDepth(96);this.still.push(this.add.image(280,102,this.tex(A.SHADE(20,2))).setDepth(1));put(A.OBJ('crate'),152,127);put(A.OBJ('poso'),168,159);put(A.person(A.WHO.nena,'d'),160,354);put(A.STALL(),160,367,24);put(A.OBJ('board'),88,367,8);put(A.OBJ('sign'),408,367,6);put(B.JEEP(),368,384,0);if(!(st.guestsHere()&&S.guest.includes('dong')))put(A.person(A.WHO.dong,'d'),328,382,7);
    if(!S.intro){put(A.BAGAHE(),72,132,18);put(A.person(A.WHO.lola,'l'),126,127,7);}
    if(st.isFiesta()){put(A.OBJ('table'),272,367,28);put(A.person(A.WHO.dong,'d'),250,350,7);put(A.person(A.WHO.liza,'d'),272,348,7);put(A.person(A.WHO.ben,'d'),295,350,7);}
-   for(const k in S.grid)this.sprite(k);
+   for(const k in S.grid)this.sprite(k);if(st.visiting())put(A.person(A.WHO.kalaro,'d'),...KAIBIGAN,7);
    const HX=[[200,119],[232,114],[256,121],[214,123],[244,119],[268,113]];
    for(let i=0;i<S.hens;i++)this.pets.push({k:'hen',id:'h'+i,x:HX[i][0],y:HX[i][1]});this.pets.push({k:'kal',id:'kal',x:340,y:118});for(const k of st.mine())this.pets.push({k,id:k,x:HOME[k][0],y:HOME[k][1]});
    for(const q of this.pets)Object.assign(q,{x0:q.x,y0:q.y,f:false,t:Math.random()*2,vx:0,vy:0,love:0,img:put(LOOK(q,0),q.x,q.y),sh:this.add.image(q.x,q.y,this.tex(q.k==='hen'?A.SHADE(5,1):q.k==='kal'?A.SHADE(16,4):A.SHADE(q.k==='kambing'?11:8,2))).setDepth(1)});for(const q of this.pets)this.still.push(q.sh);
@@ -90,7 +92,7 @@ export class Play extends Phaser.Scene{
   this.at={x,y};c.setScroll(x+(this.shake>0?Math.round(Math.random()*2-1):0),y);}
  go(map,x,y,d,then){if(this.fade)return;this.stop();sfx('door');this.fade={t:0,mid:()=>{const r=then&&then();this.enter(map,x,y,d);this.save();return r;}};}
  sleep(late){let note;this.go('house',52,74,'d',()=>{note=st.nextDay(late);});this.fade.end=()=>{sfx('morning');this.goal();ui.say((note.length?note.join(' '):'A new morning on the farm.'));};}
- save(){const S=st.S;S.x=Math.round(this.p.x);S.y=Math.round(this.p.y);if(!st.save())ui.warnSave();}
+ save(){if(st.visiting())return;const S=st.S;S.x=Math.round(this.p.x);S.y=Math.round(this.p.y);if(!st.save())ui.warnSave();}
  stop(){this.q=[];this.cur=null;this.sw=null;}
  // ---- resting
  // After a while without a touch the farmer sits down and the day waits. The first touch only wakes you up
@@ -108,7 +110,7 @@ export class Play extends Phaser.Scene{
  swing(id,to){this.stop();this.nap={id,from:st.S.min,to,t:0,en:st.S.en};this.duyan.setTexture(this.tex(A.DUYAN(true)));hush(true);ui.hud();}
  napStep(dt){const n=this.nap,S=st.S;if(n.done)return;n.t+=dt;const o=S.min,q=Math.min(1,n.t/3.4);st.doze(Math.max(0,n.from+(n.to-n.from)*q-o));if((o/10|0)!==(S.min/10|0))ui.hud();
   if(q>=1){n.done=true;S.min=n.to;st.count('duyan');hush(false);sfx('goal');this.lolaBy(298,113,'l');ui.gising(n.id,Math.round(S.en-n.en),()=>{this.duyan.setTexture(this.tex(A.DUYAN(false)));this.nap=null;this.p.d='d';this.lolaGoes();this.after();});}}
- greet(){if(this.map!=='farm')return;this.gather(st.mine());const p=this.p;for(const[a,b,d]of[[0,-28,'d'],[26,0,'l'],[-26,0,'r'],[0,26,'u']])if(this.free(p.x+a,p.y+b)){this.lolaBy(p.x+a,p.y+b,d);break;}}
+ greet(){if(this.map!=='farm'||st.visiting())return;this.gather(st.mine());const p=this.p;for(const[a,b,d]of[[0,-28,'d'],[26,0,'l'],[-26,0,'r'],[0,26,'u']])if(this.free(p.x+a,p.y+b)){this.lolaBy(p.x+a,p.y+b,d);break;}}
  // ---- taps
  spotAt(x,y){return this.M.spots.find(s=>s.hit&&(!s.fiesta||st.isFiesta())&&x>=s.hit[0]&&y>=s.hit[1]&&x<=s.hit[2]&&y<=s.hit[3]);}
  // in the bayan: the person closest to the finger, then the building under it
@@ -124,12 +126,11 @@ export class Play extends Phaser.Scene{
   if(!this.M.grid||ui.tool()[0]==='asarol')return null;let best=null,bd=st.S.grid[t.x+','+t.y]?12:19;
   for(let y=t.y-1;y<t.y+3;y++)for(let x=t.x-1;x<t.x+2;x++){const k=this.fits(x,y);if(!k||k==='lift'||k==='pull')continue;const d=Math.hypot(x*16+8-t.wx,y*16+7-t.wy);if(d<bd){bd=d;best={x,y,kind:k};}}
   return best;}
- job(q){this.sw='job';if(q.kind==='plant'&&!ui.seedReady())this.wantSeed(q);else{this.wide(q);this.lead=q;this.add_(q);sfx('tap');}}
- // a good farmer does 2 or 3 tiles with one tap. Swiping stays exact: the tiles you touch and no others
- wide(q){const l=st.spread(q.kind,q.x,q.y).filter(([x,y])=>![this.cur,...this.q].some(z=>z&&z.kind&&z.x===x&&z.y===y));if(l.length)q.l=l;return q;}
+ job(q){this.sw='job';if(q.kind==='plant'&&!ui.seedReady())this.wantSeed(q);else{this.add_(q);sfx('tap');}}
  down(e){
   if(!this.live||ui.busy()||this.fade||this.nap)return;if(performance.now()-(this.woke||-1e9)<400){this.hold=false;return;}this.sw=null;const t=this.aim(e),{x,y}=t;this.hold=true;this.last=x+','+y;this.q=this.q.filter(q=>q.kind);if(this.cur&&!this.cur.kind)this.cur=null;
   if(this.mode==='plow'){this.row=this.rowAt(t);return;}
+  if(st.visiting())return this.tanaw(t);
   const pet=this.pets.find(q=>Math.hypot(q.x-t.wx,q.y-(q.k==='kal'?14:7)-t.wy)<(q.k==='kal'?20:q.k==='hen'?12:15)&&!(q.k==='aso'&&this.spotFor(t))),hand=!this.M.grid||ui.tool()[0]==='kamay',k=this.fits(x,y),sp=this.spotFor(t),tr=this.M.trees.find(([n,a,b])=>FRUIT[n]&&Math.abs(a*16+8-t.wx)<15&&t.wy<b*16+16&&t.wy>b*16-34),nb=k?null:this.near(t);
   if(k)this.job({x,y,kind:k});
   else if(this.M.grid&&ui.tool()[0]==='asarol'&&st.fillable(x,y)){if(this.dug!==x+','+y||this.T-this.dugT>1.5)this.job({x,y,kind:'fill'});} // a double tap never undoes the hole you just dug
@@ -142,6 +143,17 @@ export class Play extends Phaser.Scene{
   else if(!hand&&[this.cur,...this.q].some(z=>z&&z.kind&&Math.hypot(z.x*16+8-t.wx,z.y*16+8-t.wy)<36))return; // a miss while working does not call the work off
   else{if(this.M.grid){const o=this.kind(x,y);if(o)ui.wrongTool(o);}if(!hand)this.sw='job';this.walk(t);}
  }
+ // ---- visiting a friend: look around, but change nothing
+ tanaw(t){
+  this.stop();const pet=this.pets.find(q=>Math.hypot(q.x-t.wx,q.y-(q.k==='kal'?14:7)-t.wy)<(q.k==='kal'?20:q.k==='hen'?12:15)),sp=this.spotAt(t.x,t.y);
+  if(Math.abs(t.wx-KAIBIGAN[0])<15&&t.wy>KAIBIGAN[1]-36&&t.wy<KAIBIGAN[1]+6)this.q=[{tingin:'kaibigan',x:14,y:21}];else if(pet)this.q=[{pet}];
+  else if(sp&&(sp.id==='door'||sp.id==='sakay'))this.q=[{tingin:sp.id,x:sp.at[0],y:sp.at[1]}];else if(st.S.grid[t.x+','+t.y]?.k)this.q=[{tingin:'tanim',x:t.x,y:t.y}];else this.walk(t);}
+ tingin(q){
+  const f=st.visiting();if(q.pet){const z=q.pet,n=z.k==='kal'?f.bond:f.pets[z.id]?.b||0;this.face(z.x,z.y);z.love=1.3;z.t=1.6;z.vx=z.vy=0;sfx('pet');return ui.toast(st.petName(z.id)+': '+n+' of 10 hearts with '+f.name+'.');}
+  this.face(q.x*16+8,q.y*16+11);if(q.tingin==='sakay')return ui.uwi();sfx('tap');
+  if(q.tingin==='kaibigan'){this.hi=((this.hi||0)+1)%HELLO.length;return ui.toast(f.name+': '+HELLO[this.hi]);}
+  if(q.tingin==='door')return ui.toast(f.name+'’s house. '+f.dishes+(f.dishes===1?' dish':' dishes')+' cooked'+(f.ribbons?', '+f.ribbons+(f.ribbons>1?' fiesta ribbons':' fiesta ribbon'):'')+'.');
+  const o=st.S.grid[q.x+','+q.y];ui.toast(st.info(o.k).name+(st.ripe(o)?', ripe. ':', still growing. ')+'Only '+f.name+' can pick it.');}
  // ---- plowing: choose a row, walk to it, then the kalabaw pulls and you steer
  // The kalabaw comes as soon as you call her. Touch the field to see the row, slide to move it, let go to plow
  plowMode(on){const was=this.mode;this.mode=on?'plow':null;this.row=this.best=null;this.stop();this.pend=[];if(on){const p=this.p;this.best=st.rowBest(p.x/16,p.y/16);if(!was&&!this.came)sfx('moo');}ui.hud();ui.hint(on?'Touch the field to see the row. Let go to plow.':'',()=>this.plowMode(false),on&&this.best?['She picks',()=>this.pickRow(this.best.l,this.best.y)]:null);}
@@ -167,13 +179,14 @@ export class Play extends Phaser.Scene{
  walk(t){this.cur=null;this.q=[{walk:1,x:t.x,y:t.y,px:t.wx,py:t.wy}];}
  drag(e){
   if(!this.hold||!e.isDown||this.fade||ui.busy())return;const t=this.aim(e),k=t.x+','+t.y;if(this.mode==='plow'){if(this.row)this.row=this.rowAt(t);return;}if(k===this.last)return;this.last=k;
-  if(this.sw){if(this.lead)this.lead.l=null;const kind=this.fits(t.x,t.y);if(!kind||kind==='lift')return;if(this.cur?.walk){this.cur=null;this.q=[];}if(kind==='plant'&&!ui.seedReady())this.wantSeed(t);else this.add_({x:t.x,y:t.y,kind});}
+  // one touch, one tile, so a wide finger never works on the tile next door. Swiping is a choice in the menu
+  if(this.sw){if(!st.S.swipe)return;const kind=this.fits(t.x,t.y);if(!kind||kind==='lift')return;if(this.cur?.walk){this.cur=null;this.q=[];}if(kind==='plant'&&!ui.seedReady())this.wantSeed(t);else this.add_({x:t.x,y:t.y,kind});}
   else if(!this.cur||this.cur.walk)this.walk(t);
  }
  front(){ // keyboard: use whatever is in front of the farmer
-  if(this.act||this.fade)return;const p=this.p,d=DIR[p.d],x=Math.floor(p.x/16)+d[0],y=Math.floor((p.y-4)/16)+d[1];this.stop();
+  if(this.act||this.fade||st.visiting())return;const p=this.p,d=DIR[p.d],x=Math.floor(p.x/16)+d[0],y=Math.floor((p.y-4)/16)+d[1];this.stop();
   const pet=this.pets.find(q=>Math.hypot(q.x-(x*16+8),q.y-(y*16+10))<(q.k==='kal'?24:13)),k=this.kind(x,y),sp=this.spotAt(x,y),tr=this.M.trees.find(q=>q[1]===x&&q[2]===y&&FRUIT[q[0]]);
-  if(k==='plant'&&!ui.seedReady())this.wantSeed({x,y});else if(k)this.arrive(this.wide({x,y,kind:k}));else if(pet)this.arrive({pet});else if(sp&&!sp.walk)this.arrive({spot:sp.id,who:sp.who,x:sp.at[0],y:sp.at[1]});else if(tr)this.arrive({tree:tr[0],x,y});else if(this.M.grid&&st.diggable(x,y))this.arrive(this.wide({x,y,kind:'dig'}));
+  if(k==='plant'&&!ui.seedReady())this.wantSeed({x,y});else if(k)this.arrive({x,y,kind:k});else if(pet)this.arrive({pet});else if(sp&&!sp.walk)this.arrive({spot:sp.id,who:sp.who,x:sp.at[0],y:sp.at[1]});else if(tr)this.arrive({tree:tr[0],x,y});else if(this.M.grid&&st.diggable(x,y))this.arrive({x,y,kind:'dig'});
  }
  // ---- walking
  free(x,y){for(const[a,b]of[[-5,-6],[4,-6],[-5,-1],[4,-1]])if(st.solid(this.map,Math.floor((x+a)/16),Math.floor((y+b)/16)))return false;return true;}
@@ -185,6 +198,7 @@ export class Play extends Phaser.Scene{
   if(!best)return null;const out=[];let k=best.join();while(k){const[x,y]=k.split(',').map(Number);out.unshift([x*16+8,y*16+11]);k=from[k];}return out;
  }
  arrive(q){
+  if(st.visiting()&&!q.walk)return this.tingin(q);
   if(q.pet){const z=q.pet;this.face(z.x,z.y);z.love=1.3;z.t=1.6;z.vx=z.vy=0;sfx('pet');if(z.k!=='kal'){const r=st.stroke(z.id),nm=st.petName(z.id);if(z.k==='hen')st.S.love++;if(!r)ui.hayop(z.id);else ui.toast(nm+': '+r.b+' of 10 hearts.'+(r.en?' +'+r.en+' lakas, what a warm lap.':''));}else{const r=st.petKal();if(r.item)this.lift(r.item,()=>{});if(r.first)ui.toast(r.ready?'She trusts you now! Tap her again to plow.':st.S.bond>=10?'She leans her big head on you.':st.petName('kal')+': '+st.S.bond+' of 10 hearts. Tap her again to feed her.');else if(!r.item)ui.kalabaw();}this.after();return;}
   if(q.walk)return;if(q.plow)return this.startPlow(q);this.face(q.x*16+8,q.y*16+11);
   if(q.spot)return this.spot(q.spot,q.who);
@@ -207,7 +221,6 @@ export class Play extends Phaser.Scene{
  work(q){
   const{x,y,kind}=q;if(!st.fits(kind,x,y))return;if(kind==='lift'&&!q.ok){this.stop();return ui.patubig(x,y);}
   const done=()=>{const r=st.act(kind,x,y);if(!r.ok){if(r.msg){ui.toast(r.msg);this.stop();sfx('no');}if(r.tray)ui.hud();return;}
-   for(const[a,b]of q.l||[]){if(!st.fits(kind,a,b)||(kind==='plant'&&!ui.seedReady()))continue;const e=st.act(kind,a,b);if(!e.ok)break;if(e.gold)r.gold=e.gold;if(e.back)r.back=e.back;this.tile(a,b);for(let j=0;j<8;j++)this.parts.push({x:a*16+8,y:b*16+10,vx:(Math.random()-.5)*50,vy:-Math.random()*36-12,l:.5,c:{dig:['#a86f42','#7a4c2a'],water:['#7fd0ee','#bfe9f7'],plant:['#f2e3bd','#d9bf8c']}[kind][j%2]});}
    if(r.gold){sfx('goal');ui.toast('Old coins in the soil! +₱'+r.gold);}else if(r.back)ui.toast('A '+st.info(r.back).name.toLowerCase()+' came back to you.');else if(kind==='pick'&&r.n>1)ui.toast('A good harvest! +'+r.n+' '+st.info(r.item).name);
    const X=x*16+8,Y=y*16+10,puff=(c,n,v=40)=>{for(let j=0;j<n;j++)this.parts.push({x:X,y:Y,vx:(Math.random()-.5)*v*1.6,vy:-Math.random()*v-12,l:.5,c:c[j%c.length]});};
    if(r.wet!=null){puff(['#8fdcf2','#4fb3d6'],14,60);sfx('water');ui.toast(r.wet?'Patubig is on. '+r.wet+(r.wet>1?' tiles are':' tile is')+' wet now, and every morning.':'Patubig is on. Dig and plant on the 8 tiles around it.');}if(kind==='dig'){this.dug=x+','+y;this.dugT=this.T;}if(kind==='fill'){puff(['#86cf5a','#6dbb49','#a86f42'],8);ui.toast('Covered. Grass grows here again.');}if(kind==='pull'){puff(['#74c653','#3c9440','#a86f42'],9);if(r.item)ui.toast('+1 '+st.info(r.item).name);}if(kind==='cut')puff(['#74c653','#3c9440','#b9ee62'],9);if(kind==='dig')puff(['#a86f42','#7a4c2a'],8);if(kind==='chop')puff(['#e0b478','#8a5a35'],r.broke?14:7,r.broke?60:40);if(kind==='break')puff(['#e4e8ea','#8a8f98'],r.broke?14:7,r.broke?60:40);if(kind==='water')puff(['#7fd0ee','#bfe9f7'],10,26);if(kind==='plant')puff(['#f2e3bd'],5,20);
@@ -215,7 +228,7 @@ export class Play extends Phaser.Scene{
    this.tile(x,y);this.after();};
   if(['pick','egg','lift'].includes(kind)){const o=st.S.grid[x+','+y];return this.lift(kind==='pick'?o.k:kind==='egg'?'itlog':'patubig',done);}
   if(kind==='plant'&&!ui.seedReady()){const l=[q,...this.q.filter(z=>z.kind==='plant')];this.q=this.q.filter(z=>z.kind!=='plant');this.pend=l.map(z=>({x:z.x,y:z.y}));if(!ui.askSeed())this.pend=[];return;}
-  sfx(kind==='fill'?'dig':kind==='pull'?'cut':kind);this.act={p:'work',t:0,d:kind==='water'||kind==='plant'?.46:.4,kind,hit:done};
+  sfx(kind==='fill'?'dig':kind==='pull'?'cut':kind);this.act={p:'work',t:0,d:(kind==='water'||kind==='plant'?.46:.4)*(st.mabilis(kind)?.55:1),kind,hit:done};
  }
  // out of lakas: a warning, a second one halfway, then you faint
  pagod(m){const S=st.S;if(!st.ubos()){if(S.hilo){S.hilo=0;ui.hud();}return;}if(this.act||this.fade)return;const o=S.hilo;S.hilo+=m;
@@ -241,10 +254,10 @@ export class Play extends Phaser.Scene{
      if(!a.length){this.cur=null;vx=vy=0;this.arrive(q);}}
    }
    if(vx||vy){const s=Math.min(lim,(st.ubos()?38:run?122:82)*dt),ox=p.x,oy=p.y;if(this.free(p.x+vx*s,p.y))p.x+=vx*s;if(this.free(p.x,p.y+vy*s))p.y+=vy*s;const m=Math.hypot(p.x-ox,p.y-oy);if(this.cur&&m<s*.3&&(this.st+=dt)>.3)this.cur=null;p.mv=true;p.t+=dt*(st.ubos()?4:run?13:9);
-    if(this.map==='farm'&&this.keys.length&&vy<0&&m<s*.5&&Math.floor(p.x/16)===6&&Math.floor((p.y-4)/16)===7)this.go('house',104,126,'u');
+    if(this.map==='farm'&&!st.visiting()&&this.keys.length&&vy<0&&m<s*.5&&Math.floor(p.x/16)===6&&Math.floor((p.y-4)/16)===7)this.go('house',104,126,'u');
     if(this.map==='house'&&p.y>137)this.go('farm',104,126,'d');}else p.t=0;
   }
-  if(!busy&&!this.fade&&!this.sit){const o=S.min;S.min+=dt*1.8;this.pagod(dt*1.8);if((o/10|0)!==(S.min/10|0))ui.hud();if(!S.called&&st.guestsHere()){S.called=true;sfx('goal');ui.toast(S.guest.map(k=>FOLK[k].n).join(' and ')+(S.guest.length>1?' are':' is')+' at the house for hapunan.'+(st.niLola()?' Lola cooked. Go home to serve it.':''));if(this.map==='house')this.enter('house',p.x,p.y,p.d);}
+  if(!busy&&!this.fade&&!this.sit&&!st.visiting()){const o=S.min;S.min+=dt*1.8;this.pagod(dt*1.8);if((o/10|0)!==(S.min/10|0))ui.hud();if(!S.called&&st.guestsHere()){S.called=true;sfx('goal');ui.toast(S.guest.map(k=>FOLK[k].n).join(' and ')+(S.guest.length>1?' are':' is')+' at the house for hapunan.'+(st.niLola()?' Lola cooked. Go home to serve it.':''));if(this.map==='house')this.enter('house',p.x,p.y,p.d);}
    if(this.map==='house'&&this.una!==st.today()&&st.niLola()&&st.guestsHere()&&!S.served){this.una=st.today();this.stop();ui.unang();}if(S.min>=1440&&!this.act){S.min=1439;this.sleep(true);}}
   if(this.map==='farm')this.call(dt);
   // a new level waits until your hands are free
@@ -277,7 +290,7 @@ export class Play extends Phaser.Scene{
     L(g,'#2b1a12',hx-1,hy-1,tx-1,ty-1,4);L(g,'#b98955',hx,hy,tx,ty,2);O(g,'#2b1a12',tx,ty,r+1,r);O(g,SWING[a.kind],tx,ty,r,r-1);R(g,'#ffffff',tx-1,ty-1,2,1);if(s>0&&s<1)for(let i=1;i<5;i++){const z=an-(d[0]<0?-1:1)*i*.22;R(g,'rgba(255,255,255,.75)',hx+Math.cos(z)*18,hy+Math.sin(z)*18,2,2);}}}
   if(a&&a.plow&&a.plow.go){const{kal,d}=a.plow,g=this.toolG,y=p.y,hx=p.x+d*6,kx=kal.x-d*19;g.depth(p.y+.1);L(g,'#2b1a12',hx-1,y-14,hx+d*8-1,y-3,4);L(g,'#b98955',hx,y-13,hx+d*8,y-2,2);L(g,'#b98955',hx+d*6,y-6,kx,y-13,2);R(g,'#a4adb5',hx+d*8-2,y-4,5,4);}
   const bob=Math.round(Math.sin(this.T*7));
-  for(const q of[this.cur,...this.q]){if(!q||q.pet)continue;if(q.walk){if(q===this.cur){const r=4+bob;O(v,'rgba(255,255,255,.5)',q.px,q.py,r+1,(r+1)/2|0);O(v,'rgba(255,255,255,.9)',q.px,q.py,2,1);}continue;}if(q.plow){const a=Math.min(...q.plow)*16,b=Math.max(...q.plow)*16+16,y=q.y*16;R(v,'#ffd257',a,y,b-a,1);R(v,'#ffd257',a,y+15,b-a,1);R(v,'#ffd257',a,y,1,16);R(v,'#ffd257',b-1,y,1,16);continue;}if(!q.kind)continue;const X=q.x*16,Y=q.y*16;for(const[m,n]of[[0,0],[1,0],[0,1],[1,1]]){const x=X+m*15,y=Y+n*15;R(v,'#ffffff',m?x-4:x,y,5,1);R(v,'#ffffff',x,n?y-4:y,1,5);}for(const[a,b]of q.l||[]){R(v,'#ffd257',a*16,b*16,16,1);R(v,'#ffd257',a*16,b*16+15,16,1);R(v,'#ffd257',a*16,b*16,1,16);R(v,'#ffd257',a*16+15,b*16,1,16);}}
+  for(const q of[this.cur,...this.q]){if(!q||q.pet)continue;if(q.walk){if(q===this.cur){const r=4+bob;O(v,'rgba(255,255,255,.5)',q.px,q.py,r+1,(r+1)/2|0);O(v,'rgba(255,255,255,.9)',q.px,q.py,2,1);}continue;}if(q.plow){const a=Math.min(...q.plow)*16,b=Math.max(...q.plow)*16+16,y=q.y*16;R(v,'#ffd257',a,y,b-a,1);R(v,'#ffd257',a,y+15,b-a,1);R(v,'#ffd257',a,y,1,16);R(v,'#ffd257',b-1,y,1,16);continue;}if(!q.kind)continue;const X=q.x*16,Y=q.y*16;for(const[m,n]of[[0,0],[1,0],[0,1],[1,1]]){const x=X+m*15,y=Y+n*15;R(v,'#ffffff',m?x-4:x,y,5,1);R(v,'#ffffff',x,n?y-4:y,1,5);}}
   // with water or seeds in hand, corners show where they can go
   if(this.map==='farm'&&this.live&&!this.mode&&/tubig|binhi/.test(ui.tool()[0])){const c=ui.tool()[0]==='tubig'?'#8fdcf2':'#ffe9a8';for(const k in S.grid){const[x,y]=k.split(',').map(Number),X=x*16,Y=y*16;if(X<cx-16||X>cx+W||Y<cy-16||Y>cy+H||!this.fits(x,y))continue;for(const[m,n]of[[0,0],[1,0],[0,1],[1,1]]){const a=X+1+m*13,b=Y+1+n*13;R(u,c,m?a-2:a,b,3,1);R(u,c,a,n?b-2:b,1,3);}}}
   // how far each patubig reaches

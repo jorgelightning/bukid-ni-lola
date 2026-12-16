@@ -22,6 +22,8 @@ Each device keeps its own farm. Menu, "Back up or move my farm" gives you a code
 - `src/state.js`: rules and saving (no drawing)
 - `src/play.js`: the Phaser scene: walking, tapping, animals, weather
 - `src/ui.js`: menus and dialogue
+- `src/dalaw.js`: farm links and saved friends
+- `src/kalaro.js`: the friends screen and visiting
 - `src/art.js`: all pictures, drawn in code
 
 Before publishing a change, run:
