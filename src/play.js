@@ -159,7 +159,7 @@ export class Play extends Phaser.Scene{
  walk(t){this.cur=null;this.q=[{walk:1,x:t.x,y:t.y,px:t.wx,py:t.wy}];}
  drag(e){
   if(!this.hold||!e.isDown||this.fade||ui.busy())return;const t=this.aim(e),k=t.x+','+t.y;if(k===this.last)return;this.last=k;
-  if(this.sw){const kind=this.fits(t.x,t.y);if(!kind)return;if(this.cur?.walk){this.cur=null;this.q=[];}if(kind==='plant'&&!ui.seedReady())this.wantSeed(t);else this.add_({x:t.x,y:t.y,kind});}
+  if(this.sw){const kind=this.fits(t.x,t.y);if(!kind||kind==='lift')return;if(this.cur?.walk){this.cur=null;this.q=[];}if(kind==='plant'&&!ui.seedReady())this.wantSeed(t);else this.add_({x:t.x,y:t.y,kind});}
   else if(!this.cur||this.cur.walk)this.walk(t);
  }
  front(){ // keyboard: use whatever is in front of the farmer
@@ -197,10 +197,10 @@ export class Play extends Phaser.Scene{
  }
  lift(item,hit){sfx('pick');this.act={p:'lift',t:0,d:.85,item,hit};}
  work(q){
-  const{x,y,kind}=q;if(!st.fits(kind,x,y))return;
+  const{x,y,kind}=q;if(!st.fits(kind,x,y))return;if(kind==='lift'&&!q.ok){this.stop();return ui.patubig(x,y);}
   const done=()=>{const r=st.act(kind,x,y);if(!r.ok){if(r.msg){ui.toast(r.msg);this.stop();sfx('no');}if(r.tray)ui.hud();return;}
    const X=x*16+8,Y=y*16+10,puff=(c,n,v=40)=>{for(let j=0;j<n;j++)this.parts.push({x:X,y:Y,vx:(Math.random()-.5)*v*1.6,vy:-Math.random()*v-12,l:.5,c:c[j%c.length]});};
-   if(kind==='dig'){this.dug=x+','+y;this.dugT=this.T;}if(kind==='fill'){puff(['#86cf5a','#6dbb49','#a86f42'],8);ui.toast('Covered. Grass grows here again.');}if(kind==='pull'){puff(['#74c653','#3c9440','#a86f42'],9);if(r.item)ui.toast('+1 '+st.info(r.item).name);}if(kind==='cut')puff(['#74c653','#3c9440','#b9ee62'],9);if(kind==='dig')puff(['#a86f42','#7a4c2a'],8);if(kind==='chop')puff(['#e0b478','#8a5a35'],r.broke?14:7,r.broke?60:40);if(kind==='break')puff(['#e4e8ea','#8a8f98'],r.broke?14:7,r.broke?60:40);if(kind==='water')puff(['#7fd0ee','#bfe9f7'],10,26);if(kind==='plant')puff(['#f2e3bd'],5,20);
+   if(r.wet!=null){puff(['#8fdcf2','#4fb3d6'],14,60);sfx('water');ui.toast(r.wet?'Patubig is on. '+r.wet+(r.wet>1?' tiles are':' tile is')+' wet now, and every morning.':'Patubig is on. Dig and plant on the 8 tiles around it.');}if(kind==='dig'){this.dug=x+','+y;this.dugT=this.T;}if(kind==='fill'){puff(['#86cf5a','#6dbb49','#a86f42'],8);ui.toast('Covered. Grass grows here again.');}if(kind==='pull'){puff(['#74c653','#3c9440','#a86f42'],9);if(r.item)ui.toast('+1 '+st.info(r.item).name);}if(kind==='cut')puff(['#74c653','#3c9440','#b9ee62'],9);if(kind==='dig')puff(['#a86f42','#7a4c2a'],8);if(kind==='chop')puff(['#e0b478','#8a5a35'],r.broke?14:7,r.broke?60:40);if(kind==='break')puff(['#e4e8ea','#8a8f98'],r.broke?14:7,r.broke?60:40);if(kind==='water')puff(['#7fd0ee','#bfe9f7'],10,26);if(kind==='plant')puff(['#f2e3bd'],5,20);
    if(kind==='chop'||kind==='break'){this.shake=.12;if(!r.broke)this.q.unshift(q);else ui.toast('+'+(kind==='chop'?'2 Kahoy':'1 Bato'));}
    this.tile(x,y);this.after();};
   if(['pick','egg','lift'].includes(kind)){const o=st.S.grid[x+','+y];return this.lift(kind==='pick'?o.k:kind==='egg'?'itlog':'patubig',done);}
@@ -230,7 +230,8 @@ export class Play extends Phaser.Scene{
     if(this.map==='farm'&&this.keys.length&&vy<0&&m<s*.5&&Math.floor(p.x/16)===6&&Math.floor((p.y-4)/16)===7)this.go('house',104,126,'u');
     if(this.map==='house'&&p.y>137)this.go('farm',104,126,'d');}else p.t=0;
   }
-  if(!busy&&!this.fade&&!this.sit){const o=S.min;S.min+=dt*1.8;if((o/10|0)!==(S.min/10|0))ui.hud();if(!S.called&&st.guestsHere()){S.called=true;sfx('goal');ui.toast(S.guest.map(k=>FOLK[k].n).join(' and ')+(S.guest.length>1?' are':' is')+' at the house for hapunan.');if(this.map==='house')this.enter('house',p.x,p.y,p.d);}if(S.min>=1440&&!this.act){S.min=1439;this.sleep(true);}}
+  if(!busy&&!this.fade&&!this.sit){const o=S.min;S.min+=dt*1.8;if((o/10|0)!==(S.min/10|0))ui.hud();if(!S.called&&st.guestsHere()){S.called=true;sfx('goal');ui.toast(S.guest.map(k=>FOLK[k].n).join(' and ')+(S.guest.length>1?' are':' is')+' at the house for hapunan.'+(st.niLola()?' Lola cooked. Go home to serve it.':''));if(this.map==='house')this.enter('house',p.x,p.y,p.d);}
+   if(this.map==='house'&&this.una!==st.today()&&st.niLola()&&st.guestsHere()&&!S.served){this.una=st.today();this.stop();ui.unang();}if(S.min>=1440&&!this.act){S.min=1439;this.sleep(true);}}
   for(const q of this.pets){q.t-=dt;q.love=Math.max(0,q.love-dt);if(q.busy)continue;if(q.to){const dx=p.x+q.to[0]-q.x,dy=p.y+q.to[1]-q.y,m=Math.hypot(dx,dy),n=Math.min(m,120*dt);if(m>1){q.x+=dx/m*n;q.y+=dy/m*n;q.vx=dx||1;q.f=dx>0;}else if(q.vx){q.vx=0;q.f=q.to[0]<0;q.love=1.3;}continue;}if(q.home){const dx=q.x0-q.x,dy=q.y0-q.y,m=Math.hypot(dx,dy),n=Math.min(m,70*dt);if(m<1){q.home=false;q.vx=0;}else{q.x+=dx/m*n;q.y+=dy/m*n;q.vx=dx||1;q.f=dx>0;}continue;}if(q.k==='aso'&&st.S.pets.aso.b>=st.TIWALA&&!q.love&&this.live){const dx=p.x-q.x,dy=p.y+3-q.y,m=Math.hypot(dx,dy);if(m>(q.vx?24:38)){const n=Math.min(m,(m>90?150:92)*dt);q.x+=dx/m*n;q.y+=dy/m*n;q.vx=dx||1;q.f=dx>0;}else q.vx=0;continue;}const big=q.k==='kal';if(q.t<0){q.t=1+Math.random()*2;const g=Math.random()<.55;q.vx=g?(Math.random()-.5)*(big?14:34):0;q.vy=g?(Math.random()-.5)*14:0;}const nx=q.x+q.vx*dt,ny=q.y+q.vy*dt;if(Math.abs(nx-q.x0)<(big?26:34)&&Math.abs(ny-q.y0)<6){q.x=nx;q.y=ny;}if(q.vx)q.f=q.vx>0;}
   for(const q of this.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=170*dt;q.l-=dt;}this.parts=this.parts.filter(q=>q.l>0);
   if(this.saveT>0&&(this.saveT-=dt)<=0)this.save();
@@ -258,6 +259,8 @@ export class Play extends Phaser.Scene{
   for(const q of[this.cur,...this.q]){if(!q||q.pet)continue;if(q.walk){if(q===this.cur){const r=4+bob;O(v,'rgba(255,255,255,.5)',q.px,q.py,r+1,(r+1)/2|0);O(v,'rgba(255,255,255,.9)',q.px,q.py,2,1);}continue;}if(q.plow){const a=Math.min(...q.plow)*16,b=Math.max(...q.plow)*16+16,y=q.y*16;R(v,'#ffd257',a,y,b-a,1);R(v,'#ffd257',a,y+15,b-a,1);R(v,'#ffd257',a,y,1,16);R(v,'#ffd257',b-1,y,1,16);continue;}if(!q.kind)continue;const X=q.x*16,Y=q.y*16;for(const[m,n]of[[0,0],[1,0],[0,1],[1,1]]){const x=X+m*15,y=Y+n*15;R(v,'#ffffff',m?x-4:x,y,5,1);R(v,'#ffffff',x,n?y-4:y,1,5);}}
   // with water or seeds in hand, corners show where they can go
   if(this.map==='farm'&&this.live&&!this.mode&&/tubig|binhi/.test(ui.tool()[0])){const c=ui.tool()[0]==='tubig'?'#8fdcf2':'#ffe9a8';for(const k in S.grid){const[x,y]=k.split(',').map(Number),X=x*16,Y=y*16;if(X<cx-16||X>cx+W||Y<cy-16||Y>cy+H||!this.fits(x,y))continue;for(const[m,n]of[[0,0],[1,0],[0,1],[1,1]]){const a=X+1+m*13,b=Y+1+n*13;R(u,c,m?a-2:a,b,3,1);R(u,c,a,n?b-2:b,1,3);}}}
+  // how far each patubig reaches
+  if(this.map==='farm'&&this.live&&!this.mode&&(ui.tool()[0]==='tubig'||(ui.tool()[0]==='binhi'&&ui.seedReady()&&S.seed==='patubig')))for(const k in S.grid)if(S.grid[k].t==='patubig'){const[x,y]=k.split(',').map(Number),X=x*16-16,Y=y*16-16;for(let i=0;i<48;i+=6){R(u,'#bfeaff',X+i,Y,3,1);R(u,'#bfeaff',X+i+2,Y+47,3,1);R(u,'#bfeaff',X,Y+i+2,1,3);R(u,'#bfeaff',X+47,Y+i,1,3);}}
   for(const q of this.pend){const X=q.x*16,Y=q.y*16;for(const[m,n]of[[0,0],[1,0],[0,1],[1,1]]){const x=X+m*15,y=Y+n*15;R(v,'#ffd257',m?x-4:x,y,5,1);R(v,'#ffd257',x,n?y-4:y,1,5);}}
   if(this.map==='house'&&st.lolaWaits()){const y=43+Math.round(Math.sin(this.T*4));R(v,'#2b1a12',149,y-1,7,13);R(v,'#ffd257',150,y,5,11);R(v,'#8a3d1c',152,y+2,1,4);R(v,'#8a3d1c',152,y+8,1,1);}
   if(this.map==='bayan')for(const q of this.M.spots){if(!q.x||!q.who||!(st.lessonFor(q.who)||st.offerFrom(q.who))||(st.guestsHere()&&S.guest.includes(q.who)))continue;const x=q.x-3,y=q.y-48+Math.round(Math.sin(this.T*4+q.x));R(v,'#2b1a12',x-1,y-1,7,13);R(v,'#ffd257',x,y,5,11);R(v,'#8a3d1c',x+2,y+2,1,4);R(v,'#8a3d1c',x+2,y+8,1,1);}
