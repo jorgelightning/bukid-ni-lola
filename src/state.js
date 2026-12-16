@@ -1,16 +1,18 @@
 // Rules and saving. No drawing here, so it can be tested on its own.
-import{CROPS,ITEMS,DISH,SEASONS,DAYS,SHELF,GOALS,STAR}from'./data.js';
+import{CROPS,ITEMS,DISH,SEASONS,DAYS,SHELF,GOALS,STAR,WISH,FOLK}from'./data.js';
 import{MAPS,FRUIT,fiestaTiles}from'./maps.js';
 const KEY='bukid-ni-lola-1';
 export let S=null;
 export const rng={f:Math.random};
 const rnd=()=>rng.f(),N=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s);};
 export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
+// fields added after the first release; old farms get them when they load
+const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0});
 export const newGame=()=>{
  const g={},F=MAPS.farm;
  for(let i=0;i<3;i++)g[(5+i)+',10']={t:'soil',k:'kangkong',age:2};for(let i=0;i<4;i++)g[(9+i)+',10']={t:'soil'};
  for(let y=10;y<20;y++)for(let x=4;x<26;x++){const k=x+','+y,r=N(x+3,y+9);if(g[k]||(x<14&&y<14))continue;if(r<.2)g[k]={t:'weed'};else if(r<.29)g[k]={t:'rock'};else if(r<.36)g[k]={t:'stump'};}
- S={v:1,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:'',day:1,season:0,year:1,min:360,gold:300,en:100,inv:{s_kamatis:4,s_kangkong:4,s_bawang:3,palay:2,bawang:1,darak:3},seed:'kamatis',grid:g,hens:2,love:0,fed:false,petted:false,milk:false,rest:false,trees:{},rain:false,best:{},stat:{},goal:0,fiesta:false,ribbons:[],map:'farm',x:F.start[0],y:F.start[1],lola:0,mute:false};
+ S={v:1,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:'',day:1,season:0,year:1,min:360,gold:300,en:100,inv:{s_kamatis:4,s_kangkong:4,s_bawang:3,palay:2,bawang:1,darak:3},seed:'kamatis',grid:g,hens:2,love:0,fed:false,petted:false,milk:false,rest:false,trees:{},rain:false,best:{},stat:{},goal:0,fiesta:false,ribbons:[],map:'farm',x:F.start[0],y:F.start[1],lola:0,mute:false,...fresh()};
  return S;};
 export const add=(k,n=1)=>{S.inv[k]=(S.inv[k]||0)+n;if(S.inv[k]<=0)delete S.inv[k];};
 export const has=(k,n=1)=>(S.inv[k]||0)>=n;
@@ -48,20 +50,55 @@ export const act=(kind,x,y)=>{
  S.en-=c;return r;};
 export const shake=(k,x,y)=>{if(!treeReady(k,x,y))return null;S.trees[x+','+y]=1;const n=k==='malunggay'?2:1+(rnd()<.35?1:0);add(FRUIT[k],n);count('tree');return{item:FRUIT[k],n};};
 export const feedHens=()=>{if(S.fed)return'The hens have eaten today.';if(!has('darak'))return'No darak left. Aling Nena sells it down the road.';add('darak',-1);S.fed=true;return'The hens are fed. Look for eggs in the morning.';};
-export const petKal=()=>{if(S.milk){S.milk=false;add('gatas');S.petted=true;return{item:'gatas'};}S.petted=true;return{};};
+// ---- the kalabaw. One heart a day for petting, one for kangkong. At TRUST hearts she pulls the araro
+export const TRUST=6,ROW=6,PLOW=4;
+const bond=()=>{const was=S.bond;S.bond=Math.min(10,S.bond+1);return{gain:S.bond-was,ready:was<TRUST&&S.bond>=TRUST};};
+export const petKal=()=>{const first=!S.petted,r=first?bond():{gain:0};S.petted=true;r.first=first;if(S.milk){S.milk=false;add('gatas');r.item='gatas';}return r;};
+export const feedKal=()=>{if(S.kfed||!has('kangkong'))return null;add('kangkong',-1);S.kfed=true;count('kal');return bond();};
+export const rowsLeft=()=>S.bond<TRUST?0:(S.bond>=10?5:3)-S.plowed;
+export const plowNote=()=>S.bond<TRUST?'She does not trust you enough yet.':rowsLeft()<1?'She is tired. Let her rest until tomorrow.':S.en<PLOW?'You are too tired to guide the araro.':'';
+// tiles one pass would turn, from the tapped tile toward the longer open side. She stops at plants, rocks and stumps
+export const furrow=(x,y)=>{const open=a=>{const o=S.grid[a+','+y];return MAPS.farm.field(a,y)&&(!o||o.t==='weed'||(o.t==='soil'&&!o.k));},run=d=>{const l=[];for(let a=x;l.length<ROW&&open(a);a+=d)l.push(a);return l;};
+ const r=run(1),l=run(-1),t=l.length>r.length?l:r;return t.some(a=>S.grid[a+','+y]?.t!=='soil')?t:[];};
+export const startRow=()=>{if(plowNote())return false;S.en-=PLOW;S.plowed++;count('araro');return true;};
+export const turn=(x,y)=>{const k=x+','+y,o=S.grid[k];if(!MAPS.farm.field(x,y)||(o&&o.t!=='weed'))return false;if(o)count('clear');S.grid[k]={t:'soil',wet:S.rain};count('dig');return true;};
 export const seedList=()=>[...Object.keys(CROPS).filter(k=>has('s_'+k)),...(has('patubig')?['patubig']:[])];
-export const sell=(k,n)=>{n=Math.min(n,S.inv[k]||0);if(!n)return 0;const g=info(k).p*n;add(k,-n);S.gold+=g;count('sold',n);count('earned',g);return g;};
-export const eat=k=>{const i=info(k);if(!has(k)||!i.e)return false;add(k,-1);S.en=Math.min(100,S.en+i.e);return true;};
+// the same dish sells for 20% less each time you sell it in one day
+export const price=(k,more=0)=>{const i=info(k);return i.dish?Math.round(i.p*Math.max(.4,1-.2*((S.soldToday[i.dish]||0)+more))):i.p;};
+export const worth=(k,n)=>{let g=0;for(let i=0;i<n;i++)g+=price(k,i);return g;};
+export const sell=(k,n)=>{n=Math.min(n,S.inv[k]||0);if(!n)return 0;const g=worth(k,n),di=info(k).dish;add(k,-n);if(di)S.soldToday[di]=(S.soldToday[di]||0)+n;S.gold+=g;count('sold',n);count('earned',g);return g;};
+export const eat=k=>{const i=info(k);if(!has(k)||!i.e)return false;add(k,-1);let e=i.e;const rice=!!(i.dish&&DISH[i.dish].ulam&&has('kanin'));if(rice){add('kanin',-1);e+=25;}S.en=Math.min(S.max,S.en+e);return{e,rice};};
 export const stock=()=>({seeds:Object.keys(CROPS).filter(k=>CROPS[k].in.includes(S.season)).map(k=>({k:'s_'+k,p:CROPS[k].seed,d:CROPS[k].d,re:CROPS[k].re})),
  kitchen:SHELF.filter(s=>s[2]===undefined||s[2]===S.season).map(s=>({k:s[0],p:s[1]})),
  farm:[{k:'darak',p:10},{k:'patubig',p:150,mat:{bato:3,kahoy:2}},...(S.hens<6?[{k:'hen',p:300}]:[])]});
-export const buy=(it,n=1)=>{if(S.gold<it.p*n)return'Not enough money.';for(const m in it.mat||{})if(!has(m,it.mat[m]*n))return'You need '+Object.entries(it.mat).map(([a,b])=>b+' '+ITEMS[a][0].toLowerCase()).join(' and ')+'.';
- S.gold-=it.p*n;for(const m in it.mat||{})add(m,-it.mat[m]*n);if(it.k==='hen')S.hens++;else add(it.k,n);return'';};
+const seasonKey=()=>S.year+'-'+S.season;
+export const buy=(it,n=1)=>{if(it.k==='litson'&&S.pig===seasonKey())return'Aling Nena can order only one whole pig each season.';if(it.k==='litson')n=1;if(S.gold<it.p*n)return'Not enough money.';for(const m in it.mat||{})if(!has(m,it.mat[m]*n))return'You need '+Object.entries(it.mat).map(([a,b])=>b+' '+ITEMS[a][0].toLowerCase()).join(' and ')+'.';
+ S.gold-=it.p*n;for(const m in it.mat||{})add(m,-it.mat[m]*n);if(it.k==='litson')S.pig=seasonKey();if(it.k==='hen')S.hens++;else add(it.k,n);return'';};
 export const cooked=()=>Object.keys(S.best).length;
 export const recipe=id=>{const d=DISH[id],open=cooked()>=d.after;return{open,ok:open&&Object.keys(d.need).every(k=>has(k,d.need[k])),left:d.after-cooked()};};
-export const spend=id=>{if(!recipe(id).ok)return false;for(const k in DISH[id].need)add(k,-DISH[id].need[k]);return true;};
+// cooking takes time and lakas. lechon is a whole day over the coals
+export const COOK={en:6,min:30,by:720,done:1080};
+export const cookNote=id=>S.en<COOK.en?'You are too tired to cook. Eat something or sleep first.':DISH[id].allDay&&S.min>=COOK.by?'Lechon turns over the coals all day. Start before noon.':'';
+const pass=m=>{S.min=Math.min(1435,S.min+m);};
+export const cookRice=()=>{if(!has('palay'))return false;add('palay',-1);add('kanin',4);count('rice');return true;};
+export const spend=id=>{if(!recipe(id).ok||cookNote(id))return false;S.en-=COOK.en;if(DISH[id].allDay)S.min=COOK.done;else pass(COOK.min);for(const k in DISH[id].need)add(k,-DISH[id].need[k]);return true;};
 export const finish=(id,stars)=>{const k='d_'+id+'_'+stars;add(k);count('cook');S.best[id]=Math.max(S.best[id]||0,stars);S.stat.dishes=cooked();return k;};
-export const judge=k=>{if(!isFiesta()||S.fiesta||!has(k)||!k.startsWith('d_'))return null;const i=info(k);add(k,-1);S.fiesta=true;const place=i.p>=500?1:i.p>=250?2:3,prize=Math.round(i.p*1.5)+[0,400,200,80][place];S.gold+=prize;S.ribbons.push({year:S.year,season:S.season,dish:i.dish,place});count('fiesta');return{place,prize,name:i.name};};
+export const judge=k=>{if(!isFiesta()||S.fiesta||!has(k)||!k.startsWith('d_'))return null;const i=info(k);add(k,-1);S.fiesta=true;const fits=WISH[S.season].d.includes(i.dish),again=S.ribbons.some(r=>r.dish===i.dish),score=i.stars*2+(fits?3:0)-(again?1:0),place=score>=8?1:score>=5?2:3,prize=DISH[i.dish].p+[0,500,250,100][place];S.gold+=prize;S.ribbons.push({year:S.year,season:S.season,dish:i.dish,place});count('fiesta');return{place,prize,fits,again,name:i.name};};
+// ---- dinner. Guests are chosen in the morning, so you can plan for them
+export const OPEN=1020,CLOSE=1320;
+const pickGuests=()=>{if(isFiesta()||(S.day!==2&&rnd()>.7))return[];const known=k=>FOLK[k].love.some(d=>cooked()>=DISH[d].after),all=Object.keys(FOLK),l=all.filter(known);const a=[];const n=cooked()>=4&&rnd()<.4?2:1;while(a.length<n&&l.length)a.push(l.splice(Math.floor(rnd()*l.length),1)[0]);return a;};
+export const guestsHere=()=>S.guest.length>0&&S.min>=OPEN&&S.min<CLOSE;
+export const ulam=()=>Object.keys(S.inv).filter(k=>k.startsWith('d_')&&DISH[info(k).dish].ulam);
+export const bowls=()=>S.guest.length+2; // you, Lola and the guests
+export const dinner=k=>{
+ if(!guestsHere()||S.served||!has(k)||!has('kanin',bowls())||!ulam().includes(k))return null;const i=info(k);add(k,-1);add('kanin',-bowls());S.served=true;count('dinner');S.en=Math.min(S.max,S.en+50);pass(60);
+ return S.guest.map(id=>{const f=FOLK[id],love=f.love.includes(i.dish),was=S.hearts[id]||0,now=Math.min(10,was+(love?2:1)+(i.stars===3?1:0));S.hearts[id]=now;
+  const seed=Object.keys(CROPS).filter(c=>CROPS[c].in.includes(S.season)),gift=f.gift.map(g=>g==='seeds'?'s_'+seed[Math.floor(rnd()*seed.length)]:g),n=f.gift[0]==='seeds'?3:1;for(const g of gift)add(g,n);
+  const t=S.told[id]||0,story=t<3&&now>=(t+1)*3?f.story[t]:null;if(story)S.told[id]=t+1;return{id,love,hearts:now,gain:now-was,gift,n,story,line:love?f.yes:f.ok};});};
+// ---- pounding rice: once a day, makes you stronger for good
+export const TRAIN=10,TOP=200;
+export const canTrain=()=>S.trained?'Your arms are still shaking from this morning. Again tomorrow.':S.en<TRAIN?'You are too tired to pound rice. Eat something first.':'';
+export const train=stars=>{if(canTrain())return null;S.en-=TRAIN;S.trained=true;count('bayo');const was=S.max;S.max=Math.min(TOP,S.max+[0,2,3,5][stars]);add('darak');pass(20);return{gain:S.max-was,max:S.max};};
 export const checkGoal=()=>{const g=GOALS[S.goal];if(g&&(S.stat[g[1]]||0)>=g[2]){S.goal++;S.gold+=40;return g[0];}return null;};
 export const nextDay=late=>{
  const note=[];count('sleep');
@@ -75,12 +112,13 @@ export const nextDay=late=>{
  if(eggs)note.push(eggs+(eggs>1?' eggs are':' egg is')+' waiting by the coop.');
  if(S.petted){S.milk=true;note.push('The kalabaw has milk.');}
  for(let i=0;i<3;i++){const x=4+Math.floor(rnd()*22),y=10+Math.floor(rnd()*10);if(!S.grid[x+','+y])S.grid[x+','+y]={t:'weed'};}
- S.fed=S.petted=S.rest=false;S.trees={};S.min=360;S.en=late?60:100;
+ S.plowed=0;S.kfed=S.fed=S.petted=S.rest=S.trained=S.served=S.called=false;S.trees={};S.soldToday={};S.min=360;S.en=late?Math.round(S.max*.6):S.max;S.guest=pickGuests();
+ if(S.guest.length)note.push(S.guest.map(k=>FOLK[k].n).join(' and ')+(S.guest.length>1?' are':' is')+' coming for hapunan at 5 pm. '+FOLK[S.guest[0]].wish);
  if(late)note.unshift('You fell asleep outside and woke up tired.');if(isFiesta())note.push('Fiesta today! Bring a dish to the long table by the road.');
  return note;};
 const good=s=>s&&s.v===1&&s.grid&&s.inv&&s.stat&&Number.isFinite(s.day)&&Number.isFinite(s.gold)&&MAPS[s.map];
 let store=null;try{store=globalThis.localStorage;}catch(e){}
 export const save=()=>{if(!S)return false;try{store.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}};
-export const load=()=>{try{const s=JSON.parse(store.getItem(KEY));if(good(s)){S=s;return true;}}catch(e){}return false;};
+export const load=()=>{try{const s=JSON.parse(store.getItem(KEY));if(good(s)){S={...fresh(),...s};return true;}}catch(e){}return false;};
 export const code=()=>'BNL1.'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-export const fromCode=t=>{try{t=t.trim();if(!t.startsWith('BNL1.'))return false;const s=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));if(!good(s))return false;S=s;save();return true;}catch(e){return false;}};
+export const fromCode=t=>{try{t=t.trim();if(!t.startsWith('BNL1.'))return false;const s=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));if(!good(s))return false;S={...fresh(),...s};save();return true;}catch(e){return false;}};

@@ -1,7 +1,7 @@
 // Everything that is text or a button. Plain HTML over the game canvas.
 import*as A from'./art.js';
 import*as st from'./state.js';
-import{CROPS,ITEMS,ENG,DISH,SEASONS,SEASON_NOTE,DAYS,GOALS,LOLA}from'./data.js';
+import{CROPS,ITEMS,ENG,DISH,SEASONS,SEASON_NOTE,DAYS,GOALS,LOLA,WISH,FOLK}from'./data.js';
 import{sfx}from'./audio.js';
 const $=id=>document.getElementById(id);
 // small element builder: h('div.card',{onclick},child,...). Text always goes in as text, never as markup.
@@ -15,7 +15,7 @@ const peso=n=>'₱'+n.toLocaleString('en');
 const btn=(label,fn,cls='',o={})=>h('button.btn'+(cls?'.'+cls:''),{type:'button',...o,onclick:()=>{sfx('tap');fn();}},label);
 const TREEFRUIT=['niyog','mangga','sampalok','papaya','malunggay'];
 const where=k=>CROPS[k]?'grow':TREEFRUIT.includes(k)?'tree':k==='itlog'?'hens':k==='gatas'?'kalabaw':'store';
-let open=null,talk=null,toastT=0,trayOn=false,warned=false,back=null;
+let open=null,talk=null,toastT=0,trayOn=false,chosen=false,warned=false,back=null;
 const close=()=>{if(!open)return;open.remove();open=null;ui.hud();if(back){back.focus?.();back=null;}};
 const panel=(title,body,o={})=>{
  if(open)open.remove();else back=document.activeElement;
@@ -34,15 +34,27 @@ export const ui={scene:null,
  hud(){
   const S=st.S;if(!S)return;const t=Math.floor(S.min/10)*10,H=Math.floor(t/60),m=t%60;
   $('day').textContent=SEASONS[S.season]+', day '+S.day;$('time').textContent=((H+11)%12+1)+':'+String(m).padStart(2,'0')+(H<12?' am':' pm')+(S.rain?' · rain':st.isFiesta()?' · fiesta':'');
-  $('gold').textContent=peso(S.gold);const n=Math.round(S.en);$('en').style.width=n+'%';$('en').className=n<20?'low':'';$('lakas').setAttribute('aria-label','Lakas '+n+' of 100');
+  $('gold').textContent=peso(S.gold);const n=Math.round(S.en);$('en').style.width=n/S.max*100+'%';$('en').className=n<20?'low':'';$('lakas').setAttribute('aria-label','Lakas '+n+' of '+S.max);
   const g=GOALS[S.goal],have=g?Math.min(g[2],S.stat[g[1]]||0):0;$('goal').hidden=!g||!this.scene?.live;if(g)$('goal').textContent=g[0]+(g[2]>1?'  '+have+'/'+g[2]:'');
   this.tray(trayOn);
  },
  tray(on){
-  trayOn=on;const S=st.S,l=st.seedList(),el=$('tray'),show=on&&S.map==='farm'&&l.length>0&&!this.busy();el.hidden=!show;if(!show)return;
-  if(!l.includes(S.seed))S.seed=l[0];const n=k=>S.inv[k==='patubig'?k:'s_'+k],sig=l.map(k=>k+n(k)).join()+S.seed+S.season;if(el._sig===sig)return;el._sig=sig;const x=el.scrollLeft;
-  el.replaceChildren(...l.map(k=>{const bad=k!=='patubig'&&!CROPS[k].in.includes(S.season);return h('button'+(bad?'.off':''),{type:'button','aria-pressed':String(k===S.seed),onclick:()=>{S.seed=k;sfx('tap');if(bad)this.toast(ITEMS[k][0]+' will not grow in '+SEASONS[S.season]+'.');this.tray(true);}},pic(A.icon(k),2),h('span',{},ITEMS[k][0]),h('b',{},String(n(k))));}),h('button.hide',{type:'button','aria-label':'Put the seeds away',onclick:()=>this.tray(false)},'✕'));el.scrollLeft=x;
+  trayOn=on;if(!on)chosen=false;const S=st.S,l=st.seedList(),el=$('tray'),show=on&&S.map==='farm'&&l.length>0&&!this.busy();el.hidden=!show;if(!show)return;
+  if(!l.includes(S.seed))chosen=false;const n=k=>S.inv[k==='patubig'?k:'s_'+k],sig=l.map(k=>k+n(k)).join()+S.seed+S.season+chosen;if(el._sig===sig)return;el._sig=sig;
+  el.replaceChildren(h('p',{},chosen?'Planting '+ITEMS[S.seed][0].toLowerCase():'What will you plant?',h('button.hide',{type:'button','aria-label':'Put the seeds away',onclick:()=>{this.scene.pend=[];this.tray(false);}},'✕')),...l.map((k,i)=>{const bad=k!=='patubig'&&!CROPS[k].in.includes(S.season);return h('button'+(bad?'.off':''),{type:'button','aria-pressed':String(chosen&&k===S.seed),onclick:()=>this.pickSeed(i)},pic(A.icon(k),2),h('span',{},ITEMS[k][0]),h('b',{},String(n(k))));}));
  },
+ // a one-line instruction with a way out, shown where the seeds normally are
+ hint(t,cancel){const e=$('hint');e.hidden=!t;if(t)e.replaceChildren(h('span',{},t),h('button',{type:'button','aria-label':'Stop',onclick:()=>{sfx('tap');cancel();}},'✕'));},
+ kalabaw(){
+  const S=st.S,m=st.plowNote(),n=S.inv.kangkong||0,trust=S.bond>=st.TRUST;
+  panel('Kalabaw',h('div.served',{},pic(A.KAL(0,true),3),h('p.hearts',{'aria-label':S.bond+' of 10 hearts',role:'img'},'♥'.repeat(S.bond),h('i',{},'♥'.repeat(10-S.bond))),
+   h('p',{},trust?(m||`She will plow ${st.rowsLeft()} more row${st.rowsLeft()>1?'s':''} today, up to ${st.ROW} tiles each. Weeds are no problem for her.`):`Pet her and bring kangkong every day. At ${st.TRUST} hearts she will pull the araro for you.`),
+   h('p.note',{},'Petted today'+(S.kfed?', and full of kangkong.':n?'. You have '+n+' kangkong.':'. She would love some kangkong.'))),
+   {small:true,foot:[btn(S.kfed?'She has eaten':'Feed kangkong',()=>{const r=st.feedKal();if(!r){sfx('no');return this.toast(S.kfed?'She has eaten today.':'You have no kangkong. Grow some, it is her favorite.');}sfx('pet');after();this.kalabaw();this.toast(r.ready?'She trusts you now! She will pull the araro.':r.gain?'She loves it! +1 heart':'She loves it!');},S.kfed||!n?'plain.dim':trust?'plain':''),trust?btn('Plow a row',()=>{if(m){sfx('no');return this.toast(m);}close();this.scene.plowMode(true);},m?'plain.dim':''):null]});
+ },
+ seedReady:()=>chosen&&st.seedList().includes(st.S.seed),
+ askSeed(){if(!st.seedList().length){this.toast('No seeds left. Aling Nena sells them down the road.');return false;}chosen=false;this.tray(true);return true;},
+ pickSeed(i){const k=st.seedList()[i],S=st.S;if(!k||$('tray').hidden)return;sfx('tap');if(k!=='patubig'&&!CROPS[k].in.includes(S.season))return this.toast(ITEMS[k][0]+' will not grow in '+SEASONS[S.season]+'.');S.seed=k;chosen=true;this.tray(true);this.scene.plantPend();},
  toast(t){const e=$('toast');e.textContent=t;e.hidden=false;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true;},2600);},
  say(text,who,then){
   if(talk)talk._end();const p=h('p',{},'');let i=0,tm;
@@ -60,32 +72,32 @@ export const ui={scene:null,
  // ---- bayong
  bag(sel){
   if(!this.scene.live)return;const S=st.S,ks=Object.keys(S.inv),rank=k=>k.startsWith('d_')?0:k.startsWith('s_')?2:1;ks.sort((a,b)=>rank(a)-rank(b));if(!ks.includes(sel))sel=ks[0];const i=sel&&st.info(sel);
-  panel('Bayong',!ks.length?h('p.empty',{},'Your bayong is empty. Pick a crop, shake a fruit tree or visit Aling Nena.'):h('div.grid',{},ks.map(k=>h('button.cell',{type:'button','aria-pressed':String(k===sel),'aria-label':st.info(k).name+', '+S.inv[k],onclick:()=>{sfx('tap');keepScroll(()=>this.bag(k));}},item(k),h('b',{},String(S.inv[k]))))),
-   {side:gold(),foot:sel?h('div.detail',{},h('div',{},h('strong',{},i.name,i.stars?[' ',stars(i.stars)]:null),h('span',{},[i.dish?DISH[i.dish].eng:ENG[i.seed||sel]||'',i.seed?'ripe in '+CROPS[i.seed].d+' days, grows in '+CROPS[i.seed].in.map(q=>SEASONS[q]).join(' and '):i.e?'+'+i.e+' lakas':''].filter(Boolean).join(' · '))),i.e?btn('Eat',()=>{if(S.en>=100)return this.toast('You are already full of lakas.');st.eat(sel);sfx('good');this.toast('+'+i.e+' lakas');after();keepScroll(()=>this.bag(sel));}):null):null});
+  panel('Bayong',[h('p.note',{},`Lakas ${Math.round(S.en)} of ${S.max}`),!ks.length?h('p.empty',{},'Your bayong is empty. Pick a crop, shake a fruit tree or visit Aling Nena.'):h('div.grid',{},ks.map(k=>h('button.cell',{type:'button','aria-pressed':String(k===sel),'aria-label':st.info(k).name+', '+S.inv[k],onclick:()=>{sfx('tap');keepScroll(()=>this.bag(k));}},item(k),h('b',{},String(S.inv[k])))))],
+   {side:gold(),foot:sel?h('div.detail',{},h('div',{},h('strong',{},i.name,i.stars?[' ',stars(i.stars)]:null),h('span',{},[i.dish?DISH[i.dish].eng:ENG[i.seed||sel]||'',i.seed?'ripe in '+CROPS[i.seed].d+' days, grows in '+CROPS[i.seed].in.map(q=>SEASONS[q]).join(' and '):i.e?'+'+i.e+' lakas':''].filter(Boolean).join(' · '))),i.e?btn('Eat',()=>{if(S.en>=S.max)return this.toast('You are already full of lakas.');const r=st.eat(sel);sfx('good');this.toast(r.rice?'With kanin! +'+r.e+' lakas':i.dish&&DISH[i.dish].ulam?'+'+r.e+' lakas. With kanin it would fill you more.':'+'+r.e+' lakas');after();keepScroll(()=>this.bag(sel));}):null):null});
  },
  // ---- crate by the house: sell
  crate(){
   const S=st.S,ks=Object.keys(S.inv).filter(k=>!k.startsWith('s_')&&k!=='darak'&&k!=='patubig'),all=ks.filter(k=>CROPS[k]||TREEFRUIT.includes(k)||k==='itlog'||k==='gatas');
   const go=(k,n)=>{const g=st.sell(k,n);if(g){sfx('coin');this.toast('+'+peso(g));after();keepScroll(()=>this.crate());}};
-  panel('Sell from the crate',ks.length?h('ul.rows',{},ks.map(k=>{const i=st.info(k);return h('li',{},item(k),h('div.what',{},h('strong',{},i.name,i.stars?[' ',stars(i.stars)]:null),h('span',{},peso(i.p)+' each · you have '+S.inv[k])),btn('Sell 1',()=>go(k,1),'plain'),S.inv[k]>1?btn('All '+S.inv[k],()=>go(k,S.inv[k])):null);})):h('p.empty',{},'Nothing to sell yet. Ripe crops, eggs, fruit and cooked dishes all sell here. Dishes sell for the most.'),
+  panel('Sell from the crate',ks.length?h('ul.rows',{},ks.map(k=>{const i=st.info(k);return h('li',{},item(k),h('div.what',{},h('strong',{},i.name,i.stars?[' ',stars(i.stars)]:null),h('span',{},peso(st.price(k))+(i.dish?(st.price(k)<i.p?' now, less each time today':''):' each')+' · you have '+S.inv[k])),btn('Sell 1',()=>go(k,1),'plain'),S.inv[k]>1?btn('All '+S.inv[k],()=>go(k,S.inv[k]),'',{'aria-label':'Sell all '+S.inv[k]+' for '+peso(st.worth(k,S.inv[k]))}):null);})):h('p.empty',{},'Nothing to sell yet. Ripe crops, eggs, fruit and cooked dishes all sell here. Dishes sell for the most.'),
    {side:gold(),foot:all.length>1?btn('Sell all raw produce  +'+peso(all.reduce((s,k)=>s+st.info(k).p*S.inv[k],0)),()=>this.ask('Sell all your raw crops, fruit, eggs and milk?','Sell',()=>{let g=0;for(const k of all)g+=st.sell(k,S.inv[k]);sfx('coin');this.toast('+'+peso(g));after();},'Keep them')):null});
  },
  // ---- Aling Nena
  store(tab='seeds'){
   const S=st.S,get=(it,n)=>{const e=st.buy(it,n);if(e){sfx('no');return this.toast(e);}sfx('coin');if(it.k==='hen'){this.toast('A new hen is settling in by the coop.');const p=this.scene.p;this.scene.enter('farm',p.x,p.y,'u');}else this.toast('+'+n+' '+st.info(it.k).name);after();keepScroll(()=>this.store(tab));};
   const row=it=>{const c=it.k.slice(2),hen=it.k==='hen',seed=tab==='seeds',nm=hen?'Hen':seed?ITEMS[c][0]:ITEMS[it.k][0],sub=hen?'lays an egg each morning when fed · you have '+S.hens:seed?`${ENG[c]} · ripe in ${it.d} days${it.re?', fruits again':''}`:ENG[it.k]+(it.mat?' · also needs '+Object.entries(it.mat).map(([a,b])=>b+' '+ITEMS[a][0].toLowerCase()).join(', '):'');
-   return h('li',{},item(seed?c:it.k),h('div.what',{},h('strong',{},nm,h('em',{},' '+peso(it.p))),h('span',{},sub+(S.inv[it.k]?' · have '+S.inv[it.k]:''))),btn('Buy 1',()=>get(it,1),S.gold<it.p?'plain.dim':'plain',{'aria-label':'Buy 1 '+nm}),hen||it.mat?null:btn('5',()=>get(it,5),S.gold<it.p*5?'plain.dim':'plain',{'aria-label':'Buy 5 '+nm}));};
+   return h('li',{},item(seed?c:it.k),h('div.what',{},h('strong',{},nm,h('em',{},' '+peso(it.p))),h('span',{},sub+(S.inv[it.k]?' · have '+S.inv[it.k]:''))),btn('Buy 1',()=>get(it,1),S.gold<it.p?'plain.dim':'plain',{'aria-label':'Buy 1 '+nm}),hen||it.mat||it.k==='litson'?null:btn('5',()=>get(it,5),S.gold<it.p*5?'plain.dim':'plain',{'aria-label':'Buy 5 '+nm}));};
   panel('Aling Nena’s sari-sari',[tabs([['seeds','Seeds'],['kitchen','Kitchen'],['farm','Farm']],tab,k=>this.store(k)),h('ul.rows',{},st.stock()[tab].map(row))],{side:gold()});
  },
  board(){
   const S=st.S,left=DAYS-S.day;panel('Barangay board',[h('p',{},`${SEASONS[S.season]} (${SEASON_NOTE[S.season]}), year ${S.year}. `+(left?`The fiesta is in ${left} day${left>1?'s':''}.`:'The fiesta is today. Bring a dish to the long table.')),h('p',{},'Growing well now: '+Object.keys(CROPS).filter(k=>CROPS[k].in.includes(S.season)).map(k=>ITEMS[k][0].toLowerCase()).join(', ')+'.'),
-   h('h3',{},'Fiesta ribbons'),S.ribbons.length?h('ul.plain',{},S.ribbons.slice().reverse().map(r=>h('li',{},`${['','First','Second','Third'][r.place]} place: ${DISH[r.dish].n}, ${SEASONS[r.season]} of year ${r.year}`))):h('p',{},'None yet. Every season ends with a fiesta.')]);
+   h('p',{},`This season the judges hope for ${WISH[S.season].t}. A dish that won a ribbon before scores a little less.`),h('h3',{},'Friends'),h('ul.plain',{},Object.keys(FOLK).map(k=>h('li',{},h('strong',{},FOLK[k].n),`, ${FOLK[k].job}: ${S.hearts[k]||0} of 10 hearts`))),h('h3',{},'Fiesta ribbons'),S.ribbons.length?h('ul.plain',{},S.ribbons.slice().reverse().map(r=>h('li',{},`${['','First','Second','Third'][r.place]} place: ${DISH[r.dish].n}, ${SEASONS[r.season]} of year ${r.year}`))):h('p',{},'None yet. Every season ends with a fiesta.')]);
  },
  // ---- cooking
  kitchen(sel){
   const S=st.S,ids=Object.keys(DISH);sel=sel||ids.find(k=>st.recipe(k).ok)||ids.find(k=>st.recipe(k).open);const d=DISH[sel],r=st.recipe(sel);
-  panel('Lola’s kalan',h('div.dishes',{},ids.map(k=>{const q=st.recipe(k);return h('button.dish'+(q.open?'':'.locked'),{type:'button','aria-pressed':String(k===sel),onclick:()=>{sfx('tap');keepScroll(()=>this.kitchen(k));}},pic(A.plate(k),2),h('span',{},q.open?DISH[k].n:'Cook '+q.left+' more'),q.ok?h('small',{},'Ready'):S.best[k]?stars(S.best[k]):null);})),
-   {foot:h('div.cook',{},h('div',{},h('strong',{},d.n),h('span',{},d.eng+' · sells for '+peso(d.p))),r.open?h('ul.need',{},Object.keys(d.need).map(k=>h('li'+(st.has(k,d.need[k])?'.ok':''),{},pic(A.icon(k),1.5),h('span',{},ITEMS[k][0]),h('b',{},st.has(k,d.need[k])?'✓':where(k))))):h('p',{},`Lola will teach you this after ${r.left} more new ${r.left>1?'dishes':'dish'}.`),r.open?btn(r.ok?'Cook':'Missing ingredients',()=>{if(r.ok)this.cook(sel);},r.ok?'':'plain.dim',{disabled:!r.ok}):null)});
+  panel('Lola’s kalan',[h('div.rice',{},pic(A.icon('kanin'),2.5),h('div',{},h('strong',{},'Kanin'),h('span',{},`${S.inv.kanin||0} bowls cooked · 1 palay makes 4`)),btn(S.inv.palay?'Cook rice':'No palay',()=>{if(st.cookRice()){sfx('good');this.toast('+4 bowls of kanin');after();keepScroll(()=>this.kitchen(sel));}},S.inv.palay?'':'plain.dim',{disabled:!S.inv.palay})),h('div.dishes',{},ids.map(k=>{const q=st.recipe(k);return h('button.dish'+(q.open?'':'.locked'),{type:'button','aria-pressed':String(k===sel),onclick:()=>{sfx('tap');keepScroll(()=>this.kitchen(k));}},pic(A.plate(k),2),h('span',{},q.open?DISH[k].n:'Cook '+q.left+' more'),q.ok?h('small',{},'Ready'):S.best[k]?stars(S.best[k]):null);}))],
+   {foot:h('div.cook',{},h('div',{},h('strong',{},d.n),h('span',{},d.eng+' · sells for '+peso(d.p))),r.open?h('ul.need',{},Object.keys(d.need).map(k=>h('li'+(st.has(k,d.need[k])?'.ok':''),{},pic(A.icon(k),1.5),h('span',{},ITEMS[k][0]),h('b',{},st.has(k,d.need[k])?'✓':where(k))))):h('p',{},`Lola will teach you this after ${r.left} more new ${r.left>1?'dishes':'dish'}.`),r.open?btn(r.ok?'Cook':'Missing ingredients',()=>{const m=st.cookNote(sel);if(m){sfx('no');return this.toast(m);}if(r.ok)this.cook(sel);},r.ok?'':'plain.dim',{disabled:!r.ok}):null)});
  },
  cook(id){
   const firstTime=!st.S.best[id];if(!st.spend(id))return;const d=DISH[id],still=matchMedia('(prefers-reduced-motion: reduce)').matches;let n=0,score=0,raf=0,t0=0,wait=false,c=50,w=15;
@@ -95,20 +107,50 @@ export const ui={scene:null,
   const draw=()=>{if(!wait)mark.style.left=pos()+'%';raf=requestAnimationFrame(draw);};
   const key=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)hit();}};
   const serve=()=>{cancelAnimationFrame(raf);removeEventListener('keydown',key,true);const s=score>=5?3:score>=2?2:1,k=st.finish(id,s),i=st.info(k);sfx('goal');
-   panel(d.n,h('div.served',{},pic(A.plate(id),5),stars(s),h('p',{},['','Lola eats it anyway.','Masarap! Lola wants seconds.','Perfect. Lola is wiping her eyes.'][s]),firstTime?h('p.new',{},'New dish in your cookbook'):null,h('p',{},`Eat it for ${i.e} lakas, sell it for ${peso(i.p)}, or save it for the fiesta.`)),{small:true,foot:btn('Into the bayong',close)});after();};
+   panel(d.n,h('div.served',{},pic(A.plate(id),5),stars(s),h('p',{},['','Lola eats it anyway.','Masarap! Lola wants seconds.','Perfect. Lola is wiping her eyes.'][s]),firstTime?h('p.new',{},'New dish in your cookbook'):null,h('p',{},`Eat it for ${i.e} lakas, sell it for ${peso(i.p)}, save it for a guest, or bring it to the fiesta.`)),{small:true,foot:btn('Into the bayong',close)});after();};
   const hit=()=>{if(wait)return;wait=true;const off=Math.abs(pos()-c),q=off<4?2:off<w?1:0;score+=q;res.textContent=['Missed, but still edible.','Good.','Perfect!'][q];sfx(q?'good':'no');n++;setTimeout(n<3?set:serve,750);};
   panel(d.n,h('div.cooking',{},pic(A.plate(id),4),step,h('div.bar',{},zone,perfect,mark),res),{small:true,locked:true,foot:go});addEventListener('keydown',key,true);set();draw();
  },
  fiesta(){
   const S=st.S,ks=Object.keys(S.inv).filter(k=>k.startsWith('d_'));if(S.fiesta)return this.say('You have already shared a dish today. Everyone is still talking about it.','nena');
-  panel('Fiesta table',ks.length?[h('p',{},'Choose one dish to share. The judges give a prize for the dish and how well it was cooked.'),h('ul.rows',{},ks.map(k=>{const i=st.info(k);return h('li',{},item(k),h('div.what',{},h('strong',{},i.name+' ',stars(i.stars)),h('span',{},DISH[i.dish].eng)),btn('Share',()=>{const r=st.judge(k);close();sfx('goal');after();this.say(`${['','First','Second','Third'][r.place]} place for your ${r.name}! The barangay gives you ${peso(r.prize)}.`,'nena');}));}))]:h('p.empty',{},'The table is waiting, but you have no cooked dish. Go home, cook something at the kalan, and come back before midnight.'));
+  panel('Fiesta table',ks.length?[h('p',{},`The judges hope for ${WISH[S.season].t}. They care how well it is cooked, not what it cost.`),h('ul.rows',{},ks.map(k=>{const i=st.info(k);return h('li',{},item(k),h('div.what',{},h('strong',{},i.name+' ',stars(i.stars)),h('span',{},DISH[i.dish].eng)),btn('Share',()=>{const r=st.judge(k);close();sfx('goal');after();this.say(`${['','First','Second','Third'][r.place]} place for your ${r.name}! ${r.fits?'Just what we were hoping for.':'Next time, check the board for what we are craving.'} The barangay gives you ${peso(r.prize)}.`,'nena');}));}))]:h('p.empty',{},'The table is waiting, but you have no cooked dish. Go home, cook something at the kalan, and come back before midnight.'));
+ },
+ // ---- dinner with guests
+ mesa(){
+  const S=st.S,names=S.guest.map(k=>FOLK[k].n).join(' and '),verb=S.guest.length>1?' are':' is';
+  if(!S.guest.length)return this.say(S.day===10?'No guests tonight, anak. Everyone is at the fiesta.':'No guests tonight. Just us. Cook rice anyway, someone always comes.','lola');
+  if(S.served)return this.say('Everyone is full. That is the best sound, a quiet table.','lola');
+  if(S.min<st.OPEN)return this.say(names+verb+' coming at 5 pm. '+FOLK[S.guest[0]].wish+' And cook the kanin first!','lola');
+  if(S.min>=st.CLOSE)return this.say('It is late, they went home. There will be another night.','lola');
+  const u=st.ulam(),need=st.bowls(),have=S.inv.kanin||0;
+  panel('Hapunan',[h('div.served',{},pic(A.DINE(S.guest),2.4,'scene')),h('p',{},S.guest.map(k=>FOLK[k].n+': '+FOLK[k].wish).join(' ')),h('p'+(have>=need?'.state.ok':'.state'),{},have>=need?`Kanin for everyone: ${need} bowls`:`Nasaan ang kanin? You need ${need} bowls and have ${have}. Cook rice at the kalan.`),
+   u.length?h('ul.rows',{},u.map(k=>{const i=st.info(k);return h('li',{},item(k),h('div.what',{},h('strong',{},i.name+' ',stars(i.stars)),h('span',{},DISH[i.dish].eng)),btn('Serve',()=>{if((S.inv.kanin||0)<need){sfx('no');return this.toast('Ulam without kanin? Cook rice first, anak.');}this.dined(i.dish,st.dinner(k));},have>=need?'':'plain.dim'));})):h('p.empty',{},'You have no ulam to serve. Cook one at the kalan. They will wait until 10 pm.')]);
+ },
+ dined(dish,res){
+  if(!res)return;sfx('goal');panel('Hapunan',h('div.served',{},pic(A.DINE(st.S.guest,dish),2.4,'scene'),res.map(r=>[h('p',{},h('strong.red',{},FOLK[r.id].n+': '),r.line),h('p.hearts',{'aria-label':r.hearts+' of 10 hearts',role:'img'},'♥'.repeat(r.hearts),h('i',{},'♥'.repeat(10-r.hearts))),h('p.note',{},'Pasalubong: '+r.gift.map(g=>r.n+' '+st.info(g).name).join(', '))]),h('p.new',{},'A full table gives you +50 lakas.')),{small:true,foot:btn('Salamat!',()=>{close();after();const t=res.filter(r=>r.story),tell=()=>{const r=t.shift();if(r)this.say(r.story,r.id,tell);};tell();})});
+ },
+ // ---- pounding rice with Lola: tap when the ring meets the lusong
+ train(){
+  const BEATS=12,cv=h('canvas',{width:132,height:84,role:'img','aria-label':'You and Lola pounding rice'}),g=cv.getContext('2d'),res=h('p.res',{role:'status'},'Tap when the ring meets the lusong. Lola pounds in between.'),go=btn('Bayo!',()=>{},'big');
+  // beat times in seconds; the gap shrinks from 1.1 to 0.75
+  const at=[];let t=2;for(let i=0;i<BEATS;i++){at.push(t);t+=1.1-.35*i/(BEATS-1);}
+  let n=0,score=0,hitT=-9,raf=0,t0=performance.now(),lola=-1,over=false;const now=()=>(performance.now()-t0)/1000;
+  const judge=q=>{score+=q;n++;res.textContent=(q===2?'Sakto!':q?'Good.':'Missed the beat.')+' '+n+' of '+BEATS;};
+  const tap=()=>{if(over||n>=BEATS)return;const d=Math.abs(now()-at[n]);if(now()<at[n]-.45)return;hitT=now();sfx(d<.24?'bayo':'no');judge(d<.11?2:d<.24?1:0);};
+  const end=()=>{over=true;cancelAnimationFrame(raf);removeEventListener('keydown',key,true);const s=score>=BEATS*1.6?3:score>=BEATS?2:1,r=st.train(s);sfx('goal');panel('Pagbabayo',h('div.served',{},pic(A.LUSONG(),4),stars(s),h('p',{},['','Your arms are soft, anak. Come back tomorrow.','Good rhythm! We will have rice for days.','Sakto every time! Look at those arms.'][s]),h('p.new',{},r&&r.gain?`Stronger for good: +${r.gain} lakas, now ${r.max}`:'You are as strong as a kalabaw already.'),h('p.note',{},'+1 darak, the bran left over. The hens will be happy.')),{small:true,foot:btn('Salamat, Lola',()=>{close();after();})});after();};
+  const draw=()=>{const T=now();if(n<BEATS&&T>at[n]+.24)judge(0);const nx=at[n],pv=n?at[n-1]:nx-1.1;const mid=(pv+nx)/2,li=n;if(T>mid&&lola<li&&n<BEATS){lola=li;sfx('bayo2');}
+   const a=T-hitT<.16?0:Math.min(1,(T-hitT-.16)*3),b=Math.min(1,Math.abs(T-mid)*3.2);A.bayo(g,a,n<BEATS?b:1,n<BEATS?Math.max(-.3,Math.min(1.3,nx-T)):null,Math.max(0,1-(T-hitT)*3));if(n>=BEATS&&T>at[BEATS-1]+.7)return end();raf=requestAnimationFrame(draw);};
+  const key=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)tap();}};
+  // answer on touch-down, not on release, so the beat feels right
+  go.addEventListener('pointerdown',tap);cv.addEventListener('pointerdown',tap);
+  panel('Pagbabayo',h('div.cooking.bayo',{},cv,res),{small:true,locked:true,foot:go});addEventListener('keydown',key,true);draw();
  },
  // ---- menu, saves
  menu(){
   if(!this.scene.live)return;const S=st.S;panel('Menu',h('div.menu',{},btn('Keep playing',close),btn('Cookbook',()=>this.book(),'plain'),btn('How to play',()=>this.help(),'plain'),btn(S.mute?'Sound: off':'Sound: on',()=>{S.mute=!S.mute;this.scene.save();this.menu();},'plain'),btn('Back up or move my farm',()=>this.backup(),'plain'),btn('Play offline',()=>this.offline(),'plain'),h('p.note',{},'Your farm saves by itself on this device.')),{small:true});
  },
  book(){const S=st.S;panel('Cookbook',h('div.dishes',{},Object.keys(DISH).map(k=>h('div.dish'+(S.best[k]?'':'.locked'),{},pic(A.plate(k),2),h('span',{},S.best[k]?DISH[k].n:'Not cooked yet'),S.best[k]?stars(S.best[k]):null))),{side:h('span',{},st.cooked()+' of '+Object.keys(DISH).length),onclose:()=>this.menu()});},
- help(){const L=(a,b)=>h('li',{},h('strong',{},a),' '+b);panel('How to play',h('ul.plain',{},L('Tap the ground','to walk there.'),L('Tap a crop, rock, weed or animal','to use the right tool on it.'),L('Swipe across a row','to do the same job on every tile.'),L('Hold grass, then drag,','to dig new soil.'),L('Lakas','is your energy. Eat, or sleep at home, to get it back.'),L('Crops grow overnight','if you watered them.'),L('The crate','by the house buys what you grow. Aling Nena, down the road, sells seeds.'),L('On a computer:','click, or use arrow keys or WASD to walk, Space to use what is in front of you, B for bayong, Esc for menu.')),{onclose:()=>this.menu()});},
+ help(){const L=(a,b)=>h('li',{},h('strong',{},a),' '+b);panel('How to play',h('ul.plain',{},L('Tap the ground','to walk there.'),L('Tap a crop, rock, weed or animal','to use the right tool on it.'),L('Swipe across a row','to do the same job on every tile.'),L('Hold grass, then drag,','to dig new soil.'),L('Tap or swipe dug soil,','then pick a seed. Nothing is planted until you choose.'),L('Lakas','is your energy. Eat, or sleep at home, to get it back. Pound rice at the lusong once a day to raise it for good.'),L('Guests','come for hapunan on some evenings, 5 to 10 pm. Have kanin and one ulam ready, then tap the table at home.'),L('The kalabaw','likes to be petted and fed kangkong once a day. With '+st.TRUST+' hearts she plows whole rows for you. Tap her to ask.'),L('Crops grow overnight','if you watered them.'),L('The crate','by the house buys what you grow. Aling Nena, down the road, sells seeds.'),L('On a computer:','click, or use arrow keys or WASD to walk, Space to use what is in front of you, B for bayong, Esc for menu.')),{onclose:()=>this.menu()});},
  offline(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ready=!!window.offlineReady;
   panel('Play offline',[h('p.state'+(ready?'.ok':''),{},ready?'This device has the whole game saved. It works without internet.':'Not saved for offline yet. Keep this page open with internet for a few seconds, then look here again.'),app?h('p',{},'You are playing the installed app.'):h('ol.plain',{},(ios?['Open this page in Safari.','Tap the Share button.','Tap Add to Home Screen.']:['Open the browser menu (⋮) in Chrome.','Tap Add to Home screen, then Install.']).map(t=>h('li',{},t)),h('li',{},'Open the game from its new icon once while you still have internet. Then test it in airplane mode.')),ios&&!app?h('p.note',{},'On iPhone the Home Screen app keeps its own save. If you have already started a farm here, copy your backup code first.'):null],{onclose:()=>this.scene.live?this.menu():this.title()});},
  backup(){

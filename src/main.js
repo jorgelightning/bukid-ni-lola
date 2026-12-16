@@ -1,11 +1,12 @@
 import*as st from'./state.js';
-import{Play}from'./play.js';
+import{Play,view}from'./play.js';
 import{ui}from'./ui.js';
-// Pixel size: whole device pixels, roughly 156 game pixels across the short side of a phone.
-const size=()=>{const w=innerWidth,h=innerHeight,d=devicePixelRatio||1,t=Math.max(2,Math.min(4,Math.min(w,h)/156)),z=Math.max(1,Math.round(t*d))/d;return{w:Math.ceil(w/z),h:Math.ceil(h/z),z};};
+// The canvas is drawn at the screen's own sharpness. Each game pixel is a whole number of screen
+// pixels (view.z), and movement steps by one screen pixel, so walking is smooth on any phone.
+const size=()=>{const w=innerWidth,h=innerHeight,d=devicePixelRatio||1,t=Math.max(2,Math.min(4,Math.min(w,h)/156)),z=view.z=Math.max(1,Math.round(t*d));return{w:Math.ceil(w*d),h:Math.ceil(h*d),z:1/d};};
 const start=()=>{
  if(!st.load())st.newGame();const v=size();
- const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:v.w,height:v.h,zoom:v.z,backgroundColor:'#1c120c',pixelArt:true,banner:false,audio:{noAudio:true},scale:{mode:Phaser.Scale.NONE},input:{activePointers:1},scene:[Play]});
+ const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:v.w,height:v.h,zoom:v.z,backgroundColor:'#1c120c',pixelArt:true,roundPixels:false,powerPreference:'high-performance',banner:false,audio:{noAudio:true},scale:{mode:Phaser.Scale.NONE},input:{activePointers:1},scene:[Play]});
  const fit=()=>{const n=size();game.scale.setZoom(n.z);game.scale.resize(n.w,n.h);};addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));
  const keep=()=>{if(ui.scene?.live)ui.scene.save();};document.addEventListener('visibilitychange',()=>document.hidden&&keep());addEventListener('pagehide',keep);
  document.getElementById('bag').onclick=()=>ui.bag();document.getElementById('menu').onclick=()=>ui.menu();
