@@ -1,7 +1,7 @@
 // Places. A new area (the town) is another entry in MAPS.
 const set=a=>new Set(a),block=(x0,y0,x1,y1)=>{const o=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)o.push(x+','+y);return o;};
-const TREES=[['puno',1,3],['puno',10,3],['puno',16,3],['sampalok',19,5],['mangga',23,5],['papaya',26,6],['niyog',26,12],['niyog',26,18],['malunggay',1,16],['puno',0,10],['puno',4,27],['puno',9,27],['puno',14,27],['puno',19,27],['puno',24,27]];
-export const FRUIT={sampalok:'sampalok',mangga:'mangga',papaya:'papaya',niyog:'niyog',malunggay:'malunggay'};
+const TREES=[['puno',1,3],['puno',10,3],['puno',16,3],['sampalok',19,5],['mangga',23,5],['papaya',26,6],['niyog',26,12],['niyog',26,18],['malunggay',1,16],['kalamansi',1,12],['puno',0,10],['puno',4,27],['puno',9,27],['puno',14,27],['puno',19,27],['puno',24,27]];
+export const FRUIT={sampalok:'sampalok',mangga:'mangga',papaya:'papaya',niyog:'niyog',malunggay:'malunggay',kalamansi:'kalamansi'};
 // hit = the tiles you can tap for a spot; at = the tile the farmer stands beside
 export const MAPS={
 farm:{w:32,h:28,grid:true,

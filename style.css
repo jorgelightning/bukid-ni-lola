@@ -101,3 +101,10 @@ input{width:100%;min-height:48px;font:inherit;font-size:24px;text-align:center;b
 @media(max-width:374px){#right{gap:5px}#hud .tag{padding-inline:7px}#hud #ako,#hud #menu{width:44px;padding:0}}
 @media(max-height:480px){.menu h3{grid-column:1/-1}}
 .harap>.salamin{flex:none}
+/* husay and the bigger kitchen */
+.antas{height:12px;width:100%;margin:3px 0;background:#d9bf8c;border:2px solid var(--edge);border-radius:7px;overflow:hidden}.antas i{display:block;height:100%;background:#2f8f4a}
+.husay li{align-items:flex-start}.husay .what{flex:1;min-width:0}.husay .what span{display:block}.husay .ok{color:#256b35}
+.lapad{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:5px}.husay .lapad{justify-content:flex-start}.husay .lapad span{display:inline}.lapad button{min-width:48px;min-height:44px;border:3px solid var(--edge);border-radius:10px;background:#fff8e6}.lapad [aria-pressed=true]{background:var(--gold)}
+.tabs.luto{margin-bottom:8px}.tabs.luto button{min-width:0;padding:3px 0 5px;line-height:1.05}.tabs.luto span,.tabs.luto small{display:block}.tabs.luto small{font-size:17px;color:var(--soft)}
+.dish small.easy{color:var(--soft)}.galing span{font-size:19px;color:var(--soft);line-height:1.1;display:block}.dalawahan{display:flex;gap:8px}.dalawahan .btn{flex:1}
+.inumin{border-top:2px solid var(--paper2);padding-top:6px}.inumin .chips{justify-content:flex-start;margin:4px 0}.inumin .btn{display:flex;align-items:center;gap:4px;padding:2px 10px 4px 4px}
