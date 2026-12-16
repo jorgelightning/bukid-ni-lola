@@ -49,6 +49,7 @@ const dish=(g,o)=>{O(g,'rgba(0,0,0,.25)',16,21,13,2);if(o.leaf){O(g,'#2f8f3a',16
 const mk=(w,h,f,ol='#2b1a12')=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});f(g);g.setTransform(1,0,0,1,0,0);
  if(ol){const d=g.getImageData(0,0,w,h).data,a=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d[(y*w+x)*4+3]>200;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!a(x,y)&&(a(x-1,y)||a(x+1,y)||a(x,y-1)||a(x,y+1)))R(g,ol,x,y);}return c;};
 const memo={},art=(k,f)=>{let c=memo[k];if(!c){c=memo[k]=f();c._k=k;}return c;};
+ICON.kamay=g=>{const s='#e0a878',d='#2b1a12';for(const[x,y,h]of[[4,2,8],[7,1,9],[10,2,8]]){R(g,d,x-1,y-1,4,h);R(g,s,x,y,2,h);}R(g,d,1,6,3,5);R(g,s,2,7,2,3);R(g,d,3,8,10,7);R(g,s,3,8,9,6);R(g,'#f2c79c',4,9,3,3);R(g,'#3f74b5',4,14,7,2);};
 const icon=k=>art('i_'+k,()=>mk(18,18,g=>{g.translate(1,1);if(k.startsWith('s_')){ICON.binhi(g);g.drawImage(mk(16,16,ICON[k.slice(2)],null),4,5,8,8);}else if(ICON[k])ICON[k](g);}));
 const plate=k=>art('p_'+k,()=>mk(34,26,g=>{g.translate(1,1);dish(g,DISH[k].art);}));
 // People: 26x34, feet at y=32

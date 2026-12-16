@@ -11,6 +11,9 @@ para:['Para po','stop here, please','dong'],ingat:['Ingat','take care','dong'],d
 isda:['Isda','fish','ben'],marami:['Marami','many','ben'],gusto:['Gusto','want, like','ben'],busog:['Busog','full, not hungry','ben'],maaga:['Maaga','early','ben'],bukas:['Bukas','tomorrow','ben'],
 tulog:['Tulog','asleep','liza'],bata:['Bata','child','liza'],pagod:['Pagod','tired','liza'],mahal:['Mahal','love','liza']};
 for(const k in ENG)if(ITEMS[k]){D[k]=D[k]||ENG[k];W[k]=W[k]||[ITEMS[k][0],ENG[k],'lola'];}
+// the tool belt: [id, Tagalog, what it does, the jobs it does]
+export const TOOLS=[['kamay','Kamay','hand',['pick','egg','lift']],['asarol','Asarol','dig',['dig']],['binhi','Binhi','plant',['plant']],['tubig','Tubig','water',['water']],['itak','Itak','clear',['cut','chop','break']]];
+Object.assign(W,{kamay:['Kamay','hand','lola'],asarol:['Asarol','hoe','lola'],binhi:['Binhi','seeds','lola'],tubig:['Tubig','water','lola'],itak:['Itak','big farm knife','lola']});
 export const TEACH={lola:'Lola teaches food, work and respect',nena:'Aling Nena teaches buying and money',dong:'Kuya Dong teaches getting around',ben:'Mang Ben teaches fish and time',liza:'Ate Liza teaches family and feelings'};
 export const NUM=['','isang','dalawang','tatlong'],NUMW=['','isa','dalawa','tatlo'],NUME=['','one','two','three'];
 // ways to ask for things: [Tagalog, English, word]
