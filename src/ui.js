@@ -101,15 +101,15 @@ export const ui={scene:null,
  },
  cook(id){
   const firstTime=!st.S.best[id];if(!st.spend(id))return;const d=DISH[id],still=matchMedia('(prefers-reduced-motion: reduce)').matches;let n=0,score=0,raf=0,t0=0,wait=false,c=50,w=15;
-  const mark=h('i.mark'),zone=h('i.zone'),perfect=h('i.perfect'),res=h('p.res',{role:'status'},'Stop in the green. The gold line is perfect.'),step=h('h3',{},''),go=btn('Stop',()=>hit(),'big');
-  const pos=()=>{const q=((performance.now()-t0)/1000*(still?.35:.55+n*.14))%2;return(q<1?q:2-q)*100;};
+  const mark=h('i.mark'),zone=h('i.zone'),perfect=h('i.perfect'),first=!st.S.stat.cook,res=h('p.res',{role:'status'},first?'The marker slides side to side. Tap Stop when it is in the green. The gold line is perfect.':'Stop in the green. The gold line is perfect.'),step=h('h3',{},''),go=btn(first?'Start':'Stop',()=>hit(),'big');
+  const pos=()=>{const q=((performance.now()-t0)/1000*(still?.35:.42+n*.08))%2;return(q<1?q:2-q)*100;};
   const set=()=>{c=25+Math.random()*50;w=15-n*2;zone.style.cssText=`left:${c-w}%;width:${w*2}%`;perfect.style.left=c+'%';step.textContent=`${n+1}. ${d.steps[n]}`;t0=performance.now()-Math.random()*700;wait=false;};
   const draw=()=>{if(!wait)mark.style.left=pos()+'%';raf=requestAnimationFrame(draw);};
   const key=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)hit();}};
   const serve=()=>{cancelAnimationFrame(raf);removeEventListener('keydown',key,true);const s=score>=5?3:score>=2?2:1,k=st.finish(id,s),i=st.info(k);sfx('goal');
    panel(d.n,h('div.served',{},pic(A.plate(id),5),stars(s),h('p',{},['','Lola eats it anyway.','Masarap! Lola wants seconds.','Perfect. Lola is wiping her eyes.'][s]),firstTime?h('p.new',{},'New dish in your cookbook'):null,h('p',{},`Eat it for ${i.e} lakas, sell it for ${peso(i.p)}, save it for a guest, or bring it to the fiesta.`)),{small:true,foot:btn('Into the bayong',close)});after();};
-  const hit=()=>{if(wait)return;wait=true;const off=Math.abs(pos()-c),q=off<4?2:off<w?1:0;score+=q;res.textContent=['Missed, but still edible.','Good.','Perfect!'][q];sfx(q?'good':'no');n++;setTimeout(n<3?set:serve,750);};
-  panel(d.n,h('div.cooking',{},pic(A.plate(id),4),step,h('div.bar',{},zone,perfect,mark),res),{small:true,locked:true,foot:go});addEventListener('keydown',key,true);set();draw();
+  const hit=()=>{if(go.textContent==='Start'){go.textContent='Stop';wait=false;t0=performance.now();return;}if(wait)return;wait=true;const off=Math.abs(pos()-c),q=off<4?2:off<w?1:0;score+=q;res.textContent=['Missed, but still edible.','Good.','Perfect!'][q];sfx(q?'good':'no');n++;setTimeout(n<3?set:serve,750);};
+  panel(d.n,h('div.cooking',{},pic(A.plate(id),4),step,h('div.bar',{},zone,perfect,mark),res),{small:true,locked:true,foot:go});addEventListener('keydown',key,true);set();if(first){wait=true;mark.style.left='0%';}draw();
  },
  fiesta(){
   const S=st.S,ks=Object.keys(S.inv).filter(k=>k.startsWith('d_'));if(S.fiesta)return this.say('You have already shared a dish today. Everyone is still talking about it.','nena');
@@ -129,21 +129,33 @@ export const ui={scene:null,
  dined(dish,res){
   if(!res)return;sfx('goal');panel('Hapunan',h('div.served',{},pic(A.DINE(st.S.guest,dish),2.4,'scene'),res.map(r=>[h('p',{},h('strong.red',{},FOLK[r.id].n+': '),r.line),h('p.hearts',{'aria-label':r.hearts+' of 10 hearts',role:'img'},'♥'.repeat(r.hearts),h('i',{},'♥'.repeat(10-r.hearts))),h('p.note',{},'Pasalubong: '+r.gift.map(g=>r.n+' '+st.info(g).name).join(', '))]),h('p.new',{},'A full table gives you +50 lakas.')),{small:true,foot:btn('Salamat!',()=>{close();after();const t=res.filter(r=>r.story),tell=()=>{const r=t.shift();if(r)this.say(r.story,r.id,tell);};tell();})});
  },
- // ---- pounding rice with Lola: tap when the ring meets the lusong
+ // ---- pounding rice with Lola: tap when the gold ring touches the lusong.
+ // Nothing is timed until you say so: first a practice ring that waits for you, then Start, then a count of three.
  train(){
-  const BEATS=12,cv=h('canvas',{width:132,height:84,role:'img','aria-label':'You and Lola pounding rice'}),g=cv.getContext('2d'),res=h('p.res',{role:'status'},'Tap when the ring meets the lusong. Lola pounds in between.'),go=btn('Bayo!',()=>{},'big');
-  // beat times in seconds; the gap shrinks from 1.1 to 0.75
-  const at=[];let t=2;for(let i=0;i<BEATS;i++){at.push(t);t+=1.1-.35*i/(BEATS-1);}
-  let n=0,score=0,hitT=-9,raf=0,t0=performance.now(),lola=-1,over=false;const now=()=>(performance.now()-t0)/1000;
-  const judge=q=>{score+=q;n++;res.textContent=(q===2?'Sakto!':q?'Good.':'Missed the beat.')+' '+n+' of '+BEATS;};
-  const tap=()=>{if(over||n>=BEATS)return;const d=Math.abs(now()-at[n]);if(now()<at[n]-.45)return;hitT=now();sfx(d<.24?'bayo':'no');judge(d<.11?2:d<.24?1:0);};
-  const end=()=>{over=true;cancelAnimationFrame(raf);removeEventListener('keydown',key,true);const s=score>=BEATS*1.6?3:score>=BEATS?2:1,r=st.train(s);sfx('goal');panel('Pagbabayo',h('div.served',{},pic(A.LUSONG(),4),stars(s),h('p',{},['','Your arms are soft, anak. Come back tomorrow.','Good rhythm! We will have rice for days.','Sakto every time! Look at those arms.'][s]),h('p.new',{},r&&r.gain?`Stronger for good: +${r.gain} lakas, now ${r.max}`:'You are as strong as a kalabaw already.'),h('p.note',{},'+1 darak, the bran left over. The hens will be happy.')),{small:true,foot:btn('Salamat, Lola',()=>{close();after();})});after();};
-  const draw=()=>{const T=now();if(n<BEATS&&T>at[n]+.24)judge(0);const nx=at[n],pv=n?at[n-1]:nx-1.1;const mid=(pv+nx)/2,li=n;if(T>mid&&lola<li&&n<BEATS){lola=li;sfx('bayo2');}
-   const a=T-hitT<.16?0:Math.min(1,(T-hitT-.16)*3),b=Math.min(1,Math.abs(T-mid)*3.2);A.bayo(g,a,n<BEATS?b:1,n<BEATS?Math.max(-.3,Math.min(1.3,nx-T)):null,Math.max(0,1-(T-hitT)*3));if(n>=BEATS&&T>at[BEATS-1]+.7)return end();raf=requestAnimationFrame(draw);};
-  const key=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!e.repeat)tap();}};
+  const BEATS=10,LEAD=1.3,cv=h('canvas',{width:132,height:84,role:'img','aria-label':'You and Lola pounding rice'}),g=cv.getContext('2d'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),go=btn('',()=>{},'big'),out=btn('Not now',()=>stop(),'plain'),more=btn('Practice',()=>learn(),'plain');
+  let mode='',n=0,score=0,hitT=-9,raf=0,t1=0,at=[],lola=-1;const t0=performance.now(),now=()=>(performance.now()-t0)/1000;
+  const stop=()=>{cancelAnimationFrame(raf);removeEventListener('keydown',key,true);close();};
+  const look=(t,hot)=>{if(go.textContent!==t)go.textContent=t;go.classList.toggle('plain',!hot);};
+  const learn=()=>{mode='learn';n=0;t1=now()+.4;more.hidden=true;out.hidden=false;step.textContent='Practice';res.textContent='Watch the gold ring shrink. Tap when it touches the lusong.';};
+  const ready=first=>{mode='ready';more.hidden=first;out.hidden=false;step.textContent=first?'You have it!':'Pound rice with Lola';res.textContent=first?'Now '+BEATS+' in a row, nice and slow. Lola pounds in between.':'Tap each time the gold ring touches the lusong. Uses '+st.TRAIN+' lakas.';};
+  const begin=()=>{mode='go';n=0;score=0;lola=-1;more.hidden=out.hidden=true;res.textContent='Wait for the ring...';at=[];let t=now()+4.4;for(let i=0;i<BEATS;i++){at.push(t);t+=1.9-.03*i;}};
+  const judge=q=>{score+=q;n++;res.textContent=(q===2?'Sakto! Right on the beat.':q?'Good.':'Missed. Wait for the next ring.');};
+  const tap=()=>{const T=now();
+   if(mode==='ready'){sfx('tap');return begin();}
+   if(mode==='learn'){if(T<t1+2){if(T>t1+.3)res.textContent='A little early. Wait until it touches.';return;}hitT=T;sfx('bayo');n++;t1=T+.8;if(n>=3)return ready(true);res.textContent='That is it! '+(3-n)+' more to practice.';return;}
+   if(mode!=='go'||n>=BEATS||T<at[n]-.7)return;const d=Math.abs(T-at[n]);hitT=T;sfx(d<.4?'bayo':'no');judge(d<.17?2:d<.4?1:0);};
+  const end=()=>{mode='end';cancelAnimationFrame(raf);removeEventListener('keydown',key,true);const s=score>=BEATS*1.6?3:score>=BEATS?2:1,r=st.train(s);sfx('goal');panel('Pagbabayo',h('div.served',{},pic(A.LUSONG(),4),stars(s),h('p',{},['','It takes practice, apo. Come back tomorrow.','Good rhythm! We will have rice for days.','Sakto every time! Look at those arms.'][s]),h('p.new',{},r&&r.gain?`Stronger for good: your lakas bar now holds ${r.max} (+${r.gain})`:'You are as strong as a kalabaw already.'),h('p',{},`Tired for today: -${st.TRAIN} lakas`),h('p.note',{},'+1 darak, the bran left over. The hens will be happy.')),{small:true,foot:btn('Salamat, Lola',()=>{close();after();})});after();};
+  const draw=()=>{const T=now(),a=T-hitT<.16?0:Math.min(1,(T-hitT-.16)*3),hit=Math.max(0,1-(T-hitT)*3);raf=requestAnimationFrame(draw);
+   if(mode==='learn'){const r=Math.max(0,1-(T-t1)/2);look(r?'Wait...':'Tap now!',!r);return A.bayo(g,a,1,T<t1?null:r*LEAD,hit);}
+   if(mode==='ready'){look('Start',true);return A.bayo(g,a,1,null,hit);}
+   if(n<BEATS&&T>at[n]+.4)judge(0);if(n>=BEATS){look('Salamat!',false);A.bayo(g,a,1,null,hit);if(T>hitT+.9&&T>at[BEATS-1]+.5)end();return;}
+   const left=at[n]-T,first=n===0&&left>LEAD;step.textContent=first?(left>3.4?'Isa...':left>2.4?'Dalawa...':'Tatlo...'):'Pound '+(n+1)+' of '+BEATS;
+   const mid=n?(at[n-1]+at[n])/2-.15:-9;if(n&&T>mid&&lola<n){lola=n;sfx('bayo2');}
+   look(Math.abs(left)<.3?'Tap now!':'Wait...',Math.abs(left)<.3);A.bayo(g,a,Math.min(1,Math.abs(T-mid)*3.2),left>LEAD?null:Math.max(0,left),hit);};
+  const key=e=>{if(e.key===' '||e.key==='Enter'){if(document.activeElement===out||document.activeElement===more)return;e.preventDefault();e.stopPropagation();if(!e.repeat)tap();}};
   // answer on touch-down, not on release, so the beat feels right
-  go.addEventListener('pointerdown',tap);cv.addEventListener('pointerdown',tap);
-  panel('Pagbabayo',h('div.cooking.bayo',{},cv,res),{small:true,locked:true,foot:go});addEventListener('keydown',key,true);draw();
+  go.addEventListener('pointerdown',tap);cv.addEventListener('pointerdown',()=>{if(mode!=='ready')tap();});
+  panel('Pagbabayo',h('div.cooking.bayo',{},cv,h('div',{},step,res)),{small:true,locked:true,foot:[out,more,go]});addEventListener('keydown',key,true);st.S.stat.bayo?ready(false):learn();draw();
  },
  // ---- menu, saves
  menu(){

@@ -156,7 +156,7 @@ const bayo=(g,a,b,ring,hit)=>{R(g,'#86cf5a',0,0,132,84);for(let i=0;i<60;i++){co
  const pole=(x,h,d)=>{const y=58-h*13,q=x-d*(13+h*5);L(g,'#2b1a12',q-1,y-30,x-1,y,5);L(g,'#8a5a35',q,y-30,x,y,3);L(g,'#c98d52',q,y-30,x,y,1);};pole(61,a,1);pole(71,b,-1);
  R(g,'#2b1a12',53,57,26,14);R(g,'#8a5a35',54,57,24,13);R(g,'#6e4526',58,68,16,6);R(g,'#8a5a35',55,72,22,3);O(g,'#2b1a12',66,57,14,4);O(g,'#b5763a',66,57,13,3);O(g,'#5a3820',66,57,10,2);O(g,'#f4e6c0',66,57,8,1);R(g,'#b5763a',53,59,26,2);
  if(hit>0)for(let i=0;i<9;i++)R(g,i%2?'#fff6d8':'#f2c83f',66+(i-4)*3*(1.6-hit),52-Math.sin(i/8*Math.PI)*16*(1-hit)-2,2,2);
- if(ring!=null){const r=15+ring*26;for(let i=0;i<48;i++){const t=i/48*Math.PI*2;R(g,Math.abs(ring)<.16?'#ffffff':'#ffd257',66+Math.cos(t)*r-1,57+Math.sin(t)*r*.55-1,2,2);}}};
+ if(ring!=null){for(let i=0;i<40;i++){const t=i/40*Math.PI*2;R(g,'#fff6d8',66+Math.cos(t)*15,57+Math.sin(t)*8,1,1);}const r=15+ring*26;for(let i=0;i<48;i++){const t=i/48*Math.PI*2;R(g,Math.abs(ring)<.2?'#ffffff':'#ffd257',66+Math.cos(t)*r-1,57+Math.sin(t)*r*.55-1,2,2);}}};
 const SHADE=(a,b)=>art('sh'+a+'_'+b,()=>mk(a*2+3,b*2+3,g=>O(g,'rgba(40,60,30,.29)',a+1,b+1,a,b),null));
 const FACE=id=>art('face'+id,()=>mk(22,22,g=>g.drawImage(person(WHO[id],'d',0),-2,-1),null));
 // season tints: [base, dark tuft, light tuft]

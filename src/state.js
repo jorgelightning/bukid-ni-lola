@@ -96,7 +96,7 @@ export const dinner=k=>{
   const seed=Object.keys(CROPS).filter(c=>CROPS[c].in.includes(S.season)),gift=f.gift.map(g=>g==='seeds'?'s_'+seed[Math.floor(rnd()*seed.length)]:g),n=f.gift[0]==='seeds'?3:1;for(const g of gift)add(g,n);
   const t=S.told[id]||0,story=t<3&&now>=(t+1)*3?f.story[t]:null;if(story)S.told[id]=t+1;return{id,love,hearts:now,gain:now-was,gift,n,story,line:love?f.yes:f.ok};});};
 // ---- pounding rice: once a day, makes you stronger for good
-export const TRAIN=10,TOP=200;
+export const TRAIN=25,TOP=200;
 export const canTrain=()=>S.trained?'Your arms are still shaking from this morning. Again tomorrow.':S.en<TRAIN?'You are too tired to pound rice. Eat something first.':'';
 export const train=stars=>{if(canTrain())return null;S.en-=TRAIN;S.trained=true;count('bayo');const was=S.max;S.max=Math.min(TOP,S.max+[0,2,3,5][stars]);add('darak');pass(20);return{gain:S.max-was,max:S.max};};
 export const checkGoal=()=>{const g=GOALS[S.goal];if(g&&(S.stat[g[1]]||0)>=g[2]){S.goal++;S.gold+=40;return g[0];}return null;};
