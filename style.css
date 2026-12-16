@@ -121,3 +121,5 @@ input{width:100%;min-height:48px;font:inherit;font-size:24px;text-align:center;b
 .handa .face{flex:none}.bukas .what span{font-size:20px;color:var(--ink)}
 @media(max-height:480px){.araw{grid-template-columns:repeat(10,1fr)}.isda{grid-template-columns:repeat(8,1fr)}.kuwento:not(.served){flex-direction:row}.kuwento:not(.served) canvas{width:46%}}
 @media(max-height:480px){.araw small{display:none}.araw button{min-height:58px;justify-content:flex-end}}
+.ber{align-self:center;min-height:44px;padding:4px 16px;background:none;border:0;font-size:18px;color:var(--soft);text-decoration:underline}
+@media(max-height:480px){.ber{grid-column:1/-1}}

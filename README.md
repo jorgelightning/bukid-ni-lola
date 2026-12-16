@@ -33,6 +33,8 @@ Before publishing a change, run:
     node test/rules.mjs
     node tools/build.mjs
 
+First raise `N` in `src/bersyon.js` and write what is new there. Players see it in the menu.
+
 The second command updates the offline copy. Skip it and players keep the old version.
 
 Made with Phaser 4 (MIT) and the Jersey 15 font (OFL). Their licences are in `vendor/`.

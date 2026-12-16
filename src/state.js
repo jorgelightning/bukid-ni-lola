@@ -267,7 +267,7 @@ export const nextDay=late=>{
   let dead=0;for(const k in S.grid){const o=S.grid[k];if(o.k&&!CROPS[o.k].in.includes(S.season)&&!punla(...k.split(',').map(Number))){S.grid[k]={t:'weed'};dead++;}}if(dead)note.push(dead+' plants withered in the new season.');
   if(S.kwento.liza){add('itlog',3);add('malunggay',3);note.push('Ate Liza sent 3 itlog and 3 malunggay from your inaanak.');}
   if(S.kwento.joy){add('s_'+BIDA[S.season],5);note.push('The children left you 5 '+ITEMS[BIDA[S.season]][0].toLowerCase()+' seeds.');}}
- S.rain=uulan(S.day);
+ S.rain=uulan(S.day,true);
  for(const k in S.grid){const o=S.grid[k];if(o.t==='patubig'){for(const[a,b]of around(...k.split(',').map(Number))){const q=S.grid[a+','+b];if(q&&q.t==='soil')q.wet=true;}}if(S.rain&&o.t==='soil')o.wet=true;}
  if(S.rain)note.push('It is raining. Your crops are watered.');
  if(tapos('esk')){let n=0;for(const k in S.grid){const o=S.grid[k];if(n<6&&o.k&&!o.wet&&!ripe(o)){o.wet=true;n++;}}if(n)note.push('The school children watered '+n+' of your plants.');}
@@ -307,7 +307,8 @@ export const todo=()=>{const g=Object.values(S.grid).filter(o=>o.k),n=(l,a,b)=>a
  if(S.guest.length&&!S.served&&S.min<CLOSE)a.push(S.guest.map(k=>FOLK[k].n).join(' and ')+(S.min<OPEN?(S.guest.length>1?' come':' comes')+' for hapunan at 5 pm':' at the house for hapunan'));if(!S.fed&&has('darak'))a.push('Feed the hens');if(!S.petted)a.push('Pet '+(petName('kal')==='Kalabaw'?'the kalabaw':petName('kal')));return a.slice(0,3);};
 // ---- the weather of a whole season is decided on its first day, so the kalendaryo can show it
 const AMBON=[.12,.05,.5];
-export const uulan=d=>{if(S.ulan?.k!==seasonKey())S.ulan={k:seasonKey(),l:Array.from({length:DAYS},(_,i)=>i<DAYS-1&&rnd()<AMBON[S.season]?1:0)};return!!S.ulan.l[d-1];};
+// A list made in the middle of a day must agree with the sky that is already there. "umaga" means today is only starting.
+export const uulan=(d,umaga=false)=>{if(S.ulan?.k!==seasonKey()){S.ulan={k:seasonKey(),l:Array.from({length:DAYS},(_,i)=>i<DAYS-1&&rnd()<AMBON[S.season]?1:0)};if(!umaga)S.ulan.l[S.day-1]=S.rain?1:0;}return!!S.ulan.l[d-1];};
 // ---- the kalendaryo. What is on each day of this season, the most special first: [kind, picture, short name, sentence]
 export const ligaNow=(d=S.day)=>tapos('kort')&&LIGA.includes(d);
 export const araw=d=>{
