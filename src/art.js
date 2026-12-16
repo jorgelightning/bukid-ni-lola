@@ -142,6 +142,8 @@ const ROOM=()=>art('room',()=>mk(192,144,g=>{
 const BED=()=>art('bed',()=>mk(40,42,g=>{R(g,'#8a5a35',2,4,34,36);R(g,'#fff6ec',4,7,30,11);R(g,'#f2e3bd',8,9,22,7);R(g,'#4a8fc0',4,18,30,19);for(let i=0;i<5;i++)R(g,i%2?'#7fbfe4':'#ffd257',4+i*6,18,4,19);R(g,'#8a5a35',2,37,34,3);}));
 const KALAN=()=>art('kalan',()=>mk(54,40,g=>{R(g,'#8a8f98',3,18,48,20);R(g,'#b3b9c0',3,16,48,5);for(const x of[9,31]){R(g,'#2b1a12',x,25,12,11);R(g,'#e5503f',x+2,30,8,6);R(g,'#ffd257',x+4,32,4,4);}O(g,'#a9552f',15,12,9,6);O(g,'#6b301a',15,8,8,2);O(g,'#3b4048',37,13,10,3);R(g,'#8a5a35',46,10,6,2);}));
 const TABLE=()=>art('tbl',()=>mk(38,24,g=>{R(g,'#b5763a',2,4,34,10);R(g,'#d9a05c',2,4,34,3);R(g,'#8a5a35',4,14,3,8);R(g,'#8a5a35',31,14,3,8);O(g,'#f4f8f8',19,6,7,2);O(g,'#c98f4a',19,5,5,1);}));
+// your suitcase and the balikbayan box
+const BAGAHE=()=>art('bagahe',()=>mk(44,27,g=>{R(g,'#c99a5c',1,4,24,22);R(g,'#e6c48c',1,4,24,5);R(g,'#b0392e',1,12,24,3);R(g,'#f4ead0',11,4,4,22);R(g,'#3f74b5',30,9,11,17);R(g,'#7fb0e0',31,10,2,15);R(g,'#4a3020',32,3,7,2);R(g,'#4a3020',32,3,2,6);R(g,'#4a3020',37,3,2,6);R(g,'#f2c83f',35,15,4,3);}));
 const LUSONG=()=>art('lusong',()=>mk(24,30,g=>{L(g,'#8a5a35',5,2,13,17,3);L(g,'#c98d52',5,2,13,17,1);R(g,'#8a5a35',5,17,14,7);R(g,'#6e4526',8,23,8,5);R(g,'#8a5a35',6,26,12,3);O(g,'#b5763a',12,16,8,3);O(g,'#5a3820',12,16,6,2);O(g,'#f4e6c0',12,16,4,1);}));
 // the dinner table. who = guest ids
 const DINE=(who,dish)=>{const c=document.createElement('canvas');c.width=132;c.height=78;const g=c.getContext('2d');
@@ -168,4 +170,4 @@ const drawTile=(g,x,y,M,grid,season)=>{const X=x*16,Y=y*16,gnd=M.ground,t=gnd(x,
  if(t==='w'){R(g,'#4fb0dc',X,Y,16,16);if(gnd(x-1,y)!=='w'){R(g,'#b98955',X,Y,3,16);R(g,'#8a5a35',X+3,Y,2,16);R(g,'#d6f3fb',X+5,Y,2,16);}if(y&&gnd(x,y-1)!=='w'){R(g,'#b98955',X,Y,16,4);R(g,'#8a5a35',X,Y+4,16,2);R(g,'#d6f3fb',X,Y+6,16,1);}}
  if(S(x,y)){const w=grid[x+','+y].wet,[a,b,c]=w?['#85583a','#6b432a','#98694a']:['#c08a58','#a06d40','#d9a873'];R(g,a,X,Y,16,16);for(let j=2;j<16;j+=5){R(g,b,X+1,Y+j+2,14,1);R(g,c,X+1,Y+j,14,1);}const e='#7a4c2a';if(!S(x,y-1))R(g,e,X,Y,16,1);if(!S(x,y+1))R(g,e,X,Y+15,16,1);if(!S(x-1,y))R(g,e,X,Y,1,16);if(!S(x+1,y))R(g,e,X+15,Y,1,16);}};
 const url=c=>c._u||(c._u=c.toDataURL());
-export{R,O,N,L,icon,plate,person,WHO,tree,KUBO,COOP,STALL,OBJ,HEN,KAL,cropArt,ROOM,BED,KALAN,TABLE,FACE,SHADE,LUSONG,DINE,bayo,drawTile,url};
+export{R,O,N,L,icon,plate,person,WHO,tree,KUBO,COOP,STALL,OBJ,HEN,KAL,cropArt,ROOM,BED,KALAN,TABLE,FACE,SHADE,BAGAHE,LUSONG,DINE,bayo,drawTile,url};

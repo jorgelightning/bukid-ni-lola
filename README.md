@@ -13,6 +13,7 @@ Each device keeps its own farm. Menu, "Back up or move my farm" gives you a code
 ## Change the game
 
 - `src/data.js`: crops, dishes, prices, goals, Lola's lines
+- `src/lang.js`: every Tagalog word, request and lesson, with its English
 - `src/maps.js`: places, trees, what can be tapped
 - `src/state.js`: rules and saving (no drawing)
 - `src/play.js`: the Phaser scene: walking, tapping, animals, weather
