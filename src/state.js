@@ -34,11 +34,16 @@ export const treeReady=(k,x,y)=>!!FRUIT[k]&&!S.trees[x+','+y]&&(k!=='mangga'||S.
 export const can=(x,y)=>{const o=S.grid[x+','+y];if(!o)return null;
  return o.t==='weed'?'cut':o.t==='stump'?'chop':o.t==='rock'?'break':o.t==='egg'?'egg':o.t==='patubig'?'lift':!o.k?'plant':ripe(o)?'pick':o.wet?null:'water';};
 export const diggable=(x,y)=>MAPS.farm.field(x,y)&&!S.grid[x+','+y];
+// empty dug soil can be covered with grass again, for free. Left alone for BARE nights it grows over by itself
+export const BARE=5;
+export const fillable=(x,y)=>{const o=S.grid[x+','+y];return!!o&&o.t==='soil'&&!o.k;};
+export const fits=(kind,x,y)=>kind==='dig'?diggable(x,y):kind==='fill'?fillable(x,y):can(x,y)===kind;
 // do it; returns {ok, msg, item, broke}
 export const act=(kind,x,y)=>{
  const k=x+','+y,o=S.grid[k],c=COST[kind]||0;if(c&&S.en<c)return{ok:false,msg:'You are out of lakas. Eat something from your bayong, or go to bed.'};
  let r={ok:true};
  if(kind==='dig'){if(!diggable(x,y))return{ok:false};S.grid[k]={t:'soil',wet:S.rain};count('dig');}
+ else if(kind==='fill'){if(!fillable(x,y))return{ok:false};delete S.grid[k];}
  else if(kind!==can(x,y))return{ok:false};
  else if(kind==='cut'){delete S.grid[k];count('clear');count('weed');r.broke=true;}
  else if(kind==='chop'||kind==='break'){o.h=(o.h||0)+1;if(o.h>1){delete S.grid[k];count('clear');r.broke=true;r.item=kind==='chop'?'kahoy':'bato';add(r.item,kind==='chop'?2:1);}}
@@ -166,7 +171,7 @@ export const endLesson=id=>{S.lesson[id]=(S.lesson[id]||0)+1;S.lessonDay[id]=tod
 export const checkGoal=()=>{const g=GOALS[S.goal];if(g&&(S.stat[g[1]]||0)>=g[2]){S.goal++;S.gold+=40;return g[0];}return null;};
 export const nextDay=late=>{
  const note=[];count('sleep');const fed=mine().filter(k=>S.pets[k].f===today()&&S.pets[k].b>=TIWALA),twice=k=>S.pets[k].b>=LAMBING?2:1,henFed=S.fed;
- for(const k in S.grid){const o=S.grid[k];if(o.t!=='soil')continue;if(o.k&&o.wet)o.age=Math.min(CROPS[o.k].d,o.age+1);o.wet=false;}
+ for(const k in S.grid){const o=S.grid[k];if(o.t!=='soil')continue;if(o.k)delete o.z;else if(S.goal>3&&(o.z=(o.z||0)+1)>=BARE){delete S.grid[k];continue;}if(o.k&&o.wet)o.age=Math.min(CROPS[o.k].d,o.age+1);o.wet=false;}
  S.day++;if(S.day>DAYS){S.day=1;S.season=(S.season+1)%3;if(!S.season)S.year++;S.fiesta=false;note.push(SEASONS[S.season]+' has begun.');
   let dead=0;for(const k in S.grid){const o=S.grid[k];if(o.k&&!CROPS[o.k].in.includes(S.season)){S.grid[k]={t:'weed'};dead++;}}if(dead)note.push(dead+' plants withered in the new season.');}
  S.rain=!isFiesta()&&rnd()<[.12,.05,.5][S.season];

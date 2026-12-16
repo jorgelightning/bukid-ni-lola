@@ -7,7 +7,7 @@ import{MAPS,FRUIT}from'./maps.js';
 import{ui}from'./ui.js';
 import{sfx}from'./audio.js';
 const{R,O,L}=A,DIR={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]},KEY={arrowleft:'l',a:'l',arrowright:'r',d:'r',arrowup:'u',w:'u',arrowdown:'d',s:'d'};
-const TOOL={cut:'itak',dig:'asarol',chop:'palakol',break:'maso',water:'regadera',plant:'binhi'},SWING={cut:'#e3e8eb',dig:'#a4adb5',chop:'#a4adb5',break:'#767f88'};
+const TOOL={cut:'itak',dig:'asarol',chop:'palakol',break:'maso',water:'regadera',plant:'binhi',fill:'asarol'},SWING={cut:'#e3e8eb',fill:'#a4adb5',dig:'#a4adb5',chop:'#a4adb5',break:'#767f88'};
 // lets the canvas drawing helpers draw on a Phaser Graphics
 // where each animal lives on the farm, and how to draw it
 const HOME={aso:[128,152],pusa:[72,150],kambing:[222,334],itik:[428,236],biik:[352,334]};
@@ -109,6 +109,7 @@ export class Play extends Phaser.Scene{
   if(this.mode==='plow')return this.pickRow(x,y);
   const pet=this.pets.find(q=>Math.hypot(q.x-t.wx,q.y-(q.k==='kal'?14:7)-t.wy)<(q.k==='kal'?20:q.k==='hen'?12:15)&&!(q.k==='aso'&&this.spotFor(t))),hand=!this.M.grid||ui.tool()[0]==='kamay',k=this.fits(x,y),sp=this.spotFor(t),tr=this.M.trees.find(([n,a,b])=>FRUIT[n]&&Math.abs(a*16+8-t.wx)<15&&t.wy<b*16+16&&t.wy>b*16-34),nb=k?null:this.near(t);
   if(k)this.job({x,y,kind:k});
+  else if(this.M.grid&&ui.tool()[0]==='asarol'&&st.fillable(x,y)){if(this.dug!==x+','+y||this.T-this.dugT>1.5)this.job({x,y,kind:'fill'});} // a double tap never undoes the hole you just dug
   else if(pet&&hand){this.stop();pet.vx=pet.vy=0;pet.t=5;this.q=[{pet}];}
   else if(sp){this.stop();this.q=[sp.walk?{walk:1,x:sp.walk[0],y:sp.walk[1],px:t.wx,py:t.wy}:{spot:sp.id,who:sp.who,x:sp.at[0],y:sp.at[1]}];}
   else if(nb)this.job(nb);
@@ -173,15 +174,15 @@ export class Play extends Phaser.Scene{
  }
  lift(item,hit){sfx('pick');this.act={p:'lift',t:0,d:.85,item,hit};}
  work(q){
-  const{x,y,kind}=q;if(kind==='dig'?!st.diggable(x,y):st.can(x,y)!==kind)return;
+  const{x,y,kind}=q;if(!st.fits(kind,x,y))return;
   const done=()=>{const r=st.act(kind,x,y);if(!r.ok){if(r.msg){ui.toast(r.msg);this.stop();sfx('no');}if(r.tray)ui.hud();return;}
    const X=x*16+8,Y=y*16+10,puff=(c,n,v=40)=>{for(let j=0;j<n;j++)this.parts.push({x:X,y:Y,vx:(Math.random()-.5)*v*1.6,vy:-Math.random()*v-12,l:.5,c:c[j%c.length]});};
-   if(kind==='cut')puff(['#74c653','#3c9440','#b9ee62'],9);if(kind==='dig')puff(['#a86f42','#7a4c2a'],8);if(kind==='chop')puff(['#e0b478','#8a5a35'],r.broke?14:7,r.broke?60:40);if(kind==='break')puff(['#e4e8ea','#8a8f98'],r.broke?14:7,r.broke?60:40);if(kind==='water')puff(['#7fd0ee','#bfe9f7'],10,26);if(kind==='plant')puff(['#f2e3bd'],5,20);
+   if(kind==='dig'){this.dug=x+','+y;this.dugT=this.T;}if(kind==='fill'){puff(['#86cf5a','#6dbb49','#a86f42'],8);ui.toast('Covered. Grass grows here again.');}if(kind==='cut')puff(['#74c653','#3c9440','#b9ee62'],9);if(kind==='dig')puff(['#a86f42','#7a4c2a'],8);if(kind==='chop')puff(['#e0b478','#8a5a35'],r.broke?14:7,r.broke?60:40);if(kind==='break')puff(['#e4e8ea','#8a8f98'],r.broke?14:7,r.broke?60:40);if(kind==='water')puff(['#7fd0ee','#bfe9f7'],10,26);if(kind==='plant')puff(['#f2e3bd'],5,20);
    if(kind==='chop'||kind==='break'){this.shake=.12;if(!r.broke)this.q.unshift(q);else ui.toast('+'+(kind==='chop'?'2 Kahoy':'1 Bato'));}
    this.tile(x,y);this.after();};
   if(['pick','egg','lift'].includes(kind)){const o=st.S.grid[x+','+y];return this.lift(kind==='pick'?o.k:kind==='egg'?'itlog':'patubig',done);}
   if(kind==='plant'&&!ui.seedReady()){const l=[q,...this.q.filter(z=>z.kind==='plant')];this.q=this.q.filter(z=>z.kind!=='plant');this.pend=l.map(z=>({x:z.x,y:z.y}));if(!ui.askSeed())this.pend=[];return;}
-  sfx(kind);this.act={p:'work',t:0,d:kind==='water'||kind==='plant'?.46:.4,kind,hit:done};
+  sfx(kind==='fill'?'dig':kind);this.act={p:'work',t:0,d:kind==='water'||kind==='plant'?.46:.4,kind,hit:done};
  }
  goal(){const g=st.checkGoal();if(g){sfx('goal');ui.toast('Done: '+g+'. +₱40');}}
  after(){this.goal();ui.hud();this.saveT=.8;}
@@ -197,7 +198,7 @@ export class Play extends Phaser.Scene{
    let vx=0,vy=0,lim=99,run=this.run;for(const k of this.keys){vx+=DIR[k][0];vy+=DIR[k][1];}
    if(this.keys.length){this.q=[];this.cur=null;p.d=this.keys[this.keys.length-1];if(vx&&vy){vx*=.72;vy*=.72;}}
    else{
-    if(!this.cur&&this.q.length){const q=this.q.shift();if(!q.kind||(q.kind==='dig'?st.diggable(q.x,q.y):st.can(q.x,q.y)===q.kind)){const a=this.plan(q);if(a){this.cur=q;this.path=a;this.st=0;}else if(!q.walk)ui.toast('You cannot reach that yet. Clear a way first.');}}
+    if(!this.cur&&this.q.length){const q=this.q.shift();if(!q.kind||st.fits(q.kind,q.x,q.y)){const a=this.plan(q);if(a){this.cur=q;this.path=a;this.st=0;}else if(!q.walk)ui.toast('You cannot reach that yet. Clear a way first.');}}
     if(this.cur){const a=this.path,q=this.cur;while(a.length>1&&this.clearTo(a[1]))a.shift();if(q.pet&&Math.hypot(q.pet.x-p.x,q.pet.y-p.y)<(q.pet.k==='kal'?26:17))a.length=0;
      if(a.length){const dx=a[0][0]-p.x,dy=a[0][1]-p.y,m=Math.hypot(dx,dy);if(m<1)a.shift();else{vx=dx/m;vy=dy/m;lim=m;run=a.length>3||m>56;this.face(a[0][0],a[0][1]);}}
      if(!a.length){this.cur=null;vx=vy=0;this.arrive(q);}}
