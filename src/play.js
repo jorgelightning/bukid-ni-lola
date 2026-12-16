@@ -207,7 +207,7 @@ export class Play extends Phaser.Scene{
   if(kind==='plant'&&!ui.seedReady()){const l=[q,...this.q.filter(z=>z.kind==='plant')];this.q=this.q.filter(z=>z.kind!=='plant');this.pend=l.map(z=>({x:z.x,y:z.y}));if(!ui.askSeed())this.pend=[];return;}
   sfx(kind==='fill'?'dig':kind==='pull'?'cut':kind);this.act={p:'work',t:0,d:kind==='water'||kind==='plant'?.46:.4,kind,hit:done};
  }
- goal(){const g=st.checkGoal();if(g){sfx('goal');ui.toast('Done: '+g+'. +₱40');return;}if(this.live&&st.S.asked){const k=st.newSuit();if(k){sfx('goal');ui.toast('New clothes: '+SUIT[k].n+'! Tap your face at the top to wear them.');}}}
+ goal(){const g=st.checkGoal();if(g){sfx('goal');ui.toast('Done: '+g+'. +₱40');return;}if(this.live&&st.S.asked){const k=st.newSuit();if(k){sfx('goal');ui.toast('New clothes: '+SUIT[k].n+'! Go home and tap the aparador to wear them.');}}}
  after(){this.goal();ui.hud();this.saveT=.8;}
  // ---- every frame
  update(t){const dt=Math.min(.05,Math.max(0,(t-(this.t0||t))/1000));this.t0=t;this.step(dt);this.paint();}
