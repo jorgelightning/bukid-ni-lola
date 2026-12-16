@@ -68,6 +68,11 @@ textarea{width:100%;font:16px/1.3 ui-monospace,monospace;border:3px solid var(--
 .laro canvas{width:100%;image-rendering:pixelated;border:3px solid var(--edge);border-radius:10px;touch-action:none}.laro>div{min-height:104px;width:100%}.laro h3 img{display:inline-block;height:22px;width:auto;vertical-align:middle}
 input{width:100%;min-height:48px;font:inherit;font-size:24px;text-align:center;border:3px solid var(--edge);border-radius:10px;padding:4px 8px;background:#fff8e6;color:var(--ink);user-select:text;-webkit-user-select:text}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.rows .locked img{filter:brightness(0);opacity:.3}
+/* plowing, planning, zero lakas */
+#hint .btn{width:auto;min-height:44px;padding:4px 12px;border:3px solid var(--edge);border-radius:10px;background:var(--gold);font-size:20px;white-space:nowrap}
+#tray .araro{flex:1 1 100%;max-width:none;min-height:54px;flex-direction:row;gap:10px;font-size:21px;text-align:left}#tray .araro span{flex:1}#tray .araro i{font-style:normal;color:var(--soft)}
+#goal.tap{pointer-events:auto;cursor:pointer;border:2px solid var(--gold);padding-block:10px}.handa{display:flex;gap:10px;align-items:center}
+@keyframes ubos{50%{background:var(--red)}}#lakas.ubos{animation:ubos .9s steps(2) infinite}
 /* lessons */.turo>div{min-height:150px}.bahay.tip{box-shadow:0 0 0 3px #fff,0 0 0 6px #e5503f}.panel footer:has(>:nth-child(3):not([hidden])) .btn{padding-inline:8px}
 /* sungka */
 .sungka{display:flex;flex-direction:column;gap:6px;padding:10px 8px;background:#8a5a35;border:3px solid var(--edge);border-radius:26px}.hanay{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}

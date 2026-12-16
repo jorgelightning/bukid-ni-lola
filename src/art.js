@@ -53,7 +53,7 @@ const mk=(w,h,f,ol='#2b1a12')=>{const c=document.createElement('canvas');c.width
 const memo={},art=(k,f)=>{let c=memo[k];if(!c){c=memo[k]=f();c._k=k;}return c;};
 ICON.kamay=g=>{const s='#e0a878',d='#2b1a12';for(const[x,y,h]of[[4,2,8],[7,1,9],[10,2,8]]){R(g,d,x-1,y-1,4,h);R(g,s,x,y,2,h);}R(g,d,1,6,3,5);R(g,s,2,7,2,3);R(g,d,3,8,10,7);R(g,s,3,8,9,6);R(g,'#f2c79c',4,9,3,3);R(g,'#3f74b5',4,14,7,2);};
 const icon=k=>art('i_'+k,()=>mk(18,18,g=>{g.translate(1,1);if(k.startsWith('s_')){ICON.binhi(g);g.drawImage(mk(16,16,ICON[k.slice(2)],null),4,5,8,8);}else if(ICON[k])ICON[k](g);}));
-const plate=k=>art('p_'+k,()=>mk(34,26,g=>{g.translate(1,1);dish(g,DISH[k].art);}));
+const plate=k=>art('p_'+k,()=>mk(34,26,g=>{g.translate(1,1);dish(g,(DISH[k]||{art:{base:'#8fb35a',bits:['#e5402f','#2f8f3a','#f2cf6a','#2f8f3a','#6a2c91','#5cb83f']}}).art);}));
 // People: 26x34, feet at y=32
 const person=(o,dir,fr=0,pose='')=>o.av?art('me'+o.code+dir+fr+pose,()=>mk(26,34,g=>drawMe(g,R,O,o.av,dir,fr,pose))):art('h'+o.id+dir+fr+pose,()=>mk(26,34,g=>{
  const b=fr%2,side=dir==='l'||dir==='r';if(dir==='l'){g.translate(26,0);g.scale(-1,1);}
@@ -120,8 +120,13 @@ trough:()=>mk(20,16,g=>{R(g,'#a86f3a',2,6,16,8);R(g,'#c98d52',2,6,16,2);R(g,'#5a
 troughf:()=>mk(20,16,g=>{R(g,'#a86f3a',2,6,16,8);R(g,'#c98d52',2,6,16,2);O(g,'#f2c83f',10,6,6,1);}),
 table:()=>mk(68,30,g=>{R(g,'#fff6ec',2,8,64,12);R(g,'#f0d8c0',2,17,64,3);for(let i=0;i<11;i++)R(g,i%2?'#e5503f':'#ffd257',2+i*6,17,5,3);R(g,'#8a5a35',5,20,3,8);R(g,'#8a5a35',60,20,3,8);for(let i=0;i<4;i++){O(g,'#4fae3f',10+i*16,10,6,2);O(g,['#b5521f','#f2c83f','#e5402f','#f7edcf'][i],10+i*16,8,4,2);}}),
 }[k])());
-const HEN=(fr,f)=>art('hen'+fr+f,()=>mk(18,17,g=>{if(f){g.translate(18,0);g.scale(-1,1);}O(g,'#fffaf0',8,9,5,3);R(g,'#fffaf0',10,3,5,7);R(g,'#e9dcc4',4,10,6,2);R(g,'#fffaf0',3,5,3,4);R(g,'#fffaf0',6,6,5,3);R(g,'#e5402f',11,1,3,2);R(g,'#f2a33a',15,5,2,2);R(g,'#2b1a12',13,5,1,1);R(g,'#e5402f',14,7,1,2);R(g,'#f2a33a',6+(fr?1:0),13,1,3);R(g,'#f2a33a',9-(fr?1:0),13,1,3);}));
-const KAL=(fr,f)=>art('kal'+fr+f,()=>mk(46,34,g=>{if(f){g.translate(46,0);g.scale(-1,1);}for(const[x,k]of[[11,0],[17,1],[28,1],[34,0]])R(g,'#4b4f5c',x,22,4,fr&&k?8:10);O(g,'#6d7280',23,17,14,9);O(g,'#8b91a0',21,12,9,3);O(g,'#6d7280',8,14,7,6);R(g,'#a5aab6',2,16,6,5);R(g,'#4b4f5c',3,17,1,1);R(g,'#2b1a12',7,12,2,3);R(g,'#fff',7,12,1,1);L(g,'#f0e8d0',10,8,17,3,2);L(g,'#f0e8d0',5,8,1,3,2);R(g,'#f0a8a0',13,11,3,2);L(g,'#4b4f5c',37,13,40,24);R(g,'#4b4f5c',39,24,3,3);}));
+// one hen each: [body, shade, tail, comb, eye]
+const MANOK=[['#fffaf0','#e9dcc4','#fffaf0','#e5402f','#2b1a12'],['#b9582c','#8e3f1c','#3a2418','#e5402f','#2b1a12'],['#45434f','#2c2a35','#4f7a66','#e5402f','#fff'],['#ecb84e','#c98d2e','#7a4a22','#e5402f','#2b1a12'],['#c3c6cd','#8d929c','#6a6f7a','#e5402f','#2b1a12'],['#f0cfa4','#d3a877','#d3a877','','#2b1a12']];
+const HEN=(fr,f,i=0)=>art('hen'+fr+f+(i||''),()=>mk(18,17,g=>{const[c,s,t,comb,eye]=MANOK[i]||MANOK[0];if(f){g.translate(18,0);g.scale(-1,1);}O(g,c,8,9,5,3);R(g,c,10,3,5,7);R(g,s,4,10,6,2);R(g,t,3,5,3,4);R(g,c,6,6,5,3);if(i===3)R(g,s,10,7,5,2);if(i===4)for(const[x,y]of[[5,8],[7,7],[9,9],[11,6],[6,10],[12,8],[10,4]])R(g,'#5c616b',x,y,1,1);if(i===1)R(g,t,2,3,2,4);
+ if(comb)R(g,comb,11,1,3,2);else{O(g,'#fff6e4',12,3,4,2);R(g,'#fff6e4',9,3,2,3);}R(g,'#f2a33a',15,5,2,2);R(g,eye,13,5,1,1);R(g,'#e5402f',14,7,1,2);R(g,'#f2a33a',6+(fr?1:0),13,1,3);R(g,'#f2a33a',9-(fr?1:0),13,1,3);}));
+// her walk has four steps: 0 and 2 stand, 1 and 3 swing one pair of legs forward and lift it, and her body rocks
+const KAL=(fr,f)=>art('kal'+fr+f,()=>mk(46,34,g=>{if(f){g.translate(46,0);g.scale(-1,1);}const st=fr===1?1:fr===3?-1:0;for(const[x,k]of[[17,-1],[34,-1],[11,1],[28,1]]){const up=st&&k===st,dx=up?-3:st?2:0;R(g,k<0?'#3f434f':'#4b4f5c',x+dx,21,4,up?8:11);R(g,'#2b2a33',x+dx,up?27:30,4,2);}
+ if(st)g.translate(0,-1);O(g,'#6d7280',23,17,14,9);O(g,'#8b91a0',21,12,9,3);if(st)g.translate(-1,1);O(g,'#6d7280',8,14,7,6);R(g,'#a5aab6',2,16,6,5);R(g,'#4b4f5c',3,17,1,1);R(g,'#2b1a12',7,12,2,3);R(g,'#fff',7,12,1,1);L(g,'#f0e8d0',10,8,17,3,2);L(g,'#f0e8d0',5,8,1,3,2);R(g,'#f0a8a0',13,11,3,2);if(st)g.translate(1,-1);L(g,'#4b4f5c',37,13,40+st,24);R(g,'#4b4f5c',39+st,24,3,3);}));
 // the animals you can earn, all facing right
 const BODY={
 aso:[30,24,(g,fr)=>{const c='#c98d52',d='#a56c38';L(g,c,4,12,2,6,3);L(g,c,2,6,5,4,2);for(const[x,q]of[[6,0],[10,1],[17,1],[21,0]])R(g,q?d:c,x+(fr&&q?1:0),17,3,fr&&!q?4:5);O(g,c,13,14,8,4);O(g,'#f4e6cc',14,17,5,1);O(g,c,22,9,4,4);R(g,c,24,9,5,4);R(g,'#f4e6cc',25,11,4,2);R(g,'#2b1a12',27,9,2,2);R(g,d,18,3,3,5);R(g,d,23,3,2,3);R(g,'#2b1a12',23,8,2,2);R(g,'#fff',23,8,1,1);R(g,'#e5503f',18,13,5,2);R(g,'#ffd257',21,15,2,2);}],

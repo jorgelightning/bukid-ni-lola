@@ -44,6 +44,14 @@ pusa:{n:'Pusa',e:'cat',who:'joy',hearts:3,hint:'Become friends with Teacher Joy 
 itik:{n:'Itik',e:'duck',who:'ben',hearts:3,hint:'Become friends with Mang Ben (3 hearts).',say:'This one follows my boat and scares the fish. She will like your side of the lake.',eat:['darak','kangkong'],does:'When she is fed, she lays a duck egg by morning.',names:['Kwakwak','Donya','Pilak','Bibe','Tisay']},
 biik:{n:'Biik',e:'piglet',who:'tonyo',hearts:3,hint:'Become friends with Mang Tonyo (3 hearts).',say:'The smallest of the litter. I am a butcher, and I could not do it. Take her, and do not tell anyone.',eat:['darak','gabi','papaya'],does:'When she is fed, she digs up a gabi or luya by morning.',names:['Taba','Pinky','Bola','Chicha','Reyna']},
 kambing:{n:'Kambing',e:'goat',who:'puring',price:800,hint:'Aling Puring in the palengke has one for ₱800.',say:'She eats everything. Lucky for you, you have a field full of weeds.',eat:['kangkong','malunggay','talong'],does:'When she is fed, she eats weeds in your field overnight.',names:['Bituin','Pilya','Balbas','Sungay','Gigi']}};
+// the six hens, in the order they join the farm. eat = her favorite snack, one extra heart a day
+export const HENS=[
+{n:'White hen',eat:['kangkong'],say:'She is the bossy one. She walks in front, and everyone follows.'},
+{n:'Red hen',eat:['kamatis'],say:'She is brave. She chased a dog once, and she still talks about it.'},
+{n:'Black hen',eat:['malunggay'],say:'She is shy. Sit still, and she comes to you.'},
+{n:'Golden hen',eat:['papaya'],say:'She loves attention. She stands where the sun hits her feathers.'},
+{n:'Speckled hen',eat:['kanin'],say:'She is always hungry. She knows the sound of the rice pot.'},
+{n:'Fluffy hen',eat:['talong'],say:'She cannot see past her own hair. She bumps into things.'}];
 export const KAL_NAMES=['Luningning','Inday','Bituin','Maganda','Dalisay'],HEN_NAMES=['Tala','Perla','Pula','Ginger','Corazon','Dilag'];
 // people of the bayan. love = food they hope for, talk = when they have nothing new to teach, story as below
 export const TAO={
