@@ -47,7 +47,7 @@ asarol:g=>{L(g,'#a9743f',3,14,11,4,2);R(g,'#8d969e',9,1,5,3);R(g,'#cfd8dd',12,3,
 palakol:g=>{L(g,'#a9743f',4,14,10,4,2);O(g,'#8d969e',11,5,3,3);R(g,'#e3e8eb',13,3,2,5);},
 maso:g=>{L(g,'#a9743f',4,14,9,6,2);R(g,'#6f7880',5,2,9,5);R(g,'#a4adb5',5,2,9,2);},
 regadera:g=>{R(g,'#4a8fc0',4,7,7,7);R(g,'#7fbfe4',5,8,2,5);L(g,'#4a8fc0',11,11,14,6,2);L(g,'#356d96',5,6,9,3);R(g,'#356d96',9,4,1,3);},
-binhi:g=>{R(g,'#e7c88d',4,4,9,11);R(g,'#c9a56a',4,12,9,3);R(g,'#a9743f',5,2,7,2);}});
+binhi:g=>{R(g,'#6e4526',2,0,12,16);R(g,'#f6e7c4',3,1,10,14);R(g,'#3f9a45',3,1,10,3);R(g,'#86d15c',3,3,10,1);R(g,'#dcc597',3,13,10,2);R(g,'#2f8f3d',7,8,2,4);R(g,'#55b84c',4,6,3,3);R(g,'#55b84c',9,5,3,3);}});
 const dish=(g,o)=>{O(g,'rgba(0,0,0,.25)',16,21,13,2);if(o.leaf){O(g,'#2f8f3a',16,15,15,6);R(g,'#62bd54',2,15,28,1);}else if(!o.pot){O(g,'#c9d6dc',16,16,14,6);O(g,'#f4f8f8',16,14,14,5);}if(o.pot){O(g,'#7d3d22',16,15,14,7);O(g,'#a9552f',16,12,14,5);}O(g,o.base,16,13,11,o.tall?6:4);(o.bits||[]).forEach((c,i)=>{const a=i*2.4,x=16+Math.cos(a)*(3+i%3*3),y=13+Math.sin(a)*2.6-(o.tall?2:0);R(g,c,x-1,y-1,4,2);R(g,'rgba(255,255,255,.45)',x-1,y-1,1,1);});};
 const mk=(w,h,f,ol='#2b1a12')=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});f(g);g.setTransform(1,0,0,1,0,0);
  if(ol){const d=g.getImageData(0,0,w,h).data,a=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&d[(y*w+x)*4+3]>200;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!a(x,y)&&(a(x-1,y)||a(x+1,y)||a(x,y-1)||a(x,y+1)))R(g,ol,x,y);}return c;};
@@ -66,7 +66,10 @@ Object.assign(ICON,{kawayan:g=>{for(const x of[2,6,10]){R(g,'#7fae3f',x,1,3,13);
 kabute:g=>{R(g,'#fff6df',5,7,4,7);O(g,'#b5602c',7,5,6,4);O(g,'#d98a4a',6,4,4,2);R(g,'#f8e0b8',4,3,2,1);R(g,'#f8e0b8',9,5,2,1);R(g,'#f3d9a8',3,8,9,1);},
 kabibe:g=>{O(g,'#ffd9c9',8,8,6,4);R(g,'#f08a78',4,5,1,6);R(g,'#f08a78',6,4,1,8);R(g,'#f08a78',8,4,1,8);R(g,'#f08a78',10,4,1,8);R(g,'#f08a78',12,6,1,5);R(g,'#f2a48c',6,12,5,2);},
 pulot:g=>{R(g,'#f2b93f',3,4,10,10);R(g,'#ffdf8a',4,5,2,7);R(g,'#fff6df',3,1,10,3);R(g,'#c98a1f',3,12,10,2);R(g,'#8a4f12',6,7,4,3);}});
-const icon=k=>art('i_'+k,()=>mk(18,18,g=>{g.translate(1,1);if(k.startsWith('s_')){ICON.binhi(g);g.drawImage(mk(16,16,ICON[k.slice(2)],null),4,5,8,8);}else if(ICON[k])ICON[k](g);}));
+// a seed packet: folded top in the color of the plant, and a full picture of what grows from it
+const PAKETE={kangkong:'#3f9a45',kamatis:'#d8432f',talong:'#7a3aa3',sitaw:'#5aa83c',labanos:'#d66a94',gabi:'#8a5a3a',sibuyas:'#b0447a',bawang:'#8f86b8',luya:'#d1963a',palay:'#c99a1e'};
+const pakete=k=>mk(22,25,g=>{const c=PAKETE[k]||'#3f9a45';R(g,'#4a2c17',0,0,22,25);R(g,'#fbf1d8',1,1,20,23);R(g,c,1,1,20,4);R(g,'rgba(255,255,255,.35)',1,1,20,1);for(let i=2;i<21;i+=3)R(g,'rgba(43,26,18,.35)',i,4,2,1);R(g,c,1,22,20,2);R(g,'#e6d3a6',20,5,1,17);g.drawImage(mk(18,18,q=>{q.translate(1,1);ICON[k](q);}),2,5);});
+const icon=k=>k.startsWith('s_')?art('i_'+k,()=>pakete(k.slice(2))):art('i_'+k,()=>mk(18,18,g=>{g.translate(1,1);if(ICON[k])ICON[k](g);}));
 // cup: 1 = a coconut, 2 = a glass, 3 = a mug. A key like adobo_2 is your own timpla: the same dish in another color
 const cup=(g,o)=>{const c=o.base;O(g,'rgba(0,0,0,.25)',16,22,9,2);
  if(o.cup===1){O(g,'#3f8f3a',16,14,9,8);O(g,'#62bd54',13,12,4,5);O(g,'#fffdf5',16,7,6,2);O(g,c,16,7,4,1);L(g,'#e5503f',18,6,22,0,1);}

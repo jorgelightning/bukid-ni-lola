@@ -17,7 +17,7 @@ export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
 const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
- nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},antasGabi:-1,tabla:null,alon:{kulay:0,araw:0},dagat:{},malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0});
+ nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},antasGabi:-1,tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
@@ -191,7 +191,7 @@ export const stock=()=>({seeds:Object.keys(CROPS).filter(k=>CROPS[k].in.includes
  farm:[{k:'darak',p:10},{k:'patubig',p:150,mat:{bato:3,kahoy:2}},...(S.hens<6?[{k:'hen',p:300}]:[])]});
 const monthKey=()=>S.year+'-'+S.buwan;
 export const buy=(it,n=1)=>{if(it.k==='litson'&&S.pig===monthKey())return'Aling Nena can order only one whole pig each month.';if(it.k==='litson')n=1;if(S.gold<it.p*n)return'Not enough money.';for(const m in it.mat||{})if(!has(m,it.mat[m]*n))return'You need '+Object.entries(it.mat).map(([a,b])=>b+' '+ITEMS[a][0].toLowerCase()).join(' and ')+'.';
- S.gold-=it.p*n;for(const m in it.mat||{})add(m,-it.mat[m]*n);if(it.k==='litson')S.pig=monthKey();if(it.k==='hen')S.hens++;else add(it.k,n);return'';};
+ S.gold-=it.p*n;for(const m in it.mat||{})add(m,-it.mat[m]*n);if(it.k==='litson')S.pig=monthKey();if(it.k==='hen')S.hens++;else add(it.k,n);if(it.k.startsWith('s_'))count('bili');return'';};
 export const cooked=()=>Object.keys(S.best).length;
 export const recipe=id=>{const d=DISH[id],lock=!!d.lock&&!(d.lock==='pan'?tapos('pan'):S.kwento[d.lock]),open=!lock&&(cooked()>=d.after||!!S.best[id]||S.bukas.includes(id));return{open,lock,ok:open&&Object.keys(d.need).every(k=>has(k,d.need[k])),left:d.after-cooked()};};
 // cooking takes time and lakas. lechon is a whole day over the coals

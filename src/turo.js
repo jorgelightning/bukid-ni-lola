@@ -6,6 +6,7 @@ import{demo,HAKBANG,KW,KH}from'./kusina.js';
 import{hagis}from'./gusali.js';
 import{pond,court,board,sow}from'./laro.js';
 import{alonan,X}from'./surf.js';
+import{ARAL}from'./gabay.js';
 const{R,O,N}=A;
 const tri=(t,d)=>{const q=t/d%2;return q<1?q:2-q;};
 // the sungka board, small: his bahay on top, his seven houses, your seven, your bahay at the bottom
@@ -58,7 +59,7 @@ export const lessons=({h,pic,btn,panel,close,after})=>({
    {t:L.kid?'Oo, alam ko!':'Opo, alam ko po!',en:'yes, I know it',plain:true,go:yes}]});
  },
  turo(id,then,back){
-  const L=TURO[id],cv=h('canvas',{width:L.w||132,height:L.h,role:'img','aria-label':L.e}),g=cv.getContext('2d'),a=h('h3',{},''),b=h('p.res',{role:'status'},''),num=h('span',{},''),prev=btn('Back',()=>turn(-1),'plain'),next=btn('Next',()=>turn(1));
+  const L=TURO[id]||{w:132,h:100,...ARAL[id]},cv=h('canvas',{width:L.w||132,height:L.h,role:'img','aria-label':L.e}),g=cv.getContext('2d'),a=h('h3',{},''),b=h('p.res',{role:'status'},''),num=h('span',{},''),prev=btn('Back',()=>turn(-1),'plain'),next=btn('Next',()=>turn(1));
   const tag=L.tawag&&h('b.tawag',{'aria-hidden':'true',hidden:true},'');let i=0,t0=0,raf=0,bad=false;const N_=L.pages.length,off=()=>cancelAnimationFrame(raf);
   const show=()=>{[a.textContent,b.textContent]=L.pages[i];num.textContent=(i+1)+' of '+N_;t0=performance.now();next.textContent=i<N_-1?'Next':back?'Got it':L.last||'Practice';prev.textContent=i?'Back':'Not now';};
   const turn=d=>{i+=d;if(i<0){off();close();return back?back():after();}if(i>=N_){off();close();return back?back():then();}show();};
