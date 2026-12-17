@@ -1,15 +1,11 @@
 // Places. A new area (the town) is another entry in MAPS.
 const set=a=>new Set(a),block=(x0,y0,x1,y1)=>{const o=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)o.push(x+','+y);return o;};
+// the first farm, and every farm from before version 18: number 0
 const TREES=[['puno',1,3],['puno',10,3],['puno',16,3],['sampalok',19,5],['mangga',23,5],['papaya',26,6],['niyog',26,12],['niyog',26,18],['malunggay',1,16],['kalamansi',1,12],['puno',0,10],['puno',4,27],['puno',7,27],['puno',16,27],['puno',19,27],['puno',24,27]];
 export const FRUIT={sampalok:'sampalok',mangga:'mangga',papaya:'papaya',niyog:'niyog',malunggay:'malunggay',kalamansi:'kalamansi'};
 // hit = the tiles you can tap for a spot; at = the tile the farmer stands beside
 export const MAPS={
-farm:{w:32,h:28,grid:true,
- ground:(x,y)=>x>=28+(Math.sin(y/2.5)>.4?1:0)?'w':(y===8&&x>=2&&x<28)||(x===2&&y>=8&&y<25)||((y===23||y===24)&&x>=2)||(x===6&&y===7)?'s':'g',
- field:(x,y)=>x>3&&x<26&&y>9&&y<20,trees:TREES,
- solid:set([...block(4,4,8,6),...block(12,4,14,5),...block(15,5,18,5),'9,7','10,7','11,7','10,9','3,6',...block(8,21,11,22),'5,22','25,22',...block(20,23,24,23),...TREES.map(t=>t[1]+','+t[2])]),
- spots:[{id:'door',at:[6,6],hit:[4,2,8,6]},{id:'coop',at:[13,5],hit:[12,3,14,5]},{id:'duyan',at:[16,5],hit:[15,4,17,5]},{id:'lusong',at:[3,6],hit:[3,5,3,6]},{id:'crate',at:[9,7],hit:[9,6,9,7]},{id:'banga',at:[10,7],hit:[10,6,11,7]},{id:'kusina',at:[1,6],hit:[0,4,2,6],gawa:1},{id:'balon',at:[3,9],hit:[3,8,3,9],gawa:2},{id:'poso',at:[10,9],hit:[10,8,10,9]},{id:'store',at:[9,22],hit:[8,19,11,22]},{id:'board',at:[5,22],hit:[5,21,5,22]},{id:'sign',at:[25,22],hit:[25,21,25,22]},{id:'sakay',at:[22,23],hit:[20,21,24,23]},{id:'table',at:[16,22],hit:[15,21,18,22],fiesta:true}],
- start:[104,126]},
+farm:{},
 house:{w:12,h:9,ground:()=>'f',field:()=>false,trees:[],
  solid:set([...block(1,3,2,4),...block(5,3,7,3),'9,5','4,6','5,6','10,3','1,6']),inside:(x,y)=>x>=1&&x<=10&&y>=3&&(y<8||(y===8&&x===6)),
  spots:[{id:'bed',at:[2,4],hit:[1,2,2,4]},{id:'aparador',at:[10,3],hit:[9,0,10,3]},{id:'kalan',at:[6,3],hit:[5,1,7,3]},{id:'larawan',at:[6,3],hit:[5,0,7,0]},{id:'kalendaryo',at:[4,2],hit:[4,0,4,2]},{id:'baul',at:[1,6],hit:[1,5,1,6]},{id:'mesa',at:[4,6],hit:[4,5,5,6]},{id:'lola',at:[9,5],hit:[9,4,9,5]},{id:'exit',walk:[6,8],hit:[5,8,7,12]}],
@@ -21,5 +17,71 @@ bayan:{w:20,h:37,ground:()=>'t',field:()=>false,trees:[],town:true,
  spots:[{id:'who',who:'dong',x:120,y:302,at:[7,18]},{id:'who',who:'puring',x:104,y:421,at:[6,26]},{id:'who',who:'ben',x:40,y:421,at:[2,26]},{id:'who',who:'tonyo',x:168,y:421,at:[10,26]},{id:'who',who:'rey',x:200,y:254,at:[12,15]},{id:'who',who:'andres',x:72,y:203,at:[4,12]},{id:'who',who:'liza',x:248,y:174,at:[15,10]},{id:'who',who:'joy',x:72,y:158,at:[4,9]},
   {id:'who',who:'dong',at:[7,18],hit:[2,17,5,19]},{id:'simbahan',at:[10,7],hit:[6,0,13,7]},{id:'eskwela',at:[3,7],hit:[0,3,5,7]},{id:'panaderya',at:[15,7],hit:[14,3,19,7]},{id:'rizal',at:[10,13],hit:[9,10,10,13]},{id:'who',who:'ben',at:[2,26],hit:[0,21,3,26]},{id:'who',who:'puring',at:[6,26],hit:[4,21,8,26]},{id:'who',who:'tonyo',at:[10,26],hit:[9,21,11,26]},{id:'lote',at:[16,26],hit:[14,24,18,26]},{id:'halamanan',at:[2,10],hit:[0,9,2,11],proy:'esk'},{id:'damuhan',at:[2,32],hit:[1,31,3,32]},{id:'preso',x:110,y:549,at:[6,34]},{id:'preso',at:[6,34],hit:[5,32,8,35]},{id:'pier',at:[14,35],hit:[14,33,19,36]}],
  start:[144,318]}};
-export const fiestaTiles=block(15,22,18,22);
-export const FW=MAPS.farm.w,FH=MAPS.farm.h;
+// ---- farms. One number makes one farm, always the same one. Number 0 is the old farm.
+// The farm is four blocks that keep their shape: B the house, K the coop and the duyan, S the store, J the jeepney, T the fiesta table.
+// Every tile below is where it stands on farm 0; o says how far a block has moved.
+const SPOTS=[{id:'door',b:'B',at:[6,6],hit:[4,2,8,6]},{id:'coop',b:'K',at:[13,5],hit:[12,3,14,5]},{id:'duyan',b:'K',at:[16,5],hit:[15,4,17,5]},{id:'lusong',b:'B',at:[3,6],hit:[3,5,3,6]},{id:'crate',b:'B',at:[9,7],hit:[9,6,9,7]},{id:'banga',b:'B',at:[10,7],hit:[10,6,11,7]},{id:'kusina',b:'B',at:[1,6],hit:[0,4,2,6],gawa:1},{id:'balon',b:'B',at:[3,9],hit:[3,8,3,9],gawa:2},{id:'poso',b:'B',at:[10,9],hit:[10,8,10,9]},{id:'store',b:'S',at:[9,22],hit:[8,19,11,22]},{id:'board',b:'S',at:[5,22],hit:[5,21,5,22]},{id:'sign',b:'J',at:[25,22],hit:[25,21,25,22]},{id:'sakay',b:'J',at:[22,23],hit:[20,21,24,23]},{id:'table',b:'T',at:[16,22],hit:[15,21,18,22],fiesta:true}];
+const SOLID={B:[...block(4,4,8,6),'9,7','10,7','11,7','10,9','3,6'],K:[...block(12,4,14,5),...block(15,5,18,5)],S:[...block(8,21,11,22),'5,22'],J:['25,22',...block(20,23,24,24)],T:[]};
+// tiles that must stay open: what you can build later, where people stand, where eggs lie and where the fiesta table goes
+const OPEN={B:[[0,4,2,6],[3,8,3,9],[6,7,6,7]],K:[[11,6,17,7]],T:[[14,21,18,22],[18,23,18,23]],J:[[19,21,22,25]],S:[]};
+const move=(l,[x,y])=>l.map(k=>{const[a,b]=k.split(',').map(Number);return(a+x)+','+(b+y);}),box=([a,b,c,d],[x,y])=>block(a+x,b+y,c+x,d+y);
+const mix=n=>{let a=Math.imul(n^0x9e3779b9,0x85ebca6b);a^=a>>>13;a=Math.imul(a,0xc2b2ae35);return(a^a>>>16)>>>0;};
+export const WATER={kanan:['Sa tabi ng dagat','by the sea'],kaliwa:['Sa tabi ng dagat','by the sea'],ilog:['Sa tabi ng ilog','by the river'],lawa:['May lawa','with a pond']};
+const buo=q=>{ // put the pieces together: q says where everything is
+ const o=q.o,F=set(q.cells.map(c=>c.join())),sol=set([...Object.keys(SOLID).flatMap(b=>move(SOLID[b],o[b])),...q.trees.map(t=>t[1]+','+t[2])]),k=q.kama,path=set(q.path);
+ const spots=SPOTS.map(({b,...s})=>{const[x,y]=o[b],[c,d,e,f]=s.hit;return{...s,at:[s.at[0]+x,s.at[1]+y],hit:[c+x,d+y,e+x,f+y]};}),B=o.B;
+ return{w:32,h:q.h,grid:true,n:q.n,o,water:q.water,order:q.order,two:q.two,cells:q.cells,trees:q.trees,kama:k,kids:q.kids,itik:q.itik,bangka:q.bangka,baba:q.order==='HRF',alon:rect(1,0,31,q.h-1).filter(([x,y])=>(x*7+y*5)%5<2&&q.isW(x,y)&&q.isW(x-1,y)&&q.isW(x+1,y)),simula:q.simula,solid:sol,spots,
+  ground:(x,y)=>q.isW(x,y)?'w':path.has(x+','+y)?'s':'g',field:(x,y)=>F.has(x+','+y),
+  start:[104+B[0]*16,126+B[1]*16],pinto:[6+B[0],7+B[1]],mesa:box([15,22,18,22],o.T),itlog:[11+o.K[0],6+o.K[1]],tayo:[box([0,5,2,6],B),[(3+B[0])+','+(9+B[1])]],
+  bukas:set([...Object.keys(OPEN).flatMap(b=>OPEN[b].flatMap(c=>box(c,o[b]))),...block(k[0]-1,k[1]-1,k[2]+1,k[3]+1),...q.kids.map(([x,y])=>(x>>4)+','+(y>>4)),(q.kids[0][0]>>4)+','+((q.kids[0][1]>>4)+1),...spots.flatMap(s=>[...block(...s.hit),s.at.join()])])};};
+const rect=(a,b,c,d)=>block(a,b,c,d).map(k=>k.split(',').map(Number));
+const DATI=()=>{const O=[0,0];return buo({n:0,h:28,water:'kanan',order:'HFR',two:false,o:{B:O,K:O,S:O,J:O,T:O,P:O},cells:rect(4,10,25,19),trees:TREES,kama:[10,25,13,26],kids:[[56,238],[56,270]],itik:[428,236],bangka:[490,262],simula:null,
+ isW:(x,y)=>x>=28+(Math.sin(y/2.5)>.4?1:0),path:[...block(2,8,31,8),...block(2,8,2,24),...block(2,23,31,24),'6,7']});};
+// a place you can walk everywhere in, even after everything is built
+const ayos=(M,arrive)=>{
+ const no=new Set([...M.solid,...M.tayo[0],...M.tayo[1],...M.mesa]),from=M.pinto,seen=new Set([from.join()]),Q=[from],T=[[0,1],[1,0],[-1,0],[0,-1]];
+ if(no.has(from.join()))return false;for(const[x,y]of Q)for(const[a,b]of T){const X=x+a,Y=y+b,k=X+','+Y;if(seen.has(k)||no.has(k)||X<0||Y<3||X>=M.w||Y>=M.h||M.ground(X,Y)==='w')continue;seen.add(k);Q.push([X,Y]);}
+ const near=([x,y])=>T.some(([a,b])=>seen.has((x+a)+','+(y+b)));
+ return M.cells.every(c=>seen.has(c.join()))&&rect(...M.kama).every(c=>seen.has(c.join()))&&M.spots.every(s=>near(s.at))&&M.trees.every(t=>!FRUIT[t[0]]||near([t[1],t[2]]))&&arrive.every(k=>seen.has(k));};
+const bago=n=>{
+ let s=mix(n);const r=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};for(let i=0;i<9;i++)r();
+ const int=m=>Math.floor(r()*m),pick=l=>l[int(l.length)],water=pick(['kanan','kaliwa','ilog','lawa']),order=pick(['HFR','FHR','HRF']),two=r()<.5;
+ const[by,fy,ry,h0]={HFR:[0,10,0,28],FHR:[14,4,4,32],HRF:[0,18,-10,29]}[order],h=h0+(water==='ilog'?3:0);
+ // slide blocks along a line, with the spare room shared out between them
+ const line=(l,x0,x1)=>{const q=l.slice();for(let i=q.length-1;i>0;i--){const j=int(i+1);[q[i],q[j]]=[q[j],q[i]];}let free=x1-x0+1-q.reduce((a,b)=>a+b[2],0),x=x0;const o={};for(const[k,a,w]of q){const g=int(Math.min(free,4)+1);free-=g;x+=g;o[k]=x-a;x+=w;}return o;};
+ for(let go=0;go<4000;go++){
+  const side=water==='lawa'?pick(['L','R']):water==='kanan'?'R':water==='kaliwa'?'L':'',x0=side==='L'?4:0,x1=side==='R'?27:31;
+  const H=line([['B',0,12],['K',12,7],['P',19,5]],x0,x1),R=line([['S',5,7],['T',14,5],['J',19,7]],x0,x1),o={};for(const k in H)o[k]=[H[k],by];for(const k in R)o[k]=[R[k],ry];
+  const wid=two?23:22,fx=x0+1+int(x1-x0-wid),cells=rect(fx,fy,fx+wid-1,fy+9).filter(c=>!two||c[0]!==fx+11);
+  const lane=two?fx+11:pick([fx-2,fx+wid+1]);if(lane<x0||lane>x1)continue;
+  const px=x0+1+int(x1-x0-4),kama=[px,25+ry,px+3,26+ry];if(px+4>=20+o.J[0]&&px-1<=23+o.J[0])continue;
+  const kc=lane===fx-2||!two&&fx-1<x0?fx-1:fx+wid,kids=[[kc*16+8,(fy+4)*16+14],[kc*16+8,(fy+6)*16+14]];if(kc<x0||kc>x1)continue;
+  let lw=null;if(water==='lawa'){const a=side==='L'?0:28,b=4+int(h-9);lw=[a,b,a+3,b+3+int(2)];}
+  const isW=water==='kanan'?(x,y)=>x>=28+(Math.sin((y+n%9)/2.5)>.4?1:0):water==='kaliwa'?(x,y)=>x<=3-(Math.sin((y+n%9)/2.5)>.4?1:0):water==='ilog'?(x,y)=>y>=h-3+(Math.sin((x+n%9)/2.5)>.6?1:0):(x,y)=>x>=lw[0]&&x<=lw[2]&&y>=lw[1]&&y<=lw[3]&&!((y===lw[1]||y===lw[3])&&x===(side==='L'?lw[2]:lw[0]));
+  const ya=Math.min(by+8,ry+23),yb=Math.max(by+8,ry+24),path=[...block(x0,by+8,x1,by+8),...block(x0,ry+23,x1,ry+24),...block(lane,Math.min(ya,fy),lane,Math.max(yb,fy+9)),(6+o.B[0])+','+(7+by)].filter(k=>!cells.some(c=>c.join()===k));
+  if(water==='kanan')for(const y of[by+8,ry+23,ry+24])path.push('28,'+y);
+  const q={n,h,water,order,two,o,cells,trees:[],kama,kids,itik:[0,0],bangka:[0,0],simula:null,isW,path},M=buo(q);
+  // nothing may stand on the lane, on the water or on the field
+  const bad=k=>{const[x,y]=k.split(',').map(Number);return isW(x,y)||M.field(x,y);};if([...M.solid].some(k=>bad(k)||k.split(',')[0]==lane&&+k.split(',')[1]>=ya&&+k.split(',')[1]<=yb))continue;
+  if([...M.tayo[0],...M.tayo[1],...M.mesa,...rect(...kama).map(c=>c.join())].some(bad)||lane>=px&&lane<=px+3&&order==='HRF')continue;
+  // trees: the seven that bear fruit, then shade trees. Never in front of a plant, a door or a person
+  const ok=(x,y)=>{if(x<0||x>31||y<3||y>=h||M.ground(x,y)!=='g'||M.field(x,y)||M.solid.has(x+','+y)||M.bukas.has(x+','+y))return false;for(let j=1;j<4;j++)if(M.field(x,y-j)||M.spots.some(s=>x>=s.hit[0]&&x<=s.hit[2]&&y-j>=s.hit[1]&&y-j<=s.hit[3]))return false;
+   const P=o.P;return!(Math.abs(x-21-P[0])<3&&Math.abs(y-7-P[1])<2)&&!(x>=px-1&&x<=px+4&&y>kama[3]&&y<kama[3]+3);};
+  const sp=[];for(let y=3;y<h;y++)for(let x=0;x<32;x++)if(ok(x,y))sp.push([x,y]);for(let i=sp.length-1;i>0;i--){const j=int(i+1);[sp[i],sp[j]]=[sp[j],sp[i]];}
+  const T=[],need=['sampalok','mangga','papaya','niyog','niyog','malunggay','kalamansi',...Array(5+int(5)).fill('puno')];
+  for(const k of need){const i=sp.findIndex(([x,y])=>!T.some(t=>Math.hypot(t[1]-x,t[2]-y)<2.2));if(i<0)break;T.push([k,...sp[i]]);}if(T.length<9)continue;
+  q.trees=T;
+  // the duck lives by the water, and the paper boat floats on it
+  const wet=rect(0,3,31,h-1).filter(([x,y])=>isW(x,y)),dry=rect(1,4,30,h-2).filter(([x,y])=>ok(x,y)&&!T.some(t=>Math.abs(t[1]-x)<2&&t[2]>=y&&t[2]<y+3||t[1]===x&&t[2]===y)),wd=([x,y])=>Math.min(...wet.map(w=>Math.hypot(w[0]-x,w[1]-y)));if(!dry.length)continue;
+  const d=dry.map(c=>[wd(c)+r()*.8,c]).sort((a,b)=>a[0]-b[0])[0][1],w=wet.filter(([x,y])=>isW(x-1,y)&&isW(x+1,y)&&x>1&&x<30&&y>5&&y<h-1);if(!w.length)continue;const b=pick(w);q.itik=[d[0]*16+8,d[1]*16+14];q.bangka=[b[0]*16+8,b[1]*16+10];
+  // your first plants are in the row closest to the house
+  const doorX=6+o.B[0],a=two?(doorX<=fx+11?fx:fx+12):Math.max(fx,Math.min(fx+11,doorX-3));q.simula=[a,order==='FHR'?fy+9:fy];
+  const out=buo(q);if(ayos(out,[(22+o.J[0])+','+(25+ry),(18+o.T[0])+','+(23+ry)]))return out;
+ }return null;};
+const memo=new Map();
+export const bukid=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!memo.has(n)){if(memo.size>60)memo.clear();memo.set(n,n?bago(n)||DATI():DATI());}return memo.get(n);};
+// lay a farm down: from now on MAPS.farm is farm n
+export const ilatag=n=>Object.assign(MAPS.farm,bukid(n));
+export const sa=(n,f)=>{const was=MAPS.farm.n;ilatag(n);try{return f();}finally{ilatag(was);}};
+export const dice=(rnd=Math.random)=>1+Math.floor(rnd()*99999);
+ilatag(0);

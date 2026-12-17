@@ -29,6 +29,10 @@ export const POSTE=()=>art('poste',()=>mk(16,50,g=>{R(g,'#5a6068',7,9,3,40);R(g,
 // ---- kalendaryo pictures
 const TALA=c=>g=>{for(let i=0;i<5;i++){const a=-1.5708+i*1.2566;L(g,c,9,9,9+Math.cos(a)*7,9+Math.sin(a)*7,2);}};
 const PIX={
+puso:g=>{for(const x of[6,12])O(g,'#e5503f',x,6,3,3);for(let i=0;i<7;i++)R(g,'#e5503f',3+i,8+i,12-i*2,1);R(g,'#f7a79c',5,5,2,2);},
+aklat:g=>{R(g,'#3f8fd0',3,2,12,14);R(g,'#fffdf5',5,4,8,4);R(g,'#23407a',3,2,2,14);R(g,'#fffdf5',5,14,9,1);},
+toga:g=>{for(let i=0;i<4;i++)R(g,'#23407a',9-(i+1)*2,3+i,(i+1)*4,1);for(let i=0;i<4;i++)R(g,'#23407a',1+i*2,7+i,16-i*4,1);R(g,'#2f5aa0',5,9,8,4);R(g,'#ffd257',14,7,1,6);R(g,'#ffd257',13,12,3,3);},
+kandila:g=>{R(g,'#fffaf0',7,7,4,8);R(g,'#ffd257',8,2,2,5);R(g,'#e5503f',8,4,2,2);R(g,'#b98955',4,15,10,2);},
 cake:g=>{R(g,'#e9b8c8',3,8,12,7);R(g,'#fffdf5',3,8,12,3);R(g,'#d8574b',8,3,2,5);R(g,'#ffd257',8,1,2,2);},
 flag:g=>{L(g,'#5a3419',0,3,17,5);for(let i=0;i<4;i++){const c=['#e5503f','#ffd257','#3f8fd0','#5cb83f'][i];R(g,c,1+i*4,5,3,3);R(g,c,2+i*4,8,1,2);}O(g,'#ffd257',9,14,3,2);},
 parol:g=>{TALA('#ffd257')(g);O(g,'#e5503f',9,9,3);R(g,'#5cb83f',5,14,1,3);R(g,'#5cb83f',12,14,1,3);},

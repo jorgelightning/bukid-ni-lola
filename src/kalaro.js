@@ -2,7 +2,8 @@
 import*as A from'./art.js';
 import*as st from'./state.js';
 import*as D from'./dalaw.js';
-import{SEASONS}from'./data.js';
+import{petsaText}from'./petsa.js';
+import{MAPS,WATER,bukid}from'./maps.js';
 import{sfx}from'./audio.js';
 export const when=at=>{const d=Math.round((new Date().setHours(0,0,0,0)-new Date(at).setHours(0,0,0,0))/864e5);return d<1?'sent today':d<2?'sent yesterday':'sent '+d+' days ago';};
 export const HELLO=['Tuloy ka! = Come in!','Kumain ka na ba? = Have you eaten?','Salamat sa dalaw! = Thank you for visiting!'];
@@ -16,7 +17,7 @@ export const kalaro=({h,pic,btn,panel})=>({
   panel('Mga kalaro: friends who play',[h('p',{},'Send your farm to a friend. When they send theirs back, you can visit each other, even without internet.'),
    h('div.dalawahan',{},btn('Send my farm',send),navigator.share?btn('Copy link',copy,'plain'):null),out,msg,
    h('p.note',{},'The link holds your name in the game, your look, your farm and your animals, as they are right now. Anyone with the link can look. Nobody can change your farm.'),
-   h('h3',{},l.length?'Visit a friend':'No friends yet'),l.length?h('ul.rows',{},l.map(f=>h('li',{},this.face(f),h('div.what',{},h('strong',{},f.name),h('span',{},SEASONS[f.season]+', day '+f.day+' · '+when(f.at))),btn('Visit',()=>this.dumalaw(f.id),'',{'aria-label':'Visit '+f.name}),h('button.x',{type:'button','aria-label':'Remove '+f.name,onclick:()=>{sfx('tap');this.ask('Remove '+f.name+' from your friends? You can add them again with a new link.','Remove',()=>{D.dropFriend(f.id);this.kalaro();},'Keep',true);}},'✕')))):h('p.note',{},'Open a link from a friend and their farm shows up here.'),
+   h('h3',{},l.length?'Visit a friend':'No friends yet'),l.length?h('ul.rows',{},l.map(f=>h('li',{},this.face(f),h('div.what',{},h('strong',{},f.name),h('span',{},petsaText(f.buwan,f.day)+' · '+WATER[bukid(f.bukid).water][1]+' · '+when(f.at))),btn('Visit',()=>this.dumalaw(f.id),'',{'aria-label':'Visit '+f.name}),h('button.x',{type:'button','aria-label':'Remove '+f.name,onclick:()=>{sfx('tap');this.ask('Remove '+f.name+' from your friends? You can add them again with a new link.','Remove',()=>{D.dropFriend(f.id);this.kalaro();},'Keep',true);}},'✕')))):h('p.note',{},'Open a link from a friend and their farm shows up here.'),
    l.length?h('p.note',{},'You see each farm as it was when they sent it. Ask for a new link to see what has grown.'):null,
    h('h3',{},'Add a friend'),h('p.note',{},'Open their link, or paste it here. If you play from an iPhone Home Screen icon, paste it.'),box,btn('Add friend',add,'plain')],{onclose:()=>this.ako()});
  },
@@ -24,7 +25,7 @@ export const kalaro=({h,pic,btn,panel})=>({
  dumalaw(id){
   const f=D.friend(id),sc=this.scene;if(!f||sc.fade||st.visiting())return;const title=!sc.live;this.incoming=null;
   if(!title)sc.save();this.closeAll();sc.live=true;sc.fromTitle=title;document.body.classList.add('playing');
-  sc.go('farm',296,380,'l',()=>{st.visit(f);A.kalaro(st.lookOfFriend(f));document.body.classList.add('dalaw');});
+  sc.go('farm',0,0,'l',()=>{st.visit(f);const o=MAPS.farm.o.T;sc.fade.at=[296+o[0]*16,380+o[1]*16];A.kalaro(st.lookOfFriend(f));document.body.classList.add('dalaw');});
   sc.fade.end=()=>{this.hint('Visiting '+f.name,()=>this.uwi(),['Go home',()=>this.uwi()]);this.toast(f.name+': '+HELLO[0]);};
  },
  uwi(){

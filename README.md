@@ -17,7 +17,10 @@ Each device keeps its own farm. Menu, "Back up or move my farm" gives you a code
 - `src/tahanan.js`, `src/gusali.js`: the screens and pictures for those
 - `src/tulong.js`: Lola's list, easy to see, helpers, decorations, food for the feast, and making sentences
 - `src/lang.js`: every Tagalog word, request and lesson, with its English
-- `src/maps.js`: places, trees, what can be tapped
+- `src/maps.js`: places, trees, what can be tapped, and the maker of random farms
+- `src/bukid.js`: the picture of your farm, and rolling another one
+- `src/petsa.js`: the calendar: months, big days, birthdays
+- `src/kusina.js`: cooking by hand: the steps of every dish, and how each one looks
 - `src/bayan.js`: pictures of the town and the jeepney
 - `src/laro.js`: the mini games in the town
 - `src/anyo.js`: how you can look, and the clothes you earn

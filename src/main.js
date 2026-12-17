@@ -1,3 +1,4 @@
+import{dice}from'./maps.js';
 import*as st from'./state.js';
 import{Play,view}from'./play.js';
 import{ui}from'./ui.js';
@@ -5,7 +6,7 @@ import{ui}from'./ui.js';
 // pixels (view.z), and movement steps by one screen pixel, so walking is smooth on any phone.
 const size=()=>{const w=innerWidth,h=innerHeight,d=devicePixelRatio||1,t=Math.max(2,Math.min(4,Math.min(w,h)/156)),z=view.z=Math.max(1,Math.round(t*d));return{w:Math.ceil(w*d),h:Math.ceil(h*d),z:1/d};};
 const start=()=>{
- if(!st.load())st.newGame();const v=size();
+ if(!st.load())st.newGame(dice());const v=size();
  // a friend's farm arrives after the # in the link. It is taken out of the address once it is saved
  const link=()=>{const t=location.hash;if(!t.startsWith('#dalaw='))return;history.replaceState(null,'',location.pathname+location.search);ui.linkIn(t);};addEventListener('hashchange',link);link();
  const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:v.w,height:v.h,zoom:v.z,backgroundColor:'#1c120c',pixelArt:true,roundPixels:false,powerPreference:'high-performance',banner:false,audio:{noAudio:true},scale:{mode:Phaser.Scale.NONE},input:{activePointers:1},scene:[Play]});

@@ -3,7 +3,8 @@
 import*as A from'./art.js';
 import*as G from'./gusali.js';
 import*as st from'./state.js';
-import{ITEMS,DISH,SEASONS,CROPS,GRUPO,GOALS}from'./data.js';
+import{BUWAN}from'./petsa.js';
+import{ITEMS,DISH,CROPS,GRUPO,GOALS}from'./data.js';
 import{PALAMUTI,PALMAX,KATULONG,PROYEKTO}from'./pangarap.js';
 import{TULONG,LISTA}from'./lang.js';
 import{BUKSAN}from'./tahanan.js';
@@ -53,11 +54,11 @@ export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>
  },
  // ---- para sa salu-salo: what to do next for each food
  pahiwatig(k){
-  const S=st.S,wait=q=>(q-S.season+3)%3;
+  const S=st.S,ilan=f=>{for(let i=0;i<12;i++)if(f(BUWAN[(S.buwan+i)%12][2]))return i;};
   if(DISH[k]&&!st.recipe(k).open){const n=Math.max(1,DISH[k].after-st.cooked());return'Cook '+n+' more new '+(n>1?'dishes':'dish')+' to learn it.';}
   if(k==='kanin')return'One palay makes 4. Cook it at the kalan.';
-  if(k==='mangga')return wait(1)?'Only in '+SEASONS[1]+', '+(wait(1)>1?wait(1)+' seasons':'1 season')+' from now.':'Ripe now! Shake the mangga tree every day.';
-  if(k==='palay')return CROPS.palay.in.includes(S.season)?'Grows now. Plant it before the season ends.':'Grows again next season. Aling Puring sells it now.';
+  if(k==='mangga'){const n=ilan(s=>s===1);return n?'Ripe on the tree in Marso, '+(n>1?n+' months':'1 month')+' from now. Aling Puring sells it now.':'Ripe now! Shake the mangga tree every day.';}
+  if(k==='palay')return CROPS.palay.in.includes(S.season)?'Grows now. Plant it before '+BUWAN[(S.buwan+ilan(s=>s===1))%12][0]+'.':'Grows again in Hunyo. Aling Puring sells it now.';
   if(k==='lechon')return'Order the pig from Aling Nena, start before noon.';
   return S.season===1?'Aling Puring sells labanos and gabi now.':'Labanos and gabi for it grow now.';
  },

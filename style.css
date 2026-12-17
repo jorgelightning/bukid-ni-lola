@@ -115,15 +115,15 @@ input{width:100%;min-height:48px;font:inherit;font-size:var(--f24);text-align:ce
 .dalaw #hint button:last-child,.dalaw #goal{display:none}.dalaw #hint{padding-right:6px}
 /* things to hope for */
 #clock{pointer-events:auto;cursor:pointer}.playing:not(.dalaw) #day::after{content:" ›";color:var(--red)}
-.araw{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.araw button,.isda button{position:relative;min-width:0;min-height:72px;padding:16px 1px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:3px solid #d9bf8c;border-radius:10px;background:#fff8e6;line-height:1}.araw b{position:absolute;top:2px;left:6px;font-size:var(--f18)}.araw small,.isda small{font-size:var(--f16);color:var(--soft)}.araw .lipas{background:#e9d9b4}.araw .lipas img{opacity:.45}
+.araw{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.araw button,.isda button{position:relative;min-width:0;min-height:72px;padding:4px 1px 5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:3px solid #d9bf8c;border-radius:10px;background:#fff8e6;line-height:1}.araw b{font-size:var(--f20,20px)}.araw small,.isda small{font-size:var(--f16);color:var(--soft)}.araw .lipas{background:#e9d9b4}.araw .lipas img{opacity:.45}
 .araw [aria-pressed=true],.isda [aria-pressed=true]{border-color:var(--red);background:var(--gold)}.araw [aria-pressed=true] small,.isda [aria-pressed=true] small{color:inherit}
 .isda{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.isda button{padding:6px 1px 5px;min-height:82px}.isda .ok{background:#eaf2cc}.isda .wala img{filter:brightness(0);opacity:.28}.tanong{font-size:var(--f34);color:#a88a55}
 .kuha{flex:none;width:58px;display:grid;place-items:center}.gawa .mamaya .kuha{opacity:.55}.what>.ok,span.ok{color:#256b35}.what em{font-style:normal;color:var(--red)}.gawa em{color:var(--soft)}
 .tanaw{min-height:60px}.luma img{filter:grayscale(.85) brightness(.82)}
 .kuwento{display:flex;flex-direction:column;gap:12px}.kuwento canvas{width:100%;image-rendering:pixelated;border:3px solid var(--edge);border-radius:10px}.kuwento .handa{min-height:104px;align-items:flex-start}.sagot{display:flex;align-items:center;justify-content:center;gap:12px;min-height:50px;font-size:var(--f22)}
 .handa .face{flex:none}.bukas .what span{font-size:var(--f20);color:var(--ink)}
-@media(max-height:480px){.araw{grid-template-columns:repeat(10,1fr)}.isda{grid-template-columns:repeat(8,1fr)}.kuwento:not(.served){flex-direction:row}.kuwento:not(.served) canvas{width:46%}}
-@media(max-height:480px){.araw small{display:none}.araw button{min-height:58px;justify-content:flex-end}}
+@media(max-height:480px){.isda{grid-template-columns:repeat(8,1fr)}.kuwento:not(.served){flex-direction:row}.kuwento:not(.served) canvas{width:46%}}
+@media(max-height:480px){.araw button{min-height:58px}.taon{grid-template-columns:repeat(6,1fr)}}
 .ber{align-self:center;min-height:44px;padding:4px 16px;background:none;border:0;font-size:var(--f18);color:var(--soft);text-decoration:underline}
 @media(max-height:480px){.ber{grid-column:1/-1}}
 /* Lola's list */
@@ -140,3 +140,9 @@ input{width:100%;min-height:48px;font:inherit;font-size:var(--f24);text-align:ce
 .salita{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.salita button{min-width:76px;min-height:60px;padding:3px 11px 6px;background:#fff8e6;border:3px solid var(--edge);border-radius:10px;font-size:var(--f25);line-height:1}.salita small{display:block;font-size:var(--f18);color:var(--soft)}.salita .on{background:#c9e6a8;opacity:.5}
 /* big letters need a little more room */
 .malaki .araw small{font-size:17px}.malaki .pal{grid-template-columns:repeat(3,1fr)}.malaki .dalawa{flex-wrap:wrap;gap:0 10px}.malaki #belt button{padding-inline:0}.malaki .panel{width:min(100%,620px)}.malaki .panel.small{width:min(100%,460px)}.malaki .body{padding-inline:12px}.malaki .reply{flex-wrap:wrap;gap:0 10px}
+.araw [aria-current],.taon [aria-current]{border-color:var(--red)}
+.taon{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.taon button{min-width:0;min-height:74px;padding:3px 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:3px solid #d9bf8c;border-radius:10px;line-height:1}.taon b{font-size:var(--f18);font-weight:400}.taon small{font-size:var(--f16);color:var(--soft)}.taon .s0{background:#dcebd2}.taon .s1{background:#ffe39a}.taon .s2{background:#cfe3f2}.taon [aria-pressed=true]{background:var(--gold);border-color:var(--red)}.taon [aria-pressed=true] small{color:inherit}
+.tanaw canvas{display:block;width:100%;max-height:52vh;object-fit:contain;border:3px solid #7a4724;border-radius:10px;background:#86cf5a}.tanaw+.sabi h3{margin:0}
+.kamay canvas{display:block;width:min(100%,330px);max-height:min(52vh,410px);object-fit:contain;touch-action:none;border:3px solid #7a4724;border-radius:10px;background:#c98d52;cursor:pointer}.kamay h3{margin:0 0 2px}.kamay .res{min-height:2.6em}.hakbang{font-size:var(--f20)}
+@media(max-height:480px){.kamay{flex-direction:row}.kamay canvas{width:auto;height:58vh;max-height:none}.kamay>div{flex:1}}
+.tabs small{margin-left:6px}.tabs.anyo small,.tabs.luto small{margin-left:0}

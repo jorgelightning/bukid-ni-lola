@@ -1,8 +1,9 @@
 // Rules and saving. No drawing here, so it can be tested on its own.
-import{CROPS,ITEMS,DISH,SEASONS,DAYS,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA,HENS,HUSAY,LUTO,PARAMI,BIDA,DATING,GRUPO,MAIKLI}from'./data.js';
-import{PAGANDA,KAMA,PROYEKTO,KAARAWAN,HILIG,LIGA,LIKHADAY,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,PALMAX,KATULONG}from'./pangarap.js';
+import{CROPS,ITEMS,DISH,SEASONS,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA,HENS,HUSAY,LUTO,PARAMI,DATING,GRUPO,MAIKLI}from'./data.js';
+import{DAYS,TAON,BUWAN,TAMPOK,TIANGGE,LIGA,GAWAAN,KAARAWAN,BIDA,lumangPetsa}from'./petsa.js';
+import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,PALMAX,KATULONG}from'./pangarap.js';
 import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP}from'./lang.js';
-import{MAPS,FRUIT,fiestaTiles}from'./maps.js';
+import{MAPS,FRUIT,ilatag}from'./maps.js';
 import{CLASSIC,SUIT,goodLook}from'./anyo.js';
 const KEY='bukid-ni-lola-1';
 export let S=null;
@@ -16,7 +17,7 @@ export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
 const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
- nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],usap:{},usapDay:{},malaki:false,tanda:false,maikli:false});
+ nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],usap:{},usapDay:{},malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
@@ -26,16 +27,23 @@ const upgrade=s=>{const o={...fresh(),intro:s.intro===undefined,...s},b=Object.k
  if(!s.baul&&o.stat.isda){o.baul.tilapia=1;if(o.inv.hito)o.baul.hito=1;o.stat.uri=Object.keys(o.baul).length;}
  // before version 17 the list went in one line, so the first S.goal of it are done
  if(!s.nagawa)for(const k of DATING.slice(0,o.goal||0))o.nagawa[k]=1;
+ // before version 18 a season had 10 days. The season stays, and lipat keeps every day already counted right
+ if(s.buwan===undefined){const was=(s.year-1)*30+s.season*10+s.day,[b,d]=lumangPetsa(s.season,s.day);Object.assign(o,{buwan:b,day:d,lipat:was-((s.year-1)*TAON+b*DAYS+d),ulan:null,darating:null,fiesta:false});}
  // a new tree grows on 1,12: nobody should load the game inside it
- if(o.map==='farm'&&o.x<38&&o.y>190&&o.y<216)o.x=40;return o;};
-const make=()=>{
- const g={},F=MAPS.farm;
+ if(!o.bukid&&o.map==='farm'&&o.x<38&&o.y>190&&o.y<216)o.x=40;return o;};
+const make=(bukid=0)=>{
+ ilatag(bukid);const g={},F=MAPS.farm;if(F.simula)simula(g,F);else{
  for(let i=0;i<3;i++)g[(5+i)+',10']={t:'soil',k:'kangkong',age:2};for(let i=0;i<4;i++)g[(9+i)+',10']={t:'soil'};
- for(let y=10;y<20;y++)for(let x=4;x<26;x++){const k=x+','+y,r=N(x+3,y+9);if(g[k]||(x<14&&y<14))continue;if(r<.2)g[k]={t:'weed'};else if(r<.29)g[k]={t:'rock'};else if(r<.36)g[k]={t:'stump'};}
- return{v:1,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:'',day:1,season:0,year:1,min:360,gold:300,en:100,inv:{s_kamatis:4,s_kangkong:4,s_bawang:3,palay:2,bawang:1,darak:3},seed:'kamatis',grid:g,hens:2,love:0,fed:false,petted:false,milk:false,rest:false,trees:{},rain:false,best:{},stat:{},goal:0,fiesta:false,ribbons:[],map:'farm',x:F.start[0],y:F.start[1],lola:0,mute:false,...fresh()};};
-export const newGame=()=>S=make();
-export const visit=f=>{if(!HOME)HOME=S;S={...make(),id:f.id,name:f.name,me:f.me,suit:f.suit,season:f.season,day:f.day,hens:f.hens,bond:f.bond,grid:f.grid,gawa:f.gawa||0,pets:f.pets,inv:{},gold:0,min:600,goal:999,intro:true,asked:true,palamuti:f.palamuti||[],malaki:HOME.malaki,tanda:HOME.tanda,maikli:HOME.maikli,mute:HOME.mute,dalaw:f};if(S.gawa>2)kama();};
-export const uwi=()=>{if(HOME){S=HOME;HOME=null;}};
+ for(let y=10;y<20;y++)for(let x=4;x<26;x++){const k=x+','+y,r=N(x+3,y+9);if(g[k]||(x<14&&y<14))continue;if(r<.2)g[k]={t:'weed'};else if(r<.29)g[k]={t:'rock'};else if(r<.36)g[k]={t:'stump'};}}
+ return{v:1,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:'',day:1,season:0,year:1,min:360,gold:300,en:100,inv:{s_kamatis:4,s_kangkong:4,s_bawang:3,palay:2,bawang:1,darak:3},seed:'kamatis',grid:g,hens:2,love:0,fed:false,petted:false,milk:false,rest:false,trees:{},rain:false,best:{},stat:{},goal:0,fiesta:false,ribbons:[],map:'farm',x:F.start[0],y:F.start[1],lola:0,mute:false,...fresh(),bukid:F.n};};
+// a new farm: 3 ripe kangkong and 4 dug tiles in the row closest to the house, and wild things further away
+const simula=(g,F)=>{const[a,b]=F.simula,n=F.n%89;for(let i=0;i<3;i++)g[(a+1+i)+','+b]={t:'soil',k:'kangkong',age:2};for(let i=0;i<4;i++)g[(a+5+i)+','+b]={t:'soil'};
+ for(const[x,y]of F.cells){const k=x+','+y,r=N(x+3+n,y+9+n*2);if(g[k]||(x<a+11&&x>=a-3&&Math.abs(y-b)<4))continue;if(r<.2)g[k]={t:'weed'};else if(r<.29)g[k]={t:'rock'};else if(r<.36)g[k]={t:'stump'};}};
+export const newGame=bukid=>S=make(bukid);
+// roll another farm. Only before the story begins, so a farm in use never changes
+export const ibangBukid=n=>{if(S.intro||S.dalaw||S.stat.dig||S.stat.pick)return false;const{me,name,suit,asked,mute,malaki,tanda,maikli,stat}=S;S={...make(n),me,name,suit,asked,mute,malaki,tanda,maikli,stat};return true;};
+export const visit=f=>{if(!HOME)HOME=S;S={...make(f.bukid),id:f.id,name:f.name,me:f.me,suit:f.suit,season:f.season,buwan:f.buwan,day:f.day,hens:f.hens,bond:f.bond,grid:f.grid,gawa:f.gawa||0,pets:f.pets,inv:{},gold:0,min:600,goal:999,intro:true,asked:true,palamuti:f.palamuti||[],malaki:HOME.malaki,tanda:HOME.tanda,maikli:HOME.maikli,mute:HOME.mute,dalaw:f};if(S.gawa>2)kama();};
+export const uwi=()=>{if(HOME){S=HOME;HOME=null;ilatag(S.bukid);}};
 export const add=(k,n=1)=>{S.inv[k]=(S.inv[k]||0)+n;if(S.inv[k]<=0)delete S.inv[k];};
 export const has=(k,n=1)=>(S.inv[k]||0)>=n;
 export const count=(k,n=1)=>{S.stat[k]=(S.stat[k]||0)+n;};
@@ -43,24 +51,27 @@ export const count=(k,n=1)=>{S.stat[k]=(S.stat[k]||0)+n;};
 export const info=k=>{if(k.startsWith('s_')){const c=k.slice(2);return{name:ITEMS[c][0]+' seeds',p:Math.floor(CROPS[c].seed/2),e:0,seed:c};}
  if(k.startsWith('d_')){const[,id,s,t]=k.split('_'),d=DISH[id],w=t&&d.tw[t-1];return{name:w?w[0]:d.n,p:Math.round(d.p*STAR[s]*(w?1.25:1)),e:Math.round(d.e*STAR[s]),dish:id,stars:+s,mine:!!w,pl:id+(w?'_'+t:'')};}
  const i=ITEMS[k];return{name:i[0],p:i[1],e:i[2]};};
-export const isFiesta=()=>S.day===DAYS;
+// ---- the big day of each month. mesaOn = the long table is out on that date
+const mesaOn=(b,d)=>!!TAMPOK[b].mesa&&TAMPOK[b].d===d;
+export const tampok=()=>TAMPOK[S.buwan].d===S.day?TAMPOK[S.buwan].k:'';
+export const isFiesta=()=>mesaOn(S.buwan,S.day);
+// the next time the long table is out: how many days from now, and which day it is
+export const susunodMesa=()=>{for(let i=0;i<TAON;i++){const[b,d]=petsa(today()+i);if(mesaOn(b,d))return{...TAMPOK[b],n:i,b,d};}};
 // the place itself, without what has grown or been dug on it
 export const solidAt=(map,x,y)=>{const M=MAPS[map];return x<0||y<3||x>=M.w||y>=M.h||M.ground(x,y)==='w'||M.solid.has(x+','+y);};
 // things you built, and the school garden, stand in the way too
-const tayo=(map,x,y)=>map==='farm'?(S.gawa>0&&x<3&&(y===5||y===6))||(S.gawa>1&&x===3&&y===9):map==='bayan'&&tapos('esk')&&x<3&&y>8&&y<12;
+const tayo=(map,x,y)=>map==='farm'?(S.gawa>0&&MAPS.farm.tayo[0].includes(x+','+y))||(S.gawa>1&&MAPS.farm.tayo[1].includes(x+','+y)):map==='bayan'&&tapos('esk')&&x<3&&y>8&&y<12;
 export const solid=(map,x,y)=>{const M=MAPS[map],k=x+','+y;if(tayo(map,x,y)||(map==='farm'&&harang().has(k)))return true;if(M.inside)return!M.inside(x,y)||M.solid.has(k);
- if(x<0||y<3||x>=M.w||y>=M.h||M.ground(x,y)==='w'||M.solid.has(k)||(isFiesta()&&fiestaTiles.includes(k)))return true;const o=S.grid[k];return!!o&&(o.t==='rock'||o.t==='stump');};
+ if(x<0||y<3||x>=M.w||y>=M.h||M.ground(x,y)==='w'||M.solid.has(k)||(isFiesta()&&MAPS.farm.mesa.includes(k)))return true;const o=S.grid[k];return!!o&&(o.t==='rock'||o.t==='stump');};
 // ---- palamuti: [kind, x, y], x and y = the left and lowest tile it stands on
 export const lapag=(k,x,y)=>{const p=PALAMUTI[k],o=[];for(let b=0;b<p.h;b++)for(let a=0;a<p.w;a++)o.push((x+a)+','+(y-b));return o;};
 let HL=null,HS=new Set();const harang=()=>{if(HL!==S.palamuti){HL=S.palamuti;HS=new Set(HL.filter(q=>!PALAMUTI[q[0]].ok).flatMap(q=>lapag(...q)));}return HS;};
-// tiles that must stay open: what you can build later, where people stand, where eggs lie and where the fiesta table goes
-const BAWAL=(()=>{const s=new Set(),F=MAPS.farm,box=(a,b,c,d)=>{for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)s.add(x+','+y);};box(0,4,2,6);box(3,8,3,9);box(KAMA[0]-1,KAMA[1]-1,KAMA[2]+1,KAMA[3]+1);box(11,6,17,7);box(15,21,18,22);box(14,21,14,22);box(19,21,22,25);box(3,14,3,16);for(const q of F.spots){box(...q.hit);s.add(q.at.join());}return s;})();
-export const lupa=(x,y)=>{const k=x+','+y,F=MAPS.farm;return x>=0&&y>=3&&x<F.w&&y<F.h&&F.ground(x,y)==='g'&&!F.field(x,y)&&!F.solid.has(k)&&!BAWAL.has(k);};
+export const lupa=(x,y)=>{const k=x+','+y,F=MAPS.farm;return x>=0&&y>=3&&x<F.w&&y<F.h&&F.ground(x,y)==='g'&&!F.field(x,y)&&!F.solid.has(k)&&!F.bukas.has(k);};
 // where you can walk from the door, on an empty farm or with things standing in the way
 const lakad=no=>{const F=MAPS.farm,from=F.spots[0].at,seen=new Set([from.join()]),Q=[from];for(const[x,y]of Q)for(const[a,b]of TABI){const X=x+a,Y=y+b,k=X+','+Y;if(seen.has(k)||no.has(k)||X<0||Y<3||X>=F.w||Y>=F.h||F.ground(X,Y)==='w'||F.solid.has(k))continue;seen.add(k);Q.push([X,Y]);}return seen;};
-const TABI=[[0,1],[1,0],[-1,0],[0,-1]],beside=(s,x,y)=>TABI.some(([a,b])=>s.has((x+a)+','+(y+b)));let DATI0=null;
+const TABI=[[0,1],[1,0],[-1,0],[0,-1]],beside=(s,x,y)=>TABI.some(([a,b])=>s.has((x+a)+','+(y+b)));let DATI0={};
 // everything you could reach on an empty farm must still be in reach, and no open ground may be walled in
-const abot=extra=>{const F=MAPS.farm,o=DATI0=DATI0||lakad(new Set()),no=new Set([...harang(),...extra]),s=lakad(no);for(const k of o)if(!s.has(k)&&!no.has(k))return false;return[...F.spots.map(q=>q.at),...F.trees.filter(t=>FRUIT[t[0]]).map(t=>[t[1],t[2]])].every(([x,y])=>!beside(o,x,y)||beside(s,x,y));};
+const abot=extra=>{const F=MAPS.farm,o=(DATI0.n===F.n?DATI0:DATI0={n:F.n,s:lakad(new Set())}).s,no=new Set([...harang(),...extra]),s=lakad(no);for(const k of o)if(!s.has(k)&&!no.has(k))return false;return[...F.spots.map(q=>q.at),...F.trees.filter(t=>FRUIT[t[0]]).map(t=>[t[1],t[2]])].every(([x,y])=>!beside(o,x,y)||beside(s,x,y));};
 export const naroon=(x,y)=>S.palamuti.findIndex(q=>lapag(...q).includes(x+','+y));
 // '' when it can stand there, or why not. me = the tile you stand on
 export const bakante=(k,x,y,me='')=>{const l=lapag(k,x,y);if(!l.every(t=>lupa(...t.split(',').map(Number))))return'It needs open grass'+(PALAMUTI[k].w>1?', '+PALAMUTI[k].w+' tiles wide':'')+'.';if(l.some(t=>naroon(...t.split(',').map(Number))>=0))return'Something already stands there.';if(PALAMUTI[k].ok)return'';if(l.includes(me))return'You are standing there.';return abot(l)?'':'That would block the way.';};
@@ -80,8 +91,8 @@ export const diggable=(x,y)=>MAPS.farm.field(x,y)&&!S.grid[x+','+y];
 export const BARE=5;
 export const fillable=(x,y)=>{const o=S.grid[x+','+y];return!!o&&o.t==='soil'&&!o.k&&!punla(x,y);};
 // the 8 beds of the punlaan: any crop, any season, always dug
-export const punla=(x,y)=>S.gawa>2&&x>=KAMA[0]&&x<=KAMA[2]&&y>=KAMA[1]&&y<=KAMA[3];
-const kama=()=>{for(let y=KAMA[1];y<=KAMA[3];y++)for(let x=KAMA[0];x<=KAMA[2];x++)if(S.grid[x+','+y]?.t!=='soil')S.grid[x+','+y]={t:'soil'};};
+export const punla=(x,y)=>S.gawa>2&&x>=MAPS.farm.kama[0]&&x<=MAPS.farm.kama[2]&&y>=MAPS.farm.kama[1]&&y<=MAPS.farm.kama[3];
+const kama=()=>{const[a,b,c,d]=MAPS.farm.kama;for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)if(S.grid[x+','+y]?.t!=='soil')S.grid[x+','+y]={t:'soil'};};
 // any plant can be pulled out with the itak. A fresh seed comes back, a ripe crop is kept, the soil stays dug
 export const pullable=(x,y)=>!!S.grid[x+','+y]?.k;
 export const fits=(kind,x,y)=>kind==='dig'?diggable(x,y):kind==='fill'?fillable(x,y):kind==='pull'?pullable(x,y):can(x,y)===kind;
@@ -91,7 +102,7 @@ export const practice=t=>S.stat[HUSAY[t].s]||0;
 export const antas=t=>HUSAY[t].at.filter(n=>practice(t)>=n).length-1;
 // skilled hands work faster
 export const mabilis=kind=>{const t=TOOLOF[kind];return!!t&&t!=='itak'&&antas(t)>1;};
-export const costOf=kind=>{if(kind==='water'&&S.gawa>1)return 0;const t=TOOLOF[kind],c=COST[kind]||0;return t&&t!=='binhi'&&antas(t)?c/2:c;};
+export const costOf=kind=>{if(kind==='water'&&S.gawa>1||kind==='plant'&&tampok()==='tanim')return 0;const t=TOOLOF[kind],c=COST[kind]||0;return t&&t!=='binhi'&&antas(t)?c/2:c;};
 // a level you have reached but not been told about
 export const newLevel=()=>{const t=Object.keys(HUSAY).find(k=>antas(k)>(S.husay[k]||0));if(t)S.husay[t]=antas(t);return t||null;};
 // do it; returns {ok, msg, item, broke}
@@ -109,18 +120,18 @@ export const act=(kind,x,y)=>{
   else{if(!has('s_'+sd))return{ok:false,msg:seedList().length?'Choose another seed below.':'No seeds left. Aling Nena sells them down the road.',tray:true};
    if(!CROPS[sd].in.includes(S.season)&&!punla(x,y))return{ok:false,msg:ITEMS[sd][0]+' will not grow in '+SEASONS[S.season]+(S.gawa>2?', only in the punlaan.':'.'),tray:true};add('s_'+sd,-1);Object.assign(o,{k:sd,age:0,wet:o.wet||S.rain||sprayed(x,y)});if(antas('binhi')&&rnd()<.2){add('s_'+sd);r.back='s_'+sd;}count('plant');}}
  else if(kind==='water'){o.wet=antas('tubig')>2?2:true;count('water');}
- else if(kind==='pick'){r.item=o.k;r.n=antas('binhi')>2&&rnd()<.25?2:1;add(o.k,r.n);count('pick');const q=CROPS[o.k];if(q.re)o.age=q.d-q.re;else{delete o.k;delete o.age;}}
+ else if(kind==='pick'){r.item=o.k;r.n=(antas('binhi')>2&&rnd()<.25?2:1)+(o.k==='palay'&&tampok()==='ani'?1:0);add(o.k,r.n);count('pick');const q=CROPS[o.k];if(q.re)o.age=q.d-q.re;else{delete o.k;delete o.age;}}
  else if(kind==='egg'){delete S.grid[k];add('itlog');count('egg');r.item='itlog';}
  else if(kind==='lift'){S.grid[k]={t:'soil',wet:false};add('patubig');r.item='patubig';}
  S.en-=c;return r;};
-export const shake=(k,x,y)=>{if(!treeReady(k,x,y))return null;S.trees[x+','+y]=1;const n=k==='malunggay'||k==='kalamansi'?2:1+(rnd()<.35?1:0);add(FRUIT[k],n);count('tree');return{item:FRUIT[k],n};};
+export const shake=(k,x,y)=>{if(!treeReady(k,x,y))return null;S.trees[x+','+y]=1;const n=k==='malunggay'||k==='kalamansi'?2:1+(rnd()<.35?1:0);const m=k==='mangga'&&tampok()==='mangga'?n*2:n;add(FRUIT[k],m);count('tree');return{item:FRUIT[k],n:m};};
 export const feedHens=()=>{if(S.fed)return'The hens have eaten today.';if(!has('darak'))return'No darak left. Aling Nena sells it down the road.';add('darak',-1);S.fed=true;count('feed');return'The hens are fed. Look for eggs in the morning.';};
 // ---- katulong: pay one for a day, and that work is done for you. They never use your lakas
 export const gawain=id=>Object.keys(S.grid).filter(k=>{const o=S.grid[k];return o.k&&(id==='totoy'?!ripe(o)&&!o.wet:ripe(o));});
 export const upahan=id=>S.upa[id]===today();
 export const maySama=()=>S.goal>5&&S.intro&&!visiting();
 export const upa=id=>{const q=KATULONG[id];if(upahan(id))return q.n+' is already helping today.';if(!gawain(id).length)return id==='totoy'?'No plant is dry right now.':'Nothing is ripe right now.';if(S.gold<q.p)return'Not enough money.';S.gold-=q.p;S.upa[id]=today();count('upa');return'';};
-export const tulungan=(id,k)=>{const o=S.grid[k];if(!upahan(id)||!gawain(id).includes(k))return null;if(id==='totoy'){o.wet=true;return'tubig';}const c=o.k,q=CROPS[c];add(c);count('pick');if(q.re)o.age=q.d-q.re;else{delete o.k;delete o.age;}return c;};
+export const tulungan=(id,k)=>{const o=S.grid[k];if(!upahan(id)||!gawain(id).includes(k))return null;if(id==='totoy'){o.wet=true;return'tubig';}const c=o.k,q=CROPS[c];add(c,c==='palay'&&tampok()==='ani'?2:1);count('pick');if(q.re)o.age=q.d-q.re;else{delete o.k;delete o.age;}return c;};
 // when you walk away they finish the rest without you
 export const tapusinNila=()=>{let n=0;for(const id of['nene','totoy'])if(upahan(id))for(const k of gawain(id))if(tulungan(id,k))n++;return n;};
 // ---- the kalabaw. One heart a day for petting, one for kangkong. At TRUST hearts she pulls the araro
@@ -144,7 +155,7 @@ export const startRow=()=>{if(plowNote())return false;S.en-=PLOW;S.plowed++;coun
 export const turn=(x,y)=>{const k=x+','+y,o=S.grid[k];if(!MAPS.farm.field(x,y)||(o&&o.t!=='weed'))return false;if(o)count('clear');S.grid[k]={t:'soil',wet:S.rain||sprayed(x,y)};count('dig');return true;};
 export const seedList=()=>[...Object.keys(CROPS).filter(k=>has('s_'+k)),...(has('patubig')?['patubig']:[])];
 // the same dish sells for 20% less each time you sell it in one day
-export const bida=k=>k===BIDA[S.season];
+export const bida=k=>k===BIDA[S.buwan];
 export const price=(k,more=0)=>{const i=info(k);return i.dish?Math.round(i.p*Math.max(.4,1-.2*((S.soldToday[i.dish]||0)+more))):bida(k)?Math.round(i.p*1.4):i.p;};
 export const worth=(k,n)=>{let g=0;for(let i=0;i<n;i++)g+=price(k,i);return g;};
 export const sell=(k,n)=>{n=Math.min(n,S.inv[k]||0);if(!n)return 0;const g=worth(k,n),di=info(k).dish;add(k,-n);if(di)S.soldToday[di]=(S.soldToday[di]||0)+n;S.gold+=g;count('sold',n);count('earned',g);return g;};
@@ -152,9 +163,9 @@ export const eat=k=>{const i=info(k);if(!has(k)||!i.e)return false;add(k,-1);let
 export const stock=()=>({seeds:Object.keys(CROPS).filter(k=>CROPS[k].in.includes(S.season)||S.gawa>2).sort((a,b)=>CROPS[b].in.includes(S.season)-CROPS[a].in.includes(S.season)).map(k=>({k:'s_'+k,p:Math.round(CROPS[k].seed*(S.kwento.nena?.8:1)),only:!CROPS[k].in.includes(S.season),d:CROPS[k].d,re:CROPS[k].re})),
  kitchen:SHELF.filter(s=>s[2]===undefined||s[2]===S.season).map(s=>({k:s[0],p:s[1]})),
  farm:[{k:'darak',p:10},{k:'patubig',p:150,mat:{bato:3,kahoy:2}},...(S.hens<6?[{k:'hen',p:300}]:[])]});
-const seasonKey=()=>S.year+'-'+S.season;
-export const buy=(it,n=1)=>{if(it.k==='litson'&&S.pig===seasonKey())return'Aling Nena can order only one whole pig each season.';if(it.k==='litson')n=1;if(S.gold<it.p*n)return'Not enough money.';for(const m in it.mat||{})if(!has(m,it.mat[m]*n))return'You need '+Object.entries(it.mat).map(([a,b])=>b+' '+ITEMS[a][0].toLowerCase()).join(' and ')+'.';
- S.gold-=it.p*n;for(const m in it.mat||{})add(m,-it.mat[m]*n);if(it.k==='litson')S.pig=seasonKey();if(it.k==='hen')S.hens++;else add(it.k,n);return'';};
+const monthKey=()=>S.year+'-'+S.buwan;
+export const buy=(it,n=1)=>{if(it.k==='litson'&&S.pig===monthKey())return'Aling Nena can order only one whole pig each month.';if(it.k==='litson')n=1;if(S.gold<it.p*n)return'Not enough money.';for(const m in it.mat||{})if(!has(m,it.mat[m]*n))return'You need '+Object.entries(it.mat).map(([a,b])=>b+' '+ITEMS[a][0].toLowerCase()).join(' and ')+'.';
+ S.gold-=it.p*n;for(const m in it.mat||{})add(m,-it.mat[m]*n);if(it.k==='litson')S.pig=monthKey();if(it.k==='hen')S.hens++;else add(it.k,n);return'';};
 export const cooked=()=>Object.keys(S.best).length;
 export const recipe=id=>{const d=DISH[id],lock=!!d.lock&&!(d.lock==='pan'?tapos('pan'):S.kwento[d.lock]),open=!lock&&(cooked()>=d.after||!!S.best[id]||S.bukas.includes(id));return{open,lock,ok:open&&Object.keys(d.need).every(k=>has(k,d.need[k])),left:d.after-cooked()};};
 // cooking takes time and lakas. lechon is a whole day over the coals
@@ -174,19 +185,20 @@ export const spend=id=>{if(!recipe(id).ok||cookNote(id))return false;const c=coo
 export const kasabay=id=>S.gawa<1||DISH[id].allDay?[]:Object.keys(DISH).filter(k=>!DISH[k].allDay&&recipe(k).open&&Object.keys(DISH[k].need).every(n=>has(n,DISH[k].need[n]+(DISH[id].need[n]||0))));
 export const isabay=(id,k)=>{if(!kasabay(id).includes(k)||!spend(id))return false;for(const n in DISH[k].need)add(n,-DISH[k].need[n]);return true;};
 export const finish=(id,stars)=>{S.luto[id]=luto(id)+1;const t=timpla(id),k='d_'+id+'_'+stars+(t?'_'+t:'');add(k,serves(id));count('cook');S.best[id]=Math.max(S.best[id]||0,stars);S.stat.dishes=cooked();return k;};
-export const judge=k=>{if(!isFiesta()||S.fiesta||!has(k)||!k.startsWith('d_'))return null;const i=info(k);add(k,-1);S.fiesta=true;const fits=WISH[S.season].d.includes(i.dish),again=S.ribbons.some(r=>r.dish===i.dish),score=i.stars*2+(fits?3:0)-(again?1:0),place=score>=8?1:score>=5?2:3,prize=DISH[i.dish].p+[0,500,250,100][place];S.gold+=prize;S.ribbons.push({year:S.year,season:S.season,dish:i.dish,place});count('fiesta');return{place,prize,fits,again,name:i.name};};
+export const judge=k=>{if(!isFiesta()||S.fiesta||!has(k)||!k.startsWith('d_'))return null;const i=info(k);add(k,-1);S.fiesta=true;const fits=WISH[S.season].d.includes(i.dish),again=S.ribbons.some(r=>r.dish===i.dish),score=i.stars*2+(fits?3:0)-(again?1:0),place=score>=8?1:score>=5?2:3,prize=(DISH[i.dish].p+[0,500,250,100][place])*(tampok()==='pista'?2:1);S.gold+=prize;S.ribbons.push({year:S.year,season:S.season,buwan:S.buwan,dish:i.dish,place});count('fiesta');return{place,prize,fits,again,name:i.name};};
 // ---- dinner. Guests are chosen in the morning, so you can plan for them
 export const OPEN=1020,CLOSE=1320;
 // until you have served one dinner, Lola does the cooking and the guest is always someone she can please
 export const unaPa=()=>!S.stat.dinner;
 export const niLola=()=>unaPa()&&S.guest.length?FOLK[S.guest[0]].love.find(d=>DISH[d].ulam)||'':'';
 // whose birthday it is on a day, and who comes to your house to celebrate it
-const petsa=d=>[Math.floor((d-1)/10)%3,(d-1)%10+1];
+// a day number as [month, day]
+export const petsa=d=>{const c=((d-(S.lipat||0)-1)%TAON+TAON)%TAON;return[Math.floor(c/DAYS),c%DAYS+1];};
 export const kaarawan=(d=today())=>{const[s,n]=petsa(d);return Object.keys(KAARAWAN).find(k=>KAARAWAN[k][0]===s&&KAARAWAN[k][1]===n)||'';};
 const handaan=d=>{const k=kaarawan(d);return k==='dong'||k==='nena'?k:'';};
-const pickGuests=d=>{if(petsa(d)[1]===DAYS)return[];if(unaPa())return['dong'];const host=handaan(d);if(!host&&(d-S.lastGuest<2||handaan(d+1)||rnd()>.8))return[];const known=k=>FOLK[k].love.some(d=>recipe(d).open),all=Object.keys(FOLK),l=all.filter(known);const a=host?[host]:[];if(host)l.splice(l.indexOf(host),l.includes(host)?1:0);const n=S.gawa>3?2+Math.floor(rnd()*3):cooked()>=4&&rnd()<.4?2:1;while(a.length<n&&l.length)a.push(l.splice(Math.floor(rnd()*l.length),1)[0]);return a;};
+const pickGuests=d=>{if(mesaOn(...petsa(d)))return[];if(unaPa())return['dong'];const host=handaan(d);if(!host&&(d-S.lastGuest<2||handaan(d+1)||rnd()>.8))return[];const known=k=>FOLK[k].love.some(d=>recipe(d).open),all=Object.keys(FOLK),l=all.filter(known);const a=host?[host]:[];if(host)l.splice(l.indexOf(host),l.includes(host)?1:0);const n=S.gawa>3?2+Math.floor(rnd()*3):cooked()>=4&&rnd()<.4?2:1;while(a.length<n&&l.length)a.push(l.splice(Math.floor(rnd()*l.length),1)[0]);return a;};
 // tomorrow's guests are known the evening before, so Lola can tell you
-export const bukasGuests=()=>{const d=today()+1;if(petsa(d)[1]===DAYS)return[];if(unaPa())return['dong'];if(S.darating?.d!==d)S.darating={d,g:pickGuests(d)};return!handaan(d)&&d-S.lastGuest<2?[]:S.darating.g.filter(k=>FOLK[k]);};
+export const bukasGuests=()=>{const d=today()+1;if(mesaOn(...petsa(d)))return[];if(unaPa())return['dong'];if(S.darating?.d!==d)S.darating={d,g:pickGuests(d)};return!handaan(d)&&d-S.lastGuest<2?[]:S.darating.g.filter(k=>FOLK[k]);};
 export{BIDA,BANGA};
 export const sinoBisita=()=>{const l=S.guest.map(k=>FOLK[k].n);return l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];};
 export const guestsHere=()=>S.guest.length>0&&S.min>=OPEN&&S.min<CLOSE;
@@ -249,7 +261,7 @@ export const person=id=>FOLK[id]||TAO[id];
 export const rideNote=()=>S.map==='farm'&&S.min>=LAST?'The last jeepney to the bayan left at 6 pm. Kuya Dong comes back at 6 in the morning.':'';
 export const ride=()=>{if(rideNote())return null;const free=S.kwento.dong||S.gold<FARE;if(!free)S.gold-=FARE;pass(30);if(S.map==='farm')count('sakay');return{free:!!free};};
 export const meet=id=>{if(S.met[id])return false;S.met[id]=1;count('kilala');return true;};
-export const marketDay=()=>S.day%3===0;
+export const marketDay=()=>TIANGGE.includes(S.day);
 // what buyers hope for today: three things you could have in this season
 export const PRODUCE=[...Object.keys(CROPS),'niyog','mangga','sampalok','papaya','malunggay','kalamansi','itlog','gatas'];
 export const wanted=()=>{const l=PRODUCE.filter(k=>CROPS[k]?CROPS[k].in.includes(S.season):k!=='mangga'||S.season===1),o=[];for(let i=0;o.length<3;i++)o.push(l.splice(Math.floor(N(today()+i*7,S.year+i)*l.length),1)[0]);return o;};
@@ -259,14 +271,14 @@ export const offer=(k,more=0)=>{const p=ITEMS[k][1];return(S.mkt[k]||0)+more>=ma
 export const offers=(k,n)=>{let g=0;for(let i=0;i<n;i++)g+=offer(k,i);return g;};
 export const trade=(k,n)=>{n=Math.min(n,S.inv[k]||0);if(!n||!PRODUCE.includes(k))return 0;const g=offers(k,n);add(k,-n);S.mkt[k]=(S.mkt[k]||0)+n;S.gold+=g;count('sold',n);count('palengke',n);count('earned',g);return g;};
 // what each seller has. A polite tawad takes 10% off for the rest of the day
-export const tinda=id=>{const l=id==='puring'?Object.keys(CROPS).filter(k=>!CROPS[k].in.includes(S.season)).map(k=>[k,ITEMS[k][1]*2.2]):id==='ben'?[['bangus',95]]:id==='tonyo'?[['manok',65],['baboy',82],['buntot',115]]:[];return l.map(([k,p])=>({k,p:Math.round(p*(S.tawad[id]?.9:1)*(id==='tonyo'&&S.kwento.tonyo?.8:1))}));};
-export const give=(id,k)=>{const f=person(id);if(!f||S.gave[id]||!has(k)||!k.startsWith('d_'))return null;const i=info(k),love=f.love.includes(i.dish),was=S.hearts[id]||0,now=Math.min(10,was+(love?2:1)+(i.stars===3?1:0)+(i.mine?1:0)+(kaarawan()===id?2:0));add(k,-1);S.gave[id]=true;S.hearts[id]=now;count('bigay');
+export const tinda=id=>{const l=id==='puring'?Object.keys(CROPS).filter(k=>!CROPS[k].in.includes(S.season)).concat(S.season===1?[]:['mangga']).map(k=>[k,ITEMS[k][1]*2.2]):id==='ben'?[['bangus',95]]:id==='tonyo'?[['manok',65],['baboy',82],['buntot',115]]:[];return l.map(([k,p])=>({k,p:Math.round(p*(S.tawad[id]?.9:1)*(id==='tonyo'&&S.kwento.tonyo?.8:1))}));};
+export const give=(id,k)=>{const f=person(id);if(!f||S.gave[id]||!has(k)||!k.startsWith('d_'))return null;const i=info(k),love=f.love.includes(i.dish),was=S.hearts[id]||0,now=Math.min(10,was+(love?2:1)+(i.stars===3?1:0)+(i.mine?1:0)+(kaarawan()===id?2:0)+(tampok()==='puso'?2:0));add(k,-1);S.gave[id]=true;S.hearts[id]=now;count('bigay');
  const seed=Object.keys(CROPS).filter(c=>CROPS[c].in.includes(S.season)),gift=f.gift.map(g=>g==='seeds'?'s_'+seed[Math.floor(rnd()*seed.length)]:g),n=f.gift[0]==='seeds'?3:1;for(const g of gift)add(g,n);
  const t=S.told[id]||0,story=t<3&&now>=(t+1)*3?f.story[t]:null;if(story)S.told[id]=t+1;return{love,hearts:now,gain:now-was,gift,n,story,bday:kaarawan()===id,line:love?f.yes:f.ok};};
 // ---- words. Each is a plant: it grows one step a day when used, and is ripe after three
-export const today=()=>(S.year-1)*30+S.season*10+S.day;
+export const today=()=>(S.year-1)*TAON+S.buwan*DAYS+S.day+(S.lipat||0);
 export const learn=l=>l.filter(k=>{if(!W[k]||S.words[k])return false;S.words[k]={n:0,d:today()};return true;});
-export const use=l=>{const ripe=[];for(const k of l){const w=S.words[k];if(!w){learn([k]);continue;}if(w.n>2||w.d>=today())continue;w.n++;w.d=today();if(w.n===3){count('ripe');ripe.push(k);}}return ripe;};
+export const use=l=>{const ripe=[];for(const k of l){const w=S.words[k];if(!w){learn([k]);continue;}if(w.n>2||w.d>=today())continue;w.n=Math.min(3,w.n+(tampok()==='wika'?2:1));w.d=today();if(w.n===3){count('ripe');ripe.push(k);}}return ripe;};
 export const isRipe=k=>S.words[k]?.n===3;
 export const due=()=>Object.keys(S.words).filter(k=>W[k]&&S.words[k].n<3&&S.words[k].d<today()).sort((a,b)=>S.words[a].d-S.words[b].d);
 // ---- what Lola asks, once a day. Only things you can get now
@@ -306,17 +318,17 @@ export const checkGoal=()=>{const g=S.dalaw||pahingaLista()?null:(S.goal<UNA?[GO
 export const nextDay=late=>{
  const note=[],dar=bukasGuests();tapusinNila();count('sleep');const fed=mine().filter(k=>S.pets[k].f===today()&&S.pets[k].b>=TIWALA),twice=k=>S.pets[k].b>=LAMBING?2:1,henFed=S.fed;
  for(const k in S.grid){const o=S.grid[k];if(o.t!=='soil')continue;if(o.k)delete o.z;else if(S.goal>3&&!punla(...k.split(',').map(Number))&&(o.z=(o.z||0)+1)>=BARE){delete S.grid[k];continue;}if(o.k&&o.wet)o.age=Math.min(CROPS[o.k].d,o.age+1);o.wet=o.wet===2;}
- S.day++;if(S.day>DAYS){S.day=1;S.season=(S.season+1)%3;if(!S.season)S.year++;S.fiesta=false;note.push(SEASONS[S.season]+' has begun.');
+ S.day++;if(S.day>DAYS){S.day=1;S.buwan=(S.buwan+1)%12;if(!S.buwan)S.year++;S.fiesta=false;const was=S.season;S.season=BUWAN[S.buwan][2];note.push(BUWAN[S.buwan][0]+', '+BUWAN[S.buwan][1]+', has begun.'+(was===S.season?'':' It is '+SEASONS[S.season]+' now.'));
   let dead=0;for(const k in S.grid){const o=S.grid[k];if(o.k&&!CROPS[o.k].in.includes(S.season)&&!punla(...k.split(',').map(Number))){S.grid[k]={t:'weed'};dead++;}}if(dead)note.push(dead+' plants withered in the new season.');
   if(S.kwento.liza){add('itlog',3);add('malunggay',3);note.push('Ate Liza sent 3 itlog and 3 malunggay from your inaanak.');}
-  if(S.kwento.joy){add('s_'+BIDA[S.season],5);note.push('The children left you 5 '+ITEMS[BIDA[S.season]][0].toLowerCase()+' seeds.');}}
+  if(S.kwento.joy){add('s_'+BIDA[S.buwan],5);note.push('The children left you 5 '+ITEMS[BIDA[S.buwan]][0].toLowerCase()+' seeds.');}}
  S.rain=uulan(S.day,true);
  for(const k in S.grid){const o=S.grid[k];if(o.t==='patubig'){for(const[a,b]of around(...k.split(',').map(Number))){const q=S.grid[a+','+b];if(q&&q.t==='soil')q.wet=true;}}if(S.rain&&o.t==='soil')o.wet=true;}
  if(S.rain)note.push('It is raining. Your crops are watered.');
  if(tapos('esk')){let n=0;for(const k in S.grid){const o=S.grid[k];if(n<6&&o.k&&!o.wet&&!ripe(o)){o.wet=true;n++;}}if(n)note.push('The school children watered '+n+' of your plants.');}
  if(tapos('pan')){add('pandesal',2);note.push('2 hot pandesal are waiting at the door.');}
  {let n=0;for(const b of S.banga)if(b&&b.n>0&&--b.n<1)n++;if(n)note.push(n>1?n+' banga are ready to open.':'A banga is ready to open.');}
- let eggs=0;if(S.fed)for(let i=0;i<S.hens;i++){for(let t=0;t<12;t++){const k=(11+Math.floor(rnd()*7))+','+(rnd()<.5?6:7);if(!S.grid[k]&&!MAPS.farm.solid.has(k)){S.grid[k]={t:'egg'};eggs++;break;}}}
+ let eggs=0;if(S.fed)for(let i=0;i<S.hens;i++){for(let t=0;t<12;t++){const[ex,ey]=MAPS.farm.itlog,k=(ex+Math.floor(rnd()*7))+','+(ey+(rnd()<.5?0:1));if(!S.grid[k]&&!MAPS.farm.solid.has(k)){S.grid[k]={t:'egg'};eggs++;break;}}}
  if(eggs)note.push(eggs+(eggs>1?' eggs are':' egg is')+' waiting by the coop.');
  if(henFed)for(let i=0;i<S.hens;i++)if((S.pets['h'+i]||{b:0}).b>=LAMBING&&rnd()<.35){add('itlog');note.push(petName('h'+i)+' left an extra egg in your bayong.');}
  for(const k of fed){const nm=petName(k),n=twice(k);
@@ -325,16 +337,17 @@ export const nextDay=late=>{
   if(k==='biik'){const g=rnd()<.5?'gabi':'luya';add(g,n);note.push(nm+' dug up '+n+' '+g+'.');}
   if(k==='kambing'){let e=0;for(const q of Object.keys(S.grid))if(e<n*3&&S.grid[q].t==='weed'){delete S.grid[q];e++;}if(e)note.push(nm+' ate '+e+' weed'+(e>1?'s':'')+' in the field.');}}
  if(S.petted){S.milk=true;note.push((petName('kal')==='Kalabaw'?'The kalabaw':petName('kal'))+' has milk.');}
- for(let i=0;i<3;i++){const x=4+Math.floor(rnd()*22),y=10+Math.floor(rnd()*10);if(!S.grid[x+','+y])S.grid[x+','+y]={t:'weed'};}
+ for(let i=0;i<3;i++){const k=MAPS.farm.cells[Math.floor(rnd()*220)].join();if(!S.grid[k])S.grid[k]={t:'weed'};}
  S.plowed=0;S.kfed=S.fed=S.petted=S.rest=S.trained=S.served=S.called=false;S.dasal=false;S.trees={};S.soldToday={};S.mkt={};S.tawad={};S.gave={};S.min=360;S.en=late?Math.round(S.max*.6):S.max;S.guest=dar;if(S.guest.length)S.lastGuest=today();S.hilo=0;
  if(S.guest.length)note.push(S.guest.map(k=>FOLK[k].n).join(' and ')+(S.guest.length>1?' are':' is')+' coming for hapunan at 5 pm. '+(unaPa()?'Lola is cooking this time. Just be home to serve it.':FOLK[S.guest[0]].wish+' Tap the note at the top to see what you need.'));
  {const b=kaarawan();if(b)note.push((b==='lola'?'It is Lola’s birthday! Bring her a dish you cooked.':'It is '+person(b).n+'’s birthday! A dish today is worth 2 more hearts.'));}
- if(S.day===LIKHADAY)note.push(LIKHA[S.season].t+', with Teacher Joy in the bayan.');if(ligaNow())note.push('Liga today at the court!');
+ if(tampok()&&!isFiesta())note.push(TAMPOK[S.buwan].t);if(tampok()==='pasko'){S.gold+=500;note.push('Maligayang Pasko! Lola gives you an aguinaldo of ₱500.');}
+ if(likhaOn())note.push(likhaOn().t+', with Teacher Joy in the bayan.');if(ligaNow())note.push('Liga today at the court!');
  if(marketDay())note.push('Market day in the bayan! Buyers there pay more today. Kuya Dong waits by the sign down the road.');
  // a request that could not be done (the crop withered, say) is forgotten, with no harm
  if(S.utos&&today()-S.utosDay>3&&!lolaWaits())S.utos=null;
  if(S.intro&&S.lang>=0&&!S.utos)note.push('Lola has something to ask you.');
- if(late)note.unshift(late==='hilo'?'You fainted from tiredness. Kuya Dong carried you home, and you woke up still tired.':'You fell asleep outside and woke up tired.');if(isFiesta())note.push('Fiesta today! Bring a dish to the long table by the road.');
+ if(late)note.unshift(late==='hilo'?'You fainted from tiredness. Kuya Dong carried you home, and you woke up still tired.':'You fell asleep outside and woke up tired.');if(isFiesta())note.push('Fiesta today: '+TAMPOK[S.buwan].n+'! Bring a dish to the long table by the road.');
  return note;};
 // ---- no lakas left. You walk slowly, and after HILO minutes on your feet you faint. It costs you time, never money or things
 export const HILO=90,ubos=()=>S.en<1;
@@ -348,32 +361,34 @@ export const away=()=>S.seen?Math.max(0,Date.now()-S.seen)/36e5:0; // hours
 export const todo=()=>{const g=Object.values(S.grid).filter(o=>o.k),n=(l,a,b)=>a+' '+l+' '+b+(l>1?'s':''),a=[],r=g.filter(ripe).length,d=g.filter(o=>!ripe(o)&&!o.wet).length;
  if(S.utos&&S.lang>=0)a.push(lolaWaits()?'Lola is waiting for you inside':'Lola asked: '+utosText().e);if(r)a.push(n(r,'Pick','ripe plant'));if(d)a.push(n(d,'Water','dry plant'));
  if(S.guest.length&&!S.served&&S.min<CLOSE)a.push(S.guest.map(k=>FOLK[k].n).join(' and ')+(S.min<OPEN?(S.guest.length>1?' come':' comes')+' for hapunan at 5 pm':' at the house for hapunan'));if(!S.fed&&has('darak'))a.push('Feed the hens');if(!S.petted)a.push('Pet '+(petName('kal')==='Kalabaw'?'the kalabaw':petName('kal')));return a.slice(0,3);};
-// ---- the weather of a whole season is decided on its first day, so the kalendaryo can show it
+// ---- the weather of a whole month is decided on its first day, so the kalendaryo can show it
 const AMBON=[.12,.05,.5];
 // A list made in the middle of a day must agree with the sky that is already there. "umaga" means today is only starting.
-export const uulan=(d,umaga=false)=>{if(S.ulan?.k!==seasonKey()){S.ulan={k:seasonKey(),l:Array.from({length:DAYS},(_,i)=>i<DAYS-1&&rnd()<AMBON[S.season]?1:0)};if(!umaga)S.ulan.l[S.day-1]=S.rain?1:0;}return!!S.ulan.l[d-1];};
-// ---- the kalendaryo. What is on each day of this season, the most special first: [kind, picture, short name, sentence]
+export const uulan=(d,umaga=false)=>{if(S.ulan?.k!==monthKey()){S.ulan={k:monthKey(),l:Array.from({length:DAYS},(_,i)=>TAMPOK[S.buwan].k==='pasukan'&&i===1||!mesaOn(S.buwan,i+1)&&rnd()<AMBON[S.season]?1:0)};if(!umaga)S.ulan.l[S.day-1]=S.rain?1:0;}return!!S.ulan.l[d-1];};
+// what the children make today, or on another date
+export const likhaOn=(b=S.buwan,d=S.day)=>{const g=GAWAAN.find(q=>q[0]===b&&q[1]===d);return g?LIKHA[g[2]]:null;};
+// ---- the kalendaryo. What is on each day of a month, the most special first: [kind, picture, short name, sentence]
 export const ligaNow=(d=S.day)=>tapos('kort')&&LIGA.includes(d);
-export const araw=d=>{
- const a=[],b=kaarawan(today()-S.day+d),n=d-S.day;
- if(d===DAYS)a.push(['flag','Fiesta','The fiesta! The judges hope for '+WISH[S.season].t+'.']);
- if(d===LIKHADAY)a.push([LIKHA[S.season].k,['Parol','Kite','Bangka'][S.season],LIKHA[S.season].t+', in the bayan.']);
- if(b)a.push(['cake','Birthday',b==='lola'?'Lola’s birthday. She '+HILIG.lola+'.':person(b).n+' has a birthday, and '+HILIG[b]+'.'+(handaan(today()-S.day+d)?' Coming to your house for hapunan.':'')]);
- if(d%3===0)a.push(['bag','Market','Market day: the palengke pays more.']);
+export const araw=(d,m=S.buwan)=>{
+ const n=((m-S.buwan+12)%12)*DAYS+d-S.day,k=today()+n,a=[],b=kaarawan(k),T=TAMPOK[m],L=likhaOn(m,d);
+ if(T.d===d)a.push([T.p,T.n,T.t+(T.mesa?' The judges hope for '+WISH[BUWAN[m][2]].t+'.':'')]);
+ if(L)a.push([L.k,{parol:'Parol',saranggola:'Kite',bangka:'Bangka'}[L.k],L.t+', in the bayan.']);
+ if(b)a.push(['cake','Birthday',b==='lola'?'Lola’s birthday. She '+HILIG.lola+'.':person(b).n+' has a birthday, and '+HILIG[b]+'.'+(handaan(k)?' Coming to your house for hapunan.':'')]);
+ if(TIANGGE.includes(d))a.push(['bag','Market','Market day: the palengke pays more.']);
  if(ligaNow(d))a.push(['bola','Liga','Liga at the court. Play, or sell food to the teams.']);
- if(uulan(d))a.push(['ulan','Rain','It will rain. No need to water.'+(d%3?'':' Other fish come out.')]);
+ if(m===S.buwan&&uulan(d)&&T.p+T.d!=='ulan'+d)a.push(['ulan','Rain','It will rain. No need to water.']);
  if(n>0){const l={};for(const k in S.grid){const o=S.grid[k];if(o.k&&!ripe(o)&&CROPS[o.k].d-o.age===n)l[o.k]=(l[o.k]||0)+1;}const ks=Object.keys(l).sort((x,y)=>l[y]-l[x]);
   if(ks.length)a.push([ks[0],'Ani',ks.slice(0,3).map(k=>l[k]+' '+ITEMS[k][0].toLowerCase()).join(', ')+' can be ripe, if you water every day.']);}
  return a;};
 // at bedtime Lola tells you what tomorrow brings: [picture, sentence]
 export const bukas=()=>{
- const a=[],g=Object.keys(S.grid).map(k=>[S.grid[k],...k.split(',').map(Number)]).filter(([o])=>o.k),last=S.day===DAYS,l={},nx=(S.season+1)%3;
+ const a=[],g=Object.keys(S.grid).map(k=>[S.grid[k],...k.split(',').map(Number)]).filter(([o])=>o.k),[tb,td]=petsa(today()+1),nx=BUWAN[tb][2],last=nx!==S.season,l={};
  if(last){a.push(['araw','A new season begins: '+SEASONS[nx]+'.']);const d=g.filter(([o,x,y])=>!CROPS[o.k].in.includes(nx)&&!punla(x,y)),r=d.filter(([o])=>ripe(o)).length;if(d.length)a.push(['weed',d.length+(d.length>1?' plants':' plant')+' will wither tonight.'+(r?' Pick the '+r+' ripe first.':'')]);}
  for(const[o,x,y]of g)if(!ripe(o)&&o.wet&&CROPS[o.k].d-o.age===1&&(!last||CROPS[o.k].in.includes(nx)||punla(x,y)))l[o.k]=(l[o.k]||0)+1;
  const ks=Object.keys(l).sort((x,y)=>l[y]-l[x]);if(ks.length)a.push([ks[0],ks.slice(0,3).map(k=>l[k]+' '+ITEMS[k][0].toLowerCase()).join(', ')+' will be ripe.']);
  const tuyo=g.filter(([o])=>!ripe(o)&&!o.wet).length;if(tuyo)a.push(['tubig',tuyo+(tuyo>1?' plants are':' plant is')+' still dry. No water, no growing tonight.']);
  const gs=bukasGuests();if(gs.length)a.push(['mukha:'+gs[0],gs.map(k=>FOLK[k].n).join(gs.length>2?', ':' and ')+(gs.length>1?' are':' is')+' coming for hapunan.']);
- if(!last)for(const q of araw(S.day+1))if(q[1]!=='Ani')a.push([q[0],q[2]]);
+ for(const q of araw(td,tb))if(q[1]!=='Ani'||TAMPOK[tb].d===td&&q[2].startsWith(TAMPOK[tb].t))a.push([q[0],q[2]]);
  const b=S.banga.filter(q=>q&&q.n===1).length;if(b)a.push(['banga',b>1?b+' banga will be ready.':'A banga will be ready.']);
  if(S.fed&&a.length<4)a.push(['itlog','The hens are fed, so look for eggs.']);
  if(!a.length)a.push(['araw','A quiet day. Those are good too.']);return a.slice(0,6);};
@@ -389,7 +404,7 @@ export const ambag=(id,i)=>{
  const p=PROYEKTO[id],l=S.proy[id]||[];if(!p||!p.need[i]||l.length>2||l.includes(i)||!bukasNa(id))return null;const[k,n]=p.need[i];if(dala(k)<n)return null;
  if(k==='piso')S.gold-=n;else{let left=n;for(const q of k==='binhi'?Object.keys(CROPS).map(c=>'s_'+c).filter(q=>has(q)):DISH[k]?dishKeys(k).sort():[k]){const m=Math.min(left,S.inv[q]);add(q,-m);left-=m;if(!left)break;}}
  S.proy[id]=[...l,i];count('ambag');if(!tapos(id))return{open:false};
- if(id==='salo'){count('salo');S.salo={d:today(),y:S.year,s:S.season,n:S.day,luto:cooked(),puso:Object.values(S.hearts).reduce((a,b)=>a+b,0),ani:S.stat.pick||0,bisita:S.stat.dinner||0};}else count('proy');return{open:true};};
+ if(id==='salo'){count('salo');S.salo={d:today(),y:S.year,s:S.season,b:S.buwan,n:S.day,luto:cooked(),puso:Object.values(S.hearts).reduce((a,b)=>a+b,0),ani:S.stat.pick||0,bisita:S.stat.dinner||0};}else count('proy');return{open:true};};
 // ---- para sa salu-salo: food set aside for the feast. It is out of your bag, so it cannot be sold, eaten or cooked
 const HANDA=PROYEKTO.salo.need,susi=k=>DISH[k]?dishKeys(k).sort():[k];
 export const nakatabi=k=>Object.keys(S.tabi).filter(q=>DISH[k]?q.startsWith('d_'+k+'_'):q===k).reduce((s,q)=>s+S.tabi[q],0);
@@ -406,8 +421,8 @@ export const bangaReady=()=>S.banga.some(b=>b&&b.n<1);
 export const ilagay=(i,r)=>{const q=BANGA[r];if(S.banga[i]||!q||!has(q.from))return false;add(q.from,-1);S.banga[i]={r,n:q.nights};count('banga');return true;};
 export const buksan=i=>{const b=S.banga[i];if(!b||b.n>0)return null;const[k,n]=BANGA[b.r].out;add(k,n);S.banga[i]=null;count('bukas');return{k,n};};
 // ---- day 7, with the children
-export const likhaNote=()=>S.day!==LIKHADAY?'The children do this on day 7.':S.likhaDay===today()?'You already made one today.':'';
-export const likhain=c=>{if(likhaNote()||!Array.isArray(c)||c.length!==3||!c.every(q=>KULAY[q]))return false;S.likha[LIKHA[S.season].k]=c.slice();S.likhaDay=today();count('likha');S.hearts.joy=Math.min(10,(S.hearts.joy||0)+1);S.en=Math.min(S.max,S.en+20);return true;};
+export const likhaNote=()=>!likhaOn()?'The children do this on '+GAWAAN.map(([b,d])=>BUWAN[b][0]+' '+d).join(', ')+'.':S.likhaDay===today()?'You already made one today.':'';
+export const likhain=c=>{if(likhaNote()||!Array.isArray(c)||c.length!==3||!c.every(q=>KULAY[q]))return false;S.likha[likhaOn().k]=c.slice();S.likhaDay=today();count('likha');S.hearts.joy=Math.min(10,(S.hearts.joy||0)+1);S.en=Math.min(S.max,S.en+20);return true;};
 // ---- liga days: the teams pay the full price for 6 dishes. The first game you play each day pays a little
 export const GUTOM=6,SHOOT=10;
 export const gutom=()=>!ligaNow()?0:GUTOM-(S.liga[0]===today()?S.liga[1]:0);
@@ -419,7 +434,7 @@ export const larongLiga=hits=>{count('basket',hits);pass(20);if(!ligaPays())retu
 export const kuwento=id=>!!KUWENTO[id]&&(S.hearts[id]||0)>9&&(S.told[id]||0)>2&&!S.kwento[id];
 export const tapusin=id=>{if(!kuwento(id))return false;S.kwento[id]=today();count('kwento');if(id==='rey')S.gold+=1000;return true;};
 // Lola's birthday: any dish you cooked. You get stronger, because she makes you eat too
-export const paraKayLola=k=>{if(kaarawan()!=='lola'||S.gave.lola||!has(k)||!info(k).dish)return null;add(k,-1);S.gave.lola=true;const was=S.max;S.max=Math.min(TOP,S.max+3);S.en=S.max;count('bigay');return{gain:S.max-was};};
+export const paraKayLola=k=>{if((kaarawan()!=='lola'&&tampok()!=='undas')||S.gave.lola||!has(k)||!info(k).dish)return null;add(k,-1);S.gave.lola=true;const was=S.max;S.max=Math.min(TOP,S.max+3);S.en=S.max;count('bigay');return{gain:S.max-was};};
 // ---- you: a name and a look, changed whenever you like, and clothes you earn
 export const cleanName=n=>String(n||'').replace(/[\[\]|<>]/g,'').replace(/\s+/g,' ').trim().slice(0,12).trim();
 export const setMe=(o,n)=>{if(goodLook(o))S.me={...o};S.name=cleanName(n)||S.name;S.suit='';S.asked=true;};
@@ -431,7 +446,7 @@ export const newSuit=()=>{const k=Object.keys(SUIT).find(q=>!S.suits[q]&&earned(
 const good=s=>s&&s.v===1&&s.grid&&s.inv&&s.stat&&Number.isFinite(s.day)&&Number.isFinite(s.gold)&&MAPS[s.map];
 let store=null;try{store=globalThis.localStorage;}catch(e){}
 export const save=()=>{if(HOME)return true;if(!S)return false;S.seen=Date.now();try{store.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}};
-export const load=()=>{try{const s=JSON.parse(store.getItem(KEY));if(good(s)){S=upgrade(s);return true;}}catch(e){}return false;};
+export const load=()=>{try{const s=JSON.parse(store.getItem(KEY));if(good(s)){S=upgrade(s);ilatag(S.bukid);return true;}}catch(e){}return false;};
 // the backup also carries your saved friends
 export const code=kalaro=>'BNL1.'+btoa(unescape(encodeURIComponent(JSON.stringify({...ako(),...(kalaro?{kalaro}:{})}))));
-export const fromCode=t=>{try{t=t.trim();if(!t.startsWith('BNL1.'))return false;const s=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));if(!good(s))return false;const{kalaro,...o}=s;S=upgrade(o);save();return{kalaro};}catch(e){return false;}};
+export const fromCode=t=>{try{t=t.trim();if(!t.startsWith('BNL1.'))return false;const s=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));if(!good(s))return false;const{kalaro,...o}=s;S=upgrade(o);ilatag(S.bukid);save();return{kalaro};}catch(e){return false;}};

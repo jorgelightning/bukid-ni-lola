@@ -6,24 +6,19 @@ export const PAGANDA=[
 {id:'balon',n:'Balon',e:'a well',p:5000,b:'Watering takes no lakas',how:'Water every plant you have, and your lakas stays full.',s:'Your Lolo dug this one with his brothers. It only needed a roof and a bucket.'},
 {id:'punlaan',n:'Punlaan',e:'a plant house',p:10000,b:'8 beds, grows any season',how:'It stands below the road, under the store. Every crop grows there, and the new season never withers it.',s:'Kamatis in the rains! The neighbors will talk.'},
 {id:'bato',n:'Bahay na bato',e:'a stone house',p:20000,b:'Dinner for up to 4 guests',how:'More guests come at once. One dish still feeds the whole table.',s:'This house was always too small for everyone I love. Not anymore.'}];
-// where the 8 beds are, on the farm map
-export const KAMA=[10,25,13,26];
 // ---- Balik-sigla: any 3 of the 5 gifts open it. piso = money, binhi = any seeds, a dish id = that dish, cooked
 export const PROYEKTO={
 pan:{n:'Panaderya',e:'bakery',who:'tonyo',w:'The oven is fine. It only needs people.',p:'2 hot pandesal at your door every morning, and harina (flour) to cook with.',ok:'The whole street smells like bread. People stop and talk again.',need:[['itlog',6],['gatas',3],['kahoy',10],['niyog',5],['piso',1500]]},
 esk:{n:'School',e:'garden',who:'joy',w:'They want to learn to plant. Could they visit your farm?',p:'The children water 6 of your plants every morning.',ok:'Mine has a leaf! Mine has a leaf!',need:[['binhi',10],['kangkong',12],['talong',8],['bato',10],['piso',4000]]},
-kort:{n:'Court',e:'liga nights',who:'rey',w:'No lights, no liga. No liga, no bayan.',p:'A basketball game on days 2, 5 and 8. Play, or sell food to the hungry teams.',ok:'The lights came on, and everyone cheered before the game even started.',need:[['kahoy',15],['bato',12],['sitaw',15],['adobo',4],['piso',8000]]},
+kort:{n:'Court',e:'liga nights',who:'rey',w:'No lights, no liga. No liga, no bayan.',p:'A basketball game every Martes and Sabado. Play, or sell food to the hungry teams.',ok:'The lights came on, and everyone cheered before the game even started.',need:[['kahoy',15],['bato',12],['sitaw',15],['adobo',4],['piso',8000]]},
 salo:{n:'Salu-salo',e:'the feast',who:'lola',w:'One table. Everybody. I have wanted this since your Lolo was here.',p:'The story of coming home ends here, with one photo to keep. The farm goes on.',ok:'Lola looked at the long table and said nothing. She only held your hand.',need:[['kanin',20],['sinigang',3],['lechon',1],['mangga',10],['palay',30]]}};
 // ---- Palamuti: pretty things for the farm. w, h = tiles it stands on, ok = you can walk through it
 export const PALAMUTI={bakod:{n:'Bakod',e:'fence',p:40,w:1,h:1},paso:{n:'Paso',e:'flower pot',p:60,w:1,h:1},sampay:{n:'Sampayan',e:'clothes line',p:180,w:3,h:1,ok:1},bangko:{n:'Bangko',e:'bench',p:250,w:2,h:1},banga:{n:'Banga',e:'clay jar',p:300,w:1,h:1},parol:{n:'Parol',e:'star lantern',p:400,w:1,h:1},bander:{n:'Banderitas',e:'party flags',p:800,w:4,h:1,ok:1},bukal:{n:'Bukal',e:'fountain',p:5000,w:3,h:2}};
 export const PALMAX=80;
 // ---- Katulong: the two children who like to help. They work as long as you need them that day
-export const KATULONG={totoy:{n:'Totoy',g:'waters',p:120,at:[56,238]},nene:{n:'Nene',g:'picks',p:150,at:[56,270]}};
-// ---- the calendar. [season, day]. Everyone has one birthday a year
-export const KAARAWAN={ben:[0,4],joy:[0,8],nena:[1,2],lola:[1,4],tonyo:[1,5],liza:[1,8],puring:[2,2],andres:[2,4],dong:[2,5],rey:[2,8]};
+export const KATULONG={totoy:{n:'Totoy',g:'waters',p:120},nene:{n:'Nene',g:'picks',p:150}};
 export const HILIG={ben:'likes maasim (sour)',joy:'loves sinangag',nena:'wants something with gulay',lola:'wants you to sit down and eat with her',tonyo:'loves a good adobo',liza:'loves tinola',puring:'loves torta',andres:'loves paksiw',dong:'loves adobo',rey:'loves kare-kare'};
-export const LIGA=[2,5,8],LIKHADAY=7;
-// day 7 of each season: make something with the children
+// three times a year: make something with the children. The days are in petsa.js
 export const LIKHA=[
 {k:'parol',n:'Parol',e:'star lantern',t:'Parol night: make a star lantern with the children',say:'Today we make parol! The children saved you a seat.',end:'It hangs by your door now.',parts:['The star','The middle','The tails']},
 {k:'saranggola',n:'Saranggola',e:'kite',t:'Kite day: make a saranggola with the children',say:'The wind is good. Today we make saranggola!',end:'It flies over your farm now.',parts:['The kite','The cross','The tail']},
@@ -65,7 +60,7 @@ ben:{bg:'lawa',n:'As small as my thumb',photo:'The first fish, as small as a thu
 {w:'ben',t:'A biya. He wanted to eat it and keep it, both. So we took a picture, and then we ate it.',o:[['How did it taste?',2]]},
 {w:'ben',t:'Like nothing! Like water! He says it was the best fish in the world. So, it was.',o:[['Laugh with him',3]]},
 {w:'ben',t:'He asked who will teach the next one, when I am old. I told him: ask at Lola’s house. Come, I will show you my spot.',o:[['Follow him',9]]}]},
-liza:{bg:'bahay',n:'Hold the head',photo:'You and Luningning, at the binyag',prize:'Luningning is your inaanak, your godchild. Ate Liza sends itlog and malunggay at the start of every season.',steps:[
+liza:{bg:'bahay',n:'Hold the head',photo:'You and Luningning, at the binyag',prize:'Luningning is your inaanak, your godchild. Ate Liza sends itlog and malunggay at the start of every month.',steps:[
 {w:'liza',t:'The binyag is on Sunday. We want you to stand for her. Which word do you like?',o:[['Ninang',1],['Ninong',1],['Just my name',1]]},
 {w:'liza',t:'Then it is settled. Here, hold her. No, the head. Hold the head. There.',o:[['Hold very still',2]]},
 {w:'liza',t:'Look at that. She cries with everyone. With her own father! Not with you.',o:[['Hum something',3]]},
@@ -90,7 +85,7 @@ rey:{bg:'plaza',n:'The list',photo:'The old stone, with the first list of names'
 {w:'rey',t:'There is a stone by the church, with the names of the people who built this town. Eleven names. My lolo is one.',o:[['I have seen it',2]]},
 {w:'rey',t:'There is room for one more. Somebody said your name. Then everybody did. It was the shortest meeting in history.',o:[['I only came to help Lola',3]]},
 {w:'rey',t:'That is what all eleven of them said.',o:[['Walk to the stone with him',9]]}]},
-joy:{bg:'plaza',n:'Forty drawings',photo:'A drawing of you, flying, with a watering can',prize:'The children bring you 5 seeds at the start of every season.',steps:[
+joy:{bg:'plaza',n:'Forty drawings',photo:'A drawing of you, flying, with a watering can',prize:'The children bring you 5 seeds at the start of every month.',steps:[
 {w:'joy',t:'I told the class to draw their hero. I expected a lot of capes.',o:[['And?',1]]},
 {w:'joy',t:'Forty drawings. Thirty-one are of you, with a watering can. In some of them you can fly.',o:[['Can I keep one?',2]]},
 {w:'joy',t:'Take this one. It is from the boy who walks an hour. He does not talk much.',o:[['What did he say?',3]]},

@@ -4,11 +4,15 @@ import*as A from'./art.js';
 import*as B from'./bayan.js';
 import*as G from'./gusali.js';
 import*as st from'./state.js';
-import{ITEMS,DISH,SEASONS,DAYS,CROPS}from'./data.js';
-import{PAGANDA,PROYEKTO,BANGA,ISDA,KUWENTO,LIKHA,KULAY,LIKHADAY}from'./pangarap.js';
+import{ITEMS,DISH,SEASONS,SEASON_NOTE,CROPS}from'./data.js';
+import{DAYS,BUWAN,LINGGO,TAMPOK,BIDA,petsaText}from'./petsa.js';
+import{MAPS}from'./maps.js';
+import{PAGANDA,PROYEKTO,BANGA,ISDA,KUWENTO,LIKHA,KULAY}from'./pangarap.js';
 import{sfx}from'./audio.js';
 // goals you can tap, and the screen each one opens
 export const BUKSAN={kalendaryo:'kalendaryo',gawa:'pagandahin',uri:'baul',likha:'kalendaryo',ambag:'sigla',proy:'sigla',salo:'sigla',banga:'mgaBanga',bukas:'mgaBanga',kwento:'kaibigan'};
+// the name of the day is already in bold, so the line under it does not say it again
+const wala=(n,t)=>{const r=t.startsWith(n+'! ')||t.startsWith(n+'. ')?t.slice(n.length+2):t;return r[0].toUpperCase()+r.slice(1);};
 export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,peso,at,gold})=>{
  const loop=f=>{let raf=0;const t0=performance.now();const go=n=>{raf=requestAnimationFrame(go);f((n-t0)/1000);};raf=requestAnimationFrame(go);return()=>cancelAnimationFrame(raf);};
  const row=(p,a,b,x,cls='')=>h('li'+cls,{},p,h('div.what',{},h('strong',{},a),b?h('span',{},b):null),x||null);
@@ -18,15 +22,19 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  const GAWA=[G.KUSINA,G.BALON,G.PUNLAAN,G.BATO];
  const fit=(c,n)=>pic(c,n/Math.max(c.width,c.height));
  return{
- // ---- kalendaryo: ten days, and what is on each of them
- kalendaryo(sel,back){
-  const S=st.S,d=sel||S.day;if(!sel){st.count('kalendaryo');after();}
-  const l=st.araw(d),n=d-S.day;
-  panel('Kalendaryo',[h('p.note',{},SEASONS[S.season]+', year '+S.year+'. Tap a day. This season buyers love '+ITEMS[['labanos','kamatis','talong'][S.season]][0].toLowerCase()+', so it pays more.'),
-   h('div.araw',{},Array.from({length:DAYS},(_,i)=>{const q=i+1,e=st.araw(q)[0];return h('button'+(q<S.day?'.lipas':''),{type:'button','aria-pressed':String(q===d),'aria-label':'Day '+q+(q===S.day?', today':'')+(e?', '+e[1]:''),onclick:()=>{sfx('tap');keepScroll(()=>this.kalendaryo(q,back));}},h('b',{},String(q)),e?tanda(e[0],1.7):h('i',{}),h('small',{},q===S.day&&!e?'Today':e?e[1]:''));})),
-   h('h3',{},n===0?'Today, day '+d:n===1?'Bukas (tomorrow), day '+d:n>1?'Day '+d+', in '+n+' days':'Day '+d+' is past'),
-   l.length?h('ul.rows',{},l.map(q=>row(tanda(q[0],1.7),q[1],q[2]))):h('p',{},'Nothing special. A good day for the farm.')],
-   {small:true,onclose:back||close,foot:btn('Got it',back||close)});
+ // ---- kalendaryo: a month is one week, and the year has twelve. b = the month you look at, taon = the whole year
+ kalendaryo(sel,back,b=st.S.buwan,taon){
+  const S=st.S,ngayon=b===S.buwan,d=sel||(ngayon?S.day:TAMPOK[b].d),M=BUWAN[b],out=back||close;if(!sel&&ngayon&&!taon){st.count('kalendaryo');after();}
+  const punta=(q,m,y)=>{sfx('tap');keepScroll(()=>this.kalendaryo(q,back,m,y));},tab=(t,e,on,go)=>h('button',{type:'button',role:'tab','aria-selected':String(on),onclick:go},h('span',{},t),h('small',{},e)),
+   tubo=Object.keys(CROPS).filter(k=>CROPS[k].in.includes(M[2])).map(k=>ITEMS[k][0].toLowerCase()).join(', ')+(M[2]===1?', mangga':''),layo=(b-S.buwan+12)%12,n=layo*DAYS+d-S.day,l=st.araw(d,b);
+  panel('Kalendaryo',[h('div.tabs',{role:'tablist'},tab('Taon','the year',taon,()=>punta(0,b,true)),tab(M[0],ngayon?'this month':M[1],!taon,()=>punta(0,b))),
+   taon?h('div.taon',{},BUWAN.map((q,i)=>h('button.s'+q[2],{type:'button','aria-pressed':String(i===b),...(i===S.buwan?{'aria-current':'date'}:{}),'aria-label':q[0]+', '+q[1]+', '+TAMPOK[i].n,onclick:()=>punta(0,i,true)},h('b',{},q[0]),tanda(TAMPOK[i].p,1.5),h('small',{},TAMPOK[i].n))))
+   :h('div.araw',{},LINGGO.map((q,i)=>{const e=st.araw(i+1,b)[0],t=ngayon&&i+1===S.day;return h('button'+(ngayon&&i+1<S.day?'.lipas':''),{type:'button','aria-pressed':String(i+1===d),...(t?{'aria-current':'date'}:{}),'aria-label':petsaText(b,i+1)+(t?', today':'')+(e?', '+e[1]:''),onclick:()=>punta(i+1,b)},h('small',{},q[0].slice(0,3)),h('b',{},String(i+1)),e?tanda(e[0],1.5):h('i',{}));})),
+   taon?[h('h3',{},M[0]+' is '+M[1]),h('p',{},SEASONS[M[2]]+': '+SEASON_NOTE[M[2]]+'.'+(layo?' '+(layo>1?layo+' months':'1 month')+' from now.':' This is now, year '+S.year+'.')),h('ul.rows',{},row(tanda(TAMPOK[b].p,1.7),TAMPOK[b].n+', '+M[0]+' '+TAMPOK[b].d,wala(TAMPOK[b].n,TAMPOK[b].t)))]
+   :[h('h3',{},n===0?'Today, '+petsaText(b,d):n===1?'Bukas (tomorrow), '+petsaText(b,d):petsaText(b,d)+(n>1?', in '+n+' days':', past')),
+   l.length?h('ul.rows',{},l.map(q=>row(tanda(q[0],1.7),q[1],wala(q[1],q[2])))):h('p',{},'Nothing special. A good day for the farm.')],
+   h('p.note',{},'Grows in '+M[0]+': '+tubo+'. Buyers pay more for '+ITEMS[BIDA[b]][0].toLowerCase()+'.')],
+   {small:true,onclose:out,foot:taon?[btn('See '+M[0],()=>punta(0,b),'plain'),btn('Got it',out)]:btn('Got it',out)});
  },
  // going to bed: Lola tells you what tomorrow brings
  tulog(go){
@@ -41,7 +49,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
     this.ask('Build the '+u.n.toLowerCase()+' for '+peso(u.p)+'?','Build it',()=>this.itayo(),'Not yet');},ok?'':'plain.dim'):btn('Got it',back||close)});
  },
  itayo(){
-  const u=st.itayo(),sc=this.scene;if(!u)return;const i=st.S.gawa-1,[x,y]=[[30,128],[72,170],[192,396],[104,130]][i],end=()=>{after();sc.kislap([[24,96],[56,145],[192,412],[104,96]][i]);sfx('goal');this.say(u.s,'lola',()=>this.toast(u.b+'. '+u.how));};
+  const u=st.itayo(),sc=this.scene;if(!u)return;const i=st.S.gawa-1,F=MAPS.farm,at=([x,y])=>i===2?[x+(F.kama[0]-10)*16,y+(F.kama[1]-25)*16]:[x+F.o.B[0]*16,y+F.o.B[1]*16],[x,y]=at([[30,128],[72,170],[192,396],[104,130]][i]),end=()=>{after();sc.kislap(at([[24,96],[56,145],[192,412],[104,96]][i]));sfx('goal');this.say(u.s,'lola',()=>this.toast(u.b+'. '+u.how));};
   sc.go('farm',x,y,i===2?'d':'u');sc.fade.end=end;
  },
  // ---- balik-sigla: bring the town back to life
@@ -92,9 +100,9 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
    if(mode!=='end')G.hagis(g,{e,fly,good,T});});
   panel('Liga: free throws',h('div.cooking.laro',{},cv,h('div',{},step,res)),{small:true,locked:true,foot:[out,more,go]});addEventListener('keydown',key,true);p==='learn'?learn():ready(false);
  },
- // ---- day 7 with the children: choose three colors
+ // ---- a day with the children: choose three colors
  likha(c=[0,1,4],part=0){
-  const S=st.S,k=LIKHA[S.season],no=st.likhaNote();if(no){sfx('no');return this.toast(no);}
+  const S=st.S,k=st.likhaOn(),no=st.likhaNote();if(no){sfx('no');return this.toast(no);}
   panel(k.n+': '+k.e,[sabi('joy',k.say),h('div.served',{},pic(G.LIKHANG(k.k,c),4)),k.parts.map((n,i)=>h('div',{},h('p.note',{},n),h('div.kulay',{role:'group','aria-label':n},KULAY.map(([x,w],j)=>h('button',{type:'button','aria-label':n+' '+w,'aria-pressed':String(c[i]===j),style:'background:'+x,onclick:()=>{sfx('tap');const q=c.slice();q[i]=j;keepScroll(()=>this.likha(q,i));}})))))],
    {small:true,foot:[btn('Later',()=>{close();after();},'plain'),btn('It is finished!',()=>{if(!st.likhain(c))return;sfx('goal');after();panel(k.n,h('div.served',{},h('div.parade',{},pic(A.person(A.WHO.totoy,'d'),2.4),pic(G.LIKHANG(k.k,c),4),pic(A.person(A.WHO.nene,'d'),2.4)),h('p',{},'“Ang ganda!” Forty children want one just like yours.'),h('p.new',{},'+1 heart with Teacher Joy, +20 lakas'),h('p.note',{},k.end)),{small:true,foot:btn('Salamat!',()=>{close();after();})});})]});
  },
@@ -134,8 +142,8 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
   panel('Cook two at once?',[h('p',{},'The dirty kitchen has two fires. Pick a dish to cook together with '+DISH[id].n+'. Same time, same lakas.'),h('ul.rows',{},l.map(k=>row(pic(A.plate(k+(st.timpla(k)?'_'+st.timpla(k):'')),1.25),DISH[k].n,DISH[k].eng+' · '+peso(DISH[k].p),btn('Add',()=>this.cook(id,null,k),'',{'aria-label':'Add '+DISH[k].n}))))],{small:true,onclose:()=>this.kitchen(id),foot:btn('Just '+DISH[id].n,()=>this.cook(id),'plain')});
  },
  // Lola's birthday
- kaarawanNiLola(){
+ kaarawanNiLola(undas){
   const S=st.S,ks=Object.keys(S.inv).filter(k=>k.startsWith('d_'));
-  panel('Maligayang bati, Lola!',ks.length?[sabi('lola','My birthday? Ay, at my age we count dinners, not years. Sit down.'),h('ul.rows',{},ks.map(k=>{const i=st.info(k);return row(item(k),[i.name+' ',stars(i.stars)],DISH[i.dish].eng,btn('Give',()=>{const r=st.paraKayLola(k);if(!r)return;sfx('goal');after();panel('Lola',h('div.served',{},pic(A.FACE('lola'),4,'face'),h('p',{},'“You cooked this? For me?” She puts half of it on your plate.'),h('p.new',{},'Full lakas'+(r.gain?', and your lakas bar holds '+r.gain+' more for good':''))),{small:true,foot:btn('Happy birthday, Lola',()=>{close();after();})});}));}))]:[sabi('lola','My birthday? Ay, do not spend money. Just cook something, and we will eat it together.'),h('p',{},'You have no cooked dish yet. Tap the kalan to make one.')],{small:true,foot:ks.length?null:btn('I will cook!',close)});
+  panel(undas?'Para kay Lolo':'Maligayang bati, Lola!',ks.length?[sabi('lola',undas?'We light a candle, and we eat what he loved. He loved everything I cooked. He said so, every time.':'My birthday? Ay, at my age we count dinners, not years. Sit down.'),h('ul.rows',{},ks.map(k=>{const i=st.info(k);return row(item(k),[i.name+' ',stars(i.stars)],DISH[i.dish].eng,btn('Give',()=>{const r=st.paraKayLola(k);if(!r)return;sfx('goal');after();panel('Lola',h('div.served',{},pic(A.FACE('lola'),4,'face'),h('p',{},''+(undas?'“He would have asked for more.”':'“You cooked this? For me?”')+' She puts half of it on your plate.'),h('p.new',{},'Full lakas'+(r.gain?', and your lakas bar holds '+r.gain+' more for good':''))),{small:true,foot:btn(undas?'Para kay Lolo':'Happy birthday, Lola',()=>{close();after();})});}));}))]:[sabi('lola',undas?'We light a candle for Lolo tonight. Cook something, and we will eat it together.':'My birthday? Ay, do not spend money. Just cook something, and we will eat it together.'),h('p',{},'You have no cooked dish yet. Tap the kalan to make one.')],{small:true,foot:ks.length?null:btn('I will cook!',close)});
  }
 };};
