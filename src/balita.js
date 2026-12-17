@@ -1,0 +1,80 @@
+// What the game tells you while you play, kept small: things you pick up count under the bayong, short notes
+// float over your head, and news waits in the bell until you want it. The bayong with its five pockets is here too
+import*as A from'./art.js';
+import*as G from'./gusali.js';
+import*as st from'./state.js';
+import{CROPS,ITEMS,ENG,DISH,SEASONS}from'./data.js';
+import{BUKSAN}from'./tahanan.js';
+import{sfx}from'./audio.js';
+const $=id=>document.getElementById(id),still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FRUIT=['niyog','mangga','sampalok','papaya','malunggay','kalamansi'],LUTO_NA=['kanin','pandesal','atsara','maalat','daing'],GAMIT=['kahoy','bato','darak','patubig'];
+export const BULSA=[['Pagkain','food','kanin','Cooked food and drinks go here. Cook at the kalan.'],['Ani','harvest','kamatis','Crops and fruit go here. Pick ripe plants and shake the trees.'],['Sangkap','to cook','itlog','Eggs, fish, meat and sauces go here. Aling Nena sells some.'],['Binhi','seeds','s_kangkong','Seeds go here. Aling Nena sells them down the road.'],['Gamit','things','kahoy','Wood, stone and feed go here. Clear stumps and rocks with the itak.']];
+export const bulsa=k=>k.startsWith('d_')||LUTO_NA.includes(k)?0:k.startsWith('s_')?3:GAMIT.includes(k)?4:CROPS[k]||FRUIT.includes(k)?1:2;
+const USE={kahoy:'For building, and gifts to the town.',bato:'For building, and gifts to the town.',darak:'Feed your hens with it at the coop.',patubig:'Pick Binhi, then put it on dug soil.'};
+let taas=60,bub=null,kanino=null,w=0,ht=0,tB=0,tG=0,tT=0,bag=0,pili='';const got=new Map();
+export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScroll,bukas})=>({
+ // ---- one short message. In a menu it is a box at the top; on the farm it is a note over your head
+ toast(t,sa){
+  if(this.scene?.live&&!bukas())return this.ulap(t,sa);
+  const e=$('toast');e.textContent=t;e.hidden=false;e.style.top='';e.classList.remove('in');void e.offsetWidth;e.classList.add('in');clearTimeout(tT);tT=setTimeout(()=>{e.hidden=true;},2600);},
+ // a menu just closed: what it was still saying moves over your head
+ habol(){const e=$('toast');if(e.hidden||!this.scene?.live)return;e.hidden=true;this.ulap(e.textContent);},
+ ulap(t,sa){const e=$('ulap');bub=t;kanino=sa||null;e.textContent=t;e.hidden=false;w=e.offsetWidth;ht=e.offsetHeight;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');clearTimeout(tB);tB=setTimeout(()=>{bub=null;e.hidden=true;},Math.max(2200,Math.min(5200,1100+t.length*48)));this.sukat();this.sunod();},
+ // keeps the note above whoever is talking, and always on the screen
+ // nothing may cover it: it stays below the goal and the count
+ sukat(){taas=Math.max(60,...['top','kuha'].map(i=>$(i)).filter(q=>!q.hidden).map(q=>q.getBoundingClientRect()).filter(r=>r.height&&(innerHeight>480||r.right>innerWidth*.75)).map(r=>r.bottom));},
+ sunod(){
+  if(!bub)return;const s=this.scene,c=s.cameras.main,k=c.zoom/(devicePixelRatio||1),z=kanino||s.p,X=(z.x-c.scrollX)*k,Y=(z.y-c.scrollY)*k,e=$('ulap'),up=Y-(kanino?30:38)*k-ht,top=taas+4,x=Math.max(8,Math.min(innerWidth-w-8,X-w/2)),y=up<top?Math.min(innerHeight-ht-8,Y+6*k):up;
+  e.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)';},
+ // ---- picked up: it flies into the bayong, and the count adds up under it
+ kuha(k,n=1){
+  if(st.visiting())return;const b=$('bag').getBoundingClientRect(),e=$('kuha');got.set(k,(got.get(k)||0)+n);while(got.size>3)got.delete(got.keys().next().value);
+  e.replaceChildren(...[...got].map(([q,m])=>h('div',{},'+'+(q==='piso'?peso(m):m+' '+st.info(q).name))));e.hidden=false;this.ibaba();e.style.right=Math.round(Math.max(8,innerWidth-b.right))+'px';
+  this.sukat();clearTimeout(tG);tG=setTimeout(()=>{got.clear();e.hidden=true;},2400);
+  if(k==='piso'||still()||document.querySelectorAll('.lipad').length>3||!b.width)return;const s=this.scene,c=s.cameras.main,z=c.zoom/(devicePixelRatio||1),i=item(k,1.6);i.classList.add('lipad');$('ui').append(i);
+  const x0=(s.p.x-c.scrollX)*z-14,y0=(s.p.y-c.scrollY-30)*z,x1=b.x+b.width/2-14,y1=b.y+8,f=(x,y,q)=>`translate(${Math.round(x)}px,${Math.round(y)}px) scale(${q})`;
+  const a=i.animate([{transform:f(x0,y0,1)},{transform:f((x0+x1)/2,Math.min(y0,y1)+Math.abs(y0-y1)*.35,1.15),offset:.45},{transform:f(x1,y1,.6)}],{duration:480,easing:'ease-in'});a.onfinish=a.oncancel=()=>i.remove();},
+ // the count sits under the bayong, and under the goal while that one shows
+ ibaba(){const e=$('kuha'),t=$('top').getBoundingClientRect();if(!e.hidden)e.style.top=Math.round(Math.max($('bag').getBoundingClientRect().bottom,innerHeight>480&&t.height?t.bottom:0)+5)+'px';},
+ // ---- the bell. k = what kind of news (the same kind on the same day is updated, not repeated), g = where a tap leads
+ ibalita(q,tahimik){if(st.visiting())return;st.ibalita(q);if(!tahimik&&!st.S.alam.balita){st.S.alam.balita=1;this.ulap('News! Tap the bell to read it.');}this.kampana();},
+ kampana(){const n=st.S?.bago||0,b=$('balita');$('bilang').hidden=!n;$('bilang').textContent=n>9?'9+':n;b.classList.toggle('bago',!!n);b.setAttribute('aria-label',n?'Balita: '+n+' new':'Balita: news');const i=b.firstElementChild;if(!i.src)i.src=A.url(G.tanda('kampana'));},
+ // the note at the top shows for a moment when it changes, then waits in the bell
+ tiklop(e,stay){
+  if(e.hidden)return;const now=performance.now(),k=e.textContent+'|'+st.S.day;if(stay){e._k=k;e._til=now;e._nakita=true;return;}
+  if(e._k!==k){if(this.busy())return;const ms=st.S.goal<6?9000:5500;e._k=k;e._til=now+ms;e._nakita=true;setTimeout(()=>this.scene?.live&&this.hud(),ms+60);}
+  else if(now>=e._til){e.hidden=true;if(e._nakita){e._nakita=false;const b=$('balita');b.classList.remove('tunog');void b.offsetWidth;b.classList.add('tunog');}}},
+ // what is waiting for you now, always first in the bell
+ nakapako(){
+  const S=st.S,l=[],g=st.goalNow();
+  if(S.guest.length&&!S.served&&S.min<st.CLOSE)l.push([A.FACE(S.guest[0]),st.sinoBisita()+(S.min<st.OPEN?' at 5 pm':S.guest.length>1?' are here':' is here'),'Hapunan. '+(st.unaPa()?'Lola is cooking tonight. Just be home.':st.ulam().length?'Your ulam is ready ✓':'You still need an ulam.'),st.unaPa()?null:()=>this.handa()]);
+  if(S.utos&&S.lang>=0){const q=st.utosDone();l.push([A.FACE('lola'),st.utosText().t+(q[1]>1?' '+q[0]+'/'+q[1]:''),q[0]>=q[1]?'Done ✓ Go to Lola':'Lola asked you',()=>this.askLola()]);}
+  if(g){const n=Math.min(g[2],S.stat[g[1]]||0),to=S.goal>5?'listahan':BUKSAN[g[1]];l.push([G.tanda('flag'),st.maikli(g)+(g[2]>1?' '+n+'/'+g[2]:''),'Your goal, +₱40',to?()=>this[to]():null]);}
+  return l;},
+ balita(){
+  if(!this.scene.live||st.visiting())return;const S=st.S,bago=S.bago||0;S.bago=0;$('ulap').hidden=true;bub=null;this.kampana();this.scene.saveT=.8;
+  const row=([p,t,s,go],cls,r)=>h(go?'button.kardo':'div.kardo',{type:go?'button':null,class:'kardo '+cls,onclick:go?()=>{sfx('tap');close();this.mula=true;go();}:null},h('span.kuha',{},pic(p,p.width>30?1.1:p.width>20?1.7:2)),h('span.what',{},h('strong',{},t),s?h('span',{},s):null),r||go?h('small',{},r||'',go?' ›':''):null);
+  const oras=m=>((Math.floor(m/60)+11)%12+1)+(m<720?' am':' pm'),GO={words:()=>this.words(),kalendaryo:()=>this.kalendaryo(),listahan:()=>this.listahan(),ako:()=>this.ako()};
+  const now=this.nakapako(),l=st.mgaBalita();
+  panel('Balita: news',[now.length?h('div.kards',{},now.map(q=>row(q,'pako'))):null,l.length?h('div.kards',{},l.map((q,i)=>row([G.tanda(q.p||'aklat'),q.t,q.s,!q.g?null:q.g.startsWith('husay:')?()=>this.husayUp(q.g.slice(6)):GO[q.g]],i<bago?'bagong':'',q.d===st.today()?oras(q.m):'kahapon'))):h('p.note.keep',{},'No other news yet. Ripe words, visitors and big days show up here.')]);},
+ // the morning: two lines from Lola's house, everything else in the bell
+ umaga(note,ikli){if(note.length)this.ibalita({k:'umaga',p:'araw',t:'Magandang umaga! This morning',s:note.map(t=>'• '+t).join('\n')},true);return ikli(note).join(' ')+(note.length>2?' The rest is in the bell.':'');},
+ // ---- bayong: five pockets, names under the pictures
+ bag(sel,bulsaNo){
+  if(!this.scene.live)return;const S=st.S,ks=Object.keys(S.inv).filter(k=>S.inv[k]>0),laman=i=>ks.filter(k=>bulsa(k)===i);
+  if(bulsaNo!=null){bag=bulsaNo;pili='';}else if(sel!==undefined){pili=sel;if(ks.includes(sel))bag=bulsa(sel);}else if(!laman(bag).length)bag=Math.max(0,BULSA.findIndex((_,i)=>laman(i).length));
+  const l=laman(bag).sort((a,b)=>(bag?0:st.info(b).e-st.info(a).e)||st.info(a).name.localeCompare(st.info(b).name));if(!l.includes(pili))pili=l[0]||'';
+  const k=pili,i=k&&st.info(k),go=q=>{sfx('tap');keepScroll(()=>this.bag(q));};let note='',act=null;
+  if(i){
+   const eng=i.dish?DISH[i.dish].eng:ENG[i.seed||k]||'';
+   if(i.seed)note='Ripe in '+CROPS[i.seed].d+' days. Grows in '+CROPS[i.seed].in.map(q=>SEASONS[q]).join(' and ')+'.';
+   else if(USE[k])note=USE[k];else if(bag){const d=Object.keys(DISH).filter(q=>DISH[q].need[k]).sort((a,b)=>DISH[a].after-DISH[b].after).map(q=>DISH[q].n);if(d.length)note='Cooks into: '+d.slice(0,2).join(', ')+(d.length>2?' and '+(d.length-2)+' more':'')+'.';}
+   if(i.e)act=btn(k==='gatas'||i.dish&&DISH[i.dish].inom?'Drink':'Eat',()=>{if(S.en>=S.max)return this.toast('You are already full of lakas.');const r=st.eat(k);sfx('good');this.toast(r.rice?'With kanin! +'+r.e+' lakas':i.dish&&DISH[i.dish].ulam?'+'+r.e+' lakas. With kanin it would fill you more.':'+'+r.e+' lakas');after();keepScroll(()=>this.bag(S.inv[k]?k:undefined));});
+   else if((i.seed||k==='patubig')&&S.map==='farm')act=btn(i.seed?'Plant':'Use',()=>{close();this.itanim(i.seed||k);});
+   note=[eng+(i.e?' · +'+i.e+' lakas':''),note].filter(Boolean);}
+  panel('Bayong',[h('div.tabs.bulsa',{role:'tablist'},BULSA.map((q,j)=>h('button',{type:'button',role:'tab','aria-selected':String(j===bag),class:laman(j).length?'':'wala',onclick:()=>{sfx('tap');this.bag('',j);}},pic(A.icon(q[2]),1.9),h('span',{},q[0]),h('small',{},q[1])))),
+   l.length?h('div.laman',{},l.map(q=>{const d=st.info(q);return h('button.cell',{type:'button','aria-pressed':String(q===k),'aria-label':d.name+', '+S.inv[q],onclick:()=>go(q)},h('b',{},String(S.inv[q])),item(q),h('span',{},d.seed?ITEMS[d.seed][0]:d.name),d.stars?stars(d.stars):null);})):h('p.empty',{},BULSA[bag][3])],
+   {side:h('span.gold',{'aria-label':'Money'},peso(S.gold)),foot:h('div.detail.laki',{},h('div',{},i?[h('strong',{},i.name,i.stars?[' ',stars(i.stars)]:null),note.map(t=>h('span',{},t))]:h('span',{},'Lakas '+Math.round(S.en)+' of '+S.max)),act)});
+ },
+ itanim(k){if(this.tool()[0]!=='binhi')this.pickTool(2);const i=st.seedList().indexOf(k);if(i>=0)this.pickSeed(i);}
+});

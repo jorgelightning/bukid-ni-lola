@@ -17,7 +17,7 @@ export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
 const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
- nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],usap:{},usapDay:{},malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0});
+ nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],usap:{},usapDay:{},malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
@@ -305,6 +305,11 @@ export const endLesson=id=>{S.lesson[id]=(S.lesson[id]||0)+1;S.lessonDay[id]=tod
 // the first six come one after the other, because they teach. After that three cards are open, one from each group,
 // and any of them can go to the back. Something you did without seeing its card counts too. Lola counts a few each day, so there is always something left for tomorrow
 const ID=g=>g[1]+g[2],UNA=6,KAILANGAN={bukas:'banga1',salo:'proy3',tabi:'proy1'};
+// ---- balita: news for the bell, newest first. One line a day for each kind, gone after two days
+export const mgaBalita=()=>S.balita.filter(q=>today()-q.d<2);
+export const ibalita=({k,p='',t,s='',g='',x})=>{if(S.dalaw)return;const i=S.balita.findIndex(q=>q.k===k&&q.d===today()),was=i<0?null:S.balita.splice(i,1)[0],unread=was&&i<S.bago,o={k,p,g,d:today(),m:S.min};
+ if(x){o.x=[...new Set([...(was&&was.x||[]),...x])];s=o.x.join(', ');}
+ S.balita=[{...o,t,s},...mgaBalita()].slice(0,12);S.bago=Math.min(S.balita.length,S.bago+(unread?0:1));};
 export const maikli=g=>S.maikli&&MAIKLI[ID(g)]||g[0];
 const tapat=g=>Math.min(g[2],S.stat[g[1]]||0);
 const pila=k=>GOALS.slice(UNA).filter(g=>GRUPO[k][2].includes(g[1])&&!S.nagawa[ID(g)]&&(!KAILANGAN[g[1]]||S.nagawa[KAILANGAN[g[1]]])&&(k!=='bayan'||g[1]==='sakay'||S.nagawa.sakay1)&&!GOALS.some(q=>q[1]===g[1]&&q[2]<g[2]&&!S.nagawa[ID(q)])).sort((a,b)=>(S.laktaw[ID(a)]||0)-(S.laktaw[ID(b)]||0));
@@ -339,7 +344,7 @@ export const nextDay=late=>{
  if(S.petted){S.milk=true;note.push((petName('kal')==='Kalabaw'?'The kalabaw':petName('kal'))+' has milk.');}
  for(let i=0;i<3;i++){const k=MAPS.farm.cells[Math.floor(rnd()*220)].join();if(!S.grid[k])S.grid[k]={t:'weed'};}
  S.plowed=0;S.kfed=S.fed=S.petted=S.rest=S.trained=S.served=S.called=false;S.dasal=false;S.trees={};S.soldToday={};S.mkt={};S.tawad={};S.gave={};S.min=360;S.en=late?Math.round(S.max*.6):S.max;S.guest=dar;if(S.guest.length)S.lastGuest=today();S.hilo=0;
- if(S.guest.length)note.push(S.guest.map(k=>FOLK[k].n).join(' and ')+(S.guest.length>1?' are':' is')+' coming for hapunan at 5 pm. '+(unaPa()?'Lola is cooking this time. Just be home to serve it.':FOLK[S.guest[0]].wish+' Tap the note at the top to see what you need.'));
+ if(S.guest.length)note.push(S.guest.map(k=>FOLK[k].n).join(' and ')+(S.guest.length>1?' are':' is')+' coming for hapunan at 5 pm. '+(unaPa()?'Lola is cooking this time. Just be home to serve it.':FOLK[S.guest[0]].wish+' Tap the bell to see what you need.'));
  {const b=kaarawan();if(b)note.push((b==='lola'?'It is Lola’s birthday! Bring her a dish you cooked.':'It is '+person(b).n+'’s birthday! A dish today is worth 2 more hearts.'));}
  if(tampok()&&!isFiesta())note.push(TAMPOK[S.buwan].t);if(tampok()==='pasko'){S.gold+=500;note.push('Maligayang Pasko! Lola gives you an aguinaldo of ₱500.');}
  if(likhaOn())note.push(likhaOn().t+', with Teacher Joy in the bayan.');if(ligaNow())note.push('Liga today at the court!');

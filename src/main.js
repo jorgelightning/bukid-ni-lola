@@ -12,7 +12,7 @@ const start=()=>{
  const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:v.w,height:v.h,zoom:v.z,backgroundColor:'#1c120c',pixelArt:true,roundPixels:false,powerPreference:'high-performance',banner:false,audio:{noAudio:true},scale:{mode:Phaser.Scale.NONE},input:{activePointers:1},scene:[Play]});
  const fit=()=>{const n=size();game.scale.setZoom(n.z);game.scale.resize(n.w,n.h);};addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));
  const keep=()=>{if(ui.scene?.live)ui.scene.save();};document.addEventListener('visibilitychange',()=>{if(document.hidden)keep();else if(ui.scene?.live&&!st.visiting())ui.balik(st.away());});addEventListener('pagehide',keep);
- for(const k of['bag','ako','menu'])document.getElementById(k).onclick=()=>ui.scene.nap||ui.scene.fade||st.visiting()||ui[k]();
+ for(const k of['bag','ako','menu','balita'])document.getElementById(k).onclick=()=>ui.scene.nap||ui.scene.fade||st.visiting()||ui[k]();
  if(['localhost','127.0.0.1'].includes(location.hostname))window.dbg={game,ui,st};
 };
 document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault();});document.addEventListener('gesturestart',e=>e.preventDefault());

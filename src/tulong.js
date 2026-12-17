@@ -24,7 +24,7 @@ export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>
    h('div.kards',{},l.map(q=>{const on=q.k===una,n=GRUPO[q.k],go=BUKSAN[q.g[1]],t=st.maikli(q.g);return h('div.kard'+(on?'.on':''),{},
     h('button.kardo',{type:'button','aria-pressed':String(on),'aria-label':n[0]+', '+n[1]+': '+t+', '+q.n+' of '+q.g[2],onclick:()=>{sfx('tap');S.una=q.k;this.hud();this.scene.save();again();}},h('span.kuha',{},fit(IKON[q.g[1]](),44)),h('span.what',{},h('span',{},n[0]+' · '+n[1]),h('strong',{},t),h('span.antas',{},h('i',{style:'width:'+q.n/q.g[2]*100+'%'}))),h('b',{},q.n+'/'+q.g[2])),
     go||q.iba?h('div.pili',{},go?btn('Open',()=>{close();this[go]();},'plain',{'aria-label':'Open the place for: '+t}):null,q.iba?btn('Swap',()=>{st.palit(q.k);this.hud();this.scene.save();again(LISTA.palit);},'plain',{'aria-label':'Swap this card for another one: '+t}):null):null);})),
-   l.length?h('p.note.keep',{},st.pahingaLista()?'That is 3 done today. Keep going if you like: Lola adds it up tomorrow.':'Tap a card to keep it at the top of the screen. Each one you finish gives ₱40, up to 3 a day.'):null],
+   l.length?h('p.note.keep',{},st.pahingaLista()?'That is 3 done today. Keep going if you like: Lola adds it up tomorrow.':'Tap a card to keep it first in the bell. Each one you finish gives ₱40, up to 3 a day.'):null],
    {side:h('span',{},st.ilanTapos()+' of '+GOALS.length),onclose:out,foot:btn('Got it',out)});
  },
  // ---- easy to see. Kept with the farm, and you can turn it on from the title too

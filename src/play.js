@@ -3,7 +3,7 @@ import*as A from'./art.js';
 import*as B from'./bayan.js';
 import*as G from'./gusali.js';
 import*as st from'./state.js';
-import{CROPS,FOLK}from'./data.js';
+import{CROPS,FOLK,HUSAY,ANTAS}from'./data.js';
 import{PALAMUTI,KATULONG}from'./pangarap.js';
 import{MAPS,FRUIT}from'./maps.js';
 import{ui,paikliin}from'./ui.js';
@@ -92,7 +92,7 @@ export class Play extends Phaser.Scene{
   for(const q of this.kids){const up=st.upahan(q.id);q.on=up||!late;q.mv=false;if(!q.on)continue;
    q.wait-=dt;if(q.wait<=0&&!q.go){const l=st.gawain(q.id);q.many=l.length>5;q.wait=.6;if(up){let b=1e9;for(const k of l){const[x,y]=at(k),d=Math.hypot(x*16+8-q.x,y*16+12-q.y);if(d<b){b=d;q.go=k;}}}}
    if(q.w>0){if((q.w-=dt)<=0&&q.go){const k=q.go,[x,y]=at(k),r=st.tulungan(q.id,k);q.go=null;q.wait=0;if(r){this.tile(x,y);sfx(r==='tubig'?'water':'pick');for(let j=0;j<8;j++)this.parts.push({x:x*16+8,y:y*16+8,vx:(Math.random()-.5)*44,vy:-Math.random()*26-12,l:.45,c:r==='tubig'?(j%2?'#7fd0ee':'#bfe9f7'):j%2?'#ffd257':'#fffdf5'});
-      this.saveT=.8;if(r!=='tubig')this.goal();ui.hud();if(!st.gawain(q.id).length)ui.toast(KATULONG[q.id].n+': Tapos na po! All done.');}}continue;}
+      this.saveT=.8;if(r!=='tubig')this.goal();ui.hud();if(q.id==='nene'&&r)ui.kuha(r,1);if(!st.gawain(q.id).length)ui.ibalita({k:'tapos'+q.id,p:'mukha:'+q.id,t:KATULONG[q.id].n+': Tapos na po!',s:'All done with the field.'});}}continue;}
    let to=this.M.kids[+(q.id==='nene')];if(q.go){if(!st.gawain(q.id).includes(q.go)){q.go=null;q.wait=0;continue;}const[x,y]=at(q.go);to=[x*16+(q.x<x*16+8?-1:17),y*16+13];}
    const dx=to[0]-q.x,dy=to[1]-q.y,m=Math.hypot(dx,dy),n=Math.min(m,92*dt);if(m>.6){q.x+=dx/m*n;q.y+=dy/m*n;q.mv=true;q.t+=dt*10;q.d=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):dy>0?'d':'u';}else if(q.go){q.d=at(q.go)[0]*16+8>q.x?'r':'l';q.w=.26;}else q.d='d';}}
  bataPaint(v){for(const q of this.kids){q.img.setVisible(q.on);q.sh.setVisible(q.on);if(!q.on)continue;q.img.setTexture(this.tex(A.person(A.WHO[q.id],q.d,q.mv?[1,0,3,2][Math.floor(q.t)%4]:0,q.w>0?'work':''))).setPosition(snap(q.x),snap(q.y)+1).setDepth(q.y);q.sh.setPosition(snap(q.x),snap(q.y-1));
@@ -103,7 +103,7 @@ export class Play extends Phaser.Scene{
   const l=st.S.palamuti,{x,y}=t,p=this.p,peso=n=>'₱'+n.toLocaleString('en');let i=st.naroon(x,y);
   // a tall one can be tapped on its top too
   if(i<0)i=l.findIndex(([k,a,b])=>{const c=G.PALA(k),X=a*16+PALAMUTI[k].w*8,Y=b*16+16;return c.height>20&&Math.abs(t.wx-X)<c.width/2&&t.wy<Y&&t.wy>Y-c.height;});
-  if(i>=0){const q=PALAMUTI[st.iligpit(i)];sfx('coin');ui.toast(q.n+' is put away. +'+peso(q.p));this.ayusin();return this.after();}
+  if(i>=0){const q=PALAMUTI[st.iligpit(i)];sfx('coin');ui.toast(q.n+' is put away.');ui.kuha('piso',q.p);this.ayusin();return this.after();}
   if(!this.pili||!st.lupa(x,y)){if(this.pili&&MAPS.farm.field(x,y))ui.toast('The field is for plants. Try the grass around it.');return this.walk(t);}
   const k=this.pili,q=PALAMUTI[k],a=x-(q.w-1>>1),m=st.ilapag(k,a,y,Math.floor(p.x/16)+','+Math.floor((p.y-4)/16));if(m){sfx('no');return ui.toast(m);}
   sfx('good');this.face(x*16+8,y*16+8);this.ayusin();for(let j=0;j<12;j++){const z=j*.52;this.parts.push({x:a*16+q.w*8,y:y*16+6,vx:Math.cos(z)*46,vy:Math.sin(z)*36-34,l:.7,c:j%2?'#ffd257':'#fffdf5'});}
@@ -133,7 +133,7 @@ export class Play extends Phaser.Scene{
   }else this.off={x:0,y:0};
   this.at={x,y};c.setScroll(x+(this.shake>0?Math.round(Math.random()*2-1):0),y);}
  go(map,x,y,d,then){if(this.fade)return;this.stop();sfx('door');this.fade={t:0,mid:()=>{const r=then&&then(),q=this.fade.at;this.enter(map,...(q||[x,y]),d);this.save();return r;}};}
- sleep(late){let note;const una=st.S.goal<6;this.go('house',52,74,'d',()=>{note=st.nextDay(late);});this.fade.end=()=>{sfx('morning');this.goal();if(st.S.maikli)note=paikliin(note);ui.say(note.length?note.join(' '):'A new morning on the farm.','',una&&st.S.goal>5?()=>ui.listahan():null);};}
+ sleep(late){let note;const una=st.S.goal<6;this.go('house',52,74,'d',()=>{note=st.nextDay(late);});this.fade.end=()=>{sfx('morning');this.goal();const t=ui.umaga(note,paikliin);ui.hud();ui.say(t||'A new morning on the farm.','',una&&st.S.goal>5?()=>ui.listahan():null);};}
  save(){if(st.visiting())return;const S=st.S;S.x=Math.round(this.p.x);S.y=Math.round(this.p.y);if(!st.save())ui.warnSave();}
  stop(){this.q=[];this.cur=null;this.sw=null;}
  // ---- resting
@@ -193,7 +193,7 @@ export class Play extends Phaser.Scene{
   if(Math.abs(t.wx-kaibigan()[0])<15&&t.wy>kaibigan()[1]-36&&t.wy<kaibigan()[1]+6)this.q=[{tingin:'kaibigan',x:14,y:21}];else if(pet)this.q=[{pet}];
   else if(sp&&(sp.id==='door'||sp.id==='sakay'))this.q=[{tingin:sp.id,x:sp.at[0],y:sp.at[1]}];else if(st.S.grid[t.x+','+t.y]?.k)this.q=[{tingin:'tanim',x:t.x,y:t.y}];else this.walk(t);}
  tingin(q){
-  const f=st.visiting();if(q.pet){const z=q.pet,n=z.k==='kal'?f.bond:f.pets[z.id]?.b||0;this.face(z.x,z.y);z.love=1.3;z.t=1.6;z.vx=z.vy=0;sfx('pet');return ui.toast(st.petName(z.id)+': '+n+' of 10 hearts with '+f.name+'.');}
+  const f=st.visiting();if(q.pet){const z=q.pet,n=z.k==='kal'?f.bond:f.pets[z.id]?.b||0;this.face(z.x,z.y);z.love=1.3;z.t=1.6;z.vx=z.vy=0;sfx('pet');return ui.toast(st.petName(z.id)+': '+n+' of 10 hearts with '+f.name+'.',z);}
   this.face(q.x*16+8,q.y*16+11);if(q.tingin==='sakay')return ui.uwi();sfx('tap');
   if(q.tingin==='kaibigan'){this.hi=((this.hi||0)+1)%HELLO.length;return ui.toast(f.name+': '+HELLO[this.hi]);}
   if(q.tingin==='door')return ui.toast(f.name+'’s house. '+f.dishes+(f.dishes===1?' dish':' dishes')+' cooked'+(f.ribbons?', '+f.ribbons+(f.ribbons>1?' fiesta ribbons':' fiesta ribbon'):'')+'.');
@@ -243,11 +243,11 @@ export class Play extends Phaser.Scene{
  }
  arrive(q){
   if(st.visiting()&&!q.walk)return this.tingin(q);
-  if(q.pet){const z=q.pet;this.face(z.x,z.y);z.love=1.3;z.t=1.6;z.vx=z.vy=0;sfx('pet');if(z.k!=='kal'){const r=st.stroke(z.id),nm=st.petName(z.id);if(z.k==='hen')st.S.love++;if(!r)ui.hayop(z.id);else ui.toast(nm+': '+r.b+' of 10 hearts.'+(r.en?' +'+r.en+' lakas, what a warm lap.':''));}else{const r=st.petKal();if(r.item)this.lift(r.item,()=>{});if(r.first)ui.toast(r.ready?'She trusts you now! Tap her again to plow.':st.S.bond>=10?'She leans her big head on you.':st.petName('kal')+': '+st.S.bond+' of 10 hearts. Tap her again to feed her.');else if(!r.item)ui.kalabaw();}this.after();return;}
+  if(q.pet){const z=q.pet;this.face(z.x,z.y);z.love=1.3;z.t=1.6;z.vx=z.vy=0;sfx('pet');if(z.k!=='kal'){const r=st.stroke(z.id),nm=st.petName(z.id);if(z.k==='hen')st.S.love++;if(!r)ui.hayop(z.id);else ui.toast(nm+': '+r.b+' of 10 hearts.'+(r.en?' +'+r.en+' lakas, what a warm lap.':''),z);}else{const r=st.petKal();if(r.item)this.lift(r.item,()=>ui.kuha(r.item,1));if(r.first)ui.toast(r.ready?'She trusts you now! Tap her again to plow.':st.S.bond>=10?'She leans her big head on you.':st.petName('kal')+': '+st.S.bond+' of 10 hearts. Tap her again to feed her.',z);else if(!r.item)ui.kalabaw();}this.after();return;}
   if(q.walk)return;if(q.kid){const z=this.kids.find(a=>a.id===q.kid);if(z)this.face(z.x,z.y);return ui.katulong();}if(q.plow)return this.startPlow(q);this.face(q.x*16+8,q.y*16+11);
   if(q.spot)return this.spot(q.spot,q.who);
   if(q.tree){if(!st.treeReady(q.tree,q.x,q.y)){ui.toast(q.tree==='mangga'&&st.S.season!==1?'Mangga ripens in Marso, Abril and Mayo.':'You already shook this tree today.');return;}const im=this.treeImg[q.x+','+q.y];this.tweens.add({targets:im,angle:{from:-3,to:3},duration:70,yoyo:true,repeat:2,onComplete:()=>im.setAngle(0)});sfx('cut');
-   this.lift(FRUIT[q.tree],()=>{const r=st.shake(q.tree,q.x,q.y);im.setTexture(this.tex(A.tree(q.tree,false)));ui.toast('+'+r.n+' '+st.info(r.item).name);});return;}
+   this.lift(FRUIT[q.tree],()=>{const r=st.shake(q.tree,q.x,q.y);im.setTexture(this.tex(A.tree(q.tree,false)));ui.kuha(r.item,r.n);});return;}
   this.work(q);
  }
  spot(id,who){
@@ -270,10 +270,10 @@ export class Play extends Phaser.Scene{
  work(q){
   const{x,y,kind}=q;if(!st.fits(kind,x,y))return;if(kind==='lift'&&!q.ok){this.stop();return ui.patubig(x,y);}
   const done=()=>{const r=st.act(kind,x,y);if(!r.ok){if(r.msg){ui.toast(r.msg);this.stop();sfx('no');}if(r.tray)ui.hud();return;}
-   if(r.gold){sfx('goal');ui.toast('Old coins in the soil! +₱'+r.gold);}else if(r.back)ui.toast('A '+st.info(r.back).name.toLowerCase()+' came back to you.');else if(kind==='pick'&&r.n>1)ui.toast('A good harvest! +'+r.n+' '+st.info(r.item).name);
+   if(r.gold){sfx('goal');ui.toast('Old coins in the soil!');ui.kuha('piso',r.gold);}if(r.back)ui.kuha(r.back,1);if(r.item)ui.kuha(r.item,r.n||1);
    const X=x*16+8,Y=y*16+10,puff=(c,n,v=40)=>{for(let j=0;j<n;j++)this.parts.push({x:X,y:Y,vx:(Math.random()-.5)*v*1.6,vy:-Math.random()*v-12,l:.5,c:c[j%c.length]});};
-   if(r.wet!=null){puff(['#8fdcf2','#4fb3d6'],14,60);sfx('water');ui.toast(r.wet?'Patubig is on. '+r.wet+(r.wet>1?' tiles are':' tile is')+' wet now, and every morning.':'Patubig is on. Dig and plant on the 8 tiles around it.');}if(kind==='dig'){this.dug=x+','+y;this.dugT=this.T;}if(kind==='fill'){puff(['#86cf5a','#6dbb49','#a86f42'],8);ui.toast('Covered. Grass grows here again.');}if(kind==='pull'){puff(['#74c653','#3c9440','#a86f42'],9);if(r.item)ui.toast('+1 '+st.info(r.item).name);}if(kind==='cut')puff(['#74c653','#3c9440','#b9ee62'],9);if(kind==='dig')puff(['#a86f42','#7a4c2a'],8);if(kind==='chop')puff(['#e0b478','#8a5a35'],r.broke?14:7,r.broke?60:40);if(kind==='break')puff(['#e4e8ea','#8a8f98'],r.broke?14:7,r.broke?60:40);if(kind==='water')puff(['#7fd0ee','#bfe9f7'],10,26);if(kind==='plant')puff(['#f2e3bd'],5,20);
-   if(kind==='chop'||kind==='break'){this.shake=.12;if(!r.broke)this.q.unshift(q);else ui.toast('+'+r.n+(kind==='chop'?' Kahoy':' Bato'));}
+   if(r.wet!=null){puff(['#8fdcf2','#4fb3d6'],14,60);sfx('water');ui.toast(r.wet?'Patubig is on. '+r.wet+(r.wet>1?' tiles are':' tile is')+' wet now, and every morning.':'Patubig is on. Dig and plant on the 8 tiles around it.');}if(kind==='dig'){this.dug=x+','+y;this.dugT=this.T;}if(kind==='fill'){puff(['#86cf5a','#6dbb49','#a86f42'],8);ui.toast('Covered. Grass grows here again.');}if(kind==='pull'){puff(['#74c653','#3c9440','#a86f42'],9);}if(kind==='cut')puff(['#74c653','#3c9440','#b9ee62'],9);if(kind==='dig')puff(['#a86f42','#7a4c2a'],8);if(kind==='chop')puff(['#e0b478','#8a5a35'],r.broke?14:7,r.broke?60:40);if(kind==='break')puff(['#e4e8ea','#8a8f98'],r.broke?14:7,r.broke?60:40);if(kind==='water')puff(['#7fd0ee','#bfe9f7'],10,26);if(kind==='plant')puff(['#f2e3bd'],5,20);
+   if(kind==='chop'||kind==='break'){this.shake=.12;if(!r.broke)this.q.unshift(q);}
    this.tile(x,y);this.after();};
   if(['pick','egg','lift'].includes(kind)){const o=st.S.grid[x+','+y];return this.lift(kind==='pick'?o.k:kind==='egg'?'itlog':'patubig',done);}
   if(kind==='plant'&&!ui.seedReady()){const l=[q,...this.q.filter(z=>z.kind==='plant')];this.q=this.q.filter(z=>z.kind!=='plant');this.pend=l.map(z=>({x:z.x,y:z.y}));if(!ui.askSeed())this.pend=[];return;}
@@ -283,7 +283,7 @@ export class Play extends Phaser.Scene{
  pagod(m){const S=st.S;if(!st.ubos()){if(S.hilo){S.hilo=0;ui.hud();}return;}if(this.act||this.fade)return;const o=S.hilo;S.hilo+=m;
   if(!o){sfx('no');ui.toast('No lakas left. Eat something, rest in the duyan, or go to bed.');ui.hud();}else if(o<st.HILO/2&&S.hilo>=st.HILO/2){sfx('no');ui.toast('You feel dizzy. Eat or rest now, or you will faint.');}
   if(S.hilo>=st.HILO){if(this.mode)this.plowMode(false);this.stop();sfx('hilo');this.act={p:'',fall:1,t:0,d:1.9,hit:()=>{if(!st.faint())return this.sleep('hilo');this.go('house',52,74,'d',()=>{this.act=null;});this.fade.end=()=>{this.after();ui.nahimatay();};}};}}
- goal(){const g=st.checkGoal();if(g){sfx('goal');ui.toast('Done: '+g+'. +₱40'+(st.goalNow()||!st.mayGoal()?'':'. More from Lola tomorrow.'));return;}if(this.live&&st.S.asked){const k=st.newSuit();if(k){sfx('goal');ui.toast('New clothes: '+SUIT[k].n+'! Go home and tap the aparador to wear them.');}}}
+ goal(){const g=st.checkGoal();if(g){sfx('goal');ui.kuha('piso',40);ui.ibalita({k:'tapos:'+g,p:'flag',t:'Done: '+g,s:'+₱40'+(st.goalNow()||!st.mayGoal()?'':'. More from Lola tomorrow.')},true);ui.toast('Done! '+g);return;}if(this.live&&st.S.asked){const k=st.newSuit();if(k){sfx('goal');ui.ibalita({k:'damit'+k,p:'mukha:me',t:'New clothes: '+SUIT[k].n,s:'Go home and tap the aparador to wear them.'});}}}
  after(){this.goal();ui.hud();this.saveT=.8;if(!this.up)this.up=st.newLevel();}
  // ---- every frame
  update(t){const dt=Math.min(.05,Math.max(0,(t-(this.t0||t))/1000));this.t0=t;this.step(dt);this.paint();}
@@ -306,11 +306,11 @@ export class Play extends Phaser.Scene{
     if(this.map==='farm'&&!st.visiting()&&this.keys.length&&vy<0&&m<s*.5&&Math.floor(p.x/16)===this.M.pinto[0]&&Math.floor((p.y-4)/16)===this.M.pinto[1])this.go('house',104,126,'u');
     if(this.map==='house'&&p.y>137)this.go('farm',...MAPS.farm.start,'d');}else p.t=0;
   }
-  if(!busy&&!this.fade&&!this.sit&&!st.visiting()){const o=S.min;S.min+=dt*1.8;this.pagod(dt*1.8);if((o/10|0)!==(S.min/10|0))ui.hud();if(!S.called&&st.guestsHere()){S.called=true;sfx('goal');ui.toast(st.sinoBisita()+(S.guest.length>1?' are':' is')+' at the house for hapunan.'+(st.niLola()?' Lola cooked. Go home to serve it.':''));if(this.map==='house')this.enter('house',p.x,p.y,p.d);}
+  if(!busy&&!this.fade&&!this.sit&&!st.visiting()){const o=S.min;S.min+=dt*1.8;this.pagod(dt*1.8);if((o/10|0)!==(S.min/10|0))ui.hud();if(!S.called&&st.guestsHere()){S.called=true;sfx('goal');ui.toast(st.sinoBisita()+(S.guest.length>1?' are':' is')+' at the house for hapunan.');if(this.map==='house')this.enter('house',p.x,p.y,p.d);}
    if(this.map==='house'&&this.una!==st.today()&&st.niLola()&&st.guestsHere()&&!S.served){this.una=st.today();this.stop();ui.unang();}if(S.min>=1440&&!this.act){S.min=1439;this.sleep(true);}}
   if(this.map==='farm'){this.call(dt);if(this.live&&!this.fade&&!this.sit&&!ui.busy())this.bataStep(dt);}
   // a new level waits until your hands are free
-  if(this.up&&!busy&&!this.fade&&!this.act&&!this.cur&&!this.q.length&&!this.hold&&!this.mode&&!this.pend.length){const t=this.up;this.up=null;sfx('goal');for(let i=0;i<16;i++){const a=i*.4;this.parts.push({x:p.x,y:p.y-14,vx:Math.cos(a)*55,vy:Math.sin(a)*45-40,l:.9,c:i%2?'#ffd257':'#fffdf5'});}ui.husayUp(t);}
+  if(this.up&&!busy&&!this.fade&&!this.act&&!this.cur&&!this.q.length&&!this.hold&&!this.mode&&!this.pend.length){const t=this.up;this.up=null;sfx('goal');for(let i=0;i<16;i++){const a=i*.4;this.parts.push({x:p.x,y:p.y-14,vx:Math.cos(a)*55,vy:Math.sin(a)*45-40,l:.9,c:i%2?'#ffd257':'#fffdf5'});}ui.ibalita({k:'husay'+t,p:t==='tubig'?'tubig':t,t:HUSAY[t].n+': '+ANTAS[st.antas(t)][0]+'!',s:'You got better at this. See what is new.',g:'husay:'+t});ui.ulap(HUSAY[t].n+': '+ANTAS[st.antas(t)][0]+'!');}
   for(const q of this.pets){q.t-=dt;q.love=Math.max(0,q.love-dt);if(q.busy||(q.k==='kal'&&this.came))continue;if(q.to){const dx=p.x+q.to[0]-q.x,dy=p.y+q.to[1]-q.y,m=Math.hypot(dx,dy),n=Math.min(m,120*dt);if(m>1){q.x+=dx/m*n;q.y+=dy/m*n;q.vx=dx||1;q.f=dx>0;}else if(q.vx){q.vx=0;q.f=q.to[0]<0;q.love=1.3;}continue;}if(q.home){const dx=q.x0-q.x,dy=q.y0-q.y,m=Math.hypot(dx,dy),n=Math.min(m,70*dt);if(m<1){q.home=false;q.vx=0;}else{q.x+=dx/m*n;q.y+=dy/m*n;q.vx=dx||1;q.f=dx>0;}continue;}if(q.k==='aso'&&st.S.pets.aso.b>=st.TIWALA&&!q.love&&this.live){const dx=p.x-q.x,dy=p.y+3-q.y,m=Math.hypot(dx,dy);if(m>(q.vx?24:38)){const n=Math.min(m,(m>90?150:92)*dt);q.x+=dx/m*n;q.y+=dy/m*n;q.vx=dx||1;q.f=dx>0;}else q.vx=0;continue;}const big=q.k==='kal';if(q.t<0){q.t=1+Math.random()*2;const g=Math.random()<.55;q.vx=g?(Math.random()-.5)*(big?14:34):0;q.vy=g?(Math.random()-.5)*14:0;}const nx=q.x+q.vx*dt,ny=q.y+q.vy*dt;if(Math.abs(nx-q.x0)<(big?26:34)&&Math.abs(ny-q.y0)<6){q.x=nx;q.y=ny;}if(q.vx)q.f=q.vx>0;}
   for(const q of this.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=170*dt;q.l-=dt;}this.parts=this.parts.filter(q=>q.l>0);
   // her steps follow the ground she covers, with dust and a soft thud from the hooves
@@ -318,7 +318,7 @@ export class Play extends Phaser.Scene{
   if(this.saveT>0&&(this.saveT-=dt)<=0)this.save();
  }
  paint(){
-  this.cam();const c=this.cameras.main,cx=c.scrollX,cy=c.scrollY,W=Math.ceil(this.scale.width/view.z)+1,H=Math.ceil(this.scale.height/view.z)+1,S=st.S,p=this.p,a=this.act,u=this.under,v=this.over;u.clear();v.clear();this.toolG.clear();this.sky.clear();this.iris.clear();
+  this.cam();ui.sunod();const c=this.cameras.main,cx=c.scrollX,cy=c.scrollY,W=Math.ceil(this.scale.width/view.z)+1,H=Math.ceil(this.scale.height/view.z)+1,S=st.S,p=this.p,a=this.act,u=this.under,v=this.over;u.clear();v.clear();this.toolG.clear();this.sky.clear();this.iris.clear();
   if(this.map==='farm')for(const[x,y]of this.M.alon){const X=x*16,Y=y*16;if(X<cx-16||X>cx+W||Y<cy-16||Y>cy+H)continue;R(u,'#8fdcf2',X+A.N(y,x)*9,Y+2+(this.T*7+A.N(x,y)*40)%12,6,1);}
   for(const q of this.pets){const kal=q.k==='kal';q.sh.setPosition(snap(q.x),snap(q.y-1));q.img.setTexture(this.tex(LOOK(q,kal?q.fr||0:q.vx?(this.T*(q.k==='aso'?10:6)|0)%2:0))).setPosition(snap(q.x),snap(q.y)+1).setDepth(q.y);
    if(q.love){const h=q.y-(q.k==='hen'?24:kal?42:32)-(1.3-q.love)*6;R(v,'#e5503f',q.x-3,h,3,3);R(v,'#e5503f',q.x+1,h,3,3);R(v,'#e5503f',q.x-2,h+3,5,1);R(v,'#e5503f',q.x-1,h+4,3,1);}
