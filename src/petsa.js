@@ -26,6 +26,7 @@ export const KAARAWAN={ben:[0,3],joy:[1,2],nena:[2,3],lola:[3,6],tonyo:[4,3],liz
 // the star crop of each month. It always grows in that month
 export const BIDA=['labanos','kamatis','sibuyas','talong','kamatis','talong','sitaw','labanos','sitaw','talong','labanos','kamatis'];
 // ikli 1 = short day, 2 = short day and month, for a narrow phone
+export const arawNg=l=>l.map(d=>LINGGO[d-1][0]).join(' and ');
 export const petsaText=(b,d,ikli)=>(ikli?LINGGO[d-1][0].slice(0,3):LINGGO[d-1][0])+', '+(ikli>1?BUWAN[b][0].slice(0,3):BUWAN[b][0])+' '+d;
 // before version 18 a year was 3 seasons of 10 days. The same season, and never fewer days left in it: [month, day]
 export const lumangPetsa=(s,d)=>{const i=[0,2,5][s]*7+d-1;return[Math.floor(i/7),i%7+1];};

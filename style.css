@@ -155,3 +155,13 @@ input{width:100%;min-height:48px;font:inherit;font-size:var(--f24);text-align:ce
 .kamay canvas{display:block;width:min(100%,330px);max-height:min(52vh,410px);object-fit:contain;touch-action:none;border:3px solid #7a4724;border-radius:10px;background:#c98d52;cursor:pointer}.kamay h3{margin:0 0 2px}.kamay .res{min-height:2.6em}.hakbang{font-size:var(--f20)}
 @media(max-height:480px){.kamay{flex-direction:row}.kamay canvas{width:auto;height:58vh;max-height:none}.kamay>div{flex:1}}
 .tabs small{margin-left:6px}.tabs.anyo small,.tabs.luto small{margin-left:0}
+/* selling: the same pockets as the bayong, with a price on every picture */
+.veil:has(.benta) .panel{height:100%;max-height:760px}.veil:has(.benta) .body{flex:1}
+.laman.benta .cell{min-height:104px}.laman.benta .cell em{font-style:normal;color:var(--red);font-size:var(--f20)}.laman.benta .cell.may{border-color:#b98955}.laman.benta .cell[aria-pressed=true]{border-color:var(--red)}
+.laman.benta .may em{padding:0 6px 1px;border-radius:7px;background:var(--red);color:#fff}
+.pera em{display:inline-block;margin-right:8px;padding:0 6px 1px;border-radius:8px;background:#3f7d3a;color:#fff;font-style:normal;animation:dagdag .25s ease-out}@keyframes dagdag{from{transform:translateY(8px);opacity:0}}
+.panel footer:has(.kahera){flex-wrap:wrap}.panel .kahera{flex:1 1 100%;display:flex;flex-direction:column;gap:8px;min-width:0}.kahera .detail{min-height:44px}.bilangan{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}.panel .bilangan .isa{flex:0 0 48px;padding:0;font-size:var(--f25)}.bilangan .btn{min-height:48px;padding-inline:8px;min-width:46px;white-space:nowrap}.bilangan output{min-width:30px;display:grid;place-items:center;font-size:var(--f25)}.panel .bilangan .bayad{flex:1 1 104px;min-width:min-content;padding-block:3px 5px}.bayad span{display:inline-block}.bayad span{white-space:nowrap}
+.usapan{display:flex;gap:8px;align-items:stretch}.usapan .tabs{flex:2}.usapan .btn{flex:1;padding-inline:6px}
+.hanap{padding:7px 10px 8px;border:3px solid #d9bf8c;border-radius:10px;background:#fff8e6}.hanap>strong{display:block;color:var(--red);margin-bottom:3px}.hanap>div{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:space-between}.hanap span{display:flex;align-items:center;gap:5px;min-width:0}.hanap .wala{opacity:.5}
+@media(max-height:480px){.panel .kahera{flex-direction:row;align-items:center}.panel .kahera .detail{flex:1;min-width:0}.bilangan{flex:none;flex-wrap:nowrap}.laman.benta .cell{min-height:92px}}
+@media(prefers-reduced-motion:reduce){.pera em{animation:none}}

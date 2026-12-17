@@ -5,7 +5,7 @@ import*as B from'./bayan.js';
 import*as G from'./gusali.js';
 import*as st from'./state.js';
 import{ITEMS,DISH,SEASONS,SEASON_NOTE,CROPS}from'./data.js';
-import{DAYS,BUWAN,LINGGO,TAMPOK,BIDA,petsaText}from'./petsa.js';
+import{DAYS,BUWAN,LINGGO,TAMPOK,BIDA,LIGA,arawNg,petsaText}from'./petsa.js';
 import{MAPS}from'./maps.js';
 import{PAGANDA,PROYEKTO,BANGA,ISDA,KUWENTO,LIKHA,KULAY}from'./pangarap.js';
 import{sfx}from'./audio.js';
@@ -79,10 +79,10 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
   panel('Panaderya',[sabi('tonyo','Two at your door every morning, that is the deal. But if you want more, I will not stop you.'),h('ul.rows',{},st.TINAPAY.map(([k,p])=>row(pic(A.icon(k),2),ITEMS[k][0]+' '+peso(p),(k==='pandesal'?'warm bread, +'+ITEMS[k][2]+' lakas':'flour, for siopao and pan de coco')+(S.inv[k]?' · have '+S.inv[k]:''),[btn('Buy 1',()=>get(k,p,1),S.gold<p?'plain.dim':'plain',{'aria-label':'Buy 1 '+ITEMS[k][0]}),btn('5',()=>get(k,p,5),S.gold<p*5?'plain.dim':'plain',{'aria-label':'Buy 5 '+ITEMS[k][0]})])))],{side:gold(),foot:btn('Salamat po!',close)});
  },
  liga(){
-  const S=st.S,on=st.ligaNow(),n=st.gutom(),ks=Object.keys(S.inv).filter(k=>k.startsWith('d_')).sort((a,b)=>st.info(b).p-st.info(a).p);
-  panel(on?'Liga today!':'The court',[sabi('rey',on?'Look at all these people! And not one of them has eaten.':'Practice any time, apo. Liga is on days 2, 5 and 8.'),
-   on?[h('h3',{},'Hungry teams'),h('p.note',{},n?'They pay the full price, even for the same dish. They can still eat '+n+' today.':'Everyone is full. Come back on the next liga day.'),n?ks.length?h('ul.rows',{},ks.map(k=>{const i=st.info(k);return row(item(k),[i.name+' ',stars(i.stars)],peso(i.p)+' · have '+S.inv[k],btn('Sell 1',()=>{const g=st.pakain(k);if(!g)return;sfx('coin');this.toast('+'+peso(g));after();keepScroll(()=>this.liga());},'',{'aria-label':'Sell 1 '+i.name}));})):h('p.empty',{},'You have no cooked dish with you. Bring some next time.'):null]:null],
-   {side:on?gold():null,foot:[btn('Goodbye',close,'plain'),btn(on?'Play: free throws':'Practice free throws',()=>this.bola())]});
+  const S=st.S,on=st.ligaNow(),q=on?this.pagkainNgLiga(()=>this.liga()):null;
+  panel(on?'Liga today!':'The court',[sabi('rey',on?'Look at all these people! And not one of them has eaten.':'Practice any time, apo. Liga is every '+arawNg(LIGA)+'.'),
+   q?q.list:null],
+   {side:on?this.pera():null,foot:[q&&q.foot,btn('Goodbye',close,'plain'),btn(on?'Play: free throws':'Practice free throws',()=>this.bola())]});
  },
  // free throws: the dots reach out and come back. Tap when they end in the ring
  bola(p){
