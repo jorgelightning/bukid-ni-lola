@@ -1,7 +1,9 @@
 // Selling, laid out like the bayong: pockets on top, a picture with its price for each thing, and one place below
-// to choose how many. The crate at home, Aling Puring in town and the hungry liga teams all use it
+// to choose how many. The crate at home, Aling Puring in town and the hungry liga teams all use it.
+// Buying (bilihin, tindahan, tinda, tinapay) is the same screen the other way around
+import*as A from'./art.js';
 import*as st from'./state.js';
-import{ITEMS,DISH}from'./data.js';
+import{ITEMS,DISH,ENG,HENS,ALAGA}from'./data.js';
 import{BULSA,bulsa}from'./balita.js';
 import{TIANGGE,arawNg}from'./petsa.js';
 import{sfx}from'./audio.js';
@@ -9,19 +11,21 @@ const PRUTAS=k=>bulsa(k)===1;
 let dito='',pili='',ilan=1,lagay=0,dagdag=0;
 export const benta=({h,pic,icon,item,btn,stars,panel,after,peso,keepScroll,bukas})=>({
  // money at the top of the menu. What you just earned shows beside it once, so no message covers the screen
- pera(){const d=dagdag;dagdag=0;return h('span.gold.pera',{},d?h('em',{role:'status'},'+'+peso(d)):null,peso(st.S.gold));},
+ pera(){const d=dagdag;dagdag=0;return h('span.gold.pera',{},d?h('em'+(d<0?'.gastos':''),{role:'status'},(d<0?'−':'+')+peso(Math.abs(d))):null,peso(st.S.gold));},
+ // minus, how many, plus, a quick button, and the button that does it
+ bilang({top,num,quick,act}){const isa=(t,l,off,n)=>h('button.btn.plain.isa'+(off?'.dim':''),{type:'button','aria-label':l,'aria-disabled':String(off),onclick:()=>num(n)},t);
+  return h('div.bilangan',{},isa('−','One less',ilan<2,ilan-1),h('output',{'aria-label':'How many'},String(ilan)),isa('+','One more',ilan>=top,ilan+1),quick,act);},
  // ks: what can be sold. one(k): pesos for the next one. all(k,n): pesos for n. sell(k,n). tag(k): why it pays extra, shown as a star
  paninda({saan,ks,one,all,sell,again,tag=()=>'',note=()=>'',max=k=>st.S.inv[k]}){
   if(!bukas()||dito!==saan){pili='';dito=saan;}
   if(!ks.includes(pili)){pili=ks[0]||'';ilan=1;}
   const S=st.S,k=pili,top=k?Math.max(1,max(k)):1;ilan=Math.min(Math.max(1,ilan),top);
   const go=f=>{f();keepScroll(again);},num=n=>go(()=>{sfx('tap');ilan=n;});
-  const grid=l=>h('div.laman.benta',{},l.map(q=>{const i=st.info(q),t=tag(q);return h('button.cell'+(t?'.may':''),{type:'button','aria-pressed':String(q===k),'aria-label':i.name+(i.stars?', '+i.stars+' stars':'')+', '+peso(one(q))+(t?', '+t:'')+', you have '+S.inv[q],onclick:()=>go(()=>{sfx('tap');if(pili!==q)ilan=1;pili=q;})},h('b',{},String(S.inv[q])),item(q),h('span',{},i.name),i.stars?stars(i.stars):null,h('em',{},t?'★ ':'',peso(one(q))));}));
+  const grid=l=>h('div.laman.benta.puno',{},l.map(q=>{const i=st.info(q),t=tag(q);return h('button.cell'+(t?'.may':''),{type:'button','aria-pressed':String(q===k),'aria-label':i.name+(i.stars?', '+i.stars+' stars':'')+', '+peso(one(q))+(t?', '+t:'')+', you have '+S.inv[q],onclick:()=>go(()=>{sfx('tap');if(pili!==q)ilan=1;pili=q;})},h('b',{},String(S.inv[q])),item(q),h('span',{},i.name),i.stars?stars(i.stars):null,h('em',{},t?'★ ':'',peso(one(q))));}));
   const i=k&&st.info(k);
   const foot=k?h('div.kahera',{},h('div.detail',{},h('div',{},h('strong',{},i.name,i.stars?[' ',stars(i.stars)]:null),[note(k),S.utos?.k==='bring'&&S.utos.item===k?'Lola asked you for '+S.utos.n+' of these.':''].filter(Boolean).map(t=>h('span',{},t)))),
-   h('div.bilangan',{},h('button.btn.plain.isa'+(ilan<2?'.dim':''),{type:'button','aria-label':'One less','aria-disabled':String(ilan<2),onclick:()=>num(ilan-1)},'−'),h('output',{'aria-label':'How many'},String(ilan)),h('button.btn.plain.isa'+(ilan>=top?'.dim':''),{type:'button','aria-label':'One more','aria-disabled':String(ilan>=top),onclick:()=>num(ilan+1)},'+'),
-    top>1?btn('All '+top,()=>num(top),ilan===top?'plain.dim':'plain',{'aria-label':'Choose all '+top}):null,
-    btn([h('span',{},'Sell '+ilan),' ',h('span',{},'+'+peso(all(k,ilan)))],()=>go(()=>{const g=sell(k,ilan);if(!g)return;sfx('coin');dagdag=g;ilan=1;after();}),'bayad'))):null;
+   this.bilang({top,num,quick:top>1?btn('All '+top,()=>num(top),ilan===top?'plain.dim':'plain',{'aria-label':'Choose all '+top}):null,
+    act:btn([h('span',{},'Sell '+ilan),' ',h('span',{},'+'+peso(all(k,ilan)))],()=>go(()=>{const g=sell(k,ilan);if(!g)return;sfx('coin');dagdag=g;ilan=1;after();}),'bayad')})):null;
   return{grid,foot};
  },
  // ---- the crate by the house
@@ -48,5 +52,41 @@ export const benta=({h,pic,icon,item,btn,stars,panel,after,peso,keepScroll,bukas
   const S=st.S,n=st.gutom(),ks=Object.keys(S.inv).filter(k=>S.inv[k]>0&&k.startsWith('d_')).sort((a,b)=>st.info(b).p-st.info(a).p);
   const p=this.paninda({saan:'liga',ks:n?ks:[],one:k=>st.info(k).p,all:(k,c)=>st.info(k).p*c,max:k=>Math.min(S.inv[k],n),again,sell:(k,c)=>{let g=0;while(c-->0)g+=st.pakain(k);return g;},note:()=>'Full price, even for the same dish.'});
   return{foot:p.foot,list:[h('h3',{},'Hungry teams'),h('p.note',{},n?'They can still eat '+n+' today.':'Everyone is full. Come back on the next liga day.'),n?ks.length?p.grid(ks):h('p.empty',{},'You have no cooked dish with you. Bring some next time.'):null]};
+ },
+ // ---- buying. its: {k,p} from the shop, and if needed nm: its name, sub: what it is, star, one: only one at a time,
+ // img: its picture, act: [word, what happens] for something you do not simply put in the bayong
+ bilihin({saan,its,again,bought}){
+  if(!bukas()||dito!==saan){pili='';dito=saan;}
+  if(!its.some(i=>i.k===pili)){pili=its[0]?.k||'';ilan=1;}
+  const S=st.S,it=its.find(i=>i.k===pili),nm=i=>i.nm||st.info(i.k).name,mats=Object.entries(it?.mat||{}),kaya=Math.floor(S.gold/(it?.p||1)),
+   top=it?.one?1:Math.max(1,Math.min(99,kaya,...mats.map(([m,n])=>Math.floor((S.inv[m]||0)/n))));ilan=Math.min(Math.max(1,ilan),top);
+  const go=f=>{f();keepScroll(again);},num=n=>go(()=>{sfx('tap');ilan=n;}),
+   grid=h('div.laman.benta'+(its.length>4?'.puno':''),{},its.map(i=>h('button.cell'+(S.gold<i.p?'.mahal':''),{type:'button','aria-pressed':String(i===it),'aria-label':nm(i)+', '+peso(i.p)+(S.gold<i.p?', not enough money yet':'')+(S.inv[i.k]?', you have '+S.inv[i.k]:''),onclick:()=>go(()=>{sfx('tap');if(pili!==i.k)ilan=1;pili=i.k;})},S.inv[i.k]?h('b',{},String(S.inv[i.k])):null,i.img||item(i.k),h('span',{},(i.star?'★ ':'')+nm(i)),h('em',{},peso(i.p)))));
+  if(!it)return{grid,foot:null};
+  const wala=mats.filter(([m,n])=>(S.inv[m]||0)<n),kulang=S.gold<it.p?'You need '+peso(it.p-S.gold)+' more. Sell something first.':wala.length?'Clear '+wala.map(([m])=>m==='bato'?'rocks':'stumps').join(' and ')+' with the itak to get more.':'',lola=S.utos?.k==='bring'&&S.utos.item===it.k?'Lola asked you for '+S.utos.n+' of these.':'';
+  return{grid,foot:h('div.kahera',{},h('div.detail',{},h('div',{},h('strong',{},nm(it)),[it.sub,mats.length?'Also needs '+mats.map(([m,n])=>n+' '+ITEMS[m][0].toLowerCase()+' (you have '+(S.inv[m]||0)+')').join(' and ')+'.':'',lola,kulang].filter(Boolean).map((t,j,l)=>h('span'+(kulang&&j===l.length-1?'.red':''),{},t)))),
+   it.act?h('div.bilangan',{},btn([h('span',{},it.act[0]),' ',h('span',{},'for '+peso(it.p))],it.act[1],'bayad'+(kulang?'.dim':''))):
+   this.bilang({top,num,quick:!it.one&&top>1?btn('+5',()=>num(Math.min(top,ilan===1?5:ilan+5)),ilan===top?'plain.dim':'plain',{'aria-label':'Five'}):null,
+    act:btn([h('span',{},'Buy '+ilan),' ',h('span',{},'for '+peso(it.p*ilan))],()=>{const n=ilan,e=st.buy(it,n);if(e){sfx('no');return this.toast(e);}sfx('coin');dagdag=-it.p*n;ilan=1;after();bought?.(it);keepScroll(again);},'bayad'+(kulang?'.dim':''))}))};
+ },
+ // ---- Aling Nena's store
+ store(tab='seeds'){
+  const S=st.S,luto=k=>{const d=Object.keys(DISH).filter(q=>DISH[q].need[k]).map(q=>DISH[q].n);return d.length?'For '+d.slice(0,2).join(', ')+(d.length>2?' and '+(d.length-2)+' more':'')+'.':'';},
+   its=st.stock()[tab].map(i=>{const c=i.k.slice(2);
+    if(i.k==='hen')return{...i,one:true,nm:HENS[S.hens].n,sub:HENS[S.hens].say.split('. ')[0].replace(/\.$/,'')+'. Lays an egg each morning when fed. You have '+S.hens+(S.hens===1?' hen.':' hens.')};
+    if(tab==='seeds')return{...i,nm:ITEMS[c][0],img:item(c),star:st.bida(c),sub:ENG[c]+' seeds · ripe in '+i.d+' days'+(i.re?', fruits again':'')+'.'+(i.only?' Grows only in the punlaan now.':st.bida(c)?' ★ Star crop: sells for more this month.':'')};
+    return{...i,one:i.k==='litson',sub:[ENG[i.k]+'.',tab==='kitchen'&&i.k!=='litson'?luto(i.k):i.k==='darak'?'Feed your hens with it at the coop.':i.k==='litson'?S.pig===S.year+'-'+S.buwan?'You already had one this month.':'For Lechon. Only one each month.':''].filter(Boolean).join(' ')};}),
+   p=this.bilihin({saan:'store'+tab,its,again:()=>this.store(tab),bought:i=>{if(i.k!=='hen')return;this.toast(HENS[S.hens-1].n+' is settling in by the coop.');const q=this.scene.p;this.scene.enter('farm',q.x,q.y,'u');}});
+  panel('Aling Nena',[this.usapBtn('nena',()=>this.store(tab)),h('div.tabs.bulsa',{role:'tablist'},[['seeds','Binhi','seeds','s_kangkong'],['kitchen','Sangkap','to cook','toyo'],['farm','Bukid','farm','darak']].map(([k,a,e,i])=>h('button',{type:'button',role:'tab','aria-selected':String(k===tab),onclick:()=>{sfx('tap');this.store(k);}},pic(icon(i),1.9),h('span',{},a),h('small',{},e)))),p.grid],{side:this.pera(),foot:p.foot});
+ },
+ // ---- the sellers in town. Aling Puring has a goat who needs a home, too
+ bilihinBayan(id,again){
+  const S=st.S,k=ALAGA.kambing,its=st.tinda(id).map(i=>({...i,sub:ENG[i.k]+'.'}));
+  if(id==='puring'&&!S.pets.kambing)its.push({k:'kambing',p:k.price,nm:'Kambing',img:this.petPic('kambing',1.5),sub:'A goat for your farm. When she is fed, she eats weeds overnight.',act:['Meet her',()=>{if(S.gold<k.price){sfx('no');return this.toast('Not enough money yet. She will wait for you.');}this.ampon('kambing',()=>this.tinda(id,'buy'));}]});
+  return this.bilihin({saan:'bili'+id,its,again});
+ },
+ tinapay(){
+  const p=this.bilihin({saan:'pan',its:st.TINAPAY.map(([k,q])=>({k,p:q,sub:k==='pandesal'?'warm bread, +'+ITEMS[k][2]+' lakas':'flour, for siopao and pan de coco'})),again:()=>this.tinapay()});
+  panel('Panaderya',[h('div.handa',{},pic(A.FACE('tonyo'),2.4,'face'),h('p',{},'“Two at your door every morning, that is the deal. But if you want more, I will not stop you.”')),p.grid],{side:this.pera(),foot:p.foot});
  }
 });

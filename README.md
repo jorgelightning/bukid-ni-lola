@@ -22,7 +22,7 @@ Each device keeps its own farm. Menu, "Back up or move my farm" gives you a code
 - `src/petsa.js`: the calendar: months, big days, birthdays
 - `src/kusina.js`: cooking by hand: the steps of every dish, and how each one looks
 - `src/balita.js`: short notes over your head, the news bell, and the bayong
-- `src/benta.js`: selling: the crate, Aling Puring's stall, and food for the liga
+- `src/benta.js`: selling and buying: the crate, Aling Nena's store, the town sellers, the panaderya, and food for the liga
 - `src/bayan.js`: pictures of the town and the jeepney
 - `src/laro.js`: the mini games in the town
 - `src/anyo.js`: how you can look, and the clothes you earn

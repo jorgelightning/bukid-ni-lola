@@ -74,10 +74,6 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
   const show=()=>{const[a,b]=P[i],end=i===P.length-1;sfx(i?'tap':'goal');panel('Salu-salo',h('div.served.kuwento',{},pic(end?G.LARAWAN('salo'):G.MESANG(),end?3:2,end?'':'scene'),h('h3',{},a),h('p',{},b.replace(/^“(Lola looked.*)”$/,'$1')),end?h('p.new',{},first?'The photo is in Lola’s baul now. The story ends here, but the farm goes on.':'The farm goes on.'):null),{small:true,locked:true,foot:btn(end?'Uwi na tayo (let us go home)':'Next',()=>{if(!end){i++;return show();}close();after();})});};show();
  },
  // ---- what the open places do
- tinapay(){
-  const S=st.S,get=(k,p,n)=>{const e=st.buy({k,p},n);if(e){sfx('no');return this.toast(e);}sfx('coin');this.toast('+'+n+' '+ITEMS[k][0]);after();keepScroll(()=>this.tinapay());};
-  panel('Panaderya',[sabi('tonyo','Two at your door every morning, that is the deal. But if you want more, I will not stop you.'),h('ul.rows',{},st.TINAPAY.map(([k,p])=>row(pic(A.icon(k),2),ITEMS[k][0]+' '+peso(p),(k==='pandesal'?'warm bread, +'+ITEMS[k][2]+' lakas':'flour, for siopao and pan de coco')+(S.inv[k]?' · have '+S.inv[k]:''),[btn('Buy 1',()=>get(k,p,1),S.gold<p?'plain.dim':'plain',{'aria-label':'Buy 1 '+ITEMS[k][0]}),btn('5',()=>get(k,p,5),S.gold<p*5?'plain.dim':'plain',{'aria-label':'Buy 5 '+ITEMS[k][0]})])))],{side:gold(),foot:btn('Salamat po!',close)});
- },
  liga(){
   const S=st.S,on=st.ligaNow(),q=on?this.pagkainNgLiga(()=>this.liga()):null;
   panel(on?'Liga today!':'The court',[sabi('rey',on?'Look at all these people! And not one of them has eaten.':'Practice any time, apo. Liga is every '+arawNg(LIGA)+'.'),
