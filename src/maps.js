@@ -78,10 +78,44 @@ const bago=n=>{
   const doorX=6+o.B[0],a=two?(doorX<=fx+11?fx:fx+12):Math.max(fx,Math.min(fx+11,doorX-3));q.simula=[a,order==='FHR'?fy+9:fy];
   const out=buo(q);if(ayos(out,[(22+o.J[0])+','+(25+ry),(18+o.T[0])+','+(23+ry)]))return out;
  }return null;};
+// ---- the way into the gubat: where a road meets the edge of the farm, on the side away from the water.
+// It never moves anything, so farms from before version 22 get one too
+const TABI=[[0,1],[1,0],[-1,0],[0,-1]];
+const tarangkahan=M=>{
+ const seen=new Set([M.pinto.join()]),Q=[M.pinto];for(const[x,y]of Q)for(const[a,b]of TABI){const X=x+a,Y=y+b,k=X+','+Y;if(seen.has(k)||M.solid.has(k)||X<0||Y<3||X>=M.w||Y>=M.h||M.ground(X,Y)==='w')continue;seen.add(k);Q.push([X,Y]);}
+ const l=[];for(const x of[0,M.w-1])for(const y of[23+M.o.S[1],24+M.o.S[1],8+M.o.B[1]])if(seen.has(x+','+y)){const d=x?-1:1;let s=0;
+  for(const q of M.spots){const[a,b,c,e]=q.hit;if(x>=a-2&&x<=c+2&&y>=b-1&&y<=e+2)s+=9;}for(let i=0;i<4;i++)for(const j of[-2,-1,0,1])if(M.solid.has((x+d*i)+','+(y+j)))s+=j?1:3;for(const t of M.trees){if(Math.abs(t[1]-x)<3&&t[2]>y&&t[2]<y+4)s+=4;if(Math.abs(t[1]-x)<2&&t[2]===y-1)s+=2;}
+  if(M.ground(x,y)!=='s'&&M.ground(x+d*2,y)!=='s')s+=6;if(y===8+M.o.B[1])s+=1;l.push([s,x,y]);}
+ l.sort((a,b)=>a[0]-b[0]);if(!l.length)return M;const[,x,y]=l[0];M.gate={x,y,kanan:x>0};M.bukas.add(x+','+y);M.spots.push({id:'gubat',at:[x,y],hit:[x,y-1,x,y]});return M;};
 const memo=new Map();
-export const bukid=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!memo.has(n)){if(memo.size>60)memo.clear();memo.set(n,n?bago(n)||DATI():DATI());}return memo.get(n);};
-// lay a farm down: from now on MAPS.farm is farm n
-export const ilatag=n=>Object.assign(MAPS.farm,bukid(n));
+export const bukid=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!memo.has(n)){if(memo.size>60)memo.clear();memo.set(n,tarangkahan(n?bago(n)||DATI():DATI()));}return memo.get(n);};
+// ---- the gubat behind each farm. The same number always grows the same forest.
+// From the top: the cave and its rocks, the deep forest, the river with one bridge, the edge of the forest, and the road home
+export const SONA={kweba:[7,12],loob:[13,20],gilid:[23,33]};
+const BAGAY_SA={gilid:[['kahoy',6],['bato',4],['kabute',5]],loob:[['kawayan',5],['kahoy',3],['bato',2],['kabute',4]],kweba:[['bato',5],['kahoy',1],['kabute',3]]};
+const HAYOP_SA={unggoy:'loob',usa:'gilid',kalaw:'loob',palaka:'ilog',bayawak:'gilid',tarsier:'loob',kuwago:'gilid',paniki:'kweba'};
+const tanimGubat=n=>{
+ let s=mix(n+7717);const r=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};for(let i=0;i<9;i++)r();
+ const W=22,daan=(x,y)=>x===10||x===11||y===34||y===35,inside=(x,y)=>y>=7&&y<=35&&(y===34||y===35?x>=0&&x<W:x>0&&x<W-1)&&(y!==21&&y!==22||x===10||x===11);
+ const shuffle=l=>{for(let i=l.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[l[i],l[j]]=[l[j],l[i]];}return l;},lahat=([a,b])=>shuffle(rect(1,a,W-2,b).filter(([x,y])=>inside(x,y)&&!daan(x,y)));
+ for(let go=0;go<400;go++){
+  const puno=[],solid=new Set(),taken=new Set(),layo=(l,x,y,d)=>l.every(t=>Math.hypot(t[1]-x,t[2]-y)>=d);
+  for(const[z,n]of[['kweba',5],['loob',12],['gilid',14]])for(const[x,y]of lahat(SONA[z])){if(puno.filter(t=>t[3]===z).length>=n)break;if(x>8&&x<13||y<9||!layo(puno,x,y,2.5))continue;puno.push([r()<.35?'mangga':'puno',x,y,z]);solid.add(x+','+y);taken.add(x+','+y);}
+  // a thing behind a tree could not be seen or tapped
+  const kita=(x,y)=>!puno.some(t=>Math.abs(t[1]-x)<2&&t[2]>y&&t[2]<y+4);
+  const things=[],hive=shuffle(puno.filter(t=>t[3]==='loob'&&t[2]>14&&t[2]<20&&!puno.some(q=>q!==t&&Math.abs(q[1]-t[1])<3&&q[2]>t[2]&&q[2]<t[2]+3))).slice(0,3);for(const t of hive)things.push(['pulot',t[1],t[2]]);
+  let bad=hive.length<3;for(const z in BAGAY_SA)for(const[k,n]of BAGAY_SA[z]){let m=0;for(const[x,y]of lahat(SONA[z])){if(m>=n)break;if(taken.has(x+','+y)||!kita(x,y)||!layo(things,x,y,k==='kabute'?1.5:2))continue;things.push([k,x,y]);taken.add(x+','+y);m++;}if(m<n)bad=true;}
+  const hayop={};for(const k in HAYOP_SA){const z=HAYOP_SA[k],l=z==='ilog'?shuffle([...lahat([20,20]),...lahat([23,23])]):lahat(z==='gilid'?[24,32]:SONA[z]),o=[];for(const[x,y]of l){if(o.length>1)break;if(x<2||x>W-3||taken.has(x+','+y)||!kita(x,y)||o.some(q=>Math.hypot(q[0]-x,q[1]-y)<5)||Object.values(hayop).flat().some(q=>Math.hypot(q[0]-x,q[1]-y)<2.5))continue;o.push([x,y]);}for(const q of o)taken.add(q.join());if(o.length<2)bad=true;hayop[k]=o;}
+  if(bad)continue;
+  // everything can be reached, even when every rock and stump is there
+  const no=new Set([...solid,...things.filter(t=>t[0]!=='kabute').map(t=>t[1]+','+t[2])]),seen=new Set(['10,34']),Q=[[10,34]];for(const[x,y]of Q)for(const[a,b]of TABI){const X=x+a,Y=y+b,k=X+','+Y;if(seen.has(k)||no.has(k)||!inside(X,Y))continue;seen.add(k);Q.push([X,Y]);}
+  const abot=([x,y])=>TABI.some(([a,b])=>seen.has((x+a)+','+(y+b)));if(!things.every(t=>abot([t[1],t[2]]))||!Object.values(hayop).flat().every(q=>seen.has(q.join())))continue;
+  return{w:W,h:40,n,ground:()=>'t',field:()=>false,trees:[],gubat:true,inside,solid,puno,things,nasa:new Map(things.map((t,i)=>[t[1]+','+t[2],i])),hayop,spots:[{id:'uwi',at:[0,34],hit:[0,33,1,37]},{id:'uwi',at:[W-1,34],hit:[W-2,33,W-1,37]},{id:'kweba',at:[10,7],hit:[8,3,13,6]}],start:[176,34*16+11]};}
+ return n?tanimGubat(0):null;};
+const gmemo=new Map();
+export const gubatNg=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!gmemo.has(n)){if(gmemo.size>20)gmemo.clear();gmemo.set(n,tanimGubat(n));}return gmemo.get(n);};
+// lay a farm down: from now on MAPS.farm is farm n, and the gubat is the one behind it
+export const ilatag=n=>{Object.assign(MAPS.farm,bukid(n));Object.defineProperty(MAPS,'gubat',{configurable:true,enumerable:true,get:()=>gubatNg(MAPS.farm.n)});return MAPS.farm;};
 export const sa=(n,f)=>{const was=MAPS.farm.n;ilatag(n);try{return f();}finally{ilatag(was);}};
 export const dice=(rnd=Math.random)=>1+Math.floor(rnd()*99999);
 ilatag(0);

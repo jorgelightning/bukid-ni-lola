@@ -5,12 +5,13 @@ import*as G from'./gusali.js';
 import*as st from'./state.js';
 import{BUWAN}from'./petsa.js';
 import{ITEMS,DISH,CROPS,GRUPO,GOALS}from'./data.js';
-import{PALAMUTI,PALMAX,KATULONG,PROYEKTO}from'./pangarap.js';
+import{PALAMUTI,PALMAX,KATULONG,PROYEKTO,halaga}from'./pangarap.js';
 import{TULONG,LISTA}from'./lang.js';
 import{BUKSAN}from'./tahanan.js';
 import{sfx}from'./audio.js';
+import{HAY}from'./hayop.js';
 // a picture for each kind of goal
-const IKON={sold:()=>G.tanda('piso'),egg:()=>A.icon('itlog'),bayo:()=>A.icon('palay'),tree:()=>A.icon('mangga'),alaga:()=>A.HAYOP('pusa',0,true),kal:()=>A.KAL(0,true),araro:()=>A.KAL(0,true),upa:()=>A.FACE('totoy'),utos:()=>A.FACE('lola'),ripe:()=>A.icon('binhi'),palamuti:()=>G.PALA('paso'),kalendaryo:()=>G.PADER(),gawa:()=>A.icon('maso'),
+const IKON={sold:()=>G.tanda('piso'),egg:()=>A.icon('itlog'),bayo:()=>A.icon('palay'),tree:()=>A.icon('mangga'),alaga:()=>A.HAYOP('pusa',0,true),kal:()=>A.KAL(0,true),araro:()=>A.KAL(0,true),upa:()=>A.FACE('totoy'),utos:()=>A.FACE('lola'),ripe:()=>A.icon('binhi'),tipon:()=>A.icon('kawayan'),ligaw:()=>HAY.unggoy(0),palamuti:()=>G.PALA('paso'),kalendaryo:()=>G.PADER(),gawa:()=>A.icon('maso'),
  rice:()=>A.icon('kanin'),cook:()=>A.plate('sinangag'),dinner:()=>A.plate('tinola'),dishes:()=>A.plate('adobo'),fiesta:()=>G.tanda('flag'),banga:()=>G.tanda('banga'),bukas:()=>G.tanda('banga'),tabi:()=>A.plate('lechon'),
  sakay:()=>A.FACE('dong'),palengke:()=>A.FACE('puring'),isda:()=>A.icon('tilapia'),kilala:()=>A.FACE('rey'),laro:()=>A.FACE('andres'),usap:()=>A.FACE('joy'),ambag:()=>A.icon('pandesal'),proy:()=>A.icon('pandesal'),uri:()=>A.icon('hito'),likha:()=>G.PALA('parol'),kwento:()=>A.FACE('liza'),salo:()=>A.plate('lechon')};
 export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>{
@@ -47,8 +48,8 @@ export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>
  // ---- palamuti: choose one, then tap the grass
  palamuti(back){
   const S=st.S,bukid=S.map==='farm',n=S.palamuti.length,out=back||close;
-  panel('Palamuti: decorations',[h('p',{},bukid?'Choose one, then tap the grass. Tap it there again to put it away, and you get all your pesos back.':'Look around here, then go out to the farm to place things.'),
-   h('div.four.pal',{},Object.keys(PALAMUTI).map(k=>{const q=PALAMUTI[k],ok=S.gold>=q.p;return h('button'+(ok?'':'.kulang'),{type:'button','aria-label':q.n+', '+q.e+', '+peso(q.p),onclick:()=>{if(!bukid){sfx('no');return this.toast('Go out to the farm first.');}if(!ok){sfx('no');return this.toast(q.n+' costs '+peso(q.p)+'. You have '+peso(S.gold)+'.');}sfx('tap');close();this.scene.ayosMode(k);}},h('span.kuha',{},fit(G.PALA(k),44)),h('span',{},q.n),h('small',{},q.e),h('small',{},peso(q.p)));})),
+  panel('Palamuti: decorations',[h('p',{},bukid?'Choose one, then tap the grass. Tap it there again to put it away, and you get everything back.':'Look around here, then go out to the farm to place things.'),
+   h('div.four.pal',{},Object.keys(PALAMUTI).map(k=>{const q=PALAMUTI[k],ok=S.gold>=q.p&&Object.keys(q.mat||{}).every(m=>st.has(m,q.mat[m]));return h('button'+(ok?'':'.kulang'),{type:'button','aria-label':q.n+', '+q.e+', '+halaga(q),onclick:()=>{if(!bukid){sfx('no');return this.toast('Go out to the farm first.');}if(!ok){sfx('no');return this.toast(q.mat?q.n+' needs '+halaga(q)+'. They grow in the gubat.':q.n+' costs '+peso(q.p)+'. You have '+peso(S.gold)+'.');}sfx('tap');close();this.scene.ayosMode(k);}},h('span.kuha',{},fit(G.PALA(k),44)),h('span',{},q.n),h('small',{},q.e),h('small',{},halaga(q)));})),
    h('p.note',{},(n?n+' of '+PALMAX+' placed. ':'')+'Friends who visit your farm see them too.')],
    {side:gold(),onclose:out,foot:bukid&&n?btn('Put things away',()=>{close();this.scene.ayosMode('');},'plain'):btn('Got it',out)});
  },

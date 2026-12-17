@@ -1,7 +1,7 @@
 // Rules and saving. No drawing here, so it can be tested on its own.
 import{CROPS,ITEMS,DISH,SEASONS,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA,HENS,HUSAY,LUTO,PARAMI,DATING,GRUPO,MAIKLI}from'./data.js';
 import{DAYS,TAON,BUWAN,TAMPOK,TIANGGE,LIGA,GAWAAN,KAARAWAN,BIDA,lumangPetsa}from'./petsa.js';
-import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,PALMAX,KATULONG}from'./pangarap.js';
+import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,PALMAX,KATULONG,halaga}from'./pangarap.js';
 import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP}from'./lang.js';
 import{MAPS,FRUIT,ilatag}from'./maps.js';
 import{CLASSIC,SUIT,goodLook}from'./anyo.js';
@@ -17,7 +17,7 @@ export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
 const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
- nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],usap:{},usapDay:{},malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0});
+ nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},antasGabi:-1,tabla:null,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
@@ -61,8 +61,34 @@ export const susunodMesa=()=>{for(let i=0;i<TAON;i++){const[b,d]=petsa(today()+i
 export const solidAt=(map,x,y)=>{const M=MAPS[map];return x<0||y<3||x>=M.w||y>=M.h||M.ground(x,y)==='w'||M.solid.has(x+','+y);};
 // things you built, and the school garden, stand in the way too
 const tayo=(map,x,y)=>map==='farm'?(S.gawa>0&&MAPS.farm.tayo[0].includes(x+','+y))||(S.gawa>1&&MAPS.farm.tayo[1].includes(x+','+y)):map==='bayan'&&tapos('esk')&&x<3&&y>8&&y<12;
-export const solid=(map,x,y)=>{const M=MAPS[map],k=x+','+y;if(tayo(map,x,y)||(map==='farm'&&harang().has(k)))return true;if(M.inside)return!M.inside(x,y)||M.solid.has(k);
+export const solid=(map,x,y)=>{const M=MAPS[map],k=x+','+y;if(tayo(map,x,y)||(map==='farm'&&harang().has(k)))return true;if(M.inside)return!M.inside(x,y)||M.solid.has(k)||!!M.gubat&&hadlang(M,k);
  if(x<0||y<3||x>=M.w||y>=M.h||M.ground(x,y)==='w'||M.solid.has(k)||(isFiesta()&&MAPS.farm.mesa.includes(k)))return true;const o=S.grid[k];return!!o&&(o.t==='rock'||o.t==='stump');};
+// ---- the gubat. n = how many you get, c = the lakas it takes, g = nights until it grows back
+export const BAGAY={kahoy:{n:2,c:4,g:2,kind:'chop'},bato:{n:2,c:4,g:2,kind:'break'},kawayan:{n:2,c:3,g:2,kind:'cut'},kabute:{n:1,c:1,g:1},pulot:{n:1,c:2,g:3}};
+// mushrooms come up in a different place every day
+export const naryan=i=>{const q=MAPS.gubat.things[i];return!!q&&(S.gubat[i]||0)<=today()&&(q[0]!=='kabute'||N(today()*3+i,(S.bukid||0)%97+5)<.6);};
+const hadlang=(M,k)=>{const i=M.nasa.get(k);return i!==undefined&&M.things[i][0]!=='kabute'&&naryan(i);};
+export const bayadLakas=k=>BAGAY[k].kind&&antas('itak')?BAGAY[k].c/2:BAGAY[k].c;
+export const pitasin=i=>{if(!naryan(i))return{};const k=MAPS.gubat.things[i][0],b=BAGAY[k],c=bayadLakas(k);if(S.en<c)return{msg:'Not enough lakas. Eat something, or go home and sleep.'};
+ S.en-=c;S.gubat[i]=today()+b.g;const n=b.n*(b.kind&&antas('itak')>2?2:1);add(k,n);count('tipon');if(b.kind)count('clear');if(k==='kahoy'){if(S.tabla?.[0]!==today())S.tabla=[today(),0];S.tabla[1]+=n;}return{item:k,n};};
+// ---- wild animals. ligaw[k] = how many times you have met it
+const ARAW_H=['unggoy','usa','kalaw','palaka','bayawak'],GABI_H=['tarsier','kuwago','paniki'];
+export const GABI=1080,gabiNa=()=>S.min>=GABI,kilala=k=>!!S.ligaw[k],kilalaLahat=()=>[...ARAW_H,...GABI_H].filter(kilala).length;
+// who is out now, and where: [animal, x, y]. One you have not met is always somewhere, so there is always something to find
+export const mgaLigaw=()=>{const t=today(),l=gabiNa()?GABI_H:ARAW_H,bago=l.filter(k=>!kilala(k)),una=bago.length?bago[t%bago.length]:l[t%l.length];return l.filter((k,i)=>k===una||N(t,i+l.length)<.66).map((k,i)=>[k,...MAPS.gubat.hayop[k][(t+i)%2]]);};
+export const regaloNgayon=k=>S.ligawDay[k]===today();
+export const REGALO={unggoy:['mangga',1],usa:['kabute',2],kalaw:['papaya',1],palaka:['kangkong',2],bayawak:['itlog',1],tarsier:['pulot',1],kuwago:['kahoy',3],paniki:['sampalok',2]};
+// you named it right: the first time it goes in your book, later it shows you where something good is, once a day
+export const nakilala=k=>{const una=!kilala(k),r=regaloNgayon(k)?null:REGALO[k];S.ligaw[k]=(S.ligaw[k]||0)+1;S.ligawDay[k]=today();if(una)count('ligaw');else if(r)add(...r);return{una,r:una?null:r,lahat:una&&kilalaLahat()===8};};
+// a friendly day animal you already know may come to the farm, from 7 in the morning to 5 in the afternoon. It never touches the plants or the hens
+export const bisitaLigaw=()=>{const l=ARAW_H.filter(kilala),t=today();return S.dalaw||!l.length||S.min<420||S.min>=1020||N(t,71)>.62?'':l[Math.floor(N(t,37)*l.length)];};
+// it stands on open grass, a short walk from your door
+export const tayoLigaw=()=>{const F=MAPS.farm,[a,b]=F.pinto,o=[];for(let y=4;y<F.h-1;y++)for(let x=1;x<F.w-1;x++){const d=Math.abs(x-a)+Math.abs(y-b);if(d<4||d>13||!lupa(x,y)||naroon(x,y)>=0||!TABI.some(([p,q])=>!solid('farm',x+p,y+q)))continue;if(F.trees.some(t=>Math.abs(t[1]-x)<2&&t[2]>=y&&t[2]<y+4))continue;o.push([x,y]);}return o.length?o[Math.floor(N(today(),53)*o.length)]:null;};
+// ---- the night. 0 = no creatures, 1 = just right, 2 = brave. They stay in the gubat
+export const antasGabi=()=>Math.max(0,S.antasGabi);
+// they caught you: only lakas, and at the end half of the wood you picked today
+export const nasaktan=n=>{S.en=Math.max(0,S.en-n);return S.en<1;};
+export const nahulog=()=>{const n=S.tabla?.[0]===today()?Math.min(S.inv.kahoy||0,S.tabla[1]>>1):0;if(n){add('kahoy',-n);S.tabla[1]=0;}return n;};
 // ---- palamuti: [kind, x, y], x and y = the left and lowest tile it stands on
 export const lapag=(k,x,y)=>{const p=PALAMUTI[k],o=[];for(let b=0;b<p.h;b++)for(let a=0;a<p.w;a++)o.push((x+a)+','+(y-b));return o;};
 let HL=null,HS=new Set();const harang=()=>{if(HL!==S.palamuti){HL=S.palamuti;HS=new Set(HL.filter(q=>!PALAMUTI[q[0]].ok).flatMap(q=>lapag(...q)));}return HS;};
@@ -75,8 +101,8 @@ const abot=extra=>{const F=MAPS.farm,o=(DATI0.n===F.n?DATI0:DATI0={n:F.n,s:lakad
 export const naroon=(x,y)=>S.palamuti.findIndex(q=>lapag(...q).includes(x+','+y));
 // '' when it can stand there, or why not. me = the tile you stand on
 export const bakante=(k,x,y,me='')=>{const l=lapag(k,x,y);if(!l.every(t=>lupa(...t.split(',').map(Number))))return'It needs open grass'+(PALAMUTI[k].w>1?', '+PALAMUTI[k].w+' tiles wide':'')+'.';if(l.some(t=>naroon(...t.split(',').map(Number))>=0))return'Something already stands there.';if(PALAMUTI[k].ok)return'';if(l.includes(me))return'You are standing there.';return abot(l)?'':'That would block the way.';};
-export const ilapag=(k,x,y,me)=>{const p=PALAMUTI[k];if(!p)return'No such thing.';if(S.palamuti.length>=PALMAX)return'The farm is full. Put something away first.';const m=bakante(k,x,y,me);if(m)return m;if(S.gold<p.p)return p.n+' costs ₱'+p.p.toLocaleString('en')+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p.p;S.palamuti=[...S.palamuti,[k,x,y]];S.stat.palamuti=Math.max(S.stat.palamuti||0,S.palamuti.length);return'';};
-export const iligpit=i=>{const q=S.palamuti[i];if(!q)return'';S.gold+=PALAMUTI[q[0]].p;S.palamuti=S.palamuti.filter((_,j)=>j!==i);return q[0];};
+export const ilapag=(k,x,y,me)=>{const p=PALAMUTI[k];if(!p)return'No such thing.';if(S.palamuti.length>=PALMAX)return'The farm is full. Put something away first.';const m=bakante(k,x,y,me);if(m)return m;if(p.mat&&!Object.keys(p.mat).every(q=>has(q,p.mat[q])))return p.n+' needs '+halaga(p)+' from the gubat.';if(S.gold<p.p)return p.n+' costs ₱'+p.p.toLocaleString('en')+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p.p;for(const q in p.mat||{})add(q,-p.mat[q]);S.palamuti=[...S.palamuti,[k,x,y]];S.stat.palamuti=Math.max(S.stat.palamuti||0,S.palamuti.length);return'';};
+export const iligpit=i=>{const q=S.palamuti[i];if(!q)return'';const p=PALAMUTI[q[0]];S.gold+=p.p;for(const m in p.mat||{})add(m,p.mat[m]);S.palamuti=S.palamuti.filter((_,j)=>j!==i);return q[0];};
 // the patubig waters the 8 tiles around it: at once when you set it up, anything you plant there later, and every morning
 export const around=(x,y)=>[-1,0,1].flatMap(a=>[-1,0,1].map(b=>[x+a,y+b])).filter(([a,b])=>a!==x||b!==y);
 export const sprayed=(x,y)=>around(x,y).some(([a,b])=>S.grid[a+','+b]?.t==='patubig');

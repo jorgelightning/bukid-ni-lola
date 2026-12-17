@@ -62,6 +62,9 @@ maalat:g=>{O(g,'#b02d4a',8,9,5,6);O(g,'#d8577a',7,8,3,4);R(g,'#f3a9bd',6,5,2,2);
 daing:g=>{O(g,'#b5702a',7,8,6,5);O(g,'#e0a050',7,8,5,4);R(g,'#8a4f1c',2,8,10,1);for(const x of[4,6,8,10])R(g,'#8a4f1c',x,5,1,7);R(g,'#b5702a',12,5,3,7);R(g,'#1d2a33',3,6,1,1);},
 pamingwit:g=>{L(g,'#8a5a35',2,14,12,2,2);L(g,'#c98d52',2,13,11,2,1);R(g,'#cfd8dd',13,3,1,8);O(g,'#e5503f',13,12,1,1);R(g,'#fffdf5',13,11,1,1);R(g,'#5a6068',4,10,3,3);}});
 ICON.kamay=g=>{const s='#e0a878',d='#2b1a12';for(const[x,y,h]of[[4,2,8],[7,1,9],[10,2,8]]){R(g,d,x-1,y-1,4,h);R(g,s,x,y,2,h);}R(g,d,1,6,3,5);R(g,s,2,7,2,3);R(g,d,3,8,10,7);R(g,s,3,8,9,6);R(g,'#f2c79c',4,9,3,3);R(g,'#3f74b5',4,14,7,2);};
+Object.assign(ICON,{kawayan:g=>{for(const x of[2,6,10]){R(g,'#7fae3f',x,1,3,13);R(g,'#b6dc6a',x,1,1,13);R(g,'#4f7d2a',x,5+x%4,3,1);}R(g,'#c9a05c',1,7,13,2);},
+kabute:g=>{R(g,'#fff6df',5,7,4,7);O(g,'#b5602c',7,5,6,4);O(g,'#d98a4a',6,4,4,2);R(g,'#f8e0b8',4,3,2,1);R(g,'#f8e0b8',9,5,2,1);R(g,'#f3d9a8',3,8,9,1);},
+pulot:g=>{R(g,'#f2b93f',3,4,10,10);R(g,'#ffdf8a',4,5,2,7);R(g,'#fff6df',3,1,10,3);R(g,'#c98a1f',3,12,10,2);R(g,'#8a4f12',6,7,4,3);}});
 const icon=k=>art('i_'+k,()=>mk(18,18,g=>{g.translate(1,1);if(k.startsWith('s_')){ICON.binhi(g);g.drawImage(mk(16,16,ICON[k.slice(2)],null),4,5,8,8);}else if(ICON[k])ICON[k](g);}));
 // cup: 1 = a coconut, 2 = a glass, 3 = a mug. A key like adobo_2 is your own timpla: the same dish in another color
 const cup=(g,o)=>{const c=o.base;O(g,'rgba(0,0,0,.25)',16,22,9,2);

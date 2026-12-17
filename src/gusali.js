@@ -1,5 +1,6 @@
 // Pictures for the things to hope for: what you build, the jars, the kalendaryo, the story scenes and the photos.
 import*as A from'./art.js';
+import{HAY}from'./hayop.js';
 import*as B from'./bayan.js';
 import{KULAY}from'./pangarap.js';
 const{R,O,L,N,mk,art,person,WHO}=A;
@@ -45,7 +46,7 @@ kampana:g=>{O(g,'#4a2c17',9,8,6,6);R(g,'#4a2c17',3,8,12,6);R(g,'#4a2c17',1,13,16
 araw:g=>{O(g,'#ffd257',9,9,4);for(let i=0;i<8;i++){const a=i*.785;R(g,'#e0913a',9+Math.cos(a)*7-.5,9+Math.sin(a)*7-.5,2,2);}},
 larawan:g=>{R(g,'#fffdf5',2,2,14,14);R(g,'#8fd3ee',4,4,10,7);R(g,'#5cb83f',4,9,10,2);O(g,'#e5503f',9,8,2);},
 piso:g=>{O(g,'#b98535',9,9,7);O(g,'#ffd257',9,9,5);R(g,'#8a5a1a',7,5,1,8);R(g,'#8a5a1a',8,5,3,1);R(g,'#8a5a1a',11,6,1,2);R(g,'#8a5a1a',8,8,3,1);R(g,'#8a5a1a',5,7,8,1);}};
-export const tanda=k=>k.startsWith('mukha:')?A.FACE(k.slice(6)):k==='banga'?BANGA1({r:'atsara',n:0}):k==='weed'?A.OBJ('weed'):k==='tubig'?A.icon('regadera'):PIX[k]?art('tn'+k,()=>mk(18,18,PIX[k])):A.icon(k);
+export const tanda=k=>k.startsWith('mukha:')?A.FACE(k.slice(6)):k.startsWith('hayop:')?HAY[k.slice(6)](0):k==='banga'?BANGA1({r:'atsara',n:0}):k==='weed'?A.OBJ('weed'):k==='tubig'?A.icon('regadera'):PIX[k]?art('tn'+k,()=>mk(18,18,PIX[k])):A.icon(k);
 export const BAUL=()=>art('baulni',()=>mk(30,24,g=>{R(g,'#8a5a35',2,9,26,14);R(g,'#a86f42',2,3,26,7);R(g,'#c98d52',3,3,24,2);R(g,'#5a3419',2,9,26,2);for(const x of[6,22]){R(g,'#d9ae3c',x,3,2,20);}R(g,'#ffd257',13,8,4,6);R(g,'#5a3419',14,10,2,2);}));
 export const PADER=()=>art('kalwall',()=>mk(16,18,g=>{R(g,'#fffdf5',1,2,14,15);R(g,'#e5503f',1,2,14,4);R(g,'#5a3419',7,0,2,3);for(let j=0;j<3;j++)for(let i=0;i<4;i++)R(g,(i+j)%5===3?'#e5503f':'#c9b48a',3+i*3,8+j*3,2,1);}));
 export const KUWADRO=n=>art('kuw'+n,()=>mk(14,13,g=>{R(g,'#8a5a35',0,0,14,13);R(g,'#f0dcb0',2,2,10,9);R(g,['#8fb35a','#f2a65a','#8fd3ee'][n%3],3,3,8,7);O(g,'#5a3419',7,7,2);}));
@@ -110,7 +111,9 @@ parol:()=>mk(22,34,g=>{R(g,'#8a5a35',10,14,2,19);const p=[];for(let i=0;i<10;i++
 banga:()=>mk(18,20,g=>{O(g,'#a8552c',9,12,7,7);O(g,'#c9743f',7,10,4,4);R(g,'#8a4322',5,2,8,4);R(g,'#c9743f',4,2,10,2);}),
 sampay:()=>mk(46,28,g=>{R(g,'#8a5a35',2,3,3,24);R(g,'#8a5a35',41,3,3,24);R(g,'#fff6df',5,6,36,1);R(g,'#e5503f',8,7,8,10);R(g,'#3f8fd0',19,7,7,12);R(g,'#ffd257',29,7,8,9);}),
 bander:()=>mk(62,32,g=>{R(g,'#8a5a35',1,4,3,27);R(g,'#8a5a35',58,4,3,27);for(let i=0;i<9;i++){const y=6+Math.round(Math.sin(i/8*3.14)*5),c=['#e5503f','#ffd257','#3a9a6c','#3f8fd0'][i%4];R(g,'#fff6df',4+i*6,y,6,1);for(let j=0;j<5;j++)R(g,c,5+i*6+(j>>1),y+1+j,5-(j>>1)*2,1);}}),
-bukal:()=>mk(44,40,g=>{O(g,'#9aa0a8',22,31,20,7);O(g,'#5fb4dd',22,30,17,5);R(g,'#b3b9c0',19,13,6,18);O(g,'#b3b9c0',22,14,10,3);O(g,'#8fdcff',22,13,8,2);R(g,'#b3b9c0',20,6,4,8);O(g,'#ffd257',22,5,2,2);})};
+bukal:()=>mk(44,40,g=>{O(g,'#9aa0a8',22,31,20,7);O(g,'#5fb4dd',22,30,17,5);R(g,'#b3b9c0',19,13,6,18);O(g,'#b3b9c0',22,14,10,3);O(g,'#8fdcff',22,13,8,2);R(g,'#b3b9c0',20,6,4,8);O(g,'#ffd257',22,5,2,2);}),
+papag:()=>mk(34,20,g=>{for(const x of[3,28])R(g,'#4f7d2a',x,8,3,11);R(g,'#7fae3f',1,4,32,6);for(let i=0;i<8;i++)R(g,'#c9dd8a',2+i*4,4,3,5);R(g,'#4f7d2a',1,10,32,2);R(g,'#e5503f',3,2,8,4);R(g,'#ffd257',3,3,8,1);}),
+sulo:()=>mk(16,36,g=>{R(g,'#7fae3f',6,11,4,24);R(g,'#b6dc6a',6,11,1,24);R(g,'#4f7d2a',6,18,4,1);R(g,'#4f7d2a',6,27,4,1);R(g,'#5a3419',5,9,6,4);O(g,'#ff7a3a',8,6,3,5);O(g,'#ffd257',8,7,2,3);})};
 export const PALA=k=>art('pal_'+k,PAL[k]);
 // signs over plants: a check on a ripe one, a drop on a dry one. The shape says it, not the color
 export const SENYAS=k=>art('sny'+k,()=>k==='ok'?mk(11,9,g=>{R(g,'#3b2414',1,0,9,9);R(g,'#3b2414',0,1,11,7);R(g,'#fffdf5',1,1,9,7);for(const[i,j]of[[0,3],[1,4],[2,5],[3,4],[4,3],[5,2],[6,1]])R(g,'#1f7a35',i+2,j,1,2);}):mk(8,11,g=>{R(g,'#1d1410',3,0,2,11);R(g,'#1d1410',2,2,4,8);R(g,'#1d1410',1,4,6,5);R(g,'#8fdcff',3,2,2,7);R(g,'#8fdcff',2,5,4,3);R(g,'#ffffff',3,5,1,2);}));

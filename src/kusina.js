@@ -26,6 +26,9 @@ karekare:[['dikdik','mani','Dikdikin ang mani','Crush the peanuts'],['lagay','ka
 lechon:[['lagay','baboy','Palamanan ang baboy','Stuff the pig',['tanglad','bawang','sibuyas']],['ikot','baboy','Ikutin ang lechon','Turn the lechon'],['paypay','lechon','Paypayan ang uling','Fan the coals']],
 pandecoco:[['masa','masa','Masahin ang masa','Knead the dough'],['kayod','niyog','Kayurin ang niyog','Grate the coconut'],['paypay','pugon','Painitin ang pugon','Heat the oven']],
 siopao:[['masa','masa','Masahin ang masa','Knead the dough'],['lagay','masa','Palamanan ang siopao','Fill the bun',['baboy','toyo','sibuyas']],['huwag','buksan','Huwag buksan','Do not open the lid']],
+gkabute:[['hiwa','kabute','Hiwain ang kabute','Slice the mushrooms'],['dikdik','bawang','Dikdikin ang bawang','Crush the garlic'],['halo','kabute','Igisa ang kabute','Sauté the mushrooms']],
+biko:[['kayod','niyog','Kayurin ang niyog','Grate the coconut'],['buhos','pulot','Ibuhos ang pulot','Pour the honey'],['halo','biko','Haluin ang biko','Stir the sticky rice']],
+binakol:[['basag','niyog','Biyakin ang niyog','Crack the coconut'],['lagay','kawayan','Ilagay sa kawayan','Put it in the bamboo',['luya','tanglad','manok','niyog']],['paypay','kawayan','Paypayan ang apoy','Fan the fire']],
 ising:[['hiwa','luya','Hiwain ang luya','Slice the ginger'],['buhos','suka','Ibuhos ang suka','Pour the vinegar'],['huwag','haluin','Huwag haluin','Do not stir']]};
 // what your finger does, in one short sentence
 export const PAANO={basag:'Tap it 3 times.',baliktad:'Wait for the green, then swipe up.',budbod:'Hold, and move your finger all over it.',hiwa:'Tap on each red line.',piga:'Rub left and right until the bar is full.',lagay:'Drag that food in.',dikdik:'Tap each one until it is flat.',buhos:'Hold to pour. Let go at the red line.',halo:'Draw slow circles with your finger.',paypay:'Rub left and right. Keep the fire in the green.',ikot:'Draw circles to turn it.',masa:'Swipe across it 6 times.',kayod:'Swipe down, again and again.',balat:'Swipe down on each strip.',huwag:'Hands off! Just wait until the bar is full.'};
@@ -50,13 +53,15 @@ const LAMAN={
  torta:(g,x,y,b,k=1)=>{O(g,kula(b,['#f8dc7a','#f2c552','#d99a2c','#7a4a22']),x,y,38*k,20*k);O(g,kula(b,['#8a5a9a','#8a5a7a','#7a4a3c','#4a2a1c']),x-2,y,27*k,10*k);for(let i=0;i<4;i++)R(g,'#d9b27a',x-18+i*11,y-4+i%2*4,6,1);R(g,'#4f8f3a',x+30*k,y-4,12,5);},
  kanin:(g,x,y,b,k=1)=>{O(g,kula(b,['#fffaf0','#f7edcf','#ecd08a','#b98a4a']),x,y,36*k,20*k);for(let i=0;i<46;i++){const a=N(i,3)*6.283,r=Math.sqrt(N(3,i));R(g,i%4?'#fffdf5':i%8?'#d69a3a':'#8a5a2c',x+Math.cos(a)*r*32*k,y+Math.sin(a)*r*17*k,3,2);}}};
 // the food you cut: [flesh, skin, height, shape]. shape: 0 long root, 1 round, 2 a bunch
-const GULAY={labanos:['#fffdf5','#dfe6d4',13,0],kamatis:['#ef6a50','#c8313a',25,1],luya:['#e9cf8e','#b98a4a',12,0],kalamansi:['#e9ec9a','#4f9a3a',22,1],papaya:['#cfe8a0','#5a9a3a',21,1],sitaw:['#7ccb5a','#3c8a34',11,2],kangkong:['#7ccb5a','#2f8f3a',13,2]};
+const GULAY={kabute:['#fff3df','#b5602c',19,1],labanos:['#fffdf5','#dfe6d4',13,0],kamatis:['#ef6a50','#c8313a',25,1],luya:['#e9cf8e','#b98a4a',12,0],kalamansi:['#e9ec9a','#4f9a3a',22,1],papaya:['#cfe8a0','#5a9a3a',21,1],sitaw:['#7ccb5a','#3c8a34',11,2],kangkong:['#7ccb5a','#2f8f3a',13,2]};
 // [in the glass, its top, the bottle, the label]
-const LIKIDO={suka:['#f1ead2','#e4dcb8','#f4f1e2','#3f8f5a'],toyo:['#5a2d14','#8e4f26','#4a2413','#e5503f'],gatas:['#fffdf5','#e8e4d6','#fffdf5','#3f8fd0'],buko:['#d6ebf0','#b9dbe3','#8a5a35','#8a5a35'],tubig:['#6b3f1f','#8e5a30','#b5bcc2','#767f88']};
+const LIKIDO={pulot:['#e0991f','#f6cf6a','#c98a1f','#fff6df'],suka:['#f1ead2','#e4dcb8','#f4f1e2','#3f8f5a'],toyo:['#5a2d14','#8e4f26','#4a2413','#e5503f'],gatas:['#fffdf5','#e8e4d6','#fffdf5','#3f8fd0'],buko:['#d6ebf0','#b9dbe3','#8a5a35','#8a5a35'],tubig:['#6b3f1f','#8e5a30','#b5bcc2','#767f88']};
 // [the sauce, what floats in it, vessel: 0 pot, 1 bowl, 2 pan]
-const SABAW={ensa:['#f1d9c8',['#e5402f','#b65a8a','#5cb83f'],1],bigas:['#3a3e46',['#d9a860','#b9772a','#8a5a2c'],2],salabat:['#d9963a',['#e9cf8e','#f6dc8a'],0],kalamansi:['#dfe07a',['#f4f4c0','#4f9a3a'],1],kanin:['#3a3e46',['#fffdf5','#f7edcf','#d69a3a'],2],adobo:['#6b3519',['#d99a5c','#f0bd80','#3f7a2f'],0],sitaw:['#3a3e46',['#2f8f3a','#5cb83f','#b65a8a'],2],mangga:['#f6b83a',['#ffd257','#fffdf5'],1],karekare:['#d08a3a',['#7a3f22','#6a2c91','#2f8f3a'],0]};
+const SABAW={kabute:['#3a3e46',['#e9d2ac','#c9743a','#fff3df'],2],biko:['#3a3e46',['#a8662c','#c98a3c','#e0b06a'],2],ensa:['#f1d9c8',['#e5402f','#b65a8a','#5cb83f'],1],bigas:['#3a3e46',['#d9a860','#b9772a','#8a5a2c'],2],salabat:['#d9963a',['#e9cf8e','#f6dc8a'],0],kalamansi:['#dfe07a',['#f4f4c0','#4f9a3a'],1],kanin:['#3a3e46',['#fffdf5','#f7edcf','#d69a3a'],2],adobo:['#6b3519',['#d99a5c','#f0bd80','#3f7a2f'],0],sitaw:['#3a3e46',['#2f8f3a','#5cb83f','#b65a8a'],2],mangga:['#f6b83a',['#ffd257','#fffdf5'],1],karekare:['#d08a3a',['#7a3f22','#6a2c91','#2f8f3a'],0]};
 const PILE={bawang:['#fffaf0','#e3d3ae','#b9a58a'],bigas:['#c9954a','#8a5a2c','#6b3f1f'],mani:['#e0b478','#c08a4a','#8a5a35'],yelo:['#dff3fb','#ffffff','#8fc7de']};
 const VES={kaldero:['#e6d796','#b98955','#8e6a3c'],sinigang:['#c98a3c','#b98955','#8e6a3c'],karekare:['#b5763a','#b98955','#8e6a3c'],palayok:['#8a5a35','#b5603a','#8a3f22']};
+// a thick piece of bamboo lying down, open on top
+const tubo=(g,y)=>{R(g,'#2b1a12',22,y-19,112,40);R(g,'#7fae3f',24,y-17,108,36);R(g,'#b6dc6a',24,y-17,108,5);R(g,'#4f7d2a',24,y+12,108,7);for(const x of[24,76,126]){R(g,'#4f7d2a',x,y-19,5,40);R(g,'#b6dc6a',x+1,y-17,1,34);}O(g,'#2b1a12',78,y-12,40,8);O(g,'#eef0d2',78,y-11,37,6);};
 const SPOT=[[24,74],[132,74],[24,166],[132,166]];
 // how many little places salt has to reach
 const ALL=(()=>{let n=0;for(let i=-5;i<6;i++)for(let j=-4;j<5;j++)if(hyp(i*9/34,j*8/21)<1)n++;return n;})();
@@ -131,7 +136,7 @@ piga(g,{T,k,q},H,c,down){
  O(g,'#2b1a12',78,92,38,15);O(g,'#c9d1d6',78,92,36,13);for(let i=0;i<9;i++)R(g,'#8f9aa1',46+i*8,84+(i%2)*6,2,8);if(sam){O(g,'#6e4526',X,88,17,10);O(g,'#8e5d33',X-4,85,8,4);O(g,'#8e5d33',X+8,90,4,3);}else{O(g,'#3c7a2c',X,88,15,11);O(g,'#e9ec9a',X,87,12,8);for(let i=0;i<6;i++)L(g,'#c9d060',X,87,X+Math.cos(i*1.047)*10,87+Math.sin(i*1.047)*7,1);}
  if(down||H)for(let i=0;i<4;i++)R(g,sam?'#8e5d33':'#c9d060',60+i*12,106+((T*70+i*9)%22),2,4);hand(g,X+4,84);bar(g,p);},
 lagay(g,S,H,c){
- const{T,k,q}=S,inn=q.in||[];if(VES[k]){pot(g,78,110,44,...VES[k]);steam(g,78,92,T);}else if(k==='kawali')pan(g,70,116,48);else if(k==='baso')glass(g,'#eef6fa',.3);else if(k==='masa'){O(g,'#d9c79a',78,122,48,29);O(g,'#fffaf0',78,118,46,27);O(g,'#efe3c8',78,117,30,15);}
+ const{T,k,q}=S,inn=q.in||[];if(VES[k]){pot(g,78,110,44,...VES[k]);steam(g,78,92,T);}else if(k==='kawali')pan(g,70,116,48);else if(k==='kawayan')tubo(g,108);else if(k==='baso')glass(g,'#eef6fa',.3);else if(k==='masa'){O(g,'#d9c79a',78,122,48,29);O(g,'#fffaf0',78,118,46,27);O(g,'#efe3c8',78,117,30,15);}
  else{O(g,'#b98955',78,134,62,22);O(g,'#3f8f3a',78,131,58,19);O(g,'#2b1a12',78,112,48,25);O(g,'#f0b8a0',78,112,46,23);O(g,'#f0b8a0',32,108,17,15);O(g,'#e79a82',22,110,6,6);R(g,'#2b1a12',31,104,3,3);O(g,'#c9745a',82,114,25,12);}
  inn.forEach((i,n)=>k==='baso'?big(g,A.icon(S.list[i]),78,166-n*22,1.9):big(g,A.icon(S.list[i]),58+n*13,126+(n%2)*6+(VES[k]?Math.round(Math.sin(T*2+n)):0),1.4));
  S.spot.forEach((p,i)=>{O(g,'#2b1a12',p[0],p[1]+3,20,14);O(g,'#fff6df',p[0],p[1]+2,19,13);if(!inn.includes(i)&&q.h!==i)big(g,A.icon(S.list[i]),p[0],p[1]+14,1.8);});if(q.h>=0)big(g,A.icon(S.list[q.h]),S.x,S.y+8,2.2);if(q.sp!==undefined)spark(g,78,108,T-q.sp,8);
@@ -157,7 +162,7 @@ paypay(g,{T,k,q},H){
  const h=H?.35+Math.sin(T*2)*.1:q.h||0,X=H?Math.sin(T*6)*22:q.fx||0,luto=(q.g||0)>.5;
  if(k==='pugon'){R(g,'#8a3f22',22,62,112,88);O(g,'#b5603a',78,74,56,32);O(g,'#2b1a12',78,112,36,26);R(g,'#2b1a12',42,112,72,28);apoy(g,46,138,64,8+h*26,T);for(let i=0;i<3;i++){O(g,'#e6b45a',56+i*22,120,10,7);O(g,'#f2cf8a',54+i*22,117,5,3);}}
  else{apoy(g,40,140,76,6+h*32,T);R(g,'#4a2d1a',26,140,104,10);for(let i=0;i<9;i++)R(g,i%2?'#e5503f':'#2b1a12',30+i*11,142,7,5);R(g,'#2b1a12',24,106,108,4);
-  if(k==='kaldero'){pot(g,78,78,38,'#e6d796');if(h>.4)steam(g,78,64,T);}
+  if(k==='kaldero'){pot(g,78,78,38,'#e6d796');if(h>.4)steam(g,78,64,T);}else if(k==='kawayan'){tubo(g,86);if(h>.4)steam(g,78,66,T);}
   else if(k==='kawali'){pan(g,70,84,42);LAMAN.isda(g,70,84,luto?.4:0,.8);if(h>.4)for(let i=0;i<6;i++)R(g,'#ffe9b0',44+i*10,96-((T*1.6+i/6)%1)*9,2,2);}
   else if(k==='talong')for(let i=0;i<2;i++){O(g,luto?'#4a2a3c':'#6a2c91',70,88+i*13,34,6);O(g,luto?'#7a4a3c':'#8a4fb5',64,86+i*13,20,2);R(g,'#4f8f3a',102,85+i*13,10,5);}
   else{O(g,'#2b1a12',74,84,48,24);O(g,luto?'#a8421a':'#c96a2c',74,84,46,22);O(g,'#e08a3f',66,76,24,6);O(g,'#a8421a',26,82,13,12);}}

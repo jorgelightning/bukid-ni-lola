@@ -166,3 +166,10 @@ input{width:100%;min-height:48px;font:inherit;font-size:var(--f24);text-align:ce
 @media(max-height:480px){.panel .paki{display:none}.panel .kahera{flex-direction:row;align-items:center}.panel .kahera .detail{flex:1;min-width:0}.bilangan{flex:none;flex-wrap:nowrap}.laman.benta .cell{min-height:92px}}
 @media(prefers-reduced-motion:reduce){.pera em{animation:none}}
 .laman.benta .mahal{background:none}.laman.benta .mahal img{opacity:.55}.laman.benta .mahal em{color:var(--soft)}.panel .kahera .red{color:var(--red)}
+/* the gubat */
+.gubat{list-style:none;padding:0;display:flex;flex-direction:column;gap:14px}.gubat li{display:flex;gap:12px;align-items:center}.gubat li>img{flex:none;width:44px;height:auto}.gubat li>span{flex:1;min-width:0}
+.ligaw{display:flex;flex-direction:column;gap:8px;align-items:center}.ligaw canvas{width:100%;max-width:min(468px,52vh);image-rendering:pixelated;border:3px solid var(--edge);border-radius:10px}.ligaw .res{min-height:2.3em;display:flex;flex-wrap:wrap;gap:0 6px;align-items:center;justify-content:center;text-align:center}
+.tatlo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tatlo .btn{padding-inline:2px}.mini footer .menu{width:100%}.mini footer .dalawa span{white-space:nowrap}.mini footer .help{margin:0;text-align:center}
+.libro .kuha{height:46px;display:grid;place-items:center}.hay>img{flex:none}.gabi{padding:14px 26px;border-radius:12px;background:#2a3566}.panel footer .ilan{flex:none;align-self:center;padding-inline:6px}.antasg[aria-pressed=true]{border-color:var(--red)}
+#belt .malabo img{opacity:.4}
+@media(max-height:480px){.ligaw{flex-direction:row}.ligaw canvas{width:46%;max-width:190px}.ligaw .res{flex:1;min-height:0}.mini footer>.btn.plain{flex:1 1 40%}}

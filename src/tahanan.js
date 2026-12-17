@@ -10,7 +10,7 @@ import{MAPS}from'./maps.js';
 import{PAGANDA,PROYEKTO,BANGA,ISDA,KUWENTO,LIKHA,KULAY}from'./pangarap.js';
 import{sfx}from'./audio.js';
 // goals you can tap, and the screen each one opens
-export const BUKSAN={kalendaryo:'kalendaryo',gawa:'pagandahin',uri:'baul',likha:'kalendaryo',ambag:'sigla',proy:'sigla',salo:'sigla',banga:'mgaBanga',bukas:'mgaBanga',kwento:'kaibigan'};
+export const BUKSAN={ligaw:'libro',kalendaryo:'kalendaryo',gawa:'pagandahin',uri:'baul',likha:'kalendaryo',ambag:'sigla',proy:'sigla',salo:'sigla',banga:'mgaBanga',bukas:'mgaBanga',kwento:'kaibigan'};
 // the name of the day is already in bold, so the line under it does not say it again
 const wala=(n,t)=>{const r=t.startsWith(n+'! ')||t.startsWith(n+'. ')?t.slice(n.length+2):t;return r[0].toUpperCase()+r.slice(1);};
 export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,peso,at,gold})=>{

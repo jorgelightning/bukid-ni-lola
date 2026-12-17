@@ -1,7 +1,7 @@
 // The version players see in the menu. Raise N and change the words every time you publish.
-export const N=21,ARAW='December 16, 2026';
-export const BAGO=['Every shop looks like your bayong now: pictures, prices, and one place to choose how many.','The button shows what you will pay before you tap it.','Kitchen things at Aling Nena tell you which dishes they are for.'];
-export const DATI=['Selling with pockets, and a price on every picture.','A bell for news, and small notes instead of pop-ups.','A bayong with five pockets.'];
+export const N=22,ARAW='December 16, 2026';
+export const BAGO=['The gubat: a wild forest past the edge of your farm. Follow the road to the sign with a tree on it.','Wood, stone, bamboo, mushrooms and honey that grow back, and 3 new dishes to cook with them.','Eight wild animals to meet. Learn their names, and some will visit your farm by day.','Night creatures after 6 pm, only in the gubat. You choose how many, or none.'];
+export const DATI=['Every shop looks like your bayong: pictures, prices, and one place to choose how many.','The button shows what you will pay before you tap it.','Kitchen things at Aling Nena tell you which dishes they are for.'];
 // Asks the website which version is newest. Gives 0 when there is no internet.
 export const latest=async()=>{try{const r=await fetch('./sw.js',{cache:'no-store'});return r.ok?+((await r.text()).match(/BERSYON=(\d+)/)||[0,0])[1]:0;}catch(e){return 0;}};
 // Waits until the new copy is fully saved on the device, so a lost signal cannot leave half a game.

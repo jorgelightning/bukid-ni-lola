@@ -7,10 +7,10 @@ import{CROPS,ITEMS,ENG,DISH,SEASONS}from'./data.js';
 import{BUKSAN}from'./tahanan.js';
 import{sfx}from'./audio.js';
 const $=id=>document.getElementById(id),still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const FRUIT=['niyog','mangga','sampalok','papaya','malunggay','kalamansi'],LUTO_NA=['kanin','pandesal','atsara','maalat','daing'],GAMIT=['kahoy','bato','darak','patubig'];
+const FRUIT=['niyog','mangga','sampalok','papaya','malunggay','kalamansi'],LUTO_NA=['kanin','pandesal','atsara','maalat','daing'],GAMIT=['kahoy','bato','kawayan','darak','patubig'];
 export const BULSA=[['Pagkain','food','kanin','Cooked food and drinks go here. Cook at the kalan.'],['Ani','harvest','kamatis','Crops and fruit go here. Pick ripe plants and shake the trees.'],['Sangkap','to cook','itlog','Eggs, fish, meat and sauces go here. Aling Nena sells some.'],['Binhi','seeds','s_kangkong','Seeds go here. Aling Nena sells them down the road.'],['Gamit','things','kahoy','Wood, stone and feed go here. Clear stumps and rocks with the itak.']];
 export const bulsa=k=>k.startsWith('d_')||LUTO_NA.includes(k)?0:k.startsWith('s_')?3:GAMIT.includes(k)?4:CROPS[k]||FRUIT.includes(k)?1:2;
-const USE={kahoy:'For building, and gifts to the town.',bato:'For building, and gifts to the town.',darak:'Feed your hens with it at the coop.',patubig:'Pick Binhi, then put it on dug soil.'};
+const USE={kawayan:'Cook Binakol in it, or make a papag or a sulo in Palamuti.',kahoy:'For building, and gifts to the town.',bato:'For building, and gifts to the town.',darak:'Feed your hens with it at the coop.',patubig:'Pick Binhi, then put it on dug soil.'};
 let taas=60,bub=null,kanino=null,w=0,ht=0,tB=0,tG=0,tT=0,bag=0,pili='';const got=new Map();
 export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScroll,bukas})=>({
  // ---- one short message. In a menu it is a box at the top; on the farm it is a note over your head
@@ -54,7 +54,7 @@ export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScrol
  balita(){
   if(!this.scene.live||st.visiting())return;const S=st.S,bago=S.bago||0;S.bago=0;$('ulap').hidden=true;bub=null;this.kampana();this.scene.saveT=.8;
   const row=([p,t,s,go],cls,r)=>h(go?'button.kardo':'div.kardo',{type:go?'button':null,class:'kardo '+cls,onclick:go?()=>{sfx('tap');close();this.mula=true;go();}:null},h('span.kuha',{},pic(p,p.width>30?1.1:p.width>20?1.7:2)),h('span.what',{},h('strong',{},t),s?h('span',{},s):null),r||go?h('small',{},r||'',go?' ›':''):null);
-  const oras=m=>((Math.floor(m/60)+11)%12+1)+(m<720?' am':' pm'),GO={words:()=>this.words(),kalendaryo:()=>this.kalendaryo(),listahan:()=>this.listahan(),ako:()=>this.ako()};
+  const oras=m=>((Math.floor(m/60)+11)%12+1)+(m<720?' am':' pm'),GO={words:()=>this.words(),kalendaryo:()=>this.kalendaryo(),listahan:()=>this.listahan(),ako:()=>this.ako(),libro:()=>this.libro()};
   const now=this.nakapako(),l=st.mgaBalita();
   panel('Balita: news',[now.length?h('div.kards',{},now.map(q=>row(q,'pako'))):null,l.length?h('div.kards',{},l.map((q,i)=>row([G.tanda(q.p||'aklat'),q.t,q.s,!q.g?null:q.g.startsWith('husay:')?()=>this.husayUp(q.g.slice(6)):GO[q.g]],i<bago?'bagong':'',q.d===st.today()?oras(q.m):'kahapon'))):h('p.note.keep',{},'No other news yet. Ripe words, visitors and big days show up here.')]);},
  // the morning: two lines from Lola's house, everything else in the bell
