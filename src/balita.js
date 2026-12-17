@@ -38,7 +38,7 @@ export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScrol
  ibaba(){const e=$('kuha'),t=$('top').getBoundingClientRect();if(!e.hidden)e.style.top=Math.round(Math.max($('bag').getBoundingClientRect().bottom,innerHeight>480&&t.height?t.bottom:0)+5)+'px';},
  // ---- the bell. k = what kind of news (the same kind on the same day is updated, not repeated), g = where a tap leads
  ibalita(q,tahimik){if(st.visiting())return;st.ibalita(q);if(!tahimik&&!st.S.alam.balita){st.S.alam.balita=1;this.ulap('News! Tap the bell to read it.');}this.kampana();},
- kampana(){const n=st.S?.bago||0,b=$('balita');$('bilang').hidden=!n;$('bilang').textContent=n>9?'9+':n;b.classList.toggle('bago',!!n);b.setAttribute('aria-label',n?'Balita: '+n+' new':'Balita: news');const i=b.firstElementChild;if(!i.src)i.src=A.url(G.tanda('kampana'));},
+ kampana(){const v=this.bagoV&&this.nakitaV()<this.bagoV?1:0,n=(st.S?.bago||0)+v,b=$('balita');$('bilang').hidden=!n;$('bilang').textContent=n>9?'9+':n;b.classList.toggle('bago',!!n);b.setAttribute('aria-label',n?'Balita: '+n+' new':'Balita: news');const i=b.firstElementChild;if(!i.src)i.src=A.url(G.tanda('kampana'));$('menu').classList.toggle('may',!!this.bagoV);},
  // the note at the top shows for a moment when it changes, then waits in the bell
  tiklop(e,stay){
   if(e.hidden)return;const now=performance.now(),k=e.textContent+'|'+st.S.day;if(stay){e._k=k;e._til=now;e._nakita=true;return;}
@@ -47,12 +47,13 @@ export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScrol
  // what is waiting for you now, always first in the bell
  nakapako(){
   const S=st.S,l=[],g=st.goalNow();
+  if(this.bagoV)l.push([G.tanda('ayos'),'Version '+this.bagoV+' is ready','Tap to see what is new. Your farm stays the same.',()=>this.bersyon()]);
   if(S.guest.length&&!S.served&&S.min<st.CLOSE)l.push([A.FACE(S.guest[0]),st.sinoBisita()+(S.min<st.OPEN?' at 5 pm':S.guest.length>1?' are here':' is here'),'Hapunan. '+(st.unaPa()?'Lola is cooking tonight. Just be home.':st.ulam().length?'Your ulam is ready ✓':'You still need an ulam.'),st.unaPa()?null:()=>this.handa()]);
   if(S.utos&&S.lang>=0){const q=st.utosDone();l.push([A.FACE('lola'),st.utosText().t+(q[1]>1?' '+q[0]+'/'+q[1]:''),q[0]>=q[1]?'Done ✓ Go to Lola':'Lola asked you',()=>this.askLola()]);}
   if(g){const n=Math.min(g[2],S.stat[g[1]]||0),to=S.goal>5?'listahan':BUKSAN[g[1]];l.push([G.tanda('flag'),st.maikli(g)+(g[2]>1?' '+n+'/'+g[2]:''),'Your goal, +₱40',to?()=>this[to]():null]);}
   return l;},
  balita(){
-  if(!this.scene.live||st.visiting())return;const S=st.S,bago=S.bago||0;S.bago=0;$('ulap').hidden=true;bub=null;this.kampana();this.scene.saveT=.8;
+  if(!this.scene.live||st.visiting())return;const S=st.S,bago=S.bago||0;S.bago=0;if(this.bagoV)try{localStorage.setItem('bukid-nakitaV',this.bagoV);}catch(e){}$('ulap').hidden=true;bub=null;this.kampana();this.scene.saveT=.8;
   const row=([p,t,s,go],cls,r)=>h(go?'button.kardo':'div.kardo',{type:go?'button':null,class:'kardo '+cls,onclick:go?()=>{sfx('tap');close();this.mula=true;go();}:null},h('span.kuha',{},pic(p,p.width>30?1.1:p.width>20?1.7:2)),h('span.what',{},h('strong',{},t),s?h('span',{},s):null),r||go?h('small',{},r||'',go?' ›':''):null);
   const oras=m=>((Math.floor(m/60)+11)%12+1)+(m<720?' am':' pm'),GO={words:()=>this.words(),kalendaryo:()=>this.kalendaryo(),listahan:()=>this.listahan(),ako:()=>this.ako(),libro:()=>this.libro()};
   const now=this.nakapako(),l=st.mgaBalita();

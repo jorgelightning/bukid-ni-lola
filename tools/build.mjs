@@ -9,7 +9,9 @@ const h=createHash('sha256');for(const f of files)h.update(f).update(readFileSyn
 // The number players see. A changed game must never go out under a number that is already published.
 const n=+readFileSync('src/bersyon.js','utf8').match(/N=(\d+)/)[1];let old='';try{old=execSync('git show HEAD:sw.js',{stdio:['ignore','pipe','ignore']}).toString();}catch(e){}
 if(+(old.match(/BERSYON=(\d+)/)||[])[1]>=n&&!old.includes('bukid-'+v)){console.error('The game changed. Raise N in src/bersyon.js above '+n+', then build again.');process.exit(1);}
+const{BAGO}=await import('../src/bersyon.js');
 writeFileSync('sw.js',`// Made by tools/build.mjs. Do not edit by hand.
+// BAGO=${JSON.stringify(BAGO)}
 const BERSYON=${n},CACHE='bukid-${v}',FILES=${JSON.stringify(['./',...files.slice(1).map(f=>'./'+f)])};
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('bukid-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
