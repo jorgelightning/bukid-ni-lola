@@ -25,6 +25,8 @@ Each device keeps its own farm. Menu, "Back up or move my farm" gives you a code
 - `src/benta.js`: selling and buying: the crate, Aling Nena's store, the town sellers, the panaderya, and food for the liga
 - `src/gubat.js`: the forest past the edge of the farm: gathering, animals, night creatures
 - `src/ligaw.js`: the forest's screens: getting close to an animal, the book of animals, the night setting
+- `src/dagat.js`: the beach past the pier: Kai, the boards, the wave sign, seashells
+- `src/surf.js`: surfing with Kai: the ride and its picture
 - `src/hayop.js`: pictures of the forest, the wild animals and the night creatures
 - `src/bayan.js`: pictures of the town and the jeepney
 - `src/laro.js`: the mini games in the town

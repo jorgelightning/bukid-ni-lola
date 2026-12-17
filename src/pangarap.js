@@ -13,13 +13,14 @@ esk:{n:'School',e:'garden',who:'joy',w:'They want to learn to plant. Could they 
 kort:{n:'Court',e:'liga nights',who:'rey',w:'No lights, no liga. No liga, no bayan.',p:'A basketball game every Martes and Sabado. Play, or sell food to the hungry teams.',ok:'The lights came on, and everyone cheered before the game even started.',need:[['kahoy',15],['bato',12],['sitaw',15],['adobo',4],['piso',8000]]},
 salo:{n:'Salu-salo',e:'the feast',who:'lola',w:'One table. Everybody. I have wanted this since your Lolo was here.',p:'The story of coming home ends here, with one photo to keep. The farm goes on.',ok:'Lola looked at the long table and said nothing. She only held your hand.',need:[['kanin',20],['sinigang',3],['lechon',1],['mangga',10],['palay',30]]}};
 // ---- Palamuti: pretty things for the farm. w, h = tiles it stands on, ok = you can walk through it
-export const PALAMUTI={bakod:{n:'Bakod',e:'fence',p:40,w:1,h:1},paso:{n:'Paso',e:'flower pot',p:60,w:1,h:1},sampay:{n:'Sampayan',e:'clothes line',p:180,w:3,h:1,ok:1},bangko:{n:'Bangko',e:'bench',p:250,w:2,h:1},banga:{n:'Banga',e:'clay jar',p:300,w:1,h:1},parol:{n:'Parol',e:'star lantern',p:400,w:1,h:1},bander:{n:'Banderitas',e:'party flags',p:800,w:4,h:1,ok:1},bukal:{n:'Bukal',e:'fountain',p:5000,w:3,h:2},papag:{n:'Papag',e:'bamboo bed',p:0,mat:{kawayan:6},w:2,h:1},sulo:{n:'Sulo',e:'torch',p:0,mat:{kawayan:2,kahoy:2},w:1,h:1}};
-// what one costs, in words. The last two are made from what you bring home from the gubat
+export const PALAMUTI={bakod:{n:'Bakod',e:'fence',p:40,w:1,h:1},paso:{n:'Paso',e:'flower pot',p:60,w:1,h:1},sampay:{n:'Sampayan',e:'clothes line',p:180,w:3,h:1,ok:1},bangko:{n:'Bangko',e:'bench',p:250,w:2,h:1},banga:{n:'Banga',e:'clay jar',p:300,w:1,h:1},parol:{n:'Parol',e:'star lantern',p:400,w:1,h:1},bander:{n:'Banderitas',e:'party flags',p:800,w:4,h:1,ok:1},bukal:{n:'Bukal',e:'fountain',p:5000,w:3,h:2},papag:{n:'Papag',e:'bamboo bed',p:0,mat:{kawayan:6},w:2,h:1},sulo:{n:'Sulo',e:'torch',p:0,mat:{kawayan:2,kahoy:2},w:1,h:1},palawit:{n:'Palawit',e:'shell chime',p:0,mat:{kabibe:20},w:1,h:1},payong:{n:'Payong',e:'umbrella',p:0,mat:{kabibe:45},w:2,h:1}};
+export const saan=q=>q.mat?.kabibe?'dagat':'gubat';
+// what one costs, in words. The last four are made from what you bring home from the gubat and the dagat
 export const halaga=q=>q.mat?Object.keys(q.mat).map(k=>q.mat[k]+' '+k).join(', '):'₱'+q.p.toLocaleString('en');
 export const PALMAX=80;
 // ---- Katulong: the two children who like to help. They work as long as you need them that day
 export const KATULONG={totoy:{n:'Totoy',g:'waters',p:120},nene:{n:'Nene',g:'picks',p:150}};
-export const HILIG={ben:'likes maasim (sour)',joy:'loves sinangag',nena:'wants something with gulay',lola:'wants you to sit down and eat with her',tonyo:'loves a good adobo',liza:'loves tinola',puring:'loves torta',andres:'loves paksiw',dong:'loves adobo',rey:'loves kare-kare'};
+export const HILIG={ben:'likes maasim (sour)',joy:'loves sinangag',nena:'wants something with gulay',lola:'wants you to sit down and eat with her',tonyo:'loves a good adobo',liza:'loves tinola',puring:'loves torta',andres:'loves paksiw',dong:'loves adobo',rey:'loves kare-kare',kai:'loves halo-halo after a swim'};
 // three times a year: make something with the children. The days are in petsa.js
 export const LIKHA=[
 {k:'parol',n:'Parol',e:'star lantern',t:'Parol night: make a star lantern with the children',say:'Today we make parol! The children saved you a seat.',end:'It hangs by your door now.',parts:['The star','The middle','The tails']},

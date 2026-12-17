@@ -22,7 +22,7 @@ export const TIANGGE=[3,7],LIGA=[2,6];
 // making something with the children: month, day, which one of LIKHA
 export const GAWAAN=[[1,3,1],[6,6,2],[8,1,0]];
 // everyone has one birthday a year: [month, day]
-export const KAARAWAN={ben:[0,3],joy:[1,2],nena:[2,3],lola:[3,6],tonyo:[4,3],liza:[5,5],puring:[6,5],andres:[7,2],dong:[8,4],rey:[9,3]};
+export const KAARAWAN={ben:[0,3],joy:[1,2],nena:[2,3],lola:[3,6],tonyo:[4,3],liza:[5,5],puring:[6,5],andres:[7,2],dong:[8,4],rey:[9,3],kai:[10,5]};
 // the star crop of each month. It always grows in that month
 export const BIDA=['labanos','kamatis','sibuyas','talong','kamatis','talong','sitaw','labanos','sitaw','talong','labanos','kamatis'];
 // ikli 1 = short day, 2 = short day and month, for a narrow phone

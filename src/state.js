@@ -1,7 +1,7 @@
 // Rules and saving. No drawing here, so it can be tested on its own.
 import{CROPS,ITEMS,DISH,SEASONS,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA,HENS,HUSAY,LUTO,PARAMI,DATING,GRUPO,MAIKLI}from'./data.js';
 import{DAYS,TAON,BUWAN,TAMPOK,TIANGGE,LIGA,GAWAAN,KAARAWAN,BIDA,lumangPetsa}from'./petsa.js';
-import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,PALMAX,KATULONG,halaga}from'./pangarap.js';
+import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,PALMAX,KATULONG,halaga,saan}from'./pangarap.js';
 import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP}from'./lang.js';
 import{MAPS,FRUIT,ilatag}from'./maps.js';
 import{CLASSIC,SUIT,goodLook}from'./anyo.js';
@@ -17,7 +17,7 @@ export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
 const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
- nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},antasGabi:-1,tabla:null,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0});
+ nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},antasGabi:-1,tabla:null,alon:{kulay:0,araw:0},dagat:{},malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
@@ -101,7 +101,7 @@ const abot=extra=>{const F=MAPS.farm,o=(DATI0.n===F.n?DATI0:DATI0={n:F.n,s:lakad
 export const naroon=(x,y)=>S.palamuti.findIndex(q=>lapag(...q).includes(x+','+y));
 // '' when it can stand there, or why not. me = the tile you stand on
 export const bakante=(k,x,y,me='')=>{const l=lapag(k,x,y);if(!l.every(t=>lupa(...t.split(',').map(Number))))return'It needs open grass'+(PALAMUTI[k].w>1?', '+PALAMUTI[k].w+' tiles wide':'')+'.';if(l.some(t=>naroon(...t.split(',').map(Number))>=0))return'Something already stands there.';if(PALAMUTI[k].ok)return'';if(l.includes(me))return'You are standing there.';return abot(l)?'':'That would block the way.';};
-export const ilapag=(k,x,y,me)=>{const p=PALAMUTI[k];if(!p)return'No such thing.';if(S.palamuti.length>=PALMAX)return'The farm is full. Put something away first.';const m=bakante(k,x,y,me);if(m)return m;if(p.mat&&!Object.keys(p.mat).every(q=>has(q,p.mat[q])))return p.n+' needs '+halaga(p)+' from the gubat.';if(S.gold<p.p)return p.n+' costs ₱'+p.p.toLocaleString('en')+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p.p;for(const q in p.mat||{})add(q,-p.mat[q]);S.palamuti=[...S.palamuti,[k,x,y]];S.stat.palamuti=Math.max(S.stat.palamuti||0,S.palamuti.length);return'';};
+export const ilapag=(k,x,y,me)=>{const p=PALAMUTI[k];if(!p)return'No such thing.';if(S.palamuti.length>=PALMAX)return'The farm is full. Put something away first.';const m=bakante(k,x,y,me);if(m)return m;if(p.mat&&!Object.keys(p.mat).every(q=>has(q,p.mat[q])))return p.n+' needs '+halaga(p)+' from the '+saan(p)+'.';if(S.gold<p.p)return p.n+' costs ₱'+p.p.toLocaleString('en')+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p.p;for(const q in p.mat||{})add(q,-p.mat[q]);S.palamuti=[...S.palamuti,[k,x,y]];S.stat.palamuti=Math.max(S.stat.palamuti||0,S.palamuti.length);return'';};
 export const iligpit=i=>{const q=S.palamuti[i];if(!q)return'';const p=PALAMUTI[q[0]];S.gold+=p.p;for(const m in p.mat||{})add(m,p.mat[m]);S.palamuti=S.palamuti.filter((_,j)=>j!==i);return q[0];};
 // the patubig waters the 8 tiles around it: at once when you set it up, anything you plant there later, and every morning
 export const around=(x,y)=>[-1,0,1].flatMap(a=>[-1,0,1].map(b=>[x+a,y+b])).filter(([a,b])=>a!==x||b!==y);
@@ -280,6 +280,14 @@ export const cast=()=>{if(castNote())return null;const l=kagat();S.isda=[today()
 export const land=k=>{const n=nahuli()>7?2:1,bago=!S.baul[k];add(k,n);count('isda',n);S.baul[k]=(S.baul[k]||0)+n;if(bago)count('uri');return{n,bago,ilan:nahuli()};};
 export const presoNote=()=>S.presoDay===today()?'You already trained today.':S.en<PRESO?'You are tired, so this one is gentle.':'';
 export const preso=stars=>{count('preso');pass(15);if(presoNote())return null;S.presoDay=today();S.en-=PRESO;const was=S.max;S.max=Math.min(TOP,S.max+stars);return{gain:S.max-was,max:S.max};};
+// ---- the dagat: how big the waves are changes every day, 0 small to 2 big. Kai is on the beach until 6 pm
+export const SURF=15,gisingSiKai=()=>S.min>=330&&S.min<1080,alonNgayon=()=>Math.floor(N(today()*3,5)*3);
+export const alonNote=()=>S.alon.araw===today()?'You already brought home shells today, so this ride is just for fun.':S.en<SURF?'You are tired, so this ride is just for fun.':'';
+// the first ride of the day counts: shells, a heart, and a little stronger for good
+export const umalon=(tama,kab)=>{count('alon');if(tama>11)count('sunod');const m=alonNote();pass(20);if(m)return null;S.alon.araw=today();S.en-=SURF;const was=S.max,h=S.hearts.kai||0,dagdag=kab?[0,5,10][alonNgayon()]:0,n=kab+dagdag;S.max=Math.min(TOP,S.max+1);S.hearts.kai=Math.min(10,h+1);if(n)add('kabibe',n);return{n,dagdag,puso:S.hearts.kai-h,gain:S.max-was,max:S.max};};
+// seashells on the sand. New ones wash up after three nights
+export const mayKabibe=i=>(S.dagat[i]||0)<=today();
+export const pulutin=i=>{if(!MAPS.dagat.kabibe[i]||!mayKabibe(i))return false;S.dagat[i]=today()+3;add('kabibe');return true;};
 export const sungka=won=>{count('laro');pass(40);if(!won)return false;count('sungka');if(S.sungkaDay===today()||(S.hearts.andres||0)>=10)return false;S.sungkaDay=today();S.hearts.andres=(S.hearts.andres||0)+1;return true;};
 // ---- the bayan. Kuya Dong drives there from 6 am to 6 pm, and waits to bring you home at any hour
 export const FARE=15,LAST=1080;

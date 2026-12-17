@@ -18,7 +18,7 @@ export const gubat={
   const k=this.M.gate.kanan,M=MAPS.gubat;this.go('gubat',k?18:M.w*16-18,34*16+11,k?'r':'l');this.fade.end=()=>{this.after();this.unangGubat();};},
  uwiBukid(kanan){const g=MAPS.farm.gate;this.go('farm',g.x*16+8,g.y*16+11,g.kanan?'l':'r');this.fade.end=()=>this.after();},
  // walking off the edge with the keys works too
- sagilid(){const p=this.p,v=p.d==='l'?p.x<8:p.d==='r'&&p.x>this.M.w*16-8;if(!v)return;if(this.map==='gubat')this.uwiBukid();else if(this.map==='farm'&&this.M.gate&&Math.floor((p.y-4)/16)===this.M.gate.y&&(p.d==='r')===this.M.gate.kanan)this.pasok();},
+ sagilid(){const p=this.p,v=p.d==='l'?p.x<8:p.d==='r'&&p.x>this.M.w*16-8;if(!v)return;if(this.map==='dagat'){if(p.d==='l')this.saBayan();return;}if(this.map==='bayan'){if(p.d==='r'&&p.y>470)this.saDagat();return;}if(this.map==='gubat')this.uwiBukid();else if(this.map==='farm'&&this.M.gate&&Math.floor((p.y-4)/16)===this.M.gate.y&&(p.d==='r')===this.M.gate.kanan)this.pasok();},
  unangGubat(){const S=st.S;if(this.map!=='gubat')return;if(!S.alam.gubat){S.alam.gubat=1;st.learn(['gubat']);return ui.unangGubat(()=>this.gabiMuna());}this.gabiMuna();},
  gabiMuna(){if(this.map!=='gubat'||!st.gabiNa()||st.S.antasGabi>=0)return false;this.stop();ui.gabiTuro(0);return true;},
  // ---- the place

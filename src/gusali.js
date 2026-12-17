@@ -113,7 +113,9 @@ sampay:()=>mk(46,28,g=>{R(g,'#8a5a35',2,3,3,24);R(g,'#8a5a35',41,3,3,24);R(g,'#f
 bander:()=>mk(62,32,g=>{R(g,'#8a5a35',1,4,3,27);R(g,'#8a5a35',58,4,3,27);for(let i=0;i<9;i++){const y=6+Math.round(Math.sin(i/8*3.14)*5),c=['#e5503f','#ffd257','#3a9a6c','#3f8fd0'][i%4];R(g,'#fff6df',4+i*6,y,6,1);for(let j=0;j<5;j++)R(g,c,5+i*6+(j>>1),y+1+j,5-(j>>1)*2,1);}}),
 bukal:()=>mk(44,40,g=>{O(g,'#9aa0a8',22,31,20,7);O(g,'#5fb4dd',22,30,17,5);R(g,'#b3b9c0',19,13,6,18);O(g,'#b3b9c0',22,14,10,3);O(g,'#8fdcff',22,13,8,2);R(g,'#b3b9c0',20,6,4,8);O(g,'#ffd257',22,5,2,2);}),
 papag:()=>mk(34,20,g=>{for(const x of[3,28])R(g,'#4f7d2a',x,8,3,11);R(g,'#7fae3f',1,4,32,6);for(let i=0;i<8;i++)R(g,'#c9dd8a',2+i*4,4,3,5);R(g,'#4f7d2a',1,10,32,2);R(g,'#e5503f',3,2,8,4);R(g,'#ffd257',3,3,8,1);}),
-sulo:()=>mk(16,36,g=>{R(g,'#7fae3f',6,11,4,24);R(g,'#b6dc6a',6,11,1,24);R(g,'#4f7d2a',6,18,4,1);R(g,'#4f7d2a',6,27,4,1);R(g,'#5a3419',5,9,6,4);O(g,'#ff7a3a',8,6,3,5);O(g,'#ffd257',8,7,2,3);})};
+sulo:()=>mk(16,36,g=>{R(g,'#7fae3f',6,11,4,24);R(g,'#b6dc6a',6,11,1,24);R(g,'#4f7d2a',6,18,4,1);R(g,'#4f7d2a',6,27,4,1);R(g,'#5a3419',5,9,6,4);O(g,'#ff7a3a',8,6,3,5);O(g,'#ffd257',8,7,2,3);}),
+palawit:()=>mk(18,36,g=>{R(g,'#8a5a35',3,2,12,2);R(g,'#8a5a35',8,3,2,32);for(const[x,n]of[[3,3],[12,3]])for(let i=0;i<n;i++){R(g,'#fffdf5',x+1,4+i*6,1,6);O(g,i%2?'#ffd9c9':'#f2a48c',x+1,8+i*6,2,2);}O(g,'#ffd257',8,21,3,2);}),
+payong:()=>mk(36,40,g=>{R(g,'#8a5a35',17,8,2,31);for(let j=0;j<13;j++){const w=Math.round(Math.sqrt(1-((12-j)/13)**2)*16);for(let x=-w;x<w;x++)R(g,['#e5503f','#fffdf5','#3f8fd0','#fffdf5'][((x+18)/5|0)%4],18+x,2+j,1,1);}O(g,'#ffd257',18,2,2,1);})};
 export const PALA=k=>art('pal_'+k,PAL[k]);
 // signs over plants: a check on a ripe one, a drop on a dry one. The shape says it, not the color
 export const SENYAS=k=>art('sny'+k,()=>k==='ok'?mk(11,9,g=>{R(g,'#3b2414',1,0,9,9);R(g,'#3b2414',0,1,11,7);R(g,'#fffdf5',1,1,9,7);for(const[i,j]of[[0,3],[1,4],[2,5],[3,4],[4,3],[5,2],[6,1]])R(g,'#1f7a35',i+2,j,1,2);}):mk(8,11,g=>{R(g,'#1d1410',3,0,2,11);R(g,'#1d1410',2,2,4,8);R(g,'#1d1410',1,4,6,5);R(g,'#8fdcff',3,2,2,7);R(g,'#8fdcff',2,5,4,3);R(g,'#ffffff',3,5,1,2);}));

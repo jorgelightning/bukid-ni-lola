@@ -5,6 +5,7 @@ import*as st from'./state.js';
 import{demo,HAKBANG,KW,KH}from'./kusina.js';
 import{hagis}from'./gusali.js';
 import{pond,court,board,sow}from'./laro.js';
+import{alonan,X}from'./surf.js';
 const{R,O,N}=A;
 const tri=(t,d)=>{const q=t/d%2;return q<1?q:2-q;};
 // the sungka board, small: his bahay on top, his seven houses, your seven, your bahay at the bottom
@@ -37,6 +38,10 @@ export const TURO={
   ['What is it?','Every barangay has a court, and every court has a liga. You get five free throws for your team.',(g,t)=>hagis(g,{e:104,fly:null,good:false,T:t})],
   ['Watch the dots','White dots show where the ball will go. They reach out and come back by themselves.',(g,t)=>hagis(g,{e:93+Math.sin(t*1.2)*31,fly:null,good:false,T:t})],
   ['Shoot','Tap Shoot when the last dot, the gold one, is in the ring. A miss costs nothing.',(g,t)=>{const q=t%3.4;hagis(g,q<1.2?{e:104-(1.2-q)*30,fly:null,good:false,T:t}:{e:104,fly:(q-1.2)*1.5,good:true,T:t});}]]},
+ surf:{who:'kai',n:'Surf',e:'ride the waves',q:'[Marunong ka bang mag-surf?]',en:'Do you know how to surf?',kid:true,w:156,h:204,tawag:(i,t)=>i===1?['Kaliwa!','Gitna!','Kanan!'][(t/1.6|0)%3]:i===2?'Talon!':'',pages:[
+  ['What is it?','The wave carries you to the beach. You paddle out, stand up and keep your balance, and Kai shouts from the sand which way is clear.',(g,t)=>alonan(g,{T:t,x:78+Math.sin(t)*6})],
+  ['Listen to Kai','“Kaliwa!” is left, “Gitna!” is middle, “Kanan!” is right. Tap that side of the water to go there.',(g,t)=>{const k=(t/1.6|0)%3,q=Math.min(1,t%1.6*3),was=X[(k+2)%3];alonan(g,{T:t,call:k,to:k,ilaw:true,x:was+(X[k]-was)*q});}],
+  ['“Talon!” is jump','When a long log floats in, tap the water to jump over it. If you bump into something, you only wobble.',(g,t)=>{const q=t%2.6,y=92+q*36,a=(q-1.35)/.85;alonan(g,{T:t,call:3,rows:[{k:3,y,s:0}],air:a>0&&a<1?Math.sin(a*3.14)*22:0});}]]},
  sungka:{who:'andres',n:'Sungka',e:'the shell game',q:'[Marunong ka bang magsungka?]',en:'Do you know how to play sungka?',h:100,last:'Play with help',pages:[
   ['What is it?','An old Filipino board game for two, played with shells. Whoever collects more shells wins. There is no clock, so take your time.',g=>tabla(g,board(),-1)],
   ['Your side','The seven small houses in the lower row are yours. The long one at the bottom is your bahay, your home. Every shell in it is one point.',g=>tabla(g,board(),-1,true)],
@@ -54,11 +59,11 @@ export const lessons=({h,pic,btn,panel,close,after})=>({
  },
  turo(id,then,back){
   const L=TURO[id],cv=h('canvas',{width:L.w||132,height:L.h,role:'img','aria-label':L.e}),g=cv.getContext('2d'),a=h('h3',{},''),b=h('p.res',{role:'status'},''),num=h('span',{},''),prev=btn('Back',()=>turn(-1),'plain'),next=btn('Next',()=>turn(1));
-  let i=0,t0=0,raf=0,bad=false;const N_=L.pages.length,off=()=>cancelAnimationFrame(raf);
+  const tag=L.tawag&&h('b.tawag',{'aria-hidden':'true',hidden:true},'');let i=0,t0=0,raf=0,bad=false;const N_=L.pages.length,off=()=>cancelAnimationFrame(raf);
   const show=()=>{[a.textContent,b.textContent]=L.pages[i];num.textContent=(i+1)+' of '+N_;t0=performance.now();next.textContent=i<N_-1?'Next':back?'Got it':L.last||'Practice';prev.textContent=i?'Back':'Not now';};
   const turn=d=>{i+=d;if(i<0){off();close();return back?back():after();}if(i>=N_){off();close();return back?back():then();}show();};
-  const tick=n=>{raf=requestAnimationFrame(tick);if(!cv.isConnected&&bad)return off();bad=true;g.clearRect(0,0,cv.width,L.h);L.pages[i][2](g,Math.max(0,(n-t0)/1000));};
-  panel(L.n+': '+L.e,h('div.cooking.laro.turo',{},cv,h('div',{},a,b)),{small:true,locked:true,side:num,foot:[prev,next]});show();raf=requestAnimationFrame(tick);
+  const tick=n=>{raf=requestAnimationFrame(tick);if(!cv.isConnected&&bad)return off();bad=true;g.clearRect(0,0,cv.width,L.h);const q=Math.max(0,(n-t0)/1000);L.pages[i][2](g,q);if(tag){const w=L.tawag(i,q);if(tag.textContent!==w){tag.textContent=w;tag.hidden=!w;tag.classList.toggle('talon',i===2);}}};
+  panel(L.n+': '+L.e,h('div.cooking.laro.turo',{},tag?h('div.dagatan',{},cv,tag):cv,h('div',{},a,b)),{small:true,locked:true,side:num,foot:[prev,next]});show();raf=requestAnimationFrame(tick);
  },
  // all the lessons in one list, from the main menu
  mgaLaro(){const list=()=>this.mgaLaro();panel('Mga laro: mini games',[h('p.note',{},'Tap one to see what it is and how it goes.'),h('div.menu',{},Object.keys(TURO).map(k=>h('button.btn.plain.dalawa',{type:'button',onclick:()=>this.turo(k,null,list)},h('span',{},TURO[k].n),h('small',{},TURO[k].e))))],{small:true,onclose:()=>this.menu()});}

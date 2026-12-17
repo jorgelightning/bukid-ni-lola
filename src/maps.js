@@ -12,11 +12,16 @@ house:{w:12,h:9,ground:()=>'f',field:()=>false,trees:[],
  start:[104,126]},
 // who = a person, at pixel x,y. They are easy to tap: the closest one within a finger's width
 bayan:{w:20,h:37,ground:()=>'t',field:()=>false,trees:[],town:true,
- solid:set([...block(9,12,10,13),...block(2,19,5,19),'7,18',...block(0,22,11,26),...block(14,26,18,26),...block(4,12,5,12),...block(14,12,15,12),'1,15','18,14','6,16','14,16','12,15','15,10','4,9','2,32','6,34','7,34','10,31','19,30']),
+ solid:set([...block(9,12,10,13),...block(2,19,5,19),'7,18',...block(0,22,11,26),...block(14,26,18,26),...block(4,12,5,12),...block(14,12,15,12),'1,15','18,14','6,16','14,16','12,15','15,10','4,9','2,32','6,34','7,34','10,31','19,30','17,31']),
  inside:(x,y)=>x>=0&&x<20&&y>=8&&y<36&&(y<32||x<10||(y===32&&x<11)||((x===14||x===15)&&y<35)),
  spots:[{id:'who',who:'dong',x:120,y:302,at:[7,18]},{id:'who',who:'puring',x:104,y:421,at:[6,26]},{id:'who',who:'ben',x:40,y:421,at:[2,26]},{id:'who',who:'tonyo',x:168,y:421,at:[10,26]},{id:'who',who:'rey',x:200,y:254,at:[12,15]},{id:'who',who:'andres',x:72,y:203,at:[4,12]},{id:'who',who:'liza',x:248,y:174,at:[15,10]},{id:'who',who:'joy',x:72,y:158,at:[4,9]},
-  {id:'who',who:'dong',at:[7,18],hit:[2,17,5,19]},{id:'simbahan',at:[10,7],hit:[6,0,13,7]},{id:'eskwela',at:[3,7],hit:[0,3,5,7]},{id:'panaderya',at:[15,7],hit:[14,3,19,7]},{id:'rizal',at:[10,13],hit:[9,10,10,13]},{id:'who',who:'ben',at:[2,26],hit:[0,21,3,26]},{id:'who',who:'puring',at:[6,26],hit:[4,21,8,26]},{id:'who',who:'tonyo',at:[10,26],hit:[9,21,11,26]},{id:'lote',at:[16,26],hit:[14,24,18,26]},{id:'halamanan',at:[2,10],hit:[0,9,2,11],proy:'esk'},{id:'damuhan',at:[2,32],hit:[1,31,3,32]},{id:'preso',x:110,y:549,at:[6,34]},{id:'preso',at:[6,34],hit:[5,32,8,35]},{id:'pier',at:[14,35],hit:[14,33,19,36]}],
- start:[144,318]}};
+  {id:'who',who:'dong',at:[7,18],hit:[2,17,5,19]},{id:'simbahan',at:[10,7],hit:[6,0,13,7]},{id:'eskwela',at:[3,7],hit:[0,3,5,7]},{id:'panaderya',at:[15,7],hit:[14,3,19,7]},{id:'rizal',at:[10,13],hit:[9,10,10,13]},{id:'who',who:'ben',at:[2,26],hit:[0,21,3,26]},{id:'who',who:'puring',at:[6,26],hit:[4,21,8,26]},{id:'who',who:'tonyo',at:[10,26],hit:[9,21,11,26]},{id:'lote',at:[16,26],hit:[14,24,18,26]},{id:'halamanan',at:[2,10],hit:[0,9,2,11],proy:'esk'},{id:'damuhan',at:[2,32],hit:[1,31,3,32]},{id:'preso',x:110,y:549,at:[6,34]},{id:'preso',at:[6,34],hit:[5,32,8,35]},{id:'pier',at:[14,35],hit:[14,33,19,36]},{id:'dagat',at:[18,31],hit:[17,29,19,31]}],
+ start:[144,318]},
+// the beach past the pier. kabibe = where seashells wash up
+dagat:{w:20,h:28,ground:()=>'t',field:()=>false,trees:[],town:true,kabibe:[[3,12],[7,13],[9,10],[11,12],[4,14],[18,11]],
+ solid:set(['1,9',...block(3,8,7,8),...block(10,8,14,9),'16,8','16,9','13,11','14,11',...block(16,13,19,13)]),inside:(x,y)=>x>=0&&x<20&&y>=8&&y<15,
+ spots:[{id:'who',who:'kai',x:214,y:192,at:[13,11],hit:[13,10,14,11]},{id:'kubo',at:[12,9],hit:[10,5,14,9]},...[0,1,2].map(i=>({id:'tabla'+i,at:[4+i,8],hit:[4+i,6,4+i,8]})),{id:'karatula',at:[16,9],hit:[15,7,17,9]},{id:'bangka',at:[17,13],hit:[16,12,19,13]},{id:'uwi',at:[0,10],hit:[0,7,1,11]},{id:'alon',at:[9,15],hit:[0,15,19,27]}],
+ start:[40,171]}};
 // ---- farms. One number makes one farm, always the same one. Number 0 is the old farm.
 // The farm is four blocks that keep their shape: B the house, K the coop and the duyan, S the store, J the jeepney, T the fiesta table.
 // Every tile below is where it stands on farm 0; o says how far a block has moved.
