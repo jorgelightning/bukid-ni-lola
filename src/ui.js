@@ -187,14 +187,17 @@ export const ui={scene:null,closeAll:close,
   if(S.utosDay<st.today()){st.newUtos();return this.askLola(true);}
   S.lola=(S.lola||0)%LOLA.length;this.speak({who:'lola',text:greet(S.min)+' '+LOLA[S.lola++],reps:[{t:'Salamat po!',en:'thank you',w:['salamat'],go:()=>{this.grew(st.use(['salamat']));after();}},{t:'Turuan po ninyo ako.',en:'please teach me',plain:true,go:()=>this.aralan()}]});
  },
- askLola(first){const u=st.utosText();this.speak({who:'lola',text:(first?greet(st.S.min)+' ':'')+'['+u.t+']',en:u.e,reps:[{t:'Opo, Lola!',en:'yes, Lola!',w:['opo'],go:()=>{this.grew(st.use(['opo']));after();}}]});},
- // hand things over by picture. A wrong one only teaches you its name
+ askLola(first){const u=st.S.utos,t=st.utosText(),q=st.utosDone(),b=u.k==='bring';this.speak({who:'lola',text:(first?greet(st.S.min)+' ':'')+'['+t.t+']',en:t.e,body:b?q[0]<q[1]?this.kulang(u,q):h('p.state.ok',{},'You have '+(q[1]>1?'all '+q[1]:'it')+'. Bring it to Lola.'):null,reps:[{t:'Opo, Lola!',en:'yes, Lola!',w:['opo'],go:()=>{this.grew(st.use(['opo']));after();}}]});},
+ // what is missing, and where to get it
+ kulang(u,q){return h('div.hanapin',{},h('div.cell',{},item(u.item,2.4)),h('div',{},h('strong',{},ITEMS[u.item][0]+': you have '+q[0]+' of '+q[1]),h('p',{},st.hanapan(u.item))));},
+ // hand things over by picture: only a few to choose from. A wrong one only teaches you its name
  give(msg,en,n=0){
-  const S=st.S,u=S.utos,t=st.utosText(),ks=Object.keys(S.inv).filter(k=>ITEMS[k]&&W[k]);if(!ks.length)return this.askLola();
-  this.speak({who:'lola',text:'['+(msg||t.t)+']',en:en||t.e,note:h('p.note',{},n?`Given: ${n}`:'Tap what you will give her.'),
-   body:h('div.grid',{},ks.map(k=>{const left=S.inv[k]-(k===u.item?n:0);return h('button.cell',{type:'button','aria-label':S.words[k]?ITEMS[k][0]:'Something you have not named yet',disabled:left<1,onclick:()=>{
-    if(k!==u.item){sfx('no');st.learn([k]);return this.give(ITEMS[k][0]+' iyan, apo.','That is '+W[k][1]+', dear. '+t.e,n);}
-    sfx('pick');if(n+1>=u.n)return this.thanks();const out=left<2;this.give(out?'Kulang pa, apo.':t.t,out?'Not enough yet. '+t.e:t.e,n+1);}},item(k),h('b',{},String(left)));})),
+  const S=st.S,u=S.utos,t=st.utosText(),q=st.utosDone();if(q[0]<q[1])return this.askLola();
+  if(this._u!==u){this._u=u;this._mali=new Set();}const mali=this._mali,ngalan=S.ngalan<0?S.lang<2:!!S.ngalan,ks=st.pagpipilian(u);
+  this.speak({who:'lola',text:'['+(msg||t.t)+']',en:en||t.e,note:h('div.pumili',{},h('p.note',{},n?`Given: ${n} of ${u.n}`:'Tap what you will give her.'),btn(ngalan?'Hide names':'Show names',()=>{S.ngalan=ngalan?0:1;this.give(msg,en,n);},'plain')),
+   body:h('div.alok',{},ks.map(k=>{const left=S.inv[k]-(k===u.item?n:0),alam=ngalan||mali.has(k);return h('button.cell',{type:'button','aria-label':alam?ITEMS[k][0]:'Something you have not named yet',disabled:mali.has(k),onclick:()=>{
+    if(k!==u.item){sfx('no');st.learn([k]);mali.add(k);return this.give(ITEMS[k][0]+' iyan, apo.','That is '+W[k][1]+', dear. '+t.e,n);}
+    sfx('pick');if(n+1>=u.n)return this.thanks();this.give(t.t,t.e,n+1);}},item(k,2.6),alam?h('span',{},ITEMS[k][0]):null,h('b',{},String(left)));})),
    reps:[{t:'Sandali lang po.',en:'just a moment',plain:1,go:after}]});
  },
  thanks(){const r=st.finishUtos();if(!r)return;sfx('goal');this.speak({who:'lola',text:'[Salamat, apo! Ang galing mo!]',en:'Thank you, dear! You did so well!',note:h('p.new',{},'+3 '+st.info(r.seed).name+', +15 lakas'),reps:[{t:'Salamat din po!',en:'thank you too',w:['salamat'],go:()=>{this.grew(r.ripe);after();}}]});},

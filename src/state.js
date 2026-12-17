@@ -2,7 +2,7 @@
 import{CROPS,ITEMS,DISH,SEASONS,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA,HENS,HUSAY,LUTO,PARAMI,DATING,GRUPO,MAIKLI}from'./data.js';
 import{DAYS,TAON,BUWAN,TAMPOK,TIANGGE,LIGA,GAWAAN,KAARAWAN,BIDA,lumangPetsa}from'./petsa.js';
 import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,PALMAX,KATULONG,halaga,saan}from'./pangarap.js';
-import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP}from'./lang.js';
+import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG}from'./lang.js';
 import{MAPS,FRUIT,ilatag}from'./maps.js';
 import{CLASSIC,SUIT,goodLook}from'./anyo.js';
 const KEY='bukid-ni-lola-1';
@@ -17,7 +17,7 @@ export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
 const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
- nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},antasGabi:-1,tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0});
+ nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},antasGabi:-1,tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
@@ -323,7 +323,17 @@ export const newUtos=()=>{
  if(jobs.length&&rnd()<.4){const j=any(jobs);S.utos={k:'do',j,from:S.stat[JOB[j].s]||0};}else{const item=any([...can]);S.utos={k:'bring',item,n:1+Math.floor(rnd()*Math.min(3,Math.max(2,S.inv[item]||0))),f:Math.floor(rnd()*ASK.length)};}
  learn(utosWords());return S.utos;};
 export const utosWords=(u=S.utos)=>u.k==='do'?JOB[u.j].w:[ASK[u.f][2],NUMW[u.n],u.item];
-export const utosText=(u=S.utos)=>u.k==='do'?{t:JOB[u.j].t,e:JOB[u.j].e}:{t:ASK[u.f][0]+' '+NUM[u.n]+' '+ITEMS[u.item][0].toLowerCase()+'.',e:ASK[u.f][1]+' '+NUME[u.n]+' '+W[u.item][1]+'.'};
+export const utosText=(u=S.utos)=>u.k==='do'?{t:JOB[u.j].t,e:JOB[u.j].e}:{t:ASK[u.f][0]+' '+NUM[u.n]+' '+ITEMS[u.item][0].toLowerCase()+'.',e:ASK[u.f][1]+' '+NUME[u.n]+' '+(BILANG[u.item]?BILANG[u.item][u.n>1?1:0]:W[u.item][1])+'.'};
+// where to find what Lola asks for, today
+export const hanapan=k=>{const n=ITEMS[k][0],g=Object.values(S.grid).filter(o=>o.k===k);
+ if(CROPS[k])return g.some(ripe)?n+' is ripe on your farm. Pick it with Kamay (hand).':g.length?n+' is growing on your farm. Water it and wait until it is ripe.':'Grow it. Aling Nena sells the seeds down the road, and it takes '+CROPS[k].d+' days.';
+ if(k==='itlog')return g.length||Object.values(S.grid).some(o=>o.t==='egg')?'There is an egg by the coop. Pick it up with Kamay (hand).':'Feed the hens with darak, then look by the coop in the morning.';
+ if(k==='kahoy')return'Clear a stump with the Itak (farm knife), or look in the gubat (forest).';
+ if(k==='bato')return'Break a rock with the Itak (farm knife), or look in the gubat (forest).';
+ const t=MAPS.farm.trees.filter(q=>q[0]===k);return!t.length?'Look for it in the bayan.':t.some(q=>treeReady(...q))?n+' is ready on a tree on your farm. Tap the tree with Kamay (hand).':'It grows on a tree on your farm, but the tree is empty now. Look again in a few days.';};
+// a few things to choose from: the right one and others from your bayong, the same ones until Lola asks for something else
+export const pagpipilian=(u=S.utos,max=6)=>{let a=today()*31+u.item.length*7+u.n;const r=()=>(a=(a*1103515245+12345)%2147483648)/2147483648,
+  l=Object.keys(S.inv).filter(k=>S.inv[k]>0&&ITEMS[k]&&W[k]&&k!==u.item).map(k=>[r(),k]).sort((x,y)=>x[0]-y[0]).slice(0,max-1).map(q=>q[1]);l.splice(Math.floor(r()*(l.length+1)),0,u.item);return l;};
 export const utosDone=(u=S.utos)=>u.k==='do'?[Math.min(JOB[u.j].n,(S.stat[JOB[u.j].s]||0)-u.from),JOB[u.j].n]:[Math.min(u.n,S.inv[u.item]||0),u.n];
 export const lolaWaits=()=>{if(!S.intro||S.lang<0)return false;if(!S.utos)return S.utosDay<today();const[a,b]=utosDone();return a>=b;};
 export const finishUtos=()=>{const u=S.utos;if(!u)return null;const[a,b]=utosDone();if(a<b)return null;if(u.k==='bring')add(u.item,-u.n);const gone=use([...utosWords(),'salamat']),l=Object.keys(CROPS).filter(k=>CROPS[k].in.includes(S.season)),seed='s_'+l[Math.floor(rnd()*l.length)];add(seed,3);S.en=Math.min(S.max,S.en+15);S.utos=null;count('utos');return{seed,ripe:gone};};
