@@ -27,6 +27,7 @@ Each device keeps its own farm. Menu, "Back up or move my farm" gives you a code
 - `src/ligaw.js`: the forest's screens: getting close to an animal, the book of animals, the night setting
 - `src/dagat.js`: the beach past the pier: Kai, the boards, the wave sign, seashells
 - `src/surf.js`: surfing with Kai: the ride and its picture
+- `src/sakay.js`: riding the kalabaw: getting on and off, and the buttons while you ride
 - `src/hayop.js`: pictures of the forest, the wild animals and the night creatures
 - `src/bayan.js`: pictures of the town and the jeepney
 - `src/laro.js`: the mini games in the town

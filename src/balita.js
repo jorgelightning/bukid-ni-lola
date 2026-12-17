@@ -24,7 +24,7 @@ export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScrol
  // nothing may cover it: it stays below the goal and the count
  sukat(){taas=Math.max(60,...['top','kuha'].map(i=>$(i)).filter(q=>!q.hidden).map(q=>q.getBoundingClientRect()).filter(r=>r.height&&(innerHeight>480||r.right>innerWidth*.75)).map(r=>r.bottom));},
  sunod(){
-  if(!bub)return;const s=this.scene,c=s.cameras.main,k=c.zoom/(devicePixelRatio||1),z=kanino||s.p,X=(z.x-c.scrollX)*k,Y=(z.y-c.scrollY)*k,e=$('ulap'),up=Y-(kanino?30:38)*k-ht,top=taas+4,x=Math.max(8,Math.min(innerWidth-w-8,X-w/2)),y=up<top?Math.min(innerHeight-ht-8,Y+6*k):up;
+  if(!bub)return;const s=this.scene,c=s.cameras.main,k=c.zoom/(devicePixelRatio||1),z=kanino||s.p,X=(z.x-c.scrollX)*k,Y=(z.y-c.scrollY)*k,e=$('ulap'),up=Y-(kanino?30:s.sakayan?58:38)*k-ht,top=taas+4,x=Math.max(8,Math.min(innerWidth-w-8,X-w/2)),y=up<top?Math.min(innerHeight-ht-8,Y+6*k):up;
   e.style.transform='translate('+Math.round(x)+'px,'+Math.round(y)+'px)';},
  // ---- picked up: it flies into the bayong, and the count adds up under it
  kuha(k,n=1){
