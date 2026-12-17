@@ -37,7 +37,7 @@ export const best=b=>{const l=[];for(let i=0;i<7;i++)if(b[i]){const r=sow(b,0,i)
 // ---- screens
 export const games=({h,pic,btn,stars,panel,close,after})=>{
  const canvas=(w,hh,label)=>{const cv=h('canvas',{width:w,height:hh,role:'img','aria-label':label});return[cv,cv.getContext('2d')];};
- const loop=f=>{let raf=0,t0=performance.now(),last=t0;const go=n=>{raf=requestAnimationFrame(go);const dt=Math.min(.05,(n-last)/1000);last=n;f(dt,(n-t0)/1000);};raf=requestAnimationFrame(go);return()=>cancelAnimationFrame(raf);};
+ const loop=f=>{let raf=0,t0=performance.now(),last=t0;const go=n=>{raf=requestAnimationFrame(go);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;f(dt,Math.max(0,(n-t0)/1000));};raf=requestAnimationFrame(go);return()=>cancelAnimationFrame(raf);};
  return{
  // ---- fishing at the pier
  isda(p){

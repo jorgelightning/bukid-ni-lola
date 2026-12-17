@@ -14,7 +14,7 @@ export const BUKSAN={ligaw:'libro',kalendaryo:'kalendaryo',gawa:'pagandahin',uri
 // the name of the day is already in bold, so the line under it does not say it again
 const wala=(n,t)=>{const r=t.startsWith(n+'! ')||t.startsWith(n+'. ')?t.slice(n.length+2):t;return r[0].toUpperCase()+r.slice(1);};
 export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,peso,at,gold})=>{
- const loop=f=>{let raf=0;const t0=performance.now();const go=n=>{raf=requestAnimationFrame(go);f((n-t0)/1000);};raf=requestAnimationFrame(go);return()=>cancelAnimationFrame(raf);};
+ const loop=f=>{let raf=0;const t0=performance.now();const go=n=>{raf=requestAnimationFrame(go);f(Math.max(0,(n-t0)/1000));};raf=requestAnimationFrame(go);return()=>cancelAnimationFrame(raf);};
  const row=(p,a,b,x,cls='')=>h('li'+cls,{},p,h('div.what',{},h('strong',{},a),b?h('span',{},b):null),x||null);
  const tanda=(k,s=2)=>{const c=G.tanda(k);return pic(c,s*18/Math.max(18,c.width,c.height));};
  const sabi=(id,t)=>h('div.handa',{},pic(A.FACE(id),2.4,'face'),h('p',{},'“'+t+'”'));

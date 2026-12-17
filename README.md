@@ -29,6 +29,7 @@ Each device keeps its own farm. Menu, "Back up or move my farm" gives you a code
 - `src/surf.js`: surfing with Kai: the ride and its picture
 - `src/sakay.js`: riding the kalabaw: getting on and off, and the buttons while you ride
 - `src/gabay.js`: Lola’s guide: the first steps on the farm with an arrow, and the picture lessons
+- `src/gising.js`: keeps the game going after an error, and writes the error down for "Report a problem"
 - `src/hayop.js`: pictures of the forest, the wild animals and the night creatures
 - `src/bayan.js`: pictures of the town and the jeepney
 - `src/laro.js`: the mini games in the town

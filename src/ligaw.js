@@ -41,7 +41,7 @@ export const ligaw=({h,pic,btn,panel,close,after,words,keepScroll})=>{
    const to=14+d*16,w=Math.abs(to-me)>.6;O(g,'rgba(40,60,30,.25)',me,117,9,2);put(g,A.person(A.WHO.me,'r',w?[1,0,3,2][(T*7|0)%4]:0),me,118);
    if(gabi)for(let i=0;i<9;i++){const b=Math.sin(T*2+i*1.9);if(b>0)R(g,`rgba(230,255,138,${b.toFixed(2)})`,N(i,3)*150+Math.sin(T+i)*6,24+N(i,6)*80,2,2);}
    if(got&&q<1.2)for(let i=0;i<16;i++){const a=i*.4;R(g,i%2?'#ffd257':'#fffdf5',x+Math.cos(a)*(8+q*34),y-12+Math.sin(a)*(8+q*28),2,2);}};
-  const go=n=>{raf=requestAnimationFrame(go);const dt=Math.min(.05,(n-last)/1000);last=n;T=(n-t0)/1000;if(fase==='lapit'&&(next-=dt)<0){look=look===2?0:look+1;next=look===0?1.8+Math.random()*1.5:look===1?.8:1.1+Math.random()*.6;note='';sulat();}const to=14+d*16;if(Math.abs(to-me)>.6)me+=Math.sign(to-me)*Math.min(Math.abs(to-me),dt*42);draw();};
+  const go=n=>{raf=requestAnimationFrame(go);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;T=Math.max(0,(n-t0)/1000);if(fase==='lapit'&&(next-=dt)<0){look=look===2?0:look+1;next=look===0?1.8+Math.random()*1.5:look===1?.8:1.1+Math.random()*.6;note='';sulat();}const to=14+d*16;if(Math.abs(to-me)>.6)me+=Math.sign(to-me)*Math.min(Math.abs(to-me),dt*42);draw();};
   const box=panel(una?'Shh... an animal!':L[0]+' is here',h('div.ligaw',{},cv,sabi),{small:true,onclose:tapos,foot});box.classList.add('mini');
   if(una){foot.replaceChildren(btn([h('span',{},'Dahan-dahan'),h('small',{},'take a slow step')],hakbang,'big.dalawa'));note='Step only while it is not looking.';sulat();}else salita();raf=requestAnimationFrame(go);},
  // ---- the book of animals
