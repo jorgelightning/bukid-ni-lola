@@ -2,6 +2,7 @@
 // Sending is quiet: when the game is hidden or closed, and at most every few minutes while the farm changes.
 // It never blocks play, never shows a pop-up, and never replaces a farm on this phone without the player choosing.
 import*as st from'./state.js';
+import{pack}from'./dalaw.js';
 // The online save's address, the only place it is written. While it is empty, every online screen is hidden and nothing is sent.
 export const IMBAKAN='https://bukid-imbakan.bukid-imbakan.workers.dev';
 const KEY='bukid-kodigo-1';
@@ -41,14 +42,16 @@ export const kapag=f=>{bago=f;};
 export const ipadala=async why=>{
  const k=basa();if(!saan()||!k||k.two||sending||st.visiting()||!st.S)return;
  const S=bukidKo();if(!S?.stat?.begun)return;
- const f=bakas(S),now=Date.now();if(f===k.h&&!k.force)return;
+ const f=bakas(S),now=Date.now();if(f===k.h&&!k.force&&(!k.acc||k.shown))return;
  if(why!=='now'&&now-last<(why==='timer'?18e4:65e3))return;
  if(k.st==='rest'&&k.day===utcDay())return;
  if(globalThis.navigator&&navigator.onLine===false){if(k.st!=='net'){k.st='net';sulat(k);bago();}return'net';}
  sending=true;last=now;const body={code:k.code,base:k.n||0,farm:S};if(k.force)body.force=true;
+ // with an account, friends who visit see this: only what a visitor can see (the same as a farm link)
+ if(k.acc)try{const v=pack(S);if(/^[A-Za-z0-9_-]{1,16384}$/.test(v))body.show=v;}catch(e){}
  const r=await tawag('save',body,{keep:why==='hide'&&JSON.stringify(S).length<6e4});
  sending=false;const q=basa();if(!q||q.code!==k.code)return; // turned off or a new code meanwhile
- if(r.s===200){q.n=r.j.n;q.t=Date.now();q.h=f;q.st='ok';delete q.force;}
+ if(r.s===200){q.n=r.j.n;q.t=Date.now();q.h=f;q.st='ok';delete q.force;if(body.show)q.shown=1;}
  else if(r.s===409&&r.j.error==='changed')q.two=r.j.meta||{n:-1}; // two phones: the player chooses next time the game opens
  else if(r.s===404){sulat({gone:1,code:'',n:0});bago();return'gone';}
  else if(r.s===503&&r.j.error==='rest'){q.st='rest';q.day=utcDay();}
@@ -240,7 +243,7 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
  kodigoAlis(){if(basa())sulat(null);},
  async kodigoTingin(){
   if(!saan()||tinignan)return;tinignan=true;const k=await tingin();
-  if(!k?.two||this.scene?.live)return;this.kodigoDalawa();},
+  if(this.scene?.live)return;if(k?.two)return this.kodigoDalawa();this.kaibiganDating?.();},
  kodigoDalawa(){
   const k=naka();if(!k?.two)return this.title();const S=st.S,o=k.two;
   const phone=()=>{const q=naka();if(!q)return this.title();q.n=o.n;q.force=true;q.h='';delete q.two;sulat(q);ipadala('now');this.kodigoPinili('You kept the farm from this phone ('+where(S)+'). The online copy now matches it.');};
