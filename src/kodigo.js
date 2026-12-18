@@ -3,7 +3,7 @@
 // It never blocks play, never shows a pop-up, and never replaces a farm on this phone without the player choosing.
 import*as st from'./state.js';
 // The online save's address, the only place it is written. While it is empty, every online screen is hidden and nothing is sent.
-export const IMBAKAN='';
+export const IMBAKAN='https://bukid-imbakan.bukid-imbakan.workers.dev';
 const KEY='bukid-kodigo-1';
 let store=null;try{store=globalThis.localStorage;}catch(e){}
 const lokal=()=>{try{return['localhost','127.0.0.1'].includes(location.hostname);}catch(e){return false;}};
