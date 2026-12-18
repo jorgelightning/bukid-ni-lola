@@ -75,7 +75,7 @@ export const kalaro=({h,pic,btn,panel})=>({
  dalawBigay(f){
   const M=st.ako(),l=K.kaya(M);let pick='',n=1;
   const msg=h('p.kd-kind',{role:'status'},''),grid=h('div.kb-gifts'),nums=h('div.chips'),go=btn('Pick something to give',()=>give(),'big');go.disabled=true;
-  const draw=()=>{grid.replaceChildren(...l.map(k=>h('button',{type:'button','aria-pressed':String(pick===k),onclick:()=>{sfx('tap');pick=k;n=1;draw();}},h('b',{},'×'+M.inv[k]),K.ngalanNg(k))));
+  const draw=()=>{grid.replaceChildren(...l.map(k=>h('button',{type:'button','aria-pressed':String(pick===k),onclick:()=>{sfx('tap');pick=k;n=1;draw();}},h('b',{},'×'+M.inv[k]),(()=>{try{const c=A.icon(k);return pic(c,30/Math.max(c.width,c.height));}catch(e){return null;}})(),h('span',{},K.ngalanNg(k)))));
    const most=pick?Math.min(3,M.inv[pick]):0;nums.replaceChildren(...(most>1?[1,2,3].slice(0,most).map(i=>h('button.btn.plain',{type:'button','aria-pressed':String(n===i),onclick:()=>{n=i;draw();}},String(i))):[]));
    go.disabled=!pick;go.textContent=pick?'Give '+n+' '+K.ngalanNg(pick):'Pick something to give';};
   const give=async()=>{if(!pick||(M.inv[pick]||0)<n)return;go.disabled=true;const r=await K.bigay(f.online,'gift',pick,n);

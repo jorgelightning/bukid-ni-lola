@@ -6,7 +6,7 @@ const look=(...v)=>Object.fromEntries(PARTS.map((k,i)=>[k,v[i]]));
 // the farmer everyone started with, then five more to pick from
 export const CLASSIC=look(2,1,1,1,0,0,0,0,0,0);
 export const READY=[CLASSIC,look(4,5,0,0,0,3,1,1,7,1),look(1,3,1,3,4,1,2,3,1,0),look(3,0,0,2,3,1,3,0,2,4),look(5,6,1,0,0,2,5,2,4,2),look(0,4,2,0,0,0,6,1,6,3)];
-export const NAMES=['Sinag','Kit','Laya','Alon','Jo','Sam','Ulan','Dagat'];
+export const NAMES=['Sinag','Kit','Laya','Alon','Jo','Sam','Ulan','Tala'];
 const MAX={skin:6,hair:7,hairc:7,hat:4,hatc:8,top:4,topc:8,leg:4,legc:8,extra:5};
 export const anyLook=(rnd=Math.random)=>{const r=n=>Math.floor(rnd()*n),o=look(...PARTS.map(k=>r(MAX[k])));if(r(10)<6)o.hairc=r(3);if(r(10)<5)o.extra=0;return o;};
 export const goodLook=o=>!!o&&PARTS.every(k=>Number.isInteger(o[k])&&o[k]>=0&&o[k]<MAX[k]);
