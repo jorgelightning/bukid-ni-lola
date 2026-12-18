@@ -18,6 +18,6 @@ export const bukid=({h,btn,panel,close,after})=>({
   const box=h('div.tanaw',{}),a=h('h3',{role:'status'},''),b=h('p',{},'');
   const draw=()=>{const M=MAPS.farm,c=larawan();c.setAttribute('role','img');c.setAttribute('aria-label','Your farm from above');box.replaceChildren(c);a.textContent=WATER[M.water][0]+': '+WATER[M.water][1];b.textContent=sabihin(M);};draw();
   const iba=()=>{if(!st.ibangBukid(dice()))return;const S=st.S;this.scene.enter('farm',S.x,S.y,'d');this.scene.save();sfx('good');draw();};
-  panel('Ang bukid ninyo ni Lola',[h('p.note',{},'Every new player gets a different farm. All of them have the same number of planting tiles and fruit trees.'),box,h('div.sabi',{},a,b)],
+  panel('Ang bukid ninyo ni Lola',[h('div.sabi',{},a,b),box,h('p.note',{},'Every new player gets a different farm. All of them have the same number of planting tiles and fruit trees.')],
    {small:true,locked:true,foot:[btn('Roll another',iba,'plain'),btn('Dito ako! (here)',()=>{close();after();then();})]});
  }});
