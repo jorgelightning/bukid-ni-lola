@@ -5,12 +5,13 @@ import*as G from'./gusali.js';
 import*as st from'./state.js';
 import{CROPS,ITEMS,ENG,DISH,SEASONS}from'./data.js';
 import{BUKSAN}from'./tahanan.js';
+import{PALAMUTI}from'./pangarap.js';
 import{sfx}from'./audio.js';
 const $=id=>document.getElementById(id),still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FRUIT=['niyog','mangga','sampalok','papaya','malunggay','kalamansi'],LUTO_NA=['kanin','pandesal','atsara','maalat','daing'],GAMIT=['kabibe','kahoy','bato','kawayan','darak','patubig'];
 export const BULSA=[['Pagkain','food','kanin','Cooked food and drinks go here. Cook at the kalan.'],['Ani','harvest','kamatis','Crops and fruit go here. Pick ripe plants and shake the trees.'],['Sangkap','to cook','itlog','Eggs, fish, meat and sauces go here. Aling Nena sells some.'],['Binhi','seeds','s_kangkong','Seeds go here. Aling Nena sells them down the road.'],['Gamit','things','kahoy','Wood, stone and feed go here. Clear stumps and rocks with the itak.']];
-export const bulsa=k=>k.startsWith('d_')||LUTO_NA.includes(k)?0:k.startsWith('s_')?3:GAMIT.includes(k)?4:CROPS[k]||FRUIT.includes(k)?1:2;
-const USE={kabibe:'Make a palawit or a payong with it in Palamuti.',kawayan:'Cook Binakol in it, or make a papag or a sulo in Palamuti.',kahoy:'For building, and gifts to the town.',bato:'For building, and gifts to the town.',darak:'Feed your hens with it at the coop.',patubig:'Pick Binhi, then put it on dug soil.'};
+export const bulsa=k=>k.startsWith('pal:')?4:k.startsWith('d_')||LUTO_NA.includes(k)?0:k.startsWith('s_')?3:GAMIT.includes(k)?4:CROPS[k]||FRUIT.includes(k)?1:2;
+const USE={kabibe:'Mang Isko the karpintero, in the bayan, makes a palawit or a payong from it.',kawayan:'Cook Binakol in it, or Mang Isko the karpintero makes a papag or a sulo from it.',kahoy:'For building, and gifts to the town.',bato:'For building, and gifts to the town.',darak:'Feed your hens with it at the coop.',patubig:'Pick Binhi, then put it on dug soil.'};
 let taas=60,bub=null,kanino=null,w=0,ht=0,tB=0,tG=0,tT=0,bag=0,pili='';const got=new Map();
 export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScroll,bukas})=>({
  // ---- one short message. In a menu it is a box at the top; on the farm it is a note over your head
@@ -62,10 +63,13 @@ export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScrol
  umaga(note,ikli){if(note.length)this.ibalita({k:'umaga',p:'araw',t:'Magandang umaga! This morning',s:note.map(t=>'• '+t).join('\n')},true);return ikli(note).join(' ')+(note.length>2?' The rest is in the bell.':'');},
  // ---- bayong: five pockets, names under the pictures
  bag(sel,bulsaNo){
-  if(!this.scene.live)return;const S=st.S,ks=Object.keys(S.inv).filter(k=>S.inv[k]>0),laman=i=>ks.filter(k=>bulsa(k)===i);
+  if(!this.scene.live)return;const S=st.S,ks=[...Object.keys(S.inv).filter(k=>S.inv[k]>0),...st.gamitList().map(k=>'pal:'+k)],laman=i=>ks.filter(k=>bulsa(k)===i);
+  // decorations from Mang Isko sit in the Gamit pocket until you place them
+  const pal=q=>q.startsWith('pal:')?PALAMUTI[q.slice(4)]:null,inf=q=>pal(q)?{name:pal(q).n,e:0}:st.info(q),ilan=q=>pal(q)?S.gamit[q.slice(4)]:S.inv[q],larawan=q=>pal(q)?pic(G.PALA(q.slice(4)),Math.min(1.6,30/G.PALA(q.slice(4)).height)):item(q);
   if(bulsaNo!=null){bag=bulsaNo;pili='';}else if(sel!==undefined){pili=sel;if(ks.includes(sel))bag=bulsa(sel);}else if(!laman(bag).length)bag=Math.max(0,BULSA.findIndex((_,i)=>laman(i).length));
-  const l=laman(bag).sort((a,b)=>(bag?0:st.info(b).e-st.info(a).e)||st.info(a).name.localeCompare(st.info(b).name));if(!l.includes(pili))pili=l[0]||'';
-  const k=pili,i=k&&st.info(k),go=q=>{sfx('tap');keepScroll(()=>this.bag(q));};let note='',act=null;
+  const l=laman(bag).sort((a,b)=>(bag?0:inf(b).e-inf(a).e)||inf(a).name.localeCompare(inf(b).name));if(!l.includes(pili))pili=l[0]||'';
+  const k=pili,P=k&&pal(k),i=k&&!P&&st.info(k),go=q=>{sfx('tap');keepScroll(()=>this.bag(q));};let note='',act=null;
+  if(P){note=[P.e,'Made by Mang Isko. Pick Palamuti on your belt on the farm, then tap the grass.'];if(S.map==='farm'&&!st.visiting())act=btn('Place it',()=>{close();this.palamutiTool(k.slice(4));});}
   if(i){
    const eng=i.dish?DISH[i.dish].eng:ENG[i.seed||k]||'';
    if(i.seed)note='Ripe in '+CROPS[i.seed].d+' days. Grows in '+CROPS[i.seed].in.map(q=>SEASONS[q]).join(' and ')+'.';
@@ -74,8 +78,8 @@ export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScrol
    else if((i.seed||k==='patubig')&&S.map==='farm')act=btn(i.seed?'Plant':'Use',()=>{close();this.itanim(i.seed||k);});
    note=[eng+(i.e?' · +'+i.e+' lakas':''),note].filter(Boolean);}
   panel('Bayong',[h('div.tabs.bulsa',{role:'tablist'},BULSA.map((q,j)=>h('button',{type:'button',role:'tab','aria-selected':String(j===bag),class:laman(j).length?'':'wala',onclick:()=>{sfx('tap');this.bag('',j);}},pic(A.icon(q[2]),1.9),h('span',{},q[0]),h('small',{},q[1])))),
-   l.length?h('div.laman',{},l.map(q=>{const d=st.info(q);return h('button.cell',{type:'button','aria-pressed':String(q===k),'aria-label':d.name+', '+S.inv[q],onclick:()=>go(q)},h('b',{},String(S.inv[q])),item(q),h('span',{},d.seed?ITEMS[d.seed][0]:d.name),d.stars?stars(d.stars):null);})):h('p.empty',{},BULSA[bag][3])],
-   {side:h('span.gold',{'aria-label':'Money'},peso(S.gold)),foot:h('div.detail.laki',{},h('div',{},i?[h('strong',{},i.name,i.stars?[' ',stars(i.stars)]:null),note.map(t=>h('span',{},t))]:h('span',{},'Lakas '+Math.round(S.en)+' of '+S.max)),act)});
+   l.length?h('div.laman',{},l.map(q=>{const d=inf(q);return h('button.cell',{type:'button','aria-pressed':String(q===k),'aria-label':d.name+', '+ilan(q),onclick:()=>go(q)},h('b',{},String(ilan(q))),larawan(q),h('span',{},d.seed?ITEMS[d.seed][0]:d.name),d.stars?stars(d.stars):null);})):h('p.empty',{},BULSA[bag][3])],
+   {side:h('span.gold',{'aria-label':'Money'},peso(S.gold)),foot:h('div.detail.laki',{},h('div',{},P?[h('strong',{},P.n),note.map(t=>h('span',{},t))]:i?[h('strong',{},i.name,i.stars?[' ',stars(i.stars)]:null),note.map(t=>h('span',{},t))]:h('span',{},'Lakas '+Math.round(S.en)+' of '+S.max)),act)});
  },
  itanim(k){if(this.tool()[0]!=='binhi')this.pickTool(2);const i=st.seedList().indexOf(k);if(i>=0)this.pickSeed(i);}
 });

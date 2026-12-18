@@ -7,7 +7,8 @@ import{CROPS,ITEMS,ENG,DISH,SEASONS,SEASON_NOTE,GOALS,LOLA,WISH,FOLK,TAO,ALAGA,H
 import{TOOLS,D,W,TEACH,LEVEL,RIDE,SIGN,HAGGLE,AMPON,DUYAN,BALIK,greet}from'./lang.js';
 import{sfx}from'./audio.js';
 import{games}from'./laro.js';
-import{tanda}from'./gusali.js';
+import{tanda,PALA}from'./gusali.js';
+import{PALAMUTI}from'./pangarap.js';
 import{lessons}from'./turo.js';
 import{gabay}from'./gabay.js';
 import{ulat}from'./gising.js';
@@ -88,23 +89,33 @@ export const ui={scene:null,closeAll:close,
  // ---- the tool belt. A tap only does the job of the tool in your hand
  tool:()=>TOOLS[st.visiting()?0:toolI],
  belt(){
-  const S=st.S,el=$('belt');if(S.map==='gubat'&&this.scene?.live)return this.gubatBelt(el);if(this.scene?.live&&this.scene.sakayan&&S.map==='farm')return this.kalBelt(el);const show=!!this.scene?.live&&S.map==='farm'&&!st.visiting();el.hidden=!show;if(!show)return;const sig=toolI+'|'+S.lang+S.seed+chosen;if(el._sig===sig)return;el._sig=sig;
-  el.replaceChildren(...TOOLS.map((t,i)=>h('button',{type:'button','aria-pressed':String(i===toolI),'aria-label':t[1]+', '+t[2],onclick:()=>this.pickTool(i)},pic(A.icon(t[0]==='tubig'?'regadera':t[0]),1.8),h('span',{},t[1]),S.lang>1?null:h('small',{},t[2]))));
+  const S=st.S,el=$('belt');if(S.map==='gubat'&&this.scene?.live)return this.gubatBelt(el);if(this.scene?.live&&this.scene.sakayan&&S.map==='farm')return this.kalBelt(el);const show=!!this.scene?.live&&S.map==='farm'&&!st.visiting();el.hidden=!show;if(!show)return;const may=st.mayPalamuti();if(!may&&TOOLS[toolI][0]==='palamuti')toolI=0;const sig=toolI+'|'+S.lang+S.seed+chosen+may;if(el._sig===sig)return;el._sig=sig;el.classList.toggle('anim',may);
+  el.replaceChildren(...TOOLS.map((t,i)=>t[0]==='palamuti'&&!may?null:h('button',{type:'button','data-i':String(i),'aria-pressed':String(i===toolI),'aria-label':t[1]+', '+t[2],onclick:()=>this.pickTool(i)},t[0]==='palamuti'?pic(PALA('parol'),1):pic(A.icon(t[0]==='tubig'?'regadera':t[0]),1.8),h('span',{},t[1]),S.lang>1?null:h('small',{},t[2]))));
  },
  // the buttons while you ride
  kalBelt(el){const sc=this.scene,on=sc.mode==='plow'||sc.act?.plow?1:0,n=st.rowsLeft(),sig='kal'+on+n+st.S.lang;el.hidden=false;if(el._sig===sig)return;el._sig=sig;el.replaceChildren(...[[A.KAL(0,true),'Sakay','ride',1],[SAKAY.araro(),'Araro',n>0?'plow, '+n+' left':'she is tired',1.8],[SAKAY.baba(),'Baba','get off',1.8]].map(([c,t,e,z],i)=>h('button'+(i===1&&n<1?'.malabo':''),{type:'button','aria-pressed':String(i===on),'aria-label':t+', '+e,onclick:()=>this.kalPili(i)},pic(c,z),h('span',{},t),h('small',{},e))));},
  kalPili(i){const sc=this.scene;if(this.busy()||!sc.live||sc.fade||sc.act||!sc.sakayan||sc.sakayan.up<1)return;sfx('tap');if(i===2)return sc.bumaba();if(i===1){const m=st.plowNote();if(m){sfx('no');return this.toast(m);}}if(i<2)sc.plowMode(i===1);},
  kamay(){toolI=0;},
+ // Mang Isko: you talk to him first, then he builds or makes things for you
+ kausapIsko(){const S=st.S,una=!S.iskoKilala,u=st.susunod();S.iskoKilala=1;if(una)st.learn(['karpintero']);
+  const[text,en]=una?['Magandang araw! Ako si Mang Isko, ang [karpintero] ng bayan. Kaibigan ako ng Lolo mo. Ano ang [gawa] natin?','Good day! I am Mang Isko, the town carpenter. I was your Lolo\'s friend. What shall we make?']:S.ipatayo?['Ginagawa na namin, apo! Umuwi ka at tingnan mo.','We are already building it, apo! Go home and see.']:['Uy, apo! Ano ang [gawa] natin ngayon? Para mas [ganda] ang bukid mo.','Hey, apo! What shall we make today? To make your farm more beautiful.'];
+  this.speak({who:'isko',name:'Mang Isko',text,en,note:una?h('p.note',{},'He builds more on your farm, and makes decorations from money, kahoy, kawayan or kabibe.'):null,reps:[
+   {t:'Magpatayo po',en:u?'please build ('+u.n.toLowerCase()+')':'please build',w:[],go:()=>this.pagandahin()},
+   {t:'Gumawa po ng palamuti',en:'please make a decoration',w:['gawa','palamuti'],go:()=>this.gumawa()},
+   {t:'Salamat po!',en:'thank you',w:['salamat'],plain:true}]});},
+ palamutiTool(k){const i=TOOLS.findIndex(t=>t[0]==='palamuti');if(k&&st.S.gamit?.[k]>0)st.S.palPili=k;if(toolI!==i)this.pickTool(i);else this.hud();},
  pickTool(i){
   if(this.busy()||!this.scene.live||st.S.map!=='farm'||st.visiting())return;const again=i===toolI,id=TOOLS[i][0],sc=this.scene;sfx('tap');if(sc.mode)sc.plowMode(false);sc.pend=[];if(!again){sc.stop();sc.pull=false;}toolI=i;
   if(id==='binhi'){const l=st.seedList();if(!l.length)this.toast('No seeds left. Aling Nena sells them down the road.');}
   const fresh=st.learn([id]);if(fresh.length)this.toast(W[id][0]+' = '+W[id][1]);else this.grew(st.use([id]));this.hud();
  },
  // the tapped thing needs another tool: point at it
- wrongTool(kind){const i=TOOLS.findIndex(t=>t[3].includes(kind)),b=$('belt').children[i];if(!b||i===toolI)return;b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');if(tips-->0)this.toast('Pick '+TOOLS[i][1]+' for that.');},
+ wrongTool(kind){const i=TOOLS.findIndex(t=>t[3].includes(kind)),b=$('belt').querySelector('[data-i="'+i+'"]');if(!b||i===toolI)return;b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');if(tips-->0)this.toast('Pick '+TOOLS[i][1]+' for that.');},
  tray(){
   const S=st.S,l=st.seedList(),el=$('tray');if(st.visiting()){el.hidden=true;return;}
   if(TOOLS[toolI][0]==='asarol'&&this.scene?.live&&!this.scene.mode&&!this.scene.sakayan&&!this.scene.tawag&&S.map==='farm'&&S.bond>=st.TRUST&&st.rowsLeft()>0&&!this.busy()){const n=st.rowsLeft(),sig='araro'+n+st.petName('kal');el.hidden=false;if(el._sig!==sig){el._sig=sig;el.replaceChildren(h('button.araro',{type:'button',onclick:()=>{sfx('tap');const m=st.plowNote();if(m)return this.toast(m);this.scene.tawagin(true);}},pic(A.KAL(0,true),1.2),h('span',{},'Ride '+(st.named('kal')?st.petName('kal'):'the kalabaw')+' to plow'),h('i',{},n+(n>1?' rows':' row'))));}return;}
+  if(TOOLS[toolI][0]==='palamuti'&&this.scene?.live&&!this.scene.mode&&!this.scene.sakayan&&S.map==='farm'&&!this.busy()){const g=st.gamitList();if(!g.includes(S.palPili))S.palPili='';const sig='pal'+g.map(k=>k+S.gamit[k]).join()+S.palPili;el.hidden=false;if(el._sig===sig)return;el._sig=sig;
+   el.replaceChildren(h('p',{},!g.length?'Nothing to place. Mang Isko in the bayan makes more.':S.palPili?'Tap the grass to place '+PALAMUTI[S.palPili].n:'Pick one, then tap the grass',h('button.hide',{type:'button','aria-label':'Put the decorations away',onclick:()=>{this.pickTool(0);}},'✕')),...g.map(k=>{const c=PALA(k);return h('button',{type:'button','aria-pressed':String(k===S.palPili),'aria-label':PALAMUTI[k].n+', '+PALAMUTI[k].e+', '+S.gamit[k],onclick:()=>{sfx('tap');S.palPili=k;this.hud();}},pic(c,Math.min(1.6,30/c.height)),h('span',{},PALAMUTI[k].n),h('b',{},String(S.gamit[k])));}));return;}
   const show=TOOLS[toolI][0]==='binhi'&&!!this.scene?.live&&!this.scene.mode&&S.map==='farm'&&l.length>0&&!this.busy();el.hidden=!show;if(!show)return;
   if(!l.includes(S.seed))chosen=false;const n=k=>S.inv[k==='patubig'?k:'s_'+k],sig=l.map(k=>k+n(k)).join()+S.seed+S.season+chosen;if(el._sig===sig)return;el._sig=sig;
   el.replaceChildren(h('p',{},chosen?'Planting '+ITEMS[S.seed][0].toLowerCase():'What will you plant?',h('button.hide',{type:'button','aria-label':'Put the seeds away',onclick:()=>{this.pickTool(0);}},'✕')),...l.map((k,i)=>{const bad=k!=='patubig'&&!CROPS[k].in.includes(S.season)&&S.gawa<3;return h('button'+(bad?'.off':''),{type:'button','aria-pressed':String(chosen&&k===S.seed),onclick:()=>this.pickSeed(i)},pic(A.icon(k==='patubig'?k:'s_'+k),1.8),h('span',{},ITEMS[k][0]),h('b',{},String(n(k))));}));
@@ -271,7 +282,7 @@ export const ui={scene:null,closeAll:close,
   if(id==='panaderya')return sign('sarado','The oven is cold and the window is boarded up. It still smells a little of pandesal.',tulong('pan'));
   if(id==='damuhan')return sign('damo','There was a basketball court here once.',tulong('kort'));
   if(id==='rizal')return this.say('Dr. Jose Rizal. He wrote two books, and a country woke up. Somebody leaves him fresh flowers.');
-  if(id==='lote')return this.say('An empty spot in the market, with a sign: For rent. It would fit a small food stall.');
+  if(id==='karpinterya')return this.kausapIsko();
   if(id==='pier'){st.learn(['hila']);return this.isda();}if(id==='preso'){st.learn(['tsinelas','lata','laro']);return this.preso();}
  },
  // ---- kwaderno: your words, growing
@@ -427,7 +438,7 @@ export const ui={scene:null,closeAll:close,
   if(!this.scene.live)return;const S=st.S,n=Math.round(S.en),home=S.map==='house',back=()=>this.ako(),on=SUIT[S.suit],go=(tl,en,f)=>h('button.btn.plain.dalawa',{type:'button',onclick:()=>{sfx('tap');f();}},h('span',{},tl),h('small',{},en));const kh=(p,a,b,f)=>{const c=tanda(p);return h('button.kahon',{type:'button',onclick:()=>{sfx('tap');f();}},pic(c,34/Math.max(c.width,c.height)),h('span',{},a),h('small',{},b));};
   panel(S.name||'Ako (me)',[h('div.harap',{},h('div.salamin',{},pic(A.person(A.WHO.me,'d'),3.4)),h('div',{},h('strong',{},'Lakas '+n+' of '+S.max),h('div.lakas',{},h('i'+(n<20?'.low':''),{style:'width:'+n/S.max*100+'%'})),h('p.note',{},'Wearing: '+(on?on.n+' ('+on.e+')':'my own clothes')),h('p.note',{},st.cooked()+' of '+Object.keys(DISH).length+' dishes cooked'))),
    h('h3',{},'People'),h('div.kahons',{},kh('puso','Mga kalaro','friends who play',()=>this.kalaro()),kh('mukha:andres','Mga kapitbahay','the neighbors',()=>this.kaibigan()),kh('itlog','Mga alaga','my animals',()=>this.alaga())),
-   h('h3',{},'My farm'),h('div.kahons',{},home?[kh('toga','Damit','my clothes',()=>this.aparador(S.suit,back)),kh('mukha:me','Sino ka?','look and name',()=>this.sino({back,then:back}))]:null,kh('flag','Listahan','Lola’s hopes',()=>this.listahan(back)),kh('asarol','Husay','my skills',()=>this.husay()),kh('kahoy','Pagandahin','build bigger',()=>this.pagandahin(back)),kh('parol','Palamuti','decorate',()=>this.palamuti(back)),kh('araw','Balik-sigla','bring the town back',()=>this.sigla('',back))),
+   h('h3',{},'My farm'),h('div.kahons',{},home?[kh('toga','Damit','my clothes',()=>this.aparador(S.suit,back)),kh('mukha:me','Sino ka?','look and name',()=>this.sino({back,then:back}))]:null,kh('flag','Listahan','Lola’s hopes',()=>this.listahan(back)),kh('asarol','Husay','my skills',()=>this.husay()),kh('araw','Balik-sigla','bring the town back',()=>this.sigla('',back))),
    h('h3',{},'Found'),h('div.kahons',{},kh('hayop:tarsier','Hayop sa gubat','wild animals',()=>this.libro(back)),kh('tilapia','Baul ni Lola','fish and photos',()=>this.baul('','isda',back))),home?null:h('p.note',{},'To change your clothes, look or name, go home and tap the aparador, the tall wardrobe by the kalan.')],{small:true});
  },
  kaibigan(){

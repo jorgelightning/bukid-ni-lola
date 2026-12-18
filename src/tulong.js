@@ -45,14 +45,6 @@ export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>
      up?h('span.ok',{},'Helping ✓'):btn('Hire',()=>{const m=st.upa(id);if(m){sfx('no');return this.toast(m);}sfx('coin');after();this.scene.save();this.katulong();this.toast(q.n+': Ako na po! Let me do it!');},ok?'':'plain.dim',{'aria-label':'Hire '+q.n+' for '+peso(q.p)}));})),
    h('p.note',{},'They use none of your lakas. If you go home or ride to the bayan, they finish without you. Tomorrow you choose again.')],{small:true,side:gold(),onclose:out,foot:btn('Got it',out)});
  },
- // ---- palamuti: choose one, then tap the grass
- palamuti(back){
-  const S=st.S,bukid=S.map==='farm',n=S.palamuti.length,iba=S.palamuti.filter(q=>!bakod(q[0])).length,out=back||close,ayos=['bakod','pinto',...Object.keys(PALAMUTI).filter(k=>!bakod(k))];
-  panel('Palamuti: decorations',[h('p',{},bukid?'Choose one, then tap the grass. Tap it there again to put it away, and you get everything back.':'Look around here, then go out to the farm to place things.'),
-   h('div.four.pal',{},ayos.map(k=>{const q=PALAMUTI[k],ok=S.gold>=q.p&&Object.keys(q.mat||{}).every(m=>st.has(m,q.mat[m]));return h('button'+(ok?'':'.kulang'),{type:'button','aria-label':q.n+', '+q.e+', '+halaga(q),onclick:()=>{if(!bukid){sfx('no');return this.toast('Go out to the farm first.');}if(!ok){sfx('no');return this.toast(q.mat?q.n+' needs '+halaga(q)+(saan(q)==='dagat'?'. Surf with Kai to find them.':'. They grow in the gubat.'):q.n+' costs '+peso(q.p)+'. You have '+peso(S.gold)+'.');}sfx('tap');close();this.scene.ayosMode(k);}},h('span.kuha',{},fit(G.PALA(k),44)),h('span'+(q.n.length>10?'.liit':''),{},q.n),h('small',{},q.e),h('small',{},halaga(q)));})),
-   h('p.note',{},'Fence pieces join by themselves. '+(iba?iba+' of '+PALMAX+' other things placed. ':'')+'Friends who visit your farm see them too.')],
-   {side:gold(),onclose:out,foot:bukid&&n?btn('Put things away',()=>{close();this.scene.ayosMode('');},'plain'):btn('Got it',out)});
- },
  // ---- para sa salu-salo: what to do next for each food
  pahiwatig(k){
   const S=st.S,ilan=f=>{for(let i=0;i<12;i++)if(f(BUWAN[(S.buwan+i)%12][2]))return i;};

@@ -7,10 +7,10 @@ import*as st from'./state.js';
 import{ITEMS,DISH,SEASONS,SEASON_NOTE,CROPS}from'./data.js';
 import{DAYS,BUWAN,LINGGO,TAMPOK,BIDA,LIGA,arawNg,petsaText}from'./petsa.js';
 import{MAPS}from'./maps.js';
-import{PAGANDA,PROYEKTO,BANGA,ISDA,KUWENTO,LIKHA,KULAY}from'./pangarap.js';
+import{PAGANDA,PROYEKTO,BANGA,ISDA,KUWENTO,LIKHA,KULAY,PALAMUTI,bakod,saan}from'./pangarap.js';
 import{sfx}from'./audio.js';
 // goals you can tap, and the screen each one opens
-export const BUKSAN={ligaw:'libro',kalendaryo:'kalendaryo',gawa:'pagandahin',uri:'baul',likha:'kalendaryo',ambag:'sigla',proy:'sigla',salo:'sigla',banga:'mgaBanga',bukas:'mgaBanga',kwento:'kaibigan'};
+export const BUKSAN={ligaw:'libro',kalendaryo:'kalendaryo',gawa:'pagandahin',palamuti:'gumawa',uri:'baul',likha:'kalendaryo',ambag:'sigla',proy:'sigla',salo:'sigla',banga:'mgaBanga',bukas:'mgaBanga',kwento:'kaibigan'};
 // the name of the day is already in bold, so the line under it does not say it again
 const wala=(n,t)=>{const r=t.startsWith(n+'! ')||t.startsWith(n+'. ')?t.slice(n.length+2):t;return r[0].toUpperCase()+r.slice(1);};
 export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,peso,at,gold})=>{
@@ -41,12 +41,27 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
   const S=st.S,l=st.bukas();panel(S.min<1080?'It is still early. Sleep until tomorrow?':'Sleep until tomorrow?',[h('div.handa',{},pic(A.FACE('lola'),2.4,'face'),h('p',{},h('strong.red',{},'Bukas, apo:'),' this is what I know about tomorrow.')),h('ul.rows.bukas',{},l.map(q=>h('li',{},tanda(q[0],1.6),h('div.what',{},h('span',{},q[1])))))],{small:true,foot:[btn('Not yet',close,'plain'),btn('Sleep',()=>{close();go();})]});
  },
  // ---- pagandahin: one thing after the other, each one changes how you play
+ // ---- Mang Isko's karpinterya in the bayan: build the farm bigger, make decorations for the bayong
+ isko(tab,back){
+  const S=st.S,here=S.map==='bayan';
+  return[h('div.handa',{},pic(A.FACE('isko'),2.4,'face'),h('p',{},'“'+(!here?'I am Mang Isko, the karpintero (carpenter), at the palengke in the bayan. Ride the jeepney and come see me.':tab==='make'?'Pay me, or bring kahoy, kawayan or kabibe. I make anything pretty.':S.gawa?'Your farm looks better every time I pass. What next?':'Your Lolo and I built that house, you know. What shall we add?')+'”')),
+   tabs([['build','Magpatayo: build'],['make','Gumawa: make']],tab,k=>k==='make'?this.gumawa(back):this.pagandahin(back))];
+ },
  pagandahin(back){
-  const S=st.S,u=st.susunod(),ok=u&&S.gold>=u.p;
-  panel('Pagandahin: build it bigger',[h('p.note',{},u?'Built one after the other. Each one shows up on your farm.':'Everything is built. Lolo would not believe his eyes.'),
+  const S=st.S,u=st.susunod(),here=S.map==='bayan',paid=!!S.ipatayo,ok=u&&!paid&&S.gold>=u.p;
+  panel('Karpinterya ni Mang Isko',[...this.isko('build',back),h('p.note',{},!u?'Everything is built. Lolo would not believe his eyes.':paid?'Mang Isko is already working on the '+u.n.toLowerCase()+'. Go home to see it go up.':'One at a time, in this order. Pay here, and it goes up when you get home.'),
    h('ul.rows.gawa',{},PAGANDA.map((q,i)=>h('li'+(i>S.gawa?'.mamaya':''),{},h('div.kuha',{},fit(GAWA[i](),54)),h('div.what',{},h('strong',{},q.n,h('em',{},' '+q.e)),h('span',{},q.b),i<S.gawa?h('span.ok',{},'Built ✓'):h('span',{},peso(q.p))))))],
-   {side:gold(),onclose:back||close,foot:u?btn(ok?'Build: '+u.n:u.n+': '+peso(u.p-S.gold)+' more',()=>{if(!ok){sfx('no');return this.toast('Not enough money yet. Cooked dishes earn the most.');}if(S.map==='bayan'){sfx('no');return this.toast('Go home first. Then you can watch it go up.');}
-    this.ask('Build the '+u.n.toLowerCase()+' for '+peso(u.p)+'?','Build it',()=>this.itayo(),'Not yet');},ok?'':'plain.dim'):btn('Got it',back||close)});
+   {side:gold(),onclose:back||close,foot:u&&!paid&&here?btn(ok?'Build: '+u.n+' · '+peso(u.p):u.n+': '+peso(u.p-S.gold)+' more',()=>{if(!ok){sfx('no');return this.toast('Not enough money yet. Cooked dishes earn the most.');}
+    this.ask('Pay Mang Isko '+peso(u.p)+' for the '+u.n.toLowerCase()+'?','Build it',()=>{if(!st.ipatayo())return;sfx('coin');after();this.scene.save();close();this.say('Sige! I go ahead to your farm with my helpers. When you get home, the '+u.n.toLowerCase()+' is up.','isko');},'Not yet');},ok?'':'plain.dim'):btn('Got it',back||close)});
+ },
+ gumawa(back,pili,n=1){
+  const S=st.S,here=S.map==='bayan',ayos=['bakod','pinto',...Object.keys(PALAMUTI).filter(k=>!bakod(k))],cost=(q,m)=>q.mat?Object.keys(q.mat).map(k=>q.mat[k]*m+' '+k).join(', '):peso(q.p*m);
+  const can=(k,m)=>{const q=PALAMUTI[k];return S.gold>=q.p*m&&Object.keys(q.mat||{}).every(x=>st.has(x,q.mat[x]*m));},again=(k,m)=>keepScroll(()=>this.gumawa(back,k,m));
+  const q=pili&&PALAMUTI[pili],nums=q?(bakod(pili)?[1,2,3,5,10]:[1,2,3]).filter(m=>m===1||can(pili,m)):[];if(q&&!nums.includes(n))n=1;
+  panel('Karpinterya ni Mang Isko',[...this.isko('make',back),h('p.note',{},'Pick one. What he makes goes into your bayong. Place it on your farm with the Palamuti tool.'),
+   h('div.four.pal',{},ayos.map(k=>{const p=PALAMUTI[k],c=G.PALA(k);return h('button'+(can(k,1)?'':'.kulang'),{type:'button','aria-pressed':String(k===pili),'aria-label':p.n+', '+p.e+', '+cost(p,1)+(S.gamit[k]?', '+S.gamit[k]+' in your bayong':''),onclick:()=>{sfx('tap');again(k,1);}},S.gamit[k]?h('b',{},'×'+S.gamit[k]):null,pic(c,Math.min(2,36/c.height)),h('span',{},p.n),h('small',{},cost(p,1)));})),
+   nums.length>1?h('div.chips',{},nums.map(m=>h('button.btn.plain',{type:'button','aria-pressed':String(m===n),onclick:()=>again(pili,m)},String(m)))):null],
+   {side:gold(),onclose:back||close,foot:!here?btn('Got it',back||close):btn(q?'Make '+n+' '+q.n+' · '+cost(q,n):'Pick one to make',()=>{if(!q)return;const m=st.gawin(pili,n);if(m){sfx('no');return this.toast(m);}sfx('coin');after();this.scene.save();this.toast('Gawa na! '+n+' '+q.n+' in your bayong.');again(pili,n);},q&&can(pili,n)?'big':'plain.dim')});
  },
  itayo(){
   const u=st.itayo(),sc=this.scene;if(!u)return;const i=st.S.gawa-1,F=MAPS.farm,at=([x,y])=>i===2?[x+(F.kama[0]-10)*16,y+(F.kama[1]-25)*16]:[x+F.o.B[0]*16,y+F.o.B[1]*16],[x,y]=at([[30,128],[72,170],[192,396],[104,130]][i]),end=()=>{after();sc.kislap(at([[24,96],[56,145],[192,412],[104,96]][i]));sfx('goal');this.say(u.s,'lola',()=>this.toast(u.b+'. '+u.how));};

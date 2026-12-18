@@ -17,7 +17,7 @@ export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
 const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
- nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},antasGabi:-1,tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
+ nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,iskoKilala:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},antasGabi:-1,tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
@@ -101,8 +101,16 @@ const abot=extra=>{const F=MAPS.farm,o=(DATI0.n===F.n+F.sig?DATI0:DATI0={n:F.n+F
 export const naroon=(x,y)=>S.palamuti.findIndex(q=>lapag(...q).includes(x+','+y));
 // '' when it can stand there, or why not. me = the tile you stand on
 export const bakante=(k,x,y,me='')=>{const l=lapag(k,x,y);if(!l.every(t=>lupa(...t.split(',').map(Number))))return'It needs open grass'+(PALAMUTI[k].w>1?', '+PALAMUTI[k].w+' tiles wide':'')+'.';if(l.some(t=>naroon(...t.split(',').map(Number))>=0))return'Something already stands there.';if(PALAMUTI[k].ok)return'';if(l.includes(me))return'You are standing there.';return abot(l)?'':'That would block the way.';};
-export const ilapag=(k,x,y,me)=>{const p=PALAMUTI[k];if(!p)return'No such thing.';{const b=bakod(k),n=S.palamuti.filter(q=>bakod(q[0])===b).length;if(n>=(b?BAKMAX:PALMAX))return b?'That is all the fence one farm can hold: '+BAKMAX+' pieces.':'The farm is full. Put something away first.';}const m=bakante(k,x,y,me);if(m)return m;if(p.mat&&!Object.keys(p.mat).every(q=>has(q,p.mat[q])))return p.n+' needs '+halaga(p)+' from the '+saan(p)+'.';if(S.gold<p.p)return p.n+' costs ₱'+p.p.toLocaleString('en')+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p.p;for(const q in p.mat||{})add(q,-p.mat[q]);S.palamuti=[...S.palamuti,[k,x,y]];S.stat.palamuti=Math.max(S.stat.palamuti||0,S.palamuti.length);return'';};
-export const iligpit=i=>{const q=S.palamuti[i];if(!q)return'';const p=PALAMUTI[q[0]];S.gold+=p.p;for(const m in p.mat||{})add(m,p.mat[m]);S.palamuti=S.palamuti.filter((_,j)=>j!==i);return q[0];};
+// made by Mang Isko: they wait in the bayong (S.gamit) until you place them with the Palamuti tool
+export const gamitList=()=>Object.keys(PALAMUTI).filter(k=>(S.gamit?.[k]|0)>0);
+export const mayPalamuti=()=>gamitList().length>0||S.palamuti.length>0;
+export const gawin=(k,n=1)=>{const p=PALAMUTI[k];if(!p||!Number.isInteger(n)||n<1)return'No such thing.';if(p.mat&&!Object.keys(p.mat).every(q=>has(q,p.mat[q]*n)))return p.n+' needs '+halagaNg(p,n)+'. Find them in the '+saan(p)+'.';
+ if(S.gold<p.p*n)return'That is ₱'+(p.p*n).toLocaleString('en')+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p.p*n;for(const q in p.mat||{})add(q,-p.mat[q]*n);S.gamit={...S.gamit,[k]:(S.gamit?.[k]|0)+n};count('gumawa',n);return'';};
+export const halagaNg=(p,n=1)=>p.mat?Object.keys(p.mat).map(k=>p.mat[k]*n+' '+k).join(', '):'₱'+(p.p*n).toLocaleString('en');
+export const ilapag=(k,x,y,me)=>{const p=PALAMUTI[k];if(!p)return'No such thing.';if((S.gamit?.[k]|0)<1)return'No '+p.n+' left in your bayong. Mang Isko in the bayan makes more.';{const b=bakod(k),n=S.palamuti.filter(q=>bakod(q[0])===b).length;if(n>=(b?BAKMAX:PALMAX))return b?'That is all the fence one farm can hold: '+BAKMAX+' pieces.':'The farm is full. Put something away first.';}const m=bakante(k,x,y,me);if(m)return m;
+ S.gamit={...S.gamit,[k]:S.gamit[k]-1};S.palamuti=[...S.palamuti,[k,x,y]];S.stat.palamuti=Math.max(S.stat.palamuti||0,S.palamuti.length);return'';};
+// back into the bayong, ready to place again
+export const iligpit=i=>{const q=S.palamuti[i];if(!q)return'';S.gamit={...S.gamit,[q[0]]:(S.gamit?.[q[0]]|0)+1};S.palamuti=S.palamuti.filter((_,j)=>j!==i);return q[0];};
 // ---- new land. S.lupa[i] = {k: 0 not bought, 1 a field, 3 fruit trees, 4 a fish pond; puno: the six trees; araw: the day they were planted;
 // isda: {k: which fish, n: how many, g: how grown (3 is big), f: the day they last ate}}
 export const ayosLupa=()=>{if(!Array.isArray(S.lupa)||S.lupa.length!==3||!S.lupa.every(q=>q&&[0,1,3,4].includes(q.k)&&(q.k!==3||Array.isArray(q.puno))))S.lupa=fresh().lupa;itakda(S.lupa.map(q=>[q.k,...(q.k===3?q.puno:[])]));};
@@ -485,7 +493,9 @@ export const bukas=()=>{
  if(!a.length)a.push(['araw','A quiet day. Those are good too.']);return a.slice(0,6);};
 // ---- Pagandahin
 export const susunod=()=>PAGANDA[S.gawa]||null;
-export const itayo=()=>{const u=susunod();if(!u||S.gold<u.p)return null;S.gold-=u.p;S.gawa++;count('gawa');if(S.gawa===3)kama();return u;};
+export const ipatayo=()=>{const u=susunod();if(!u||S.ipatayo||S.gold<u.p)return null;S.gold-=u.p;S.ipatayo=1;return u;};
+// the one Mang Isko was paid for goes up when you are home
+export const itayo=()=>{const u=susunod();if(!u||!S.ipatayo)return null;S.ipatayo=0;S.gawa++;count('gawa');if(S.gawa===3)kama();return u;};
 // ---- Balik-sigla. What you carry of one thing, what is asked, and giving it
 export const tapos=id=>(S.proy[id]||[]).length>2;
 const dishKeys=id=>Object.keys(S.inv).filter(k=>k.startsWith('d_'+id+'_'));

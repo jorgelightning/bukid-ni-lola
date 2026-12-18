@@ -39,7 +39,7 @@ h2,h3,p,ul,ol{margin:0;padding:0}h2{font-size:var(--f28);font-weight:400;line-he
 #tray{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:min(100%,460px);background:var(--paper2);border:3px solid var(--edge);border-radius:14px;padding:4px 8px 8px}#tray p{flex:1 0 100%;display:flex;justify-content:space-between;align-items:center;padding-left:6px;font-size:var(--f22)}
 #tray button{position:relative;flex:1 0 64px;max-width:84px;min-height:62px;background:var(--paper);border:3px solid var(--edge);border-radius:10px;padding:4px 6px 3px;display:flex;flex-direction:column;align-items:center;font-size:var(--f17);line-height:1}
 #tray button[aria-pressed=true]{background:var(--gold);border-color:var(--red)}#tray .off img{filter:grayscale(1);opacity:.6}#tray b{position:absolute;top:1px;right:1px;background:var(--paper);border-radius:8px;padding:1px 4px}#tray [aria-pressed=true] b{background:var(--gold)}#tray .hide{flex:none;width:44px;min-height:40px;border:0;background:none;justify-content:center;font-size:var(--f20)}
-#belt{display:flex;gap:6px;width:min(100%,460px)}
+#belt{display:flex;gap:6px;width:min(100%,460px)}#belt.anim{gap:4px}#belt.anim button{font-size:clamp(13px,4.1vw,var(--f20));padding-inline:0;overflow:hidden}#belt.anim small{font-size:clamp(11px,3.3vw,var(--f16))}
 #belt button{flex:1;min-width:0;min-height:72px;background:var(--paper);border:3px solid var(--edge);border-radius:12px;padding:4px 2px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:var(--f20);line-height:.95}#belt small{font-size:var(--f16);color:var(--soft)}
 #belt [aria-pressed=true]{background:var(--gold);border-color:var(--red)}#belt [aria-pressed=true] small{color:inherit}#belt .flash{animation:flash .35s steps(2) 4}@keyframes flash{50%{background:var(--red);color:#fff}}
 /* panels */
@@ -143,7 +143,7 @@ input{width:100%;min-height:48px;font:inherit;font-size:var(--f24);text-align:ce
 .tanim{display:flex;justify-content:center;align-items:flex-end;gap:14px;min-height:74px;padding:8px;border:3px solid var(--edge);border-radius:10px;background:#8a5a35}.tanim div{display:flex;flex-direction:column;align-items:center;gap:2px}
 .maikli .note:not(.keep):not([role=status]){display:none}
 /* palamuti */
-.pal button{min-height:104px}.pal .kuha{width:auto;height:46px}.pal small{font-size:var(--f17);color:var(--soft)}.pal .kulang small{color:var(--ink)}
+.pal button{min-height:104px;min-width:0}.pal button canvas,.pal button img{max-width:100%;height:auto}.pal span{max-width:100%;overflow-wrap:anywhere;font-size:clamp(13px,3.9vw,var(--f20))}.pal .kuha{width:auto;height:46px}.pal small{font-size:var(--f17);color:var(--soft)}.pal .kulang small{color:var(--ink)}
 /* make the sentence */
 .sagutan{min-height:64px;padding:8px 12px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:var(--f27);line-height:1.1;background:#fffdf5;border:3px solid var(--edge);border-radius:10px}.sagutan.ok{color:#256b35}.sagutan.mali{border-color:var(--red)}.ibig{text-align:center;font-size:var(--f22)}
 .salita{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.salita button{min-width:76px;min-height:60px;padding:3px 11px 6px;background:#fff8e6;border:3px solid var(--edge);border-radius:10px;font-size:var(--f25);line-height:1}.salita small{display:block;font-size:var(--f18);color:var(--soft)}.salita .on{background:#c9e6a8;opacity:.5}

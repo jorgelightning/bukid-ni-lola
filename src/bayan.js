@@ -69,4 +69,14 @@ const ride=(g,o)=>{
  // your coin goes hand to hand to the driver, and the change comes back
  if(coin!=null&&coin<4.4){const P=[[78,206],[50,182],[106,150],[50,134],[58,92]],q=coin<2.2?coin/2.2*4:Math.max(0,4-(coin-2.2)/2.2*4),i=Math.min(3,Math.floor(q)),f=q-i,a=P[i][0]+(P[i+1][0]-P[i][0])*f,b=P[i][1]+(P[i+1][1]-P[i][1])*f-Math.sin(f*3.14)*10;O(g,'#2b1a12',a,b,5,5);O(g,'#f2c83f',a,b,4,4);R(g,'#fff0a0',a-2,b-2,2,3);}
 };
-export{JEEP,SIMBAHAN,PANADERYA,ESKWELA,MERKADO,MESA,PUWESTO,RIZAL,ILAW,BANGKO,BANGKA,GROUND,TOP,ride};
+// Mang Isko's karpinterya: a stall with a tin roof, planks, a saw and a bench he is making
+const KARPINTERYA=()=>art('karp',()=>mk(76,72,g=>{
+ for(const x of[5,68])R(g,'#8a5a35',x,16,3,52);R(g,'#5f4a3a',8,22,60,26);for(let i=0;i<60;i+=10)R(g,'#6e5644',8+i,22,1,26);
+ for(let i=0;i<11;i++){R(g,i%2?'#c9d2d6':'#9aa6ac',3+i*6.5,6,7,12);R(g,'#7e8a90',3+i*6.5,17,7,2);}R(g,'#f3e2b8',22,9,32,7);for(let i=0;i<5;i++)R(g,'#8a5a35',25+i*6,11,4,3);
+ R(g,'#d9b070',12,26,4,20);R(g,'#c79a5a',18,28,4,18);R(g,'#e0b97e',24,25,4,21);
+ R(g,'#c8cdd0',46,28,16,5);for(let i=0;i<8;i++)R(g,'#8f979b',46+i*2,33,1,2);R(g,'#8a5a35',60,26,5,8);
+ R(g,'#b5763a',16,38,26,4);R(g,'#8a5a35',18,42,3,4);R(g,'#8a5a35',37,42,3,4);
+}));
+// the front counter, drawn over Mang Isko so he stands behind it
+const KARP_HARAP=()=>art('karph',()=>mk(76,24,g=>{R(g,'#c98d52',4,4,68,20);for(let i=0;i<68;i+=8)R(g,'#a86f3a',4+i,6,1,18);R(g,'#e8c586',2,1,72,4);for(let i=0;i<5;i++)R(g,'#f6e6c4',44+i*3,0,2,1);}));
+export{KARPINTERYA,KARP_HARAP,JEEP,SIMBAHAN,PANADERYA,ESKWELA,MERKADO,MESA,PUWESTO,RIZAL,ILAW,BANGKO,BANGKA,GROUND,TOP,ride};
