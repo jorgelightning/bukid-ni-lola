@@ -5,8 +5,10 @@ import*as st from'./state.js';
 // The online save's address, the only place it is written. While it is empty, every online screen is hidden and nothing is sent.
 export const IMBAKAN='https://bukid-imbakan.bukid-imbakan.workers.dev';
 const KEY='bukid-kodigo-1';
-// Cloudflare's robot check (Turnstile) site key. Empty = not shown; the service asks for it only once its secret is set
-export const TURNSTILE='';
+// Cloudflare's robot check (Turnstile) site key, for jorgelightning.github.io. Empty = not shown. The service checks the
+// answer only once its secret is set. On this computer Cloudflare's test key is used instead: it always passes
+export const TURNSTILE='0x4AAAAAAG1ij-KdYINfsYGM';
+const TS_TEST='1x00000000000000000000AA';
 // account names: 3 to 12 small letters or numbers, never a real name. Typing is cleaned as you go
 export const ngalan=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12);
 export const goodAcc=n=>/^[a-z0-9]{3,12}$/.test(n);
@@ -70,7 +72,7 @@ const oras=t=>{const d=new Date(t),H=d.getHours();return((H+11)%12+1)+':'+String
 export const kailan=(t,now=Date.now())=>{if(!t)return'';if(now-t<6e4)return'just now';const a=new Date(t),b=new Date(now),d=Math.round((new Date(b.toDateString())-new Date(a.toDateString()))/864e5);return d<=0?'today '+oras(t):d===1?'yesterday':d+' days ago';};
 
 // ---------- the screens ----------
-let ts=null;const robot=()=>{const d=h0('div','kd-robot');if(!TURNSTILE)return null;const draw=()=>{try{d.dataset.w=globalThis.turnstile.render(d,{sitekey:TURNSTILE});}catch(e){}};
+let ts=null;const robot=()=>{const d=h0('div','kd-robot');if(!TURNSTILE)return null;const draw=()=>{try{d.dataset.w=globalThis.turnstile.render(d,{sitekey:lokal()?TS_TEST:TURNSTILE});}catch(e){}};
  if(globalThis.turnstile)setTimeout(draw,0);else{ts=ts||new Promise(ok=>{const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.onload=ok;document.head.append(sc);});ts.then(draw);}return d;};
 const robotToken=d=>{try{return d?globalThis.turnstile.getResponse(d.dataset.w)||'':'';}catch(e){return'';}};
 const h0=(t,c)=>{const e=document.createElement(t);e.className=c;return e;};
