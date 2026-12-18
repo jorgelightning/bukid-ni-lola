@@ -50,7 +50,7 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold})=>({
   if(i===undefined){
    if(!l.length){const may=b&&S.lupa.some(q=>q.k===4&&q.isda),dumi=S.lupa.some((q,j)=>q.k===1&&st.dumi(j)),iba=S.lupa.some(q=>q.k===(b?3:4));
     return this.speak({who:id,text:may?'Your fish are still in the pond. Feed them darak every day, and catch them when they are big. Then come back, and I will bring you new ones.':dumi?'First the land must be clear: no tall grass, stumps or rocks. Then I will gladly help.':iba?(b?'Your land has fruit trees. If you want a pond there, make it a field again at the sign, then come back.':'Your land is a fish pond now. If you want trees there, make it a field again at the sign, then come back.'):'Your land is busy growing things. That is good to see!',reps:[ok]});}
-   if(l.length>1)return this.speak({who:id,text:b?'A pond? Good! Which piece of land?':'Seedlings? Of course! For which piece of land?',reps:[...l.map(j=>({t:SAAN[j][0],en:SAAN[j][1]+(S.lupa[j].k===1?', a field':S.lupa[j].k===3?', change the trees':', an empty pond'),go:()=>this.usapKapit(id,j)})),{t:'Mamaya na po.',en:'later',go:back}]});
+   if(l.length>1)return this.speak({who:id,text:b?'A pond? Good! Which piece of land?':'Seedlings? Of course! For which piece of land?',reps:[...l.map(j=>({t:SAAN[j][0],en:['left','middle','right'][j]+' piece, '+(S.lupa[j].k===1?'a field':S.lupa[j].k===3?'new trees':'empty pond'),go:()=>this.usapKapit(id,j)})),{t:'Mamaya na po.',en:'later',go:back}]});
    i=l[0];}
   const q=S.lupa[i];
   if(b&&q.k===4)return this.isdaNiBen(i);
