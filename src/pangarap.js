@@ -14,6 +14,20 @@ kort:{n:'Court',e:'liga nights',who:'rey',w:'No lights, no liga. No liga, no bay
 salo:{n:'Salu-salo',e:'the feast',who:'lola',w:'One table. Everybody. I have wanted this since your Lolo was here.',p:'The story of coming home ends here, with one photo to keep. The farm goes on.',ok:'Lola looked at the long table and said nothing. She only held your hand.',need:[['kanin',20],['sinigang',3],['lechon',1],['mangga',10],['palay',30]]}};
 // ---- Palamuti: pretty things for the farm. w, h = tiles it stands on, ok = you can walk through it
 export const PALAMUTI={bakod:{n:'Bakod',e:'fence',p:0,mat:{kahoy:1},w:1,h:1},paso:{n:'Paso',e:'flower pot',p:60,w:1,h:1},sampay:{n:'Sampayan',e:'clothes line',p:180,w:3,h:1,ok:1},bangko:{n:'Bangko',e:'bench',p:250,w:2,h:1},banga:{n:'Banga',e:'clay jar',p:300,w:1,h:1},parol:{n:'Parol',e:'star lantern',p:400,w:1,h:1},bander:{n:'Banderitas',e:'party flags',p:800,w:4,h:1,ok:1},bukal:{n:'Bukal',e:'fountain',p:5000,w:3,h:2},papag:{n:'Papag',e:'bamboo bed',p:0,mat:{kawayan:6},w:2,h:1},sulo:{n:'Sulo',e:'torch',p:0,mat:{kawayan:2,kahoy:2},w:1,h:1},palawit:{n:'Palawit',e:'shell chime',p:0,mat:{kabibe:20},w:1,h:1},payong:{n:'Payong',e:'umbrella',p:0,mat:{kabibe:45},w:2,h:1},pinto:{n:'Tarangkahan',e:'gate',p:0,mat:{kahoy:2},w:1,h:1,ok:1}};
+// what a decoration does when you tap it with Kamay: sit, lie down, light, ring, wish
+export const GAMIT_NG={bangko:'upo',payong:'upo',papag:'higa',parol:'ilaw',sulo:'ilaw',palawit:'huni',bukal:'hiling'};
+// old Tagalog sayings. The bukal gives one for each wish
+export const SALAWIKAIN=[
+['Kung ano ang itinanim, siya ring aanihin.','What you plant is what you harvest.'],
+['Ang hindi lumingon sa pinanggalingan ay hindi makararating sa paroroonan.','Whoever does not look back to where they came from will not reach where they are going.'],
+['Kapag may tiyaga, may nilaga.','With patience, there is stew on the table.'],
+['Pag may isinuksok, may madudukot.','If you put something away, you will have something to take out.'],
+['Nasa Diyos ang awa, nasa tao ang gawa.','Mercy is from God, the work is ours.'],
+['Ang pagsasabi ng tapat ay pagsasama nang maluwat.','Speaking honestly keeps friends together for a long time.'],
+['Ang buhay ay parang gulong: minsan nasa ibabaw, minsan nasa ilalim.','Life is like a wheel: sometimes on top, sometimes below.']];
+// who sits with you on the bench, and what they say
+export const KATABI={lola:[['Ang ganda ng hapon, apo.','What a lovely afternoon, apo.'],['Dito kami umupo|sat ng Lolo mo noon|then.','Your Lolo and I used to sit here.'],['Pahinga muna tayo. Masarap ang hangin.','Let us rest a little. The breeze is lovely.'],['Masaya ako na nandito ka, apo.','I am happy you are here, apo.']],
+ bisita:[['Ang ganda ng bukid mo!','Your farm is beautiful!'],['Upo tayo. Kumusta ka na?','Let us sit. How are you?'],['Salamat sa pag-imbita|inviting, ha.','Thank you for inviting me.']]};
 export const saan=q=>q.mat?.kabibe?'dagat':'gubat';
 // what one costs, in words. The last four are made from what you bring home from the gubat and the dagat
 export const halaga=q=>q.mat?Object.keys(q.mat).map(k=>q.mat[k]+' '+k).join(', '):'₱'+q.p.toLocaleString('en');

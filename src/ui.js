@@ -8,7 +8,7 @@ import{TOOLS,D,W,TEACH,LEVEL,RIDE,SIGN,HAGGLE,AMPON,DUYAN,BALIK,greet}from'./lan
 import{sfx}from'./audio.js';
 import{games}from'./laro.js';
 import{tanda,PALA}from'./gusali.js';
-import{PALAMUTI}from'./pangarap.js';
+import{PALAMUTI,GAMIT_NG,SALAWIKAIN}from'./pangarap.js';
 import{lessons}from'./turo.js';
 import{gabay}from'./gabay.js';
 import{ulat}from'./gising.js';
@@ -103,6 +103,23 @@ export const ui={scene:null,closeAll:close,
    {t:'Magpatayo po',en:u?'please build ('+u.n.toLowerCase()+')':'please build',w:[],go:()=>this.pagandahin()},
    {t:'Gumawa po ng palamuti',en:'please make a decoration',w:['gawa','palamuti'],go:()=>this.gumawa()},
    {t:'Salamat po!',en:'thank you',w:['salamat'],plain:true}]});},
+ // a word you just used: learn it, or it grows
+ salita(id){const fresh=st.learn([id]);if(fresh.length)this.toast(W[id][0]+' = '+W[id][1]);else this.grew(st.use([id]));},
+ // Kamay on a decoration that does something
+ palGamit(i){
+  const S=st.S,e=S.palamuti[i];if(!e)return;const k=e[0],q=PALAMUTI[k],g=GAMIT_NG[k],sc=this.scene,ibalik={t:'Ibalik sa bayong',en:'put it back in the bayong',plain:true,go:()=>sc.ligpit(i)},wala={t:'Mamaya na.',en:'later',plain:true};
+  const pag=g==='upo'?[{t:'Upo muna',en:'sit for a while (1 hour)',w:['upo'],go:()=>sc.upo(i,false)}]:g==='higa'?(st.naps().length?[{t:'Higa muna',en:'lie down until '+st.naps()[0][0],go:()=>sc.upo(i,true)}]:[]):
+   g==='ilaw'?[{t:'Sindihan ang ilaw',en:'light the lamps',go:()=>{const m=st.sindihan();if(m){sfx('no');return this.toast(m);}sfx('good');this.salita('ilaw');sc.after();}}]:
+   g==='huni'?[{t:'Patunugin',en:'ring it',go:()=>{sfx('huni');sc.kislap?.([e[1]*16+8,e[2]*16]);this.salita('hangin');}}]:
+   [{t:'Maghulog ng piso',en:'toss in ₱1 and make a wish',go:()=>this.hiling()}];
+  const[text,en]=g==='upo'?['[Ang ganda ng '+q.n.toLowerCase()+'. Upo muna?]','What a nice '+q.e+'. Sit for a while?']:g==='higa'?['[Pagod ka na ba? Higa muna?]','Are you tired? Lie down for a while?']:g==='ilaw'?['[Gabi na. Sindihan ang ilaw?]','It is night. Light the lamps?']:g==='huni'?['[Ang hangin ay nagpapatunog ng palawit.]','The wind rings the shell chime.']:['[Hulog ka ng piso, at humiling ka.]','Toss in a peso, and make a wish.'];
+  this.speak({who:'ikaw',name:q.n+' ('+q.e+')',text,en,reps:[...pag,ibalik,wala]});},
+ // after sitting: Lola or a visitor sat with you
+ katabi(who,[tl,en],gain,then){st.count('katabi');this.speak({who,name:who==='lola'?'Lola':FOLK[who]?.n,text:'['+tl+']',en,note:h('p.note',{},(who==='lola'?'Lola':FOLK[who]?.n||'A friend')+' sat with you. '+(gain?'+'+gain+' lakas':'You were already full of lakas.')),reps:[{t:'Oo nga po.',en:'yes, indeed',go:then},{t:'Salamat po!',en:'thank you',w:['salamat'],plain:true,go:then}]});},
+ gumising(gain,higa,then){this.speak({who:'ikaw',text:higa?'[Ang sarap ng tulog!]':'[Ang sarap magpahinga.]',en:higa?'What a good sleep!':'Resting feels so good.',note:h('p.note',{},gain?'+'+gain+' lakas':'You were already full of lakas.'),reps:[{t:'Tara na!',en:"let's go",go:then}]});},
+ // the bukal: one wish a day, and an old saying for it
+ hiling(){const m=st.hiling();if(m){sfx('no');return this.toast(m);}sfx('hiling');this.scene.after();this.salita('hiling');const S=st.S,[tl,en]=SALAWIKAIN[(S.hilingN-1)%SALAWIKAIN.length];
+  this.speak({who:'lola',text:'Plop! [Sabi ng matatanda:] ['+tl+']',en:'Plop! The old folks say: '+en,note:h('p.note',{},'One wish a day. Lola tells you an old saying (salawikain) for each one.'),reps:[{t:'Salamat po, Lola!',en:'thank you, Lola',w:['salamat']}]});},
  palamutiTool(k){const i=TOOLS.findIndex(t=>t[0]==='palamuti');if(k&&st.S.gamit?.[k]>0)st.S.palPili=k;if(toolI!==i)this.pickTool(i);else this.hud();},
  pickTool(i){
   if(this.busy()||!this.scene.live||st.S.map!=='farm'||st.visiting())return;const again=i===toolI,id=TOOLS[i][0],sc=this.scene;sfx('tap');if(sc.mode)sc.plowMode(false);sc.pend=[];if(!again){sc.stop();sc.pull=false;}toolI=i;

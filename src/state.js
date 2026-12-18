@@ -17,7 +17,7 @@ export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
 const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
- nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,iskoKilala:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},antasGabi:-1,tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
+ nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},antasGabi:-1,tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
@@ -493,6 +493,10 @@ export const bukas=()=>{
  if(!a.length)a.push(['araw','A quiet day. Those are good too.']);return a.slice(0,6);};
 // ---- Pagandahin
 export const susunod=()=>PAGANDA[S.gawa]||null;
+// ---- using the decorations
+export const sindihan=()=>{if(S.min<1020)return 'Light them tonight, after 5 pm.';if(S.sindi===today())return 'They are already lit tonight.';S.sindi=today();count('sindi');return '';};
+export const sindi=()=>S.sindi===today();
+export const hiling=()=>{if(S.hilingDay===today())return 'One wish a day. Come back tomorrow.';if(S.gold<1)return 'You need ₱1 to toss in.';S.gold-=1;S.hilingDay=today();S.hilingN=(S.hilingN|0)+1;count('hiling');return '';};
 export const ipatayo=()=>{const u=susunod();if(!u||S.ipatayo||S.gold<u.p)return null;S.gold-=u.p;S.ipatayo=1;return u;};
 // the one Mang Isko was paid for goes up when you are home
 export const itayo=()=>{const u=susunod();if(!u||!S.ipatayo)return null;S.ipatayo=0;S.gawa++;count('gawa');if(S.gawa===3)kama();return u;};
