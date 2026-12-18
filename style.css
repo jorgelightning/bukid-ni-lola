@@ -191,6 +191,9 @@ input{width:100%;min-height:48px;font:inherit;font-size:var(--f24);text-align:ce
 .kd-keep{background:#ffe9ae;border:3px solid var(--edge);border-radius:12px;padding:8px 12px 10px;font-size:var(--f20);line-height:1.15}
 .kd-online{display:flex;align-items:center;gap:10px;background:#fff8e6;border:3px solid var(--edge);border-radius:10px;padding:6px 8px 8px 12px}.kd-online .btn{flex:none}
 .kd-dot{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid var(--edge)}
+.kd-fld{display:flex;flex-direction:column;gap:4px}.kd-fld label{font-size:var(--f20)}.kd-fld small{font-size:var(--f18);color:var(--soft);line-height:1.1}
+.kd-row{display:flex;gap:6px}.kd-text{flex:1;min-width:0;text-align:left;background:#fffdf5}.kd-eye{flex:none;min-width:72px;padding-inline:6px}
+.kd-robot{min-height:65px}
 .kd-boxes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .kd-box,.kd-one{width:68px;min-height:50px;padding:4px 0 6px;font-size:var(--f26);letter-spacing:0;text-transform:uppercase;background:#fffdf5}.kd-box.full{background:#e7f3d9}
 .kd-tail{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:var(--f26);letter-spacing:1px}

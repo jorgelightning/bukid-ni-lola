@@ -490,7 +490,7 @@ export const ui={scene:null,closeAll:close,
   panel('Bukid ni Lola',h('div.title',{},h('div.parade',{},pic(A.person(A.WHO.lola,'d'),3),pic(A.plate('sinigang'),3),pic(A.person(A.WHO.me,'d'),3)),h('p',{},'Come home, grow the ingredients, cook with Lola, and learn Tagalog along the way.'),bago?h('div.dating',{},this.face(bago),h('p',{},h('strong',{},bago.name+' sent you a farm!'),' It is saved with your friends.')):null),{small:true,locked:true,foot:h('div.menu',{},
    bago?btn('Visit '+bago.name+'’s farm',()=>this.dumalaw(bago.id),'big'):null,
    btn(has?'Continue · '+petsaText(st.S.buwan,st.S.day):'Start farming',start,bago?'plain':'big'),
-   has?btn('Start over',()=>this.ulit(),'plain'):null,btn('Easy to see: big letters, signs',()=>this.makita(()=>this.title()),'plain'),btn('Play offline',()=>this.offline(),'plain'),this.kodigoBtn(),this.verBtn())}).classList.add('titleveil');this.kodigoTingin();
+   has?btn('Start over',()=>this.ulit(),'plain'):null,btn('Easy to see: big letters, signs',()=>this.makita(()=>this.title()),'plain'),btn('Play offline',()=>this.offline(),'plain'),this.kodigoPasokBtn(),this.kodigoBtn(),this.verBtn())}).classList.add('titleveil');this.kodigoTingin();
  }};
 // with Fewer words: only the two things that matter most today, one sentence each
 export const paikliin=l=>{const R=[/fainted|fell asleep/,/coming for hapunan/,/Fiesta|birthday|has begun/,/withered/,/Lola has something/,/raining/],k=t=>{const i=R.findIndex(r=>r.test(t));return i<0?9:i;};return l.map((t,i)=>[k(t),i,t.split(/(?<=[.!?]) /)[0]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,2).map(q=>q[2]);};
