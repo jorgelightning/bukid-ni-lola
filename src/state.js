@@ -17,7 +17,7 @@ export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
 const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
- nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},antasGabi:-1,tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}]});
+ nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},antasGabi:-1,tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
@@ -129,9 +129,20 @@ export const gawingLupa=(i,k,puno)=>{const q=S.lupa[i],l=sakop(i);if(!q||!q.k)re
 // a new tree is young for 3 days
 export const bataPa=(x,y)=>{const i=saLote(MAPS.farm,x,y),q=i>=0&&S.lupa?.[i];return!!q&&q.k===3&&today()-q.araw<3;};
 export const SEMILYA={tilapia:[8,160],bangus:[6,240]};
-export const lagyanIsda=(i,k)=>{const q=S.lupa[i],s=SEMILYA[k];if(!q||q.k!==4||!s)return'There is no pond here.';if(q.isda)return'The pond already has fish.';if(S.gold<s[1])return'They cost ₱'+s[1]+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=s[1];q.isda={k,n:s[0],g:0,f:0};return'';};
+// Mang Ben brings the small fish: 3% less for every heart with him
+export const presyoSemilya=k=>{const s=SEMILYA[k];return s?Math.round(s[1]*(1-.03*Math.min(10,S.hearts.ben||0))/5)*5:0;};
+export const lagyanIsda=(i,k)=>{const q=S.lupa[i],s=SEMILYA[k],p=presyoSemilya(k);if(!q||q.k!==4||!s)return'There is no pond here.';if(q.isda)return'The pond already has fish.';if(S.gold<p)return'They cost ₱'+p+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p;q.isda={k,n:s[0],g:0,f:0};return'';};
 export const pakainIsda=i=>{const d=S.lupa[i]?.isda;if(!d)return'There are no fish to feed.';if(d.f===today())return'They have eaten today.';if(!has('darak'))return'No darak left. Aling Nena sells it down the road.';add('darak',-1);d.f=today();return'';};
 export const hangoIsda=i=>{const q=S.lupa[i],d=q?.isda;if(!d||d.g<3)return null;add(d.k,d.n);count('hango',d.n);q.isda=null;return{item:d.k,n:d.n};};
+// ---- a neighbor helps with the land. Mang Ben digs a pond with you, Aling Puring gives seedlings for the fruit trees
+// the pieces each one can help with: a clear field, or an empty pond (Ben) or trees to change (Puring)
+export const lupaPara=id=>S.lupa.map((q,i)=>i).filter(i=>{const q=S.lupa[i];return q.k===1?!dumi(i):id==='ben'?q.k===4&&!q.isda:id==='puring'&&q.k===3;});
+// Aling Puring's seedlings are older when you are good friends: fruit in 3 days, 2 days with 5 hearts, 1 day with 10
+export const bataAraw=()=>3-Math.floor(Math.min(10,S.hearts.puring||0)/5);
+// +1 heart for the work done together, once a day for each neighbor
+const salamatPuso=id=>{if(S.tulongLupa[id]===today()||(S.hearts[id]||0)>=10)return 0;S.tulongLupa[id]=today();S.hearts[id]=(S.hearts[id]||0)+1;return 1;};
+export const hukayNiBen=i=>{if(S.lupa[i]?.k!==1)return'Only a clear field can be a pond.';const m=gawingLupa(i,4);if(m)return m;pass(60);count('hukay');return{puso:salamatPuso('ben')};};
+export const punlaNiPuring=(i,puno)=>{const q=S.lupa[i];if(!q||(q.k!==1&&q.k!==3))return'Only a clear field can be planted.';const m=gawingLupa(i,3,puno);if(m)return m;S.lupa[i].araw=today()-(3-bataAraw());return{puso:salamatPuso('puring')};};
 // the patubig waters the 8 tiles around it: at once when you set it up, anything you plant there later, and every morning
 export const around=(x,y)=>[-1,0,1].flatMap(a=>[-1,0,1].map(b=>[x+a,y+b])).filter(([a,b])=>a!==x||b!==y);
 export const sprayed=(x,y)=>around(x,y).some(([a,b])=>S.grid[a+','+b]?.t==='patubig');

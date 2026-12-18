@@ -253,7 +253,7 @@ export const ui={scene:null,closeAll:close,
   const S=st.S,f=st.person(id),sells=id==='puring';tab=tab||(sells?'sell':'buy');const again=()=>this.tinda(id,tab),sell=tab==='sell',q=sell?this.bilihan(again):this.bilihinBayan(id,again);
   const list=sell?q.list:[h('p.paki',{},sells?'Vegetables that do not grow on your farm this season.':f.talk||'Bangus from this morning. Good for paksiw and sinigang.'),q.grid];
   const bigay=btn(S.gave[id]?'Fed today':'Give food',()=>this.bigay(id),S.gave[id]?'plain.dim':'plain');
-  panel(f.n,[this.usapBtn(id,()=>this.tinda(id,tab)),sells?h('div.usapan',{},tabs([['sell','Sell'],['buy','Buy']],tab,k=>this.tinda(id,k)),bigay):null,...list],{side:this.pera(),foot:sell?q.foot:[q.foot,btn(S.tawad[id]?'10% off today':'Ask for tawad',()=>S.tawad[id]?this.toast('You already have a discount today.'):this.tawad(id),S.tawad[id]?'plain.dim':'plain'),sells?null:bigay]});
+  panel(f.n,[this.usapBtn(id,()=>this.tinda(id,tab)),this.lupaBtn(id),sells?h('div.usapan',{},tabs([['sell','Sell'],['buy','Buy']],tab,k=>this.tinda(id,k)),bigay):null,...list],{side:this.pera(),foot:sell?q.foot:[q.foot,btn(S.tawad[id]?'10% off today':'Ask for tawad',()=>S.tawad[id]?this.toast('You already have a discount today.'):this.tawad(id),S.tawad[id]?'plain.dim':'plain'),sells?null:bigay]});
  },
  // asking nicely is what works
  tawad(id){
