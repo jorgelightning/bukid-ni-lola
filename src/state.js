@@ -540,4 +540,7 @@ export const save=()=>{if(HOME)return true;if(!S)return false;S.seen=Date.now();
 export const load=()=>{try{const s=JSON.parse(store.getItem(KEY));if(good(s)){S=upgrade(s);ilatag(S.bukid);ayosLupa();return true;}}catch(e){}return false;};
 // the backup also carries your saved friends
 export const code=kalaro=>'BNL1.'+btoa(unescape(encodeURIComponent(JSON.stringify({...ako(),...(kalaro?{kalaro}:{})}))));
+export const goodFarm=x=>!!good(x);
+// a farm that came back from the online save (kodigo.js). Never while visiting a friend
+export const fromFarm=o=>{try{if(HOME||!good(o))return false;S=upgrade(JSON.parse(JSON.stringify(o)));ilatag(S.bukid);ayosLupa();save();return true;}catch(e){return false;}};
 export const fromCode=t=>{try{t=t.trim();if(!t.startsWith('BNL1.'))return false;const s=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));if(!good(s))return false;const{kalaro,...o}=s;S=upgrade(o);ilatag(S.bukid);ayosLupa();save();return{kalaro};}catch(e){return false;}};

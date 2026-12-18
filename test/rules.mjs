@@ -1,5 +1,5 @@
 import assert from'node:assert/strict';
-const mem={};globalThis.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v;}};
+const mem={};globalThis.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v;},removeItem:k=>{delete mem[k];}};
 const st=await import('../src/state.js'),{CROPS,DISH,ITEMS,GOALS,TAO,FOLK,ALAGA,ENG,HUSAY,TIER}=await import('../src/data.js');
 const{MAPS,bukid,dice,sa}=await import('../src/maps.js'),{BUWAN,TAMPOK,KAARAWAN,GAWAAN,BIDA,LIGA,TIANGGE,lumangPetsa}=await import('../src/petsa.js'),{HAKBANG,PAANO,Hakbang,bituin}=await import('../src/kusina.js');const laro=await import('../src/laro.js');let ran=0;const t=(n,f)=>{st.newGame();st.rng.f=()=>.99;f();ran++;console.log("ok  "+n);};const S=()=>st.S;
 import*as anyo from'../src/anyo.js';
@@ -171,4 +171,11 @@ t('Aling Puring gives seedlings, and a good friend gets trees that bear sooner',
  S().hearts.puring=10;assert.equal(st.bataAraw(),1);st.gawingLupa(0,1);st.gawingLupa(0,4);assert(st.punlaNiPuring(0,TR));assert.equal(S().lupa[0].k,4);});
 t('an old save keeps its pond and trees, and the neighbors still help',()=>{S().gold=20000;for(const i of[0,1]){st.biliLupa(i);linis(i);}st.gawingLupa(0,3,TR);st.gawingLupa(1,4);st.lagyanIsda(1,'bangus');const o=S();delete o.tulongLupa;st.save();st.load();assert.deepEqual(S().lupa.map(q=>q.k),[3,4,0]);assert.equal(S().lupa[1].isda.k,'bangus');assert.deepEqual(S().tulongLupa,{});
  assert.deepEqual(st.lupaPara('ben'),[]);assert.deepEqual(st.lupaPara('puring'),[0]);assert.deepEqual(st.punlaNiPuring(0,TR),{puso:1});const f=D.unpack(D.pack(S()));st.visit(f);assert.deepEqual(S().lupa.map(q=>q.k),[3,4,0]);st.uwi();assert.equal(S().tulongLupa.puring,st.today());});}
+const K=await import('../src/kodigo.js');
+t('save code: 20 signs from the safe alphabet, about 100 bits, typing is forgiving',()=>{const c=K.gawaKodigo();assert(K.tama(c));assert.equal(K.pangkat(c).length,5);assert(!/[ILOU]/.test(c));assert.equal(K.AL.length,32);const s=new Set();for(let i=0;i<500;i++)s.add(K.gawaKodigo());assert.equal(s.size,500);
+ assert.equal(K.ayusin('k7qf-2mxd 9rth w4np 6jbc'),'K7QF2MXD9RTHW4NP6JBC');assert.equal(K.ayusin('oIlu'),'011V');assert(!K.tama('K7QF2MXD9RTHW4NP6JB'));assert(!K.tama('K7QF2MXD9RTHW4NP6JBI'));});
+t('online save stays hidden while its address is empty, and sends nothing',()=>{assert.equal(K.IMBAKAN,'');assert.equal(K.saan(),'');K.sulat({code:K.gawaKodigo(),n:1,h:''});let sent=0;const f=globalThis.fetch;globalThis.fetch=()=>{sent++;return f();};S().stat.begun=1;K.ipadala('now');globalThis.fetch=f;assert.equal(sent,0);K.sulat(null);assert.equal(K.basa(),null);});
+t('farm fingerprint ignores the save time and sees a change',()=>{const a=K.bakas(S());S().seen=123;assert.equal(K.bakas(S()),a);S().gold++;assert.notEqual(K.bakas(S()),a);assert.equal(K.kailan(Date.now()-5e3),'just now');assert.equal(K.kailan(Date.now()-864e5*3),'3 days ago');});
+t('a farm from online loads only if it is a real farm, and never while visiting',()=>{assert(!st.fromFarm({v:2}));assert(!st.fromFarm(null));const o=JSON.parse(JSON.stringify(S()));o.gold=777;o.day=23;assert(st.fromFarm(o));assert.equal(S().gold,777);st.load();assert.equal(S().day,23);
+ const f=D.unpack(D.pack({...S(),id:'friend002',name:'Kit',day:7}));st.visit(f);assert(st.visiting());assert(!st.fromFarm(o));st.uwi();assert(st.goodFarm(S()));});
 console.log(ran+' passed');

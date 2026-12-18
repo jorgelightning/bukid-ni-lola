@@ -2,6 +2,7 @@ import{dice}from'./maps.js';
 import*as st from'./state.js';
 import{Play,view}from'./play.js';
 import{ui}from'./ui.js';
+import{simula}from'./kodigo.js';
 // The canvas is drawn at the screen's own sharpness. Each game pixel is a whole number of screen
 // pixels (view.z), and movement steps by one screen pixel, so walking is smooth on any phone.
 const size=()=>{const w=innerWidth,h=innerHeight,d=devicePixelRatio||1,t=Math.max(2,Math.min(4,Math.min(w,h)/156)),z=view.z=Math.max(1,Math.round(t*d));return{w:Math.ceil(w*d),h:Math.ceil(h*d),z:1/d};};
@@ -15,6 +16,8 @@ const start=()=>{
  // is there a newer version? Asked at the start, when the player comes back, and now and then
  const tingnan=()=>ui.tingnan();setTimeout(tingnan,1500);setInterval(tingnan,6e5);addEventListener('online',tingnan);document.addEventListener('visibilitychange',tingnan);
  for(const k of['bag','ako','menu','balita'])document.getElementById(k).onclick=()=>ui.scene.nap||ui.scene.fade||st.visiting()||ui[k]();
+ // the online copy (only when the service address is set in kodigo.js)
+ simula();
  if(['localhost','127.0.0.1'].includes(location.hostname))window.dbg={game,ui,st};
 };
 document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault();});document.addEventListener('gesturestart',e=>e.preventDefault());
