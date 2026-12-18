@@ -213,3 +213,4 @@ input{width:100%;min-height:48px;font:inherit;font-size:var(--f24);text-align:ce
 .sabi:has(+.tanaw) h3{margin:0}
 /* Lola's box at the top when she points at the tools or the field below */.veil.low.high{align-items:start;padding-top:calc(60px + var(--t))}
 /* the online save line: a button goes under the words, so the words keep their width */.kd-online:has(>.btn){flex-wrap:wrap}.kd-online:has(>.btn) .what{flex:1 1 70%}.kd-online>.btn{flex:1 1 100%}
+/* friends: Remove is a small word button; the visit bar has Go home next to Gift · water */.rows .btn.alis{flex:none;font-size:var(--f18);padding-inline:8px}#hint .btn.plain{background:var(--paper)}#hint>span{min-width:0;flex:1 1 auto}@media(max-width:374px){#hint{gap:6px;padding-left:10px}#hint .btn{padding-inline:8px}}

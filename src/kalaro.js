@@ -16,12 +16,14 @@ export const kalaro=({h,pic,btn,panel})=>({
   const copy=async()=>{const u=D.link(st.ako());try{await navigator.clipboard.writeText(u);msg.textContent='Link copied. Paste it in a message to your friend.';}catch(e){out.hidden=false;out.value=u;out.focus();out.select();msg.textContent='Press and hold the link to copy it.';}};
   const send=async()=>{if(!navigator.share)return copy();try{await navigator.share({title:'Bukid ni Lola',text:'Dalaw ka! Come visit my farm in Bukid ni Lola.',url:D.link(st.ako())});msg.textContent='Your friend can open the link to visit.';}catch(e){if(e.name!=='AbortError')copy();}};
   const add=()=>{const r=D.addFriend(box.value,st.ako().id);if(r.why){sfx('no');msg.textContent=D.WHY[r.why];return;}sfx('good');this.kalaro();this.toast(r.f.name+(r.isNew?' is now your friend.':'’s farm is up to date.'));};
-  panel('Mga kalaro: friends who play',[...this.kaibiganTop(),h('h3',{},K.may()?'Friends without an account':'Send your farm as a link'),h('p',{},'Send your farm to a friend. When they send theirs back, you can visit each other, even without internet.'),
+  const sendL=[h('p',{},'Send your farm to a friend. When they send theirs back, you can visit each other, even without internet.'),
    h('div.dalawahan',{},btn('Send my farm',send),navigator.share?btn('Copy link',copy,'plain'):null),out,msg,
-   h('p.note',{},'The link holds your name in the game, your look, your farm and your animals, as they are right now. Anyone with the link can look. Nobody can change your farm.'),
-   h('h3',{},l.length?'Visit a friend':'No friends yet'),l.length?h('ul.rows',{},l.map(f=>h('li',{},this.face(f),h('div.what',{},h('strong',{},f.name),h('span',{},petsaText(f.buwan,f.day)+' · '+WATER[bukid(f.bukid).water][1]+' · '+when(f.at))),btn('Visit',()=>this.dumalaw(f.id),'',{'aria-label':'Visit '+f.name}),h('button.x',{type:'button','aria-label':'Remove '+f.name,onclick:()=>{sfx('tap');this.ask('Remove '+f.name+' from your friends? You can add them again with a new link.','Remove',()=>{D.dropFriend(f.id);this.kalaro();},'Keep',true);}},'✕')))):h('p.note',{},'Open a link from a friend and their farm shows up here.'),
-   l.length?h('p.note',{},'You see each farm as it was when they sent it. Ask for a new link to see what has grown.'):null,
-   h('h3',{},'Add a friend'),h('p.note',{},'Open their link, or paste it here. If you play from an iPhone Home Screen icon, paste it.'),box,btn('Add friend',add,'plain')],{onclose:()=>this.ako()});
+   h('p.note',{},'The link holds your name in the game, your look, your farm and your animals, as they are right now. Anyone with the link can look. Nobody can change your farm.')],addL=[h('p.note',{},'Open their link, or paste it here. If you play from an iPhone Home Screen icon, paste it.'),box,btn('Add friend',add,'plain')],listL=[l.length?h('ul.rows',{},l.map(f=>h('li',{},this.face(f),h('div.what',{},h('strong',{},f.name),h('span',{},petsaText(f.buwan,f.day)+' · '+WATER[bukid(f.bukid).water][1]+' · '+when(f.at))),btn('Visit',()=>this.dumalaw(f.id),'',{'aria-label':'Visit '+f.name}),btn('Remove',()=>this.ask('Remove '+f.name+' from your friends? You can add them again with a new link.','Remove',()=>{D.dropFriend(f.id);this.kalaro();},'Keep',true),'plain.alis',{'aria-label':'Remove '+f.name})))):h('p.note',{},'Open a link from a friend and their farm shows up here.'),
+   l.length?h('p.note',{},'You see each farm as it was when they sent it. Ask for a new link to see what has grown.'):null];
+  // with an account, friends by name come first; the link way waits under one button (link friends you already have stay in view)
+  if(K.may()&&saan()){const more=h('div.kb-link',{hidden:true},h('h3',{},'Friend without an account?'),...sendL,h('h3',{},'Add a friend by link'),...addL),mb=btn([h('span',{},'Friend without an account?'),h('small',{},'send your farm as a link')],()=>{mb.remove();more.hidden=false;},'plain.dalawa');
+   panel('Mga kalaro: friends who play',[...this.kaibiganTop(),...(l.length?[h('h3',{},'Friends by link'),...listL]:[]),mb,more],{onclose:()=>this.ako()});return;}
+  panel('Mga kalaro: friends who play',[...this.kaibiganTop(),h('h3',{},'Send your farm as a link'),...sendL,h('h3',{},l.length?'Visit a friend':'No friends yet'),...listL,h('h3',{},'Add a friend'),...addL],{onclose:()=>this.ako()});
  },
  // friends by account name: shown at the top of Mga kalaro when this phone has an account
  kaibiganTop(){
@@ -37,7 +39,7 @@ export const kalaro=({h,pic,btn,panel})=>({
     asked.length?h('ul.rows.kb-ask',{},asked.map(x=>h('li',{},h('div.what',{},h('strong',{},x.name+' wants to be friends'),h('span',{},'they can visit your farm and leave gifts')),btn('Accept',ans(x.name,true),'',{'aria-label':'Accept '+x.name}),btn('No',ans(x.name,false),'plain',{'aria-label':'Say no to '+x.name})))):null,
     ok.length?h('ul.rows',{},ok.map(x=>h('li',{},h('div.what',{},h('strong',{},x.name),h('span',{},(x.day?petsaText(x.buwan,x.day)+' · ':'')+(x.t?'saved online '+kailan(x.t):'not online yet'))),
      btn('Visit',()=>this.dumalawNgalan(x.name),'',{'aria-label':'Visit '+x.name}),
-     h('button.x',{type:'button','aria-label':'Remove '+x.name,onclick:()=>{sfx('tap');this.ask('Remove '+x.name+' from your friends? They can no longer visit you, and you cannot visit them.','Remove',async()=>{const q=await K.alisin(x.name);this.kalaro();if(q.s!==200)this.toast(K.bakit(q));},'Keep',true);}},'✕')))):asked.length?null:h('p.note',{},'No friends by name yet.'),
+     btn('Remove',()=>this.ask('Remove '+x.name+' from your friends? They can no longer visit you, and you cannot visit them.','Remove',async()=>{const q=await K.alisin(x.name);this.kalaro();if(q.s!==200)this.toast(K.bakit(q));},'Keep',true),'plain.alis',{'aria-label':'Remove '+x.name})))):asked.length?null:h('p.note',{},'No friends by name yet.'),
     sent.length?h('p.note',{},'Waiting for: '+sent.map(x=>x.name).join(', ')):null].filter(Boolean));};
   fill();
   return[h('p.note',{},'You are '+K.ako_ngalan()+'. Only friends you accept can visit your farm.'),box,msg,btn('Add a friend by name',()=>this.kaibiganDagdag(),'big')];
@@ -95,7 +97,7 @@ export const kalaro=({h,pic,btn,panel})=>({
   const f=f0||D.friend(id),sc=this.scene;if(!f||sc.fade||st.visiting())return;const title=!sc.live;this.incoming=null;
   if(!title)sc.save();this.closeAll();sc.live=true;sc.fromTitle=title;document.body.classList.add('playing');
   sc.go('farm',0,0,'l',()=>{st.visit(f);const o=MAPS.farm.o.T;sc.fade.at=[296+o[0]*16,380+o[1]*16];A.kalaro(st.lookOfFriend(f));document.body.classList.add('dalaw');});
-  sc.fade.end=()=>{this.hint('Visiting '+(f.online||f.name),()=>this.uwi(),f.online?['Gift · water',()=>this.dalawMenu(f)]:['Go home',()=>this.uwi()]);this.toast(f.name+': '+HELLO[0]);};
+  sc.fade.end=()=>{this.hint('Visiting '+(f.online||f.name),()=>this.uwi(),f.online?[['Gift · water',()=>this.dalawMenu(f)],['Go home',()=>this.uwi(),'plain']]:['Go home',()=>this.uwi()]);this.toast(f.name+': '+HELLO[0]);};
  },
  uwi(){
   const sc=this.scene,m=st.ako();if(!st.visiting()||sc.fade)return;this.hint('');
