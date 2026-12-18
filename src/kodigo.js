@@ -37,17 +37,18 @@ export const ipadala=async why=>{
  const f=bakas(S),now=Date.now();if(f===k.h&&!k.force)return;
  if(why!=='now'&&now-last<(why==='timer'?18e4:65e3))return;
  if(k.st==='rest'&&k.day===utcDay())return;
- if(globalThis.navigator&&navigator.onLine===false){if(k.st!=='net'){k.st='net';sulat(k);bago();}return;}
+ if(globalThis.navigator&&navigator.onLine===false){if(k.st!=='net'){k.st='net';sulat(k);bago();}return'net';}
  sending=true;last=now;const body={code:k.code,base:k.n||0,farm:S};if(k.force)body.force=true;
  const r=await tawag('save',body,{keep:why==='hide'&&JSON.stringify(S).length<6e4});
  sending=false;const q=basa();if(!q||q.code!==k.code)return; // turned off or a new code meanwhile
  if(r.s===200){q.n=r.j.n;q.t=Date.now();q.h=f;q.st='ok';delete q.force;}
  else if(r.s===409&&r.j.error==='changed')q.two=r.j.meta||{n:-1}; // two phones: the player chooses next time the game opens
- else if(r.s===404){sulat({gone:1,code:'',n:0});return bago();}
+ else if(r.s===404){sulat({gone:1,code:'',n:0});bago();return'gone';}
  else if(r.s===503&&r.j.error==='rest'){q.st='rest';q.day=utcDay();}
- else if(r.s===429)return; // too soon: next time
+ else if(r.s===429){if(q.n)return'soon';q.st='wait';} // too soon or busy: next time. Before the first save the player is told
+ else if(r.s===400||r.s===413||r.s===403)q.st='bad'; // the service refused this farm: never call that "waiting for internet"
  else q.st='net';
- sulat(q);bago();};
+ sulat(q);bago();return q.two?'two':q.st;};
 // when the game opens: did another phone change the online farm?
 export const tingin=async()=>{
  const k=basa();if(!saan()||!k||k.two||!k.n||st.visiting())return k;
@@ -64,6 +65,7 @@ const oras=t=>{const d=new Date(t),H=d.getHours();return((H+11)%12+1)+':'+String
 export const kailan=(t,now=Date.now())=>{if(!t)return'';if(now-t<6e4)return'just now';const a=new Date(t),b=new Date(now),d=Math.round((new Date(b.toDateString())-new Date(a.toDateString()))/864e5);return d<=0?'today '+oras(t):d===1?'yesterday':d+' days ago';};
 
 // ---------- the screens ----------
+const BACKUP='That is a backup code (it starts with BNL1), not a save code. Paste the whole backup code here, or load it in Settings, “Back up or move my farm”.';
 export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
  let said='',typed=['','','','',''],tries=0,restUntil=0,found=null,akin='',tinignan=false;
  const kind=t=>h('p.kd-kind',{role:'status'},t),note=t=>h('p.note',{},t);
@@ -83,7 +85,7 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
   const line=(c,a,b,x)=>h('div.kd-online',{},h('i.kd-dot',{style:'background:'+c}),h('div.what',{},h('strong',{},a),h('span',{},b)),x||null);
   if(!on)out.push(line('#d9bf8c','Keep my farm online: Off',k?.gone?'the online copy was moved or deleted on another phone':'if the phone is lost, the farm is safe',btn('Turn on',()=>this.kodigoBukas())));
   else{
-   const st0=on.two?['#d9bf8c','Two farms are different','choose which to keep when you open the game']:!on.n?['#d9bf8c','Waiting for internet','it saves online when the internet is back']:on.st==='rest'?['#d9bf8c','Online saving rests until tomorrow','the free limit is used up today; your farm is safe on this phone']:on.st==='net'?['#d9bf8c','Waiting for internet','it saves online when the internet is back']:['#2f7d36','Saved online: '+kailan(on.t),'your farm is safe online too'];
+   const st0=on.two?['#d9bf8c','Two farms are different','choose which to keep when you open the game']:!on.n?['#d9bf8c','Not saved online yet',on.st==='bad'?'Lola could not save this farm online; it is safe on this phone':on.st==='wait'?'online saving is busy; it tries again by itself':on.st==='rest'?'online saving rests until tomorrow':'it saves when there is internet; your code works after that']:on.st==='bad'?['#d9bf8c','Could not save online lately','last saved online: '+kailan(on.t)+'; your farm is safe on this phone']:on.st==='rest'?['#d9bf8c','Online saving rests until tomorrow','the free limit is used up today; your farm is safe on this phone']:on.st==='net'?['#d9bf8c','Waiting for internet','it saves online when the internet is back']:['#2f7d36','Saved online: '+kailan(on.t),'your farm is safe online too'];
    out.push(line(...st0));
    let shown=false,once=0,held=false,th=0;const a=h('span',{},'Show my code'),b=h('small',{},'•••• hidden: tap twice or hold');
    const show=v=>{shown=v;a.textContent=v?pangkat(on.code).join('-'):'Show my code';b.textContent=v?'tap to hide':'•••• hidden: tap twice or hold';sb.setAttribute('aria-label',v?'Hide my code':'Show my code, tap twice or hold');};
@@ -111,12 +113,17 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
   inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!chk.disabled)go();});
   panel('Kodigo ng bukid',[h('h3',{},'Type the last 4 to check'),note('Look at your paper or photo. Small letters are fine.'),h('div.kd-tail',{},h('span',{},pangkat(c).slice(0,4).join('-')+'-'),inp),miss?kind('Look again. It is the last group of four on your paper.'+(miss>1?' Or tap “Show the code again”.':'')):null],{small:true,onclose:bk,foot:menu(chk,btn('Show the code again',()=>this.kodigoIpakita(c,false),'plain'))});
   setTimeout(()=>inp.focus(),0);},
- // checked: link this phone to the code and send the first copy (quietly; with no internet it waits)
+ // checked: link this phone to the code and send the first copy, and say honestly how it went (with no internet it waits)
  kodigoSimula(c){
-  sulat({code:c,n:0,h:'',st:'net'});akin='';this.scene.save();
-  said='Salamat po! Your farm now has a copy online. It saves by itself when there is internet.';
-  panel('Kodigo ng bukid',[lola('“Ayos na, apo! Salamat po.”'),note('Your farm saves by itself on this phone, and online when there is internet.')],{small:true,onclose:()=>this.kodigoBalik(),foot:menu(btn('OK',()=>this.kodigoBalik(),'big'))});
-  ipadala('now');},
+  sulat({code:c,n:0,h:'',st:'net'});akin='';this.scene.save();const bk=()=>this.kodigoBalik();
+  const wait=note('Saving your farm online…');panel('Kodigo ng bukid',[wait],{small:true,onclose:bk});
+  // the first save is waited for: the code is called working only once the farm is really online
+  ipadala('now').then(r=>{
+   const k=naka(),ok=k?.code===c&&k.n>0;if(!ok&&r==='bad')sulat(null); // refused: this code will never work, so it is not kept
+   said=ok?'Salamat po! Your farm now has a copy online. It saves by itself when there is internet.':r==='bad'?'Lola could not save this farm online, so that code does not work. Your farm is safe on this phone.':'';
+   const why=ok?'Your farm saves by itself on this phone, and online when there is internet.':r==='bad'?'Lola could not save this farm online, so this code does not work. Your farm is safe on this phone. To move it, use “Back up or move my farm” in Settings.':r==='net'?'No internet now. Lola saves your farm online by herself when the internet is back. Your code works once Settings says “Saved online”.':r!=='rest'?'Online saving is busy right now. Lola tries again by herself in a few minutes. Your code works once Settings says “Saved online”.':'Online saving rests until tomorrow. Lola tries again then. Your code works once Settings says “Saved online”.';
+   if(!wait.isConnected)return; // the player left this screen: Settings shows how it went
+   panel('Kodigo ng bukid',[lola(ok?'“Ayos na, apo! Salamat po.”':'“Not yet, apo.”'),note(why)],{small:true,onclose:bk,foot:menu(btn('OK',bk,'big'))});});},
  kodigoBago(){
   const bk=()=>this.kodigoBalik();
   panel('Kodigo ng bukid',[h('h3',{},'Make a new code?'),h('p',{},'Your old code will stop working. Anyone who has it cannot open your farm anymore. You will get a new code to write down.')],{small:true,onclose:bk,foot:menu(btn('Keep my code',bk,'big'),btn('Make a new code',async()=>{
@@ -139,12 +146,15 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
   const upd=()=>{typed=boxes.map(b=>b.value);boxes.forEach(b=>b.classList.toggle('full',b.value.length===4));find.disabled=typed.join('').length<20||Date.now()<restUntil;};
   const spread=(i,t)=>{let j=i;while(t&&j<5){boxes[j].value=t.slice(0,4);t=t.slice(4);j++;}const e=boxes.findIndex(b=>b.value.length<4);const f=boxes[e<0?4:e];f.focus();const n=f.value.length;try{f.setSelectionRange(n,n);}catch(q){}m.replaceChildren();upd();};
   boxes.forEach((b,i)=>{
-   b.addEventListener('input',()=>{const t=ayusin(b.value);if(t.length>4)return spread(i,t);b.value=t;if(t.length===4&&i<4)boxes[i+1].focus();m.replaceChildren();upd();});
-   b.addEventListener('paste',e=>{e.preventDefault();spread(i,ayusin((e.clipboardData||window.clipboardData).getData('text')));});
+   b.addEventListener('input',()=>{if(/BNL1/i.test(b.value)){b.value='';upd();return m.replaceChildren(kind(BACKUP));}const t=ayusin(b.value);if(t.length>4)return spread(i,t);b.value=t;if(t.length===4&&i<4)boxes[i+1].focus();m.replaceChildren();upd();});
+   b.addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text'),j=t.indexOf('BNL1.');if(j>=0)return this.kodigoBackup(t.slice(j));spread(i,ayusin(t));});
    b.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!b.value&&i>0){e.preventDefault();const p=boxes[i-1];p.value=p.value.slice(0,-1);p.focus();upd();}else if(e.key==='Enter'&&!find.disabled)this.kodigoHanap();});});
   if(wait)setTimeout(()=>{if(find.isConnected)upd();},restUntil-Date.now()+50);
   panel('Kodigo ng bukid',[h('h3',{},'Type your save code'),note('Small letters are fine. You can also paste the whole code.'),h('div.kd-boxes',{},boxes),m],{small:true,locked:false,onclose:back,foot:menu(find,btn('Back',back,'plain'))});
   upd();const e=boxes.findIndex(b=>b.value.length<4);setTimeout(()=>boxes[e<0?4:e].focus(),0);},
+ // a backup code holds the whole farm, so it needs no internet: offer to load it here
+ kodigoBackup(t){const has=!!st.S?.stat?.begun,load=()=>this.loadBackup(t,()=>{typed=['','','','',''];this.title();});
+  panel('Kodigo ng bukid',[h('h3',{},'This is a backup code'),note('It starts with BNL1, so it is a backup code, not a save code. It holds a whole farm, and it works without internet.'+(has?' Loading it replaces the farm on this phone.':''))],{small:true,onclose:()=>this.kodigoTipa(),foot:menu(btn('Load this farm',load,'big'),btn('Back',()=>this.kodigoTipa(),'plain'))});},
  async kodigoHanap(){
   const c=typed.join('');if(!tama(c)||Date.now()<restUntil)return;
   const r=await tawag('get',{code:c});

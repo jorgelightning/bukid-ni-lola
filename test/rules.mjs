@@ -178,4 +178,14 @@ t('online save points at the live service, and sends nothing before the farm has
 t('farm fingerprint ignores the save time and sees a change',()=>{const a=K.bakas(S());S().seen=123;assert.equal(K.bakas(S()),a);S().gold++;assert.notEqual(K.bakas(S()),a);assert.equal(K.kailan(Date.now()-5e3),'just now');assert.equal(K.kailan(Date.now()-864e5*3),'3 days ago');});
 t('a farm from online loads only if it is a real farm, and never while visiting',()=>{assert(!st.fromFarm({v:2}));assert(!st.fromFarm(null));const o=JSON.parse(JSON.stringify(S()));o.gold=777;o.day=23;assert(st.fromFarm(o));assert.equal(S().gold,777);st.load();assert.equal(S().day,23);
  const f=D.unpack(D.pack({...S(),id:'friend002',name:'Kit',day:7}));st.visit(f);assert(st.visiting());assert(!st.fromFarm(o));st.uwi();assert(st.goodFarm(S()));});
+// the first online save: every answer is told honestly (a refused farm is never "waiting for internet")
+{const f0=globalThis.fetch,try1=async(ans,n=0)=>{st.newGame();S().stat.begun=1;K.sulat({code:K.gawaKodigo(),n,h:'',st:'net'});globalThis.fetch=async()=>{if(ans===0)throw new Error('offline');return new Response(JSON.stringify(ans[1]),{status:ans[0]});};const r=await K.ipadala('now');globalThis.fetch=f0;const k=K.basa();K.sulat(null);return[r,k];};
+ let[r,k]=await try1([200,{ok:true,n:1,t:1}]);assert.equal(r,'ok');assert.equal(k.n,1);
+ [r,k]=await try1([400,{error:'shape'}]);assert.equal(r,'bad');assert.equal(k.st,'bad');assert.equal(k.n,0);
+ [r,k]=await try1([413,{error:'big'}]);assert.equal(r,'bad');
+ [r,k]=await try1([429,{error:'wait',wait:60}]);assert.equal(r,'wait');assert.equal(k.st,'wait');
+ [r,k]=await try1([429,{error:'soon',wait:9}],4);assert.equal(r,'soon');
+ [r,k]=await try1(0);assert.equal(r,'net');assert.equal(k.st,'net');
+ [r,k]=await try1([404,{error:'none'}],3);assert.equal(r,'gone');assert.equal(k,null);
+ ran++;console.log('ok  the first online save says how it went: saved, refused, busy, no internet');}
 console.log(ran+' passed');
