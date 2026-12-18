@@ -92,8 +92,29 @@ const tarangkahan=M=>{
   for(const q of M.spots){const[a,b,c,e]=q.hit;if(x>=a-2&&x<=c+2&&y>=b-1&&y<=e+2)s+=9;}for(let i=0;i<4;i++)for(const j of[-2,-1,0,1])if(M.solid.has((x+d*i)+','+(y+j)))s+=j?1:3;for(const t of M.trees){if(Math.abs(t[1]-x)<3&&t[2]>y&&t[2]<y+4)s+=4;if(Math.abs(t[1]-x)<2&&t[2]===y-1)s+=2;}
   if(M.ground(x,y)!=='s'&&M.ground(x+d*2,y)!=='s')s+=6;if(y===8+M.o.B[1])s+=1;l.push([s,x,y]);}
  l.sort((a,b)=>a[0]-b[0]);if(!l.length)return M;const[,x,y]=l[0];M.gate={x,y,kanan:x>0};M.bukas.add(x+','+y);M.spots.push({id:'gubat',at:[x,y],hit:[x,y-1,x,y]});return M;};
+// ---- new land below every farm: a strip with three signs, a road, and three pieces of 7 by 6 tiles. Nothing above it moves.
+// what a piece is now: [0] not bought, [1] yours, a field, [3, six trees] fruit trees, [4] a fish pond
+export const LX=[4,12,20],PRESYO=[4000,9000,16000];const WALA=()=>[[0],[0],[0]];
+let NGAYON=WALA();const loteNg=new Map();
+export const loteRect=(M,i)=>[LX[i],M.h0+3,LX[i]+6,M.h0+8];
+export const saLote=(M,x,y)=>y>=M.h0+3&&y<=M.h0+8?LX.findIndex(a=>x>=a&&x<a+7):-1;
+export const punoNg=(M,i)=>[[1,1],[3,1],[5,1],[1,4],[3,4],[5,4]].map(([a,b])=>[LX[i]+a,M.h0+3+b]);
+const palawak=M=>{
+ const h0=M.h,g0=M.ground,f0=M.field,dagat=M.water==='kanan'||M.water==='kaliwa';let c=-1;
+ // a farm with the river below gets a dike to walk across, two tiles wide
+ if(M.water==='ilog'){const seen=new Set([M.pinto.join()]),Q=[M.pinto];for(const[x,y]of Q)for(const[a,b]of TABI){const X=x+a,Y=y+b,k=X+','+Y;if(seen.has(k)||M.solid.has(k)||X<0||Y<3||X>=M.w||Y>=h0||g0(X,Y)==='w')continue;seen.add(k);Q.push([X,Y]);}
+  const bx=M.bangka[0]>>4,ok=x=>!M.solid.has(x+','+(h0-4))&&seen.has(x+','+(h0-4));c=[13,9,17,5,21,25].find(x=>Math.abs(bx-x)>2&&ok(x)&&ok(x+1))??13;M.alon=M.alon.filter(([x])=>x!==c&&x!==c+1);}
+ const dike=(x,y)=>c>=0&&(x===c||x===c+1)&&y>=h0-4&&y<=h0;
+ return Object.assign(M,{h0,h:h0+11,tulay:c,solid0:M.solid,trees0:M.trees,spots0:M.spots,
+  ground:(x,y)=>{if(dike(x,y))return's';if(y<h0)return g0(x,y);if(dagat&&g0(x,y)==='w')return'w';if(y===h0+1&&x>=4&&x<=27)return's';const i=saLote(M,x,y);return i>=0&&NGAYON[i][0]===4?'w':'g';},
+  field:(x,y)=>f0(x,y)||(y>=h0&&NGAYON[saLote(M,x,y)]?.[0]===1)});};
+// say what the three pieces of the farm that is laid down are now
+export const itakda=l=>{const F=MAPS.farm;NGAYON=Array.isArray(l)&&l.length===3?l:WALA();loteNg.set(F.n,NGAYON);const tr=[],so=[],sp=[];
+ NGAYON.forEach((q,i)=>{const sx=LX[i]+3,sy=F.h0;so.push(sx+','+sy);if(!q[0]){const[a,b,c,d]=loteRect(F,i);for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)so.push(x+','+y);}if(q[0]===3)punoNg(F,i).forEach(([x,y],j)=>{tr.push([FRUIT[q[1+j]]?q[1+j]:'mangga',x,y]);so.push(x+','+y);});
+  sp.push({id:'lote'+i,at:[sx,sy],hit:[sx,sy-1,sx,sy]});if(q[0]===0||q[0]===4)sp.push({id:'lote'+i,at:[sx,sy],hit:loteRect(F,i)});});
+ Object.assign(F,{trees:[...F.trees0,...tr],solid:new Set([...F.solid0,...so]),spots:[...F.spots0,...sp],sig:JSON.stringify(NGAYON)});};
 const memo=new Map();
-export const bukid=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!memo.has(n)){if(memo.size>60)memo.clear();memo.set(n,tarangkahan(n?bago(n)||DATI():DATI()));}return memo.get(n);};
+export const bukid=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!memo.has(n)){if(memo.size>60)memo.clear();memo.set(n,palawak(tarangkahan(n?bago(n)||DATI():DATI())));}return memo.get(n);};
 // ---- the gubat behind each farm. The same number always grows the same forest.
 // From the top: the cave and its rocks, the deep forest, the river with one bridge, the edge of the forest, and the road home
 export const SONA={kweba:[7,12],loob:[13,20],gilid:[23,33]};
@@ -120,7 +141,7 @@ const tanimGubat=n=>{
 const gmemo=new Map();
 export const gubatNg=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!gmemo.has(n)){if(gmemo.size>20)gmemo.clear();gmemo.set(n,tanimGubat(n));}return gmemo.get(n);};
 // lay a farm down: from now on MAPS.farm is farm n, and the gubat is the one behind it
-export const ilatag=n=>{Object.assign(MAPS.farm,bukid(n));Object.defineProperty(MAPS,'gubat',{configurable:true,enumerable:true,get:()=>gubatNg(MAPS.farm.n)});return MAPS.farm;};
+export const ilatag=n=>{Object.assign(MAPS.farm,bukid(n));itakda(loteNg.get(MAPS.farm.n));Object.defineProperty(MAPS,'gubat',{configurable:true,enumerable:true,get:()=>gubatNg(MAPS.farm.n)});return MAPS.farm;};
 export const sa=(n,f)=>{const was=MAPS.farm.n;ilatag(n);try{return f();}finally{ilatag(was);}};
 export const dice=(rnd=Math.random)=>1+Math.floor(rnd()*99999);
 ilatag(0);

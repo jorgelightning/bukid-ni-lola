@@ -17,6 +17,7 @@ import*as dalaw from'./dalaw.js';
 import{SUIT}from'./anyo.js';
 import{tahanan,BUKSAN}from'./tahanan.js';
 import{tulong}from'./tulong.js';
+import{lupa}from'./lupa.js';
 import{HILIG}from'./pangarap.js';
 import{KAARAWAN,BUWAN,BIDA,TAMPOK,TIANGGE,arawNg,petsaText}from'./petsa.js';
 import{MAPS,dice}from'./maps.js';
@@ -489,6 +490,6 @@ export const ui={scene:null,closeAll:close,
  }};
 // with Fewer words: only the two things that matter most today, one sentence each
 export const paikliin=l=>{const R=[/fainted|fell asleep/,/coming for hapunan/,/Fiesta|birthday|has begun/,/withered/,/Lola has something/,/raining/],k=t=>{const i=R.findIndex(r=>r.test(t));return i<0?9:i;};return l.map((t,i)=>[k(t),i,t.split(/(?<=[.!?]) /)[0]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,2).map(q=>q[2]);};
-Object.assign(ui,lessons({h,pic,btn,panel,close,after}),games({h,pic,btn,stars,panel,close,after}),mirror({h,pic,btn,panel,close,after,words}),kalaro({h,pic,btn,panel}),tahanan({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,peso,at,gold}),tulong({h,pic,btn,panel,close,after,keepScroll,peso,gold,words}),bukid({h,btn,panel,close,after}),ligaw({h,pic,btn,panel,close,after,words,keepScroll}),surf({h,pic,btn,stars,panel,close,after}),gabay({h,pic,btn,panel,close,after}),balita({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScroll,bukas:()=>open}),benta({h,pic,icon:A.icon,item,btn,stars,panel,after,peso,keepScroll,bukas:()=>open}));
+Object.assign(ui,lessons({h,pic,btn,panel,close,after}),games({h,pic,btn,stars,panel,close,after}),mirror({h,pic,btn,panel,close,after,words}),kalaro({h,pic,btn,panel}),tahanan({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,peso,at,gold}),tulong({h,pic,btn,panel,close,after,keepScroll,peso,gold,words}),lupa({h,pic,btn,panel,close,after,peso,gold}),bukid({h,btn,panel,close,after}),ligaw({h,pic,btn,panel,close,after,words,keepScroll}),surf({h,pic,btn,stars,panel,close,after}),gabay({h,pic,btn,panel,close,after}),balita({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScroll,bukas:()=>open}),benta({h,pic,icon:A.icon,item,btn,stars,panel,after,peso,keepScroll,bukas:()=>open}));
 addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'&&!open._locked){e.preventDefault();e.stopImmediatePropagation();open._close();}
  else if(e.key==='Tab'){const f=[...open.querySelectorAll('button:not(:disabled),textarea,input')];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}},true);

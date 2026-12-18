@@ -4,8 +4,8 @@ import*as B from'./bayan.js';
 import*as G from'./gusali.js';
 import*as st from'./state.js';
 import{CROPS,FOLK,HUSAY,ANTAS}from'./data.js';
-import{PALAMUTI,KATULONG,halaga}from'./pangarap.js';
-import{MAPS,FRUIT}from'./maps.js';
+import{PALAMUTI,KATULONG,halaga,bakod}from'./pangarap.js';
+import{MAPS,FRUIT,LX}from'./maps.js';
 import{ui,paikliin}from'./ui.js';
 import{sfx,hush}from'./audio.js';
 import{SUIT}from'./anyo.js';
@@ -67,6 +67,9 @@ export class Play extends Phaser.Scene{
    for(const n in this.gr){const c=this.gr[n];if(this.textures.exists(c.k))this.textures.get(c.k).refresh();else this.textures.addCanvas(c.k,c.v);this.still.push(this.add.image(c.x,c.y,c.k).setOrigin(0).setDepth(0));}
    {const Y=M.h*16;this.still.push(this.add.rectangle(0,Y,M.w*16,140,parseInt(A.GRASS[S.season][0].slice(1),16)).setOrigin(0).setDepth(0));for(let i=0;i<19;i++)put(A.tree(i%3===1?'mangga':'puno',false),8+i*28,Y+30+(i%2)*9,13);for(let i=0;i<19;i++)put(A.tree(i%4===2?'mangga':'puno',false),22+i*28,Y+64+(i%2)*9,13);}
    const sa=(b,c,x,y,sh)=>put(c,...dito(b,x,y),sh),[kx,ky]=dito('B',104,112);for(const[k,x,y]of M.trees)this.treeImg[x+','+y]=put(A.tree(k,st.treeReady(k,x,y)),x*16+8,y*16+15,k==='niyog'||k==='papaya'||k==='kalamansi'?8:13);
+   // the new land: young trees are small, each piece has a sign, and a piece nobody bought is wild
+   for(const[,x,y]of M.trees)if(st.bataPa(x,y))this.treeImg[x+','+y].setScale(.55);
+   S.lupa.forEach((q,i)=>{put(G.KARATULA(q.k),(LX[i]+3)*16+8,M.h0*16+15,5);if(!q.k)for(const[t,x,y]of st.ligawLote(i))put(A.OBJ(t),x*16+8,y*16+16);});
    const up=S.gawa>3?16:0;if(up)sa('B',G.BATO(),104,113).setDepth(ky);sa('B',A.KUBO(),104,113-up,up?0:40).setDepth(ky+1);if(up)this.still.push(this.add.image(kx,ky,this.tex(A.SHADE(44,9))).setDepth(1));
    if(S.gawa>0)sa('B',G.KUSINA(),24,111,18);if(S.gawa>1)sa('B',G.BALON(),56,159,10);if(S.gawa>2)put(G.PUNLAAN(),M.kama[0]*16+32,M.kama[3]*16+18).setDepth(M.kama[1]*16-1);this.jars=sa('B',G.SALANSAN(S.banga||[]),176,127,12);
    {const k=S.likha||{};this.boat=null;if(k.parol)sa('B',G.LIKHANG('parol',k.parol),62,94-up).setDepth(ky+2);if(k.saranggola)sa('K',G.LIKHANG('saranggola',k.saranggola),262,62).setDepth(ky-18);if(k.bangka)this.boat=put(G.LIKHANG('bangka',k.bangka),...M.bangka).setDepth(2);}
@@ -90,7 +93,9 @@ export class Play extends Phaser.Scene{
   this.ligawin();this.cam();ui.hud();
  }
  // ---- palamuti on the ground, drawn again when one is placed or put away
- ayusin(){for(const i of this.pal)i.destroy();this.pal=[];for(const[k,x,y]of st.S.palamuti||[]){const p=PALAMUTI[k],X=x*16+p.w*8,Y=y*16+15;this.pal.push(this.add.image(X,Y+1,this.tex(G.PALA(k))).setOrigin(.5,1).setDepth(Y),this.add.image(X,Y-1,this.tex(A.SHADE(p.w*7,2))).setDepth(1));}}
+ muli(){const p=this.p;this.enter('farm',p.x,p.y,p.d);this.save();}
+ ayusin(){for(const i of this.pal)i.destroy();this.pal=[];const l=st.S.palamuti||[],bk=new Set(l.filter(q=>bakod(q[0])).map(q=>q[1]+','+q[2])),sama=(x,y)=>[[-1,0],[1,0],[0,-1],[0,1]].reduce((m,[a,b],i)=>m|(bk.has((x+a)+','+(y+b))?1<<i:0),0);
+  for(const[k,x,y]of l){const p=PALAMUTI[k],X=x*16+p.w*8,Y=y*16+15;this.pal.push(this.add.image(X,Y+1,this.tex(bakod(k)?G.BAKOD(k==='pinto',sama(x,y)):G.PALA(k))).setOrigin(.5,1).setDepth(Y),this.add.image(X,Y-1,this.tex(A.SHADE(p.w*7,2))).setDepth(1));}}
  // ---- Totoy and Nene wait by the field until 6 pm, and work if you hire them
  bata(){if(!st.maySama())return;for(const id in KATULONG){const[x,y]=this.M.kids[+(id==='nene')];this.kids.push({id,x,y,d:'d',t:0,w:0,wait:0,go:null,on:false,img:this.add.image(x,y+1,this.tex(A.person(A.WHO[id],'d'))).setOrigin(.5,1).setDepth(y),sh:this.add.image(x,y-1,this.tex(A.SHADE(7,2))).setDepth(1.5)});}}
  bataStep(dt){
@@ -250,12 +255,13 @@ export class Play extends Phaser.Scene{
   if(q.pet){const z=q.pet;this.face(z.x,z.y);z.love=1.3;z.t=1.6;z.vx=z.vy=0;sfx('pet');if(z.k!=='kal'){const r=st.stroke(z.id),nm=st.petName(z.id);if(z.k==='hen')st.S.love++;if(!r)ui.hayop(z.id);else ui.toast(nm+': '+r.b+' of 10 hearts.'+(r.en?' +'+r.en+' lakas, what a warm lap.':''),z);}else{const r=st.petKal();if(r.item)this.lift(r.item,()=>ui.kuha(r.item,1));if(r.first)ui.toast(r.ready?'She trusts you now! Tap her again to ride her.':st.S.bond>=10?'She leans her big head on you.':st.petName('kal')+': '+st.S.bond+' of 10 hearts. Tap her again to feed her.',z);else if(!r.item)ui.kalabaw();}this.after();return;}
   if(q.bagay!=null||q.hayop)return this.dating(q);if(q.kabibe!=null)return this.pulotKabibe(q.kabibe);if(q.walk)return;if(q.kid){const z=this.kids.find(a=>a.id===q.kid);if(z)this.face(z.x,z.y);return ui.katulong();}if(q.plow)return this.startPlow(q);this.face(q.x*16+8,q.y*16+11);
   if(q.spot)return this.spot(q.spot,q.who);
-  if(q.tree){if(!st.treeReady(q.tree,q.x,q.y)){ui.toast(q.tree==='mangga'&&st.S.season!==1?'Mangga ripens in Marso, Abril and Mayo.':'You already shook this tree today.');return;}const im=this.treeImg[q.x+','+q.y];this.tweens.add({targets:im,angle:{from:-3,to:3},duration:70,yoyo:true,repeat:2,onComplete:()=>im.setAngle(0)});sfx('cut');
+  if(q.tree){if(!st.treeReady(q.tree,q.x,q.y)){ui.toast(st.bataPa(q.x,q.y)?'This tree is still young. It bears fruit in a few days.':q.tree==='mangga'&&st.S.season!==1?'Mangga ripens in Marso, Abril and Mayo.':'You already shook this tree today.');return;}const im=this.treeImg[q.x+','+q.y];this.tweens.add({targets:im,angle:{from:-3,to:3},duration:70,yoyo:true,repeat:2,onComplete:()=>im.setAngle(0)});sfx('cut');
    this.lift(FRUIT[q.tree],()=>{const r=st.shake(q.tree,q.x,q.y);im.setTexture(this.tex(A.tree(q.tree,false)));ui.kuha(r.item,r.n);});return;}
   this.work(q);
  }
  spot(id,who){
   const S=st.S;if(who==='kai'&&!st.gisingSiKai())return ui.toast('Kai went home for the night.');if(who)return st.guestsHere()&&S.guest.includes(who)&&who!=='dong'?ui.toast(FOLK[who].n+' is at your house for hapunan.'):ui.tao(who);if(id==='dagat')return this.saDagat();if(this.map==='bayan')return ui.lugar(id);if(this.map==='dagat')return this.dagatSpot(id);if(id==='sakay')return ui.tao('dong');if(id==='gubat')return this.pasok();if(id==='uwi')return this.uwiBukid();if(id==='kweba')return ui.toast('Madilim. It is dark in there. You hear small wings.');
+  if(id.startsWith('lote'))return ui.lote(+id.slice(4));
   if(id==='door')return this.go('house',104,126,'u');
   if(id==='bed')return ui.tulog(()=>this.sleep(false));
   if(id==='kalendaryo')return ui.kalendaryo();if(id==='baul')return ui.baul();if(id==='larawan')return ui.baul('','larawan');if(id==='kusina')return ui.kitchen();if(id==='banga')return ui.mgaBanga();
@@ -327,6 +333,8 @@ export class Play extends Phaser.Scene{
  }
  paint(){
   this.cam();ui.sunod();const c=this.cameras.main,cx=c.scrollX,cy=c.scrollY,W=Math.ceil(this.scale.width/view.z)+1,H=Math.ceil(this.scale.height/view.z)+1,S=st.S,p=this.p,a=this.act,u=this.under,v=this.over;u.clear();v.clear();this.toolG.clear();this.sky.clear();this.iris.clear();
+  if(this.map==='farm')S.lupa.forEach((q,i)=>{if(q.k!==4)return;const X0=LX[i]*16,Y0=(this.M.h0+3)*16;if(X0>cx+W||X0+112<cx||Y0>cy+H||Y0+96<cy)return;for(const[a,b]of[[14,12],[84,68],[40,82],[70,30]])R(u,'#8fdcf2',X0+a+Math.sin(this.T+a)*3,Y0+b,6,1);
+   const d=q.isda;for(let j=0;j<(d?d.n:0);j++){const a=this.T*(.22+A.N(j,i+3)*.2)+j*1.7,x=X0+56+Math.cos(a)*(40-j*3),y=Y0+48+Math.sin(a*1.3+j)*(32-j*2),s=d.g>=3?2:1,t=Math.sin(a)<0?-1:1;R(u,'#2f6f9a',x-2*s,y,4*s,s+1);R(u,'#2f6f9a',x+t*3*s-(t<0?s:0),y-1,s,s+3);}});
   if(this.map==='farm')for(const[x,y]of this.M.alon){const X=x*16,Y=y*16;if(X<cx-16||X>cx+W||Y<cy-16||Y>cy+H)continue;R(u,'#8fdcf2',X+A.N(y,x)*9,Y+2+(this.T*7+A.N(x,y)*40)%12,6,1);}
   for(const q of this.pets){const kal=q.k==='kal';q.sh.setPosition(snap(q.x),snap(q.y-1));q.img.setTexture(this.tex(kal&&this.sakayan?this.larawan(q):LOOK(q,kal?q.fr||0:q.vx?(this.T*(q.k==='aso'?10:6)|0)%2:0))).setPosition(snap(q.x),snap(q.y)+1).setDepth(q.y);
    if(q.love){const h=q.y-(q.k==='hen'?24:kal?42:32)-(1.3-q.love)*6;R(v,'#e5503f',q.x-3,h,3,3);R(v,'#e5503f',q.x+1,h,3,3);R(v,'#e5503f',q.x-2,h+3,5,1);R(v,'#e5503f',q.x-1,h+4,3,1);}

@@ -5,7 +5,7 @@ import*as G from'./gusali.js';
 import*as st from'./state.js';
 import{BUWAN}from'./petsa.js';
 import{ITEMS,DISH,CROPS,GRUPO,GOALS}from'./data.js';
-import{PALAMUTI,PALMAX,KATULONG,PROYEKTO,halaga,saan}from'./pangarap.js';
+import{PALAMUTI,PALMAX,KATULONG,PROYEKTO,halaga,saan,bakod}from'./pangarap.js';
 import{TULONG,LISTA}from'./lang.js';
 import{BUKSAN}from'./tahanan.js';
 import{sfx}from'./audio.js';
@@ -47,10 +47,10 @@ export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>
  },
  // ---- palamuti: choose one, then tap the grass
  palamuti(back){
-  const S=st.S,bukid=S.map==='farm',n=S.palamuti.length,out=back||close;
+  const S=st.S,bukid=S.map==='farm',n=S.palamuti.length,iba=S.palamuti.filter(q=>!bakod(q[0])).length,out=back||close,ayos=['bakod','pinto',...Object.keys(PALAMUTI).filter(k=>!bakod(k))];
   panel('Palamuti: decorations',[h('p',{},bukid?'Choose one, then tap the grass. Tap it there again to put it away, and you get everything back.':'Look around here, then go out to the farm to place things.'),
-   h('div.four.pal',{},Object.keys(PALAMUTI).map(k=>{const q=PALAMUTI[k],ok=S.gold>=q.p&&Object.keys(q.mat||{}).every(m=>st.has(m,q.mat[m]));return h('button'+(ok?'':'.kulang'),{type:'button','aria-label':q.n+', '+q.e+', '+halaga(q),onclick:()=>{if(!bukid){sfx('no');return this.toast('Go out to the farm first.');}if(!ok){sfx('no');return this.toast(q.mat?q.n+' needs '+halaga(q)+(saan(q)==='dagat'?'. Surf with Kai to find them.':'. They grow in the gubat.'):q.n+' costs '+peso(q.p)+'. You have '+peso(S.gold)+'.');}sfx('tap');close();this.scene.ayosMode(k);}},h('span.kuha',{},fit(G.PALA(k),44)),h('span',{},q.n),h('small',{},q.e),h('small',{},halaga(q)));})),
-   h('p.note',{},(n?n+' of '+PALMAX+' placed. ':'')+'Friends who visit your farm see them too.')],
+   h('div.four.pal',{},ayos.map(k=>{const q=PALAMUTI[k],ok=S.gold>=q.p&&Object.keys(q.mat||{}).every(m=>st.has(m,q.mat[m]));return h('button'+(ok?'':'.kulang'),{type:'button','aria-label':q.n+', '+q.e+', '+halaga(q),onclick:()=>{if(!bukid){sfx('no');return this.toast('Go out to the farm first.');}if(!ok){sfx('no');return this.toast(q.mat?q.n+' needs '+halaga(q)+(saan(q)==='dagat'?'. Surf with Kai to find them.':'. They grow in the gubat.'):q.n+' costs '+peso(q.p)+'. You have '+peso(S.gold)+'.');}sfx('tap');close();this.scene.ayosMode(k);}},h('span.kuha',{},fit(G.PALA(k),44)),h('span'+(q.n.length>10?'.liit':''),{},q.n),h('small',{},q.e),h('small',{},halaga(q)));})),
+   h('p.note',{},'Fence pieces join by themselves. '+(iba?iba+' of '+PALMAX+' other things placed. ':'')+'Friends who visit your farm see them too.')],
    {side:gold(),onclose:out,foot:bukid&&n?btn('Put things away',()=>{close();this.scene.ayosMode('');},'plain'):btn('Got it',out)});
  },
  // ---- para sa salu-salo: what to do next for each food
