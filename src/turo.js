@@ -25,7 +25,7 @@ export const TURO={
  kusina:{who:'lola',n:'Pagluluto',e:'cooking with your hands',q:'[Marunong ka bang magluto?]',en:'Do you know how to cook?',w:KW,h:KH,last:'Cook it',pages:[
   ['What is it?','Every dish has three steps, and you do each one with your finger. You crack, slice, squeeze, pour and stir, just like at a real kalan.',demo(HAKBANG.sinigang[0])],
   ['Follow the white hand','At each step a white hand shows you the move. Lola says it in Tagalog, with English under it.',demo(HAKBANG.adobo[2])],
-  ['Take your time','There is no clock, and you cannot ruin a dish. Careful hands give more stars. If a step is hard, tap “Tulong po” and Lola does it with you.',demo(HAKBANG.pitlog[0])]]},
+  ['Take your time','There is no clock, and you cannot ruin a dish. Careful hands give more stars. If a step is hard, go slowly and follow the white hand again.',demo(HAKBANG.pitlog[0])]]},
  isda:{who:'dong',n:'Pangingisda',e:'fishing',q:'[Marunong ka bang mangisda?]',en:'Do you know how to fish?',h:104,pages:[
   ['What is it?','Catch your dinner from the pier: tilapia, bangus (milkfish), even a river prawn. Other fish come out in the morning, at night and in the rain.',fish({mode:'ready'})],
   ['Cast, then wait','Tap Ihagis to cast the line. The red float sits on the water. Do nothing yet.',fish({mode:'wait'})],

@@ -30,16 +30,22 @@ export const benta=({h,pic,icon,item,btn,stars,panel,after,peso,keepScroll,bukas
  },
  // ---- the crate by the house
  crate(no){
-  const S=st.S,ks=Object.keys(S.inv).filter(k=>S.inv[k]>0&&!k.startsWith('s_')&&k!=='darak'&&k!=='patubig'),B=[0,1,2,4],laman=i=>ks.filter(k=>bulsa(k)===i).sort((a,b)=>i?st.info(a).name.localeCompare(st.info(b).name):st.price(b)-st.price(a));
+  const S=st.S,ks=Object.keys(S.inv).filter(k=>S.inv[k]>0&&!k.startsWith('s_')&&k!=='darak'&&k!=='patubig'&&!st.pagkain(k)),B=[0,1,2,4],laman=i=>ks.filter(k=>bulsa(k)===i).sort((a,b)=>i?st.info(a).name.localeCompare(st.info(b).name):st.price(b)-st.price(a));
   if(no!=null)lagay=no;else if(!laman(lagay).length)lagay=B.find(i=>laman(i).length)??0;
   const l=laman(lagay),p=this.paninda({saan:'crate',ks:l,one:k=>st.price(k),all:st.worth,sell:st.sell,again:()=>this.crate(),tag:k=>st.bida(k)?'star crop':'',
-   note:k=>{const i=st.info(k);return k==='kabibe'?'Mang Isko the karpintero makes pretty things from it.':i.dish?'Pays a little less for each one you sell today.':k==='kahoy'||k==='bato'||k==='kawayan'?'You also need these for building.':st.bida(k)?'★ Star crop: pays extra this month.':st.PRODUCE.includes(k)?'Aling Puring in town pays more.':Object.values(DISH).some(d=>d.need[k])?'You can cook with this too.':'';}});
+   note:k=>{const i=st.info(k);return k==='kabibe'?'Mang Isko the karpintero makes pretty things from it.':k==='kahoy'||k==='bato'||k==='kawayan'?'You also need these for building.':st.bida(k)?'★ Star crop: pays extra this month.':st.PRODUCE.includes(k)?'Aling Puring in town pays more.':Object.values(DISH).some(d=>d.need[k])?'You can cook with this too.':'';}});
   const ani=lagay===1&&l.length>1?l.filter(PRUTAS):[],g=ani.reduce((s,k)=>s+st.worth(k,S.inv[k]),0);
   panel('Benta: sell',[h('div.tabs.bulsa',{role:'tablist'},B.map(i=>{const q=BULSA[i];return h('button',{type:'button',role:'tab','aria-selected':String(i===lagay),class:laman(i).length?'':'wala',onclick:()=>{sfx('tap');this.crate(i);}},pic(icon(q[2]),1.9),h('span',{},q[0]),h('small',{},q[1]));})),
-   l.length?p.grid(l):h('p.empty',{},ks.length?BULSA[lagay][3]:'Nothing to sell yet. Ripe crops, eggs, fruit and cooked dishes all sell here. Dishes sell for the most.'),
+   lagay===0?this.pagkainDito():l.length?p.grid(l):h('p.empty',{},ks.length?BULSA[lagay][3]:'Nothing to sell yet. Ripe crops, eggs, fruit, fish and wood sell here.'),
    ani.length>1?btn('Sell this whole pocket +'+peso(g),()=>{const bumalik=()=>this.crate(1);panel('Sell everything in your Ani pocket?',h('p',{},'You earn '+peso(g)+'.'+(S.utos?.k==='bring'&&ani.includes(S.utos.item)?' Lola asked you for '+S.utos.n+' '+ITEMS[S.utos.item][0].toLowerCase()+', so you would need to pick more.':'')),{small:true,onclose:bumalik,foot:[btn('Keep it',bumalik,'plain'),btn('Sell it all',()=>{let t=0;for(const k of ani)t+=st.sell(k,S.inv[k]);sfx('coin');dagdag=t;after();bumalik();})]});},'plain'):null],
    {side:this.pera(),foot:p.foot});
  },
+ // the food pocket at the crate (version 56): food is for people. It points to eating, a neighbor and your tindahan
+ pagkainDito(){const S=st.S,t=S.tinda||{},may=Object.keys(S.inv).some(k=>S.inv[k]>0&&st.pagkain(k));
+  return h('div.pagkain',{},h('p',{},h('strong',{},'Cooked food does not sell here. '),'The crate is for what you grow and gather. Cooked food and drinks are for people:'),
+   h('div.menu',{},btn(['Eat or drink it',h('small',{},'lakas back, more with kanin')],()=>this.bag('',0),may?'':'plain.dim'),
+    t.b>1&&S.map==='farm'&&!st.visiting()?btn(['Put it on your tindahan shelf',h('small',{},'star price every time; suki ♥')],()=>this.tindahan(),'plain'):btn(['Your tindahan',h('small',{},t.b===1?'Mang Isko is building it':t.b?'neighbors buy at the star price':st.tindaKaya()?'Mang Isko in the bayan can build it':'cook '+(st.TINDA.luto-st.tindaLuto())+' more times, then see Mang Isko')],()=>this.tindaUsad(()=>this.crate(0)),'plain')),
+   h('p.note',{},'Or bring it to a neighbor: ♥ and a gift back, once a day each.'));},
  // ---- what Aling Puring buys. The three things she wants today come first
  bilihan(again){
   const S=st.S,w=st.wanted(),mine=Object.keys(S.inv).filter(k=>S.inv[k]>0&&st.PRODUCE.includes(k)).sort((a,b)=>st.info(a).name.localeCompare(st.info(b).name)),a=mine.filter(k=>w.includes(k)),b=mine.filter(k=>!w.includes(k));

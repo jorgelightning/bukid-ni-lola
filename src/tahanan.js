@@ -70,10 +70,10 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  },
  // ---- the tindahan (version 52): Mang Isko offers it once you cook well, builds it when you are home, and you stock its shelf
  tindaAlok(){
-  const S=st.S,T=st.TINDA,bi=st.tindaBihasa(),ok=st.tindaKaya(),here=S.map==='bayan',may=S.gold>=T.p&&st.has('kahoy',T.kahoy);
+  const S=st.S,T=st.TINDA,bi=st.tindaLuto(),ok=st.tindaKaya(),here=S.map==='bayan',may=S.gold>=T.p&&st.has('kahoy',T.kahoy);
   const tik=(on,t)=>h('li',{},h('span'+(on?'.ok':''),{},(on?'✓ ':'· ')+t));
   panel('Tindahan sa bahay',[sabi('isko','A little window store on the side of Lola’s house. A sari-sari like Aling Nena’s, but with your food. The neighbors buy while you farm.'),
-   h('ul.plain',{},tik(bi.length>=T.ilan,T.ilan+' dishes cooked '+T.luto+' times each'+(bi.length?': '+bi.slice(0,3).map(k=>DISH[k].n).join(', '):'')),tik(st.tindaTatlo(),'3 stars once')),
+   h('ul.plain',{},tik(bi>=T.luto,'Cook '+T.luto+' times, any dishes ('+Math.min(bi,T.luto)+' so far)')),
    h('p.note',{},'3 places on the shelf, up to 3 of one dish in each. 4 neighbors come by each day, 7 am to 6 pm. Each dish sells at its star price, every time. The coins wait in a tin at the window.')],
    {side:gold(),onclose:close,foot:ok&&here&&!S.tinda.b?btn(may?'Build it · '+peso(T.p)+' and '+T.kahoy+' kahoy':'Build it: '+peso(T.p)+' and '+T.kahoy+' kahoy',()=>{const e=st.tindaBayad();if(e){sfx('no');return this.toast(e);}sfx('coin');after();this.scene.save();close();this.say('Sige! I go ahead to your farm with my helpers. When you get home, your tindahan is up.','isko');},may?'':'plain.dim'):btn('Got it',close)});
  },
@@ -113,9 +113,9 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  },
  // Menu → Tindahan: the steps, how close the next one is, and the suki
  tindaUsad(back){
-  const S=st.S,t=S.tinda||{},T=st.TINDA,T2=st.TINDA2,sr=st.sarap(),bi=st.tindaBihasa(),ta=st.tindaTatlo(),at=!t.b||t.b<2?0:t.lv?2:1;
+  const S=st.S,t=S.tinda||{},T=st.TINDA,T2=st.TINDA2,sr=st.sarap(),bi=st.tindaLuto(),at=!t.b||t.b<2?0:t.lv?2:1;
   const bar=(a,n,m,x)=>h('div.sukat',{},h('div',{},h('span',{},a),h('span'+(n>=m?'.ok':''),{},(n>=m?'✓ ':'')+(x||n+' of '+m))),h('div.guhit',{'aria-hidden':'true'},h('i',{style:'width:'+Math.min(100,Math.round(n/m*100))+'%'})));
-  const rows=at===0?[bar('Dishes cooked '+T.luto+' times',bi.length,T.ilan),bar('3 stars once',ta?1:0,1,ta?'yes':'not yet')]:at===1?[bar('Sold at your tindahan',t.sold,T2.sold),bar('Sarap (need '+T2.sarap+')',sr,T2.sarap,sr?sr+' of '+T2.sarap:'after 5 sold')]:[h('p',{},'Sold in all: '+t.sold+'. Sarap: '+(sr||'—')+'.')];
+  const rows=at===0?[bar('Times you cooked, any dishes',Math.min(bi,T.luto),T.luto)]:at===1?[bar('Sold at your tindahan',t.sold,T2.sold),bar('Sarap (need '+T2.sarap+')',sr,T2.sarap,sr?sr+' of '+T2.sarap:'after 5 sold')]:[h('p',{},'Sold in all: '+t.sold+'. Sarap: '+(sr||'—')+'.')];
   const next=at===0?(t.b===1?'Mang Isko is building it. Go home.':'Mang Isko builds you a tindahan: '+peso(T.p)+' and '+T.kahoy+' kahoy.'):at===1?(t.up?'Mang Isko is making it bigger. Go home.':'Mang Isko makes the shelf bigger: 5 places, suki and an espesyal. '+peso(T2.p)+' and '+T2.kahoy+' kahoy.'):'Orders for tomorrow, and a kainan in the bayan. They come in a later version.';
   const H=t.b>1?st.tindaOras():[],came=t.d===st.today()?t.n:0;
   const suki=at===2?[h('h3',{},'Mga suki'),h('p.note',{},'Sell a neighbor a favorite: ♥ +1, once a day each. This is apart from the food you bring them.'),h('ul.rows',{},st.SUKI.filter(id=>id!=='andres'||S.met?.andres).map(id=>{const p=st.person(id),k=st.sukiAlam(id),m=p.love.length-k.length;
