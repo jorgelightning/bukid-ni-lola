@@ -217,6 +217,29 @@ t('a farm from online loads only if it is a real farm, and never while visiting'
  k=K.basa();delete k.two;K.sulat(k);assert.equal(await K.ipadala('now'),'two');
  k=K.basa();delete k.two;k.h=K.bakas(S());k.shown=0;K.sulat(k);await K.ipadala('now');assert(!K.basa().two);
  globalThis.fetch=f0;K.sulat(null);localStorage.removeItem(K.DATI);ran++;console.log('ok  two phones on one account: newer online is taken quietly with an undo copy, both changed asks, only here just saves');}
+// version 46: a save whose answer never came back (the game closed as it saved) is not "two farms"; the same farm is never a question
+{const f0=globalThis.fetch,on={n:0,farm:null,t:0},J=(s,j)=>new Response(JSON.stringify(j),{status:s}),meta=()=>({n:on.n,t:on.t,name:'',day:on.farm?.day||1});let lose=false,drop=false;
+ globalThis.fetch=async(u,o)=>{const d=u.split('/v1/')[1],b=JSON.parse(o.body);if(d==='peek')return J(200,{ok:true,meta:meta()});if(d==='get')return J(200,{ok:true,farm:on.farm,meta:meta()});
+  if(d==='save'){if(drop)throw new Error('gone');if(on.n!==b.base&&!b.force)return J(409,{error:'changed',meta:meta()});on.n++;on.t=Date.now();on.farm=JSON.parse(JSON.stringify(b.farm));if(lose)throw new Error('closed');return J(200,{ok:true,n:on.n,t:on.t});}return J(400,{});};
+ const other=f=>{const o=JSON.parse(JSON.stringify(on.farm));f(o);o.kd=[...o.kd,'OTHER123'];on.farm=o;on.n++;on.t=Date.now();};
+ st.newGame(dice());S().stat.begun=1;S().gold=100;K.sulat({code:K.gawaKodigo(),n:0,h:'',st:'ok',acc:'kit2026',shown:1});
+ assert.equal(await K.ipadala('now'),'ok');let k=K.basa();assert.equal(k.n,1);assert(!k.p);assert.equal(on.farm.kd.length,1);
+ // the tags never count as a change, and a farm without tags keeps its old fingerprint
+ assert.equal(K.bakas({...S(),kd:['A','B']}),K.bakas(S()));
+ // 1. played, saved as the game closed: the save arrived, the answer did not. Next open: no question, the count is caught up
+ S().gold+=5;lose=true;assert.equal(await K.ipadala('now'),'net');lose=false;k=K.basa();assert.equal(k.n,1);assert(k.p);assert.equal(on.n,2);
+ k=await K.tingin();assert(!k.two&&!k.newer&&!k.p);assert.equal(k.n,2);assert(K.pareho(S(),k));assert.equal(await K.ipadala('now'),undefined); // nothing new, nothing sent
+ // 2. the same, then the other phone played on top of it: taken quietly, not "two farms"
+ S().gold+=5;lose=true;await K.ipadala('now');lose=false;other(o=>{o.gold=777;});k=await K.tingin();assert(k.newer&&!k.two);assert.equal(k.n,3);assert.equal(await K.kunin(),true);assert.equal(S().gold,777);
+ // 3. a save that never reached the service: online did not move, the note is dropped, it saves next time
+ S().gold+=1;drop=true;await K.ipadala('now');drop=false;k=await K.tingin();assert(!k.two&&!k.p);assert.equal(await K.ipadala('now'),'ok');assert.equal(on.farm.gold,778);
+ // 4. stuck by version 45 on the same farm (two set, count behind, old fingerprint): comes loose, nothing to choose
+ k=K.basa();k.two={n:on.n,t:1};k.n=on.n-1;k.h='x';K.sulat(k);k=await K.tingin();assert(!k.two&&!k.newer);assert.equal(k.n,on.n);assert.equal(await K.kunin(),false);
+ // 5. a real conflict still asks: played here (not sent), the other phone played too
+ S().gold+=2;other(o=>{o.gold=5;});k=await K.tingin();assert(k.two&&!k.newer);assert.equal(S().gold,780);
+ // 6. a lost save, then the other phone saved first: this phone's tag is not online, so it asks
+ k=K.basa();delete k.two;k.n=on.n;k.h=K.bakas(S());K.sulat(k);S().gold+=1;drop=true;await K.ipadala('now');drop=false;other(o=>{o.gold=6;});k=await K.tingin();assert(k.two);
+ globalThis.fetch=f0;K.sulat(null);localStorage.removeItem(K.DATI);ran++;console.log('ok  a save whose answer was lost is not two farms; the same farm never asks; a real conflict still asks');}
 // ---- version 45: keep cooking, stars that mean something, the night by chance
 // play one step with a list of [what, x, y] or ['wait', seconds]; returns how well it went
 const gawa=(m,k,list,o={})=>{const t0=globalThis.setTimeout;globalThis.setTimeout=f=>f();const H=new Hakbang([m,k,'','',o.list],{tell(){},say(){},bihasa:!!o.bihasa});H.T=o.T||0;for(const[a,x,y]of list){if(a==='wait'){for(let i=0;i<x*60&&!H.done;i++)H.step(1/60,1/60);continue;}if(a==='down')H.press(x,y);else if(a==='move')H.drag(x,y);else H.lift();H.step(1/60,1/60);}globalThis.setTimeout=t0;return H.done?H.v:null;};
