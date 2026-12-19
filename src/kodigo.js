@@ -195,7 +195,8 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
    const d=dati(),undo=d?row('Undo the update from online','bring back this phone’s farm from '+where(d.farm),()=>this.kodigoIbalik()):null;
    const more=h('div.menu',{hidden:true},undo,sb,row('Make a new code','if someone saw your code',()=>this.kodigoBago()),row('Turn off and delete the online copy','the farm stays on this phone',()=>this.kodigoPatay()));
    const mb=row('More about my online farm',d?'undo the update, save code, new code':'save code, new code, delete',()=>{mb.remove();more.hidden=false;});mb.classList.add('kd-more');
-   out.push(menu(on.acc?row('Change my password','choose a new one',()=>this.kodigoPalit()):row('Add a name and password','to sign in on any phone',()=>this.kodigoGawa()),
+   out.push(menu(on.acc?row('Change my password','choose a new one',()=>this.kodigoPalit()):gold('Sign in','I already have an account',()=>this.kodigoPasok()),
+    on.acc?null:row('Add a name and password','make an account for this farm',()=>this.kodigoGawa()),
     on.acc?row('Sign out on this phone','the farm stays here and online',()=>this.kodigoLabas()):null,mb,more));
   }
   if(said){out.push(kind(said));said='';}
@@ -227,7 +228,8 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
  // first screen: one way in for a farm that lives somewhere else
  kodigoAko(){if(!saan())return null;const k=naka(),d=dotState();if(!d)return null;
   return h('div.kd-online.kd-st.kc-'+d.c,{},sdi(d.c,1),h('div.what',{},h('strong',{},k?.acc?'Signed in as '+k.acc:k?'Saved online with a save code':'Not signed in'),h('span',{},k?d.line:'Your farm is only on this phone.')),d.btn&&d.btn!=='in'?this.kdBtn(d):null);},
- ibaBtn(){return saan()&&!naka()?row('Sign in','or make an account',()=>this.kodigoPasok()):null;},
+
+ ibaBtn(){return saan()&&!naka()?.acc?row('Sign in',naka()?'I already have an account':'or make an account',()=>this.kodigoPasok()):null;},
  // my page and the Menu tile: signed in or not
  kodigoAkoPahina(){if(!saan())return null;const k=naka();return k?.acc?h('p.kd-ako',{},'Signed in as '+k.acc):h('p.note',{},k?'Saved online with a save code':'Not signed in · your farm is only on this phone');},
  kdTile(){if(!saan())return null;const a=naka()?.acc;return a?h('small.kd-tile',{},'✓ '+a):h('small.kd-tile.kd-no',{},'not signed in');},
@@ -326,7 +328,7 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
   const S=st.S,f=found.farm,acc=found.acc,mine=(S.seen||0)>(found.meta.t||0),up=!acc||mine,keep=btn('Keep this phone’s farm',()=>this.kodigoTapos(false),up?'big':'plain');
   if(sure)return panel('Which farm?',[h('h3.red',{},'Are you sure?'),h('p',{},'The farm on this phone ('+where(S)+', '+peso(S.gold)+') will be gone for good. The online farm ('+where(f)+') comes in its place.')],{small:true,onclose:()=>this.kodigoBalik(),foot:menu(keep,btn('Yes, replace it',()=>this.kodigoKuha(),'plain'))});
   const take=btn(acc?'Use the online farm':'Replace it with the online farm',()=>this.kodigoAlin(true),up?'plain':'big');
-  panel('Which farm?',[h('h3.red',{},'This phone already has a farm'),h('p',{},acc?'Either way, this phone signs in as '+acc+'. Which farm do you keep? The other one is replaced.':'If you open the online farm, the farm on this phone will be replaced.'),h('div.kd-two',{},this.kodigoCard(S,'On this phone','played '+kailan(S.seen),true,null,acc&&mine),this.kodigoCard(f,'Online','saved '+kailan(found.meta.t),false,null,acc&&!mine))],{small:true,onclose:()=>this.kodigoBalik(),foot:menu(...(up?[keep,take]:[take,keep]))});},
+  panel('Which farm?',[h('h3.red',{},'This phone already has a farm'),h('p',{},acc?'Either way, this phone signs in as '+acc+'. Which farm do you keep? The other one is replaced.'+(naka()&&!naka().acc?' The copy saved online with this phone’s save code stays online; it just stops updating.':''):'If you open the online farm, the farm on this phone will be replaced.'),h('div.kd-two',{},this.kodigoCard(S,'On this phone','played '+kailan(S.seen),true,null,acc&&mine),this.kodigoCard(f,'Online','saved '+kailan(found.meta.t),false,null,acc&&!mine))],{small:true,onclose:()=>this.kodigoBalik(),foot:menu(...(up?[keep,take]:[take,keep]))});},
  kodigoKuha(){
   if(!ilagay(found.code,found))return this.kodigoTipa('That farm could not be opened. Your farm was not changed.');
   if(found.acc){const q=basa();if(q){q.acc=found.acc;q.shown=1;sulat(q);}}

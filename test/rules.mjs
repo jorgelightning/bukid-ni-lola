@@ -305,4 +305,12 @@ t('old farms load: a chosen night level means the creatures were met, and the ol
 t('land has no sign: the whole piece is the place you tap, and the old sign tile is free',()=>{const F=MAPS.farm;for(let i=0;i<3;i++){const s=F.spots.filter(q=>q.id==='lote'+i);assert.equal(s.length,1);assert(s[0].lupa);assert.deepEqual(s[0].hit,M30.loteRect(F,i));assert(!F.solid.has((M30.LX[i]+3)+','+F.h0));}
  S().gold=4000;st.biliLupa(1);const s=MAPS.farm.spots.find(q=>q.id==='lote1');assert.deepEqual(s.hit,M30.loteRect(MAPS.farm,1));});
 t('saving for land: the goal line says how much more, then that you have enough, and goes when you buy',()=>{assert.equal(st.lupaLayunin(),'');S().lupaKulang=1;S().gold=1000;assert.equal(st.lupaLayunin(),'Goal: ₱3,000 more for the middle land');S().gold=5000;assert(st.lupaLayunin().startsWith('You have enough'));st.biliLupa(1);assert.equal(S().lupaKulang,-1);assert.equal(st.lupaLayunin(),'');S().lupaKulang=1;assert.equal(st.lupaLayunin(),'');});
+{ // version 48: a phone with a save code and no account can still sign in
+ const U=K.kodigo({h:(s,p,...c)=>({s,p,c,classList:{add(){}},remove(){}}),pic(){},btn(){},panel(){},close(){},peso(){},A:{},petsaText(){}});
+ K.sulat(null);assert(U.ibaBtn(),'no farm online yet: Sign in is on the first screen');
+ K.sulat({code:K.gawaKodigo(),n:1,h:'',st:'ok'});assert(U.ibaBtn(),'a save-code farm and no account: Sign in is still on the first screen');
+ assert(JSON.stringify(U.kodigoAyos()).includes('I already have an account'),'Settings: Sign in is there with a save code on');
+ K.sulat({code:K.gawaKodigo(),n:1,h:'',st:'ok',acc:'kit2026'});assert.equal(U.ibaBtn(),null,'signed in: no Sign in row');
+ assert(!JSON.stringify(U.kodigoAyos()).includes('I already have an account'));
+ K.sulat(null);ran++;console.log('ok  Sign in shows whenever the phone has no account, also with a save code');}
 console.log(ran+' passed');
