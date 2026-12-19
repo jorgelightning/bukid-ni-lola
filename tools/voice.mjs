@@ -35,14 +35,15 @@ export async function makeOne(line,file){
  if(!key||!region)throw new Error('Set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION in your own terminal first (never in a file or in chat).');
  if(!/^[a-z0-9]+$/.test(region)||key.length<20)throw new Error('The key or region still looks like the example text. The region is one word like southeastasia; the key is a long string from the Azure page.');
  const esc=line.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
- const r=await fetch('https://'+region+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',headers:{'Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3','User-Agent':'bukid-voice-tool'},
+ let r;for(let i=0;i<8;i++){r=await fetch('https://'+region+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',headers:{'Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3','User-Agent':'bukid-voice-tool'},
   body:'<speak version="1.0" xml:lang="fil-PH"><voice name="fil-PH-BlessicaNeural">'+esc+'</voice></speak>'});
+  if(r.status!==429)break;await new Promise(z=>setTimeout(z,20000));}   // the free tier allows about 20 lines a minute: wait and try again
  if(!r.ok)throw new Error('Azure said '+r.status+' for '+line.id+': '+(await r.text()).slice(0,200));
  writeFileSync(file,Buffer.from(await r.arrayBuffer()));}
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const a=process.argv.slice(2);
  if(a.includes('--list')){for(const l of lines)console.log(l.tier+'\t'+l.id+'\t'+l.text);}
- else if(a.includes('--make')){mkdirSync(out,{recursive:true});const only=a.includes('--tier1')?1:2;let n=0;for(const l of lines.filter(l=>l.tier<=only&&!have(l.id))){await makeOne(l,join(out,l.id+'.mp3'));n++;}console.log('made '+n+' files in audio/tl. Now run: node tools/voice.mjs --index');}
+ else if(a.includes('--make')){mkdirSync(out,{recursive:true});const only=a.includes('--tier1')?1:2;let n=0;for(const l of lines.filter(l=>l.tier<=only&&!have(l.id))){await makeOne(l,join(out,l.id+'.mp3'));n++;if(n%10===0)console.log(n+' made...');await new Promise(z=>setTimeout(z,3200));}console.log('made '+n+' files in audio/tl. Now run: node tools/voice.mjs --index');}
  else{
   for(const t of[1,2]){const q=lines.filter(l=>l.tier===t),miss=q.filter(l=>!have(l.id));console.log('Tier '+t+': '+q.length+' lines, '+q.reduce((n,l)=>n+l.text.length,0)+' characters, '+miss.length+' audio files missing');}
   const miss=lines.filter(l=>!have(l.id));if(miss.length&&a.includes('--missing'))for(const l of miss)console.log('  missing T'+l.tier+' '+l.id+'.mp3  '+l.text);
