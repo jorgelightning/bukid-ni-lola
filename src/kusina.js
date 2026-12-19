@@ -1,8 +1,16 @@
 // Cooking with your hands. Every dish has three steps, and no two dishes have the same three.
-// Nothing here has a clock, and nothing can be ruined: careful hands give more stars.
+// Nothing here has a clock, and nothing can be ruined: a dish always comes out.
+// Careful hands give more stars. Misses, rushing and spills give fewer (sablay below).
 import*as A from'./art.js';
 const{R,O,L,N,mk,art}=A,hyp=Math.hypot;
 export const KW=156,KH=192;
+// slips in one step: a free ones are forgiven, then 2 more give .7, more than that .4
+export const sablay=(n,a=0)=>n<=a?1:n<=a+2?.7:.4;
+// rubbing faster than this (canvas units a second) splashes; a careful rub is well under it
+export const MABILIS=420;
+// one scrape or peel faster than this (units a second, from touch to lift) is a rushed one
+export const HAGOD=450;
+const BILIS={piga:'Dahan-dahan! Slowly, the juice splashes out.',kayod:'Dahan-dahan! Slowly, or brown bits get in.',yelo:'Dahan-dahan! Slowly, the ice flies off.',balat:'Dahan-dahan! Slowly, or the skin tears.'};
 // ---- the steps of each dish: [move, with what, in Tagalog, in English, what goes in (only for lagay)]
 export const HAKBANG={
 pitlog:[['basag','itlog','Basagin ang itlog','Crack the egg'],['baliktad','itlog','Baliktarin ang itlog','Flip the egg'],['budbod','itlog','Budburan ng asin','Sprinkle salt']],
@@ -68,42 +76,49 @@ const ALL=(()=>{let n=0;for(let i=-5;i<6;i++)for(let j=-4;j<5;j++)if(hyp(i*9/34,
 // ---- one step. tell(v) is called once, with how well it went (0 to 1); say(text) is a word from Lola
 export class Hakbang{
  constructor(step,{bihasa=false,tell,say,sfx=()=>{},name=k=>k}){
-  Object.assign(this,{m:step[0],k:step[1],list:step[4],bihasa,tell,say,sfx,name,q:{},T:0,down:false,x:0,y:0,done:0});
+  Object.assign(this,{m:step[0],k:step[1],list:step[4],bihasa,tell,say,sfx,name,q:{},T:0,W:0,mv:[],down:false,x:0,y:0,done:0});
   if(this.m==='lagay')this.spot=this.list.map((_,i)=>SPOT[[2,1,3,0][i]]);}
  ok(v,wait=0){if(this.done)return;this.done=this.T+.001;this.v=v;setTimeout(()=>this.tell(v),wait);}
  // what Lola calls for now
  get tawag(){return this.m==='lagay'&&!this.done?this.list[(this.q.in||[]).length]:'';}
  get kulay(){return Math.min(1,this.T/(this.bihasa?14:11));}
+ // how fast the finger went in the last 0.3 s of real time, so a slow phone has the same rule
+ rate(){const l=this.mv;while(l.length&&this.W-l[0][0]>.3)l.shift();return l.reduce((a,b)=>a+b[1],0)/.3;}
  press(x,y){this.x=this.sx=x;this.y=this.sy=y;this.down=true;this.act('down',0,0);}
  drag(x,y){if(!this.down)return;const dx=x-this.x,dy=y-this.y;this.x=x;this.y=y;this.act('move',dx,dy);}
  lift(){if(!this.down)return;this.down=false;this.act('up',0,0);}
  act(ev,dx,dy){
   if(this.done)return;const{q,x,y,T,m,k}=this,E=this.bihasa?1.6:1;q.used=true;
-  if(m==='basag'&&ev==='down'&&!q.open&&hyp(x-78,y-110)<50){q.n=(q.n||0)+1;q.hit=T;this.sfx('break');if(q.n>2){q.open=T;setTimeout(()=>this.ok(1),800);}}
-  if(m==='baliktad'&&ev==='up'&&q.fly===undefined&&this.sy-y>16){const b=this.kulay;if(b<.35)return this.say('Not yet. It is still soft.');q.fly=T;q.b=b;this.sfx('cut');setTimeout(()=>this.ok(b<.5?.7:b<.86?1:.5),1000);}
-  if(m==='budbod'&&ev!=='up'){q.c=q.c||{};for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const i=Math.round((x-78)/9)+a,j=Math.round((y-112)/8)+b;if(hyp(i*9/34,j*8/21)<1)q.c[i+','+j]=1;}if(Object.keys(q.c).length>=ALL*.9)this.ok(1,300);}
-  if(m==='hiwa'&&ev==='down'){q.cut=q.cut||[];if(y<66||y>156)return;const l=[0,1,2,3,4].filter(i=>!q.cut.some(c=>c[0]===i)).map(i=>[i,Math.abs(x-(44+i*16)-this.tabi(i))]).sort((a,b)=>a[1]-b[1])[0];if(!l)return;q.kn=[x,T];this.sfx('cut');if(l[1]<10){q.cut.push(l);if(q.cut.length>4){const e=q.cut.reduce((a,c)=>a+c[1],0)/5/E;this.ok(e<3.2?1:e<5.5?.7:.4,400);}}}
-  if(m==='piga'&&ev==='move'){q.d=(q.d||0)+Math.min(30,Math.abs(dx));q.hx=Math.max(-16,Math.min(16,x-78));if(q.d>480)this.ok(1,200);}
+  if(m==='basag'&&ev==='down'&&!q.open&&hyp(x-78,y-110)<50){q.n=(q.n||0)+1;q.hit=T;this.sfx('break');if(q.n>2){q.open=T;setTimeout(()=>this.ok(sablay(q.miss||0,1)),800);}}
+  if(m==='basag'&&ev==='down'&&!q.open&&hyp(x-78,y-110)>=50){q.miss=(q.miss||0)+1;this.sfx('no');this.say('Missed. Tap right on it.');}
+  if(m==='baliktad'&&ev==='up'&&q.fly===undefined&&this.sy-y>16){const b=this.kulay;if(b<.35)return this.say('Not yet. It is still soft.');q.fly=T;q.b=b;this.sfx('cut');setTimeout(()=>this.ok(b<.5?.7:b<.86?1:.4),1000);}
+  if(m==='budbod'&&ev!=='up'){q.c=q.c||{};const lab=hyp((x-78)/34,(y-112)/21)>1.15,s=hyp(dx,dy);if(lab){q.lab=(q.lab||0)+s;if(s&&T-(q.ls??-9)>1.5){q.ls=T;this.say('Salt on the table. Keep it on the food.');}}else q.loob=(q.loob||0)+s;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const i=Math.round((x-78)/9)+a,j=Math.round((y-112)/8)+b;if(hyp(i*9/34,j*8/21)<1)q.c[i+','+j]=1;}if(Object.keys(q.c).length>=ALL*.9){const r=(q.lab||0)/((q.lab||0)+(q.loob||0)+1);this.ok(r<.15?1:r<.35?.7:.4,300);}}
+  if(m==='hiwa'&&ev==='down'){q.cut=q.cut||[];if(y<66||y>156)return;const l=[0,1,2,3,4].filter(i=>!q.cut.some(c=>c[0]===i)).map(i=>[i,Math.abs(x-(44+i*16)-this.tabi(i))]).sort((a,b)=>a[1]-b[1])[0];if(!l)return;q.kn=[x,T];this.sfx('cut');if(l[1]<10){q.cut.push(l);if(q.cut.length>4){const e=q.cut.reduce((a,c)=>a+c[1],0)/5/E;this.ok(Math.min(e<3.2?1:e<5.5?.7:.4,sablay(q.miss||0,1)),400);}}else{q.miss=(q.miss||0)+1;this.say('Cut on a red line.');}}
+  if(m==='piga'&&ev==='move'){q.d=(q.d||0)+Math.min(30,Math.abs(dx));this.mv.push([this.W,Math.abs(dx)]);q.hx=Math.max(-16,Math.min(16,x-78));if(q.d>480)this.ok(sablay(q.tapon||0),200);}
   if(m==='lagay'){q.in=q.in||[];if(ev==='down'){const i=this.spot.findIndex(p=>hyp(x-p[0],y-p[1])<25);q.h=i>=0&&!q.in.includes(i)?i:-1;if(q.h>=0)this.sfx('pick');}
-   if(ev==='up'&&q.h>=0){const i=q.h;q.h=-1;if(hyp(x-78,(y-116)*1.2)<50){if(i===q.in.length){q.in.push(i);q.sp=T;this.sfx('good');if(q.in.length===this.list.length)this.ok((q.bad||0)<1?1:q.bad<3?.7:.5,500);else this.say('');}else{q.bad=(q.bad||0)+1;this.sfx('no');this.say(this.name(this.list[i])+'. Try another one.');}}}}
-  if(m==='dikdik'&&ev==='down'){q.f=q.f||[0,0,0,0];const i=q.f.findIndex((f,i)=>f<3&&Math.abs(x-(42+i*24))<13&&Math.abs(y-118)<30);if(i>=0){q.f[i]++;q.hit=[42+i*24,T];this.sfx('chop');if(q.f.every(f=>f>2))this.ok(1,300);}}
-  if(m==='buhos'&&ev==='up'&&(q.v||0)>.02){const e=Math.abs(q.v-.72)/E;if(q.v<.72-.1*E)return this.say('A little more. Hold again.');this.ok(e<.055?1:e<.13?.7:.4,300);}
-  if((m==='halo'||m==='ikot')&&ev==='move'){const a=Math.atan2((y-112)*1.5,x-78),r=hyp(x-78,(y-112)*1.5);if(q.a!==undefined&&r>8){let d=a-q.a;if(d>3.14)d-=6.283;if(d<-3.14)d+=6.283;q.sw=(q.sw||0)+d;q.sp=(q.sp||0)+Math.abs(d);}q.a=a;}
+   if(ev==='up'&&q.h>=0){const i=q.h;q.h=-1;if(hyp(x-78,(y-116)*1.2)<50){if(i===q.in.length){q.in.push(i);q.sp=T;this.sfx('good');if(q.in.length===this.list.length)this.ok(sablay(q.bad||0),500);else this.say('');}else{q.bad=(q.bad||0)+1;this.sfx('no');this.say(this.name(this.list[i])+'. Try another one.');}}}}
+  if(m==='dikdik'&&ev==='down'){q.f=q.f||[0,0,0,0];const i=q.f.findIndex((f,i)=>f<3&&Math.abs(x-(42+i*24))<13&&Math.abs(y-118)<30);if(i>=0){q.f[i]++;q.hit=[42+i*24,T];this.sfx('chop');if(q.f.every(f=>f>2))this.ok(sablay(q.miss||0,1),300);}else if(y>80&&y<160){q.miss=(q.miss||0)+1;this.say('Pound a pile that is not flat yet.');}}
+  if(m==='buhos'&&ev==='up'&&(q.v||0)>.02){const e=Math.abs(q.v-.72)/E;if(q.v<.72-.1*E)return this.say('A little more. Hold again.');this.ok(e<.07?1:e<.15?.7:.4,300);}
+  if((m==='halo'||m==='ikot')&&ev==='move'){const a=Math.atan2((y-112)*1.5,x-78),r=hyp(x-78,(y-112)*1.5);if(q.a!==undefined&&r>8){let d=a-q.a;if(d>3.14)d-=6.283;if(d<-3.14)d+=6.283;q.sw=(q.sw||0)+d;q.sp=(q.sp||0)+Math.abs(d);this.mv.push([this.W,Math.abs(d)]);}q.a=a;}
   if((m==='halo'||m==='ikot')&&ev==='up')q.a=undefined;
   if(m==='paypay'&&ev==='move'){q.h=Math.min(1,(q.h||0)+Math.min(24,Math.abs(dx))*.003);q.fx=Math.max(-26,Math.min(26,x-78));}
-  if(m==='masa'&&ev==='up'){const a=x-this.sx,b=y-this.sy,h=Math.abs(a)>Math.abs(b);if(hyp(a,b)>22){q.n=(q.n||0)+1;q.push=[h?Math.sign(a):0,h?0:Math.sign(b),T];this.sfx('dig');if(q.n>5)this.ok(1,500);}}
-  if(m==='kayod'&&ev==='move'&&dy>0){q.d=(q.d||0)+Math.min(30,dy);q.ky=T;if(q.d>620)this.ok(1,200);}
-  if(m==='balat'){q.p=q.p||[0,0,0,0];if(ev==='down')q.i=[0,1,2,3].filter(i=>q.p[i]<1).sort((a,b)=>Math.abs(x-48-a*20)-Math.abs(x-48-b*20))[0];if(ev==='move'&&dy>0&&q.i!==undefined&&Math.abs(x-48-q.i*20)<18){q.p[q.i]=Math.min(1,q.p[q.i]+dy/64);if(q.p[q.i]>=1){q.i=undefined;this.sfx('cut');if(q.p.every(p=>p>=1))this.ok(1,400);}}}
+  if(m==='masa'&&ev==='up'){const a=x-this.sx,b=y-this.sy,h=Math.abs(a)>Math.abs(b);if(hyp(a,b)>22){if(hyp((this.sx-78)/48,(this.sy-121)/34)>1){q.miss=(q.miss||0)+1;this.say('Push the dough itself.');}q.n=(q.n||0)+1;q.push=[h?Math.sign(a):0,h?0:Math.sign(b),T];this.sfx('dig');if(q.n>5)this.ok(sablay(q.miss||0,1),500);}}
+  if(m==='kayod'||m==='balat'){if(ev==='down'){q.s0=this.W;q.sd=0;}if(ev==='move'&&dy>0)q.sd=(q.sd||0)+dy;if(ev==='up'&&q.sd>30&&q.sd/Math.max(this.W-q.s0,1/30)>HAGOD*(this.bihasa?1.4:1))this.rush(.4);}
+  if(m==='kayod'&&ev==='move'&&dy>0){q.d=(q.d||0)+Math.min(30,dy);this.mv.push([this.W,dy]);q.ky=T;if(q.d>620)this.ok(sablay(q.tapon||0),200);}
+  if(m==='balat'){q.p=q.p||[0,0,0,0];if(ev==='down')q.i=[0,1,2,3].filter(i=>q.p[i]<1).sort((a,b)=>Math.abs(x-48-a*20)-Math.abs(x-48-b*20))[0];if(ev==='move'&&dy>0&&q.i!==undefined&&Math.abs(x-48-q.i*20)<18){this.mv.push([this.W,dy]);q.p[q.i]=Math.min(1,q.p[q.i]+dy/64);if(q.p[q.i]>=1){q.i=undefined;this.sfx('cut');if(q.p.every(p=>p>=1))this.ok(sablay(q.tapon||0),400);}}}
   if(m==='huwag'&&ev==='down'&&T>.4){q.d=Math.max(0,(q.d||0)-.25);q.bad=(q.bad||0)+1;q.no=T;this.sfx('no');this.say(k==='buksan'?'Ay! Huwag buksan. The steam gets out.':'Ay! Huwag haluin. Hands off, apo.');}}
+ // rushing: one slip, at most one each wait seconds
+ rush(wait){const q=this.q;if(this.T-(q.tp??-9)<=wait)return;q.tp=this.T;q.tapon=(q.tapon||0)+1;this.sfx('no');this.say(BILIS[this.m==='kayod'&&this.k==='yelo'?'yelo':this.m]);}
  // cut pieces slide apart a little
  tabi(i){const c=this.q.cut||[];return c.filter(q=>q[0]<i).length*2-c.length;}
- step(dt){
-  this.T+=dt;const q=this.q,m=this.m;if(this.done)return;
+ step(dt,raw){
+  this.T+=dt;this.W+=raw||dt;const q=this.q,m=this.m;if(this.done)return;
   if(m==='buhos'&&this.down){const o=q.v||0;q.v=Math.min(1,o+dt*(this.bihasa?.2:.26));if((q.v*12|0)!==(o*12|0))this.sfx('water');if(q.v>=1)this.ok(.4,200);}
   // stirring too fast spills a little
-  if(m==='halo'||m==='ikot'){const s=(q.sp||0)/Math.max(dt,.001);q.sp=0;q.turn=(q.turn||0)+Math.min(s,9)*dt;if(q.turn>22)this.ok((q.tapon||0)>1?.7:1,200);q.bilis=(q.bilis||0)*.92+s*.08;if(q.bilis>(this.bihasa?22:16)&&this.T-(q.tp??-9)>.7){q.tp=this.T;q.tapon=(q.tapon||0)+1;this.say(m==='halo'?'Dahan-dahan! Slowly, it spills.':'Dahan-dahan! Slowly, so it cooks evenly.');}}
-  if(m==='paypay'){q.h=Math.max(0,(q.h||0)-dt*.3);if(q.h>.4&&q.h<(this.bihasa?.94:.88))q.g=(q.g||0)+dt/2.6;if(q.h>=.97&&this.T-(q.hp??-9)>1.4){q.hp=this.T;q.hot=(q.hot||0)+1;this.say('Too hot! Let it rest a little.');}if(q.g>=1)this.ok((q.hot||0)>1?.7:1,200);}
-  if(m==='huwag'){q.d=Math.min(1,(q.d||0)+dt/5);if(q.d>=1)this.ok((q.bad||0)>1?.5:q.bad?.7:1,200);}}
+  if(m==='halo'||m==='ikot'){const s=(q.sp||0)/Math.max(dt,.001);q.sp=0;q.turn=(q.turn||0)+Math.min(s,9)*dt;if(q.turn>22)this.ok(sablay(q.tapon||0,1),200);q.bilis=this.rate();if(q.bilis>(this.bihasa?22:16)&&this.T-(q.tp??-9)>.7){q.tp=this.T;q.tapon=(q.tapon||0)+1;this.say(m==='halo'?'Dahan-dahan! Slowly, it spills.':'Dahan-dahan! Slowly, so it cooks evenly.');}}
+  if(m==='paypay'){q.h=Math.max(0,(q.h||0)-dt*.3);if(q.h>.4&&q.h<(this.bihasa?.94:.88))q.g=(q.g||0)+dt/2.6;if(q.h>=.97&&this.T-(q.hp??-9)>1.4){q.hp=this.T;q.hot=(q.hot||0)+1;this.say('Too hot! Let it rest a little.');}if(q.g>=1)this.ok(sablay(q.hot||0,1),200);}
+  if((m==='piga'||m==='kayod'||m==='balat')&&this.rate()>MABILIS*(this.bihasa?1.4:1))this.rush(.9);
+  if(m==='huwag'){q.d=Math.min(1,(q.d||0)+dt/5);if(q.d>=1)this.ok(sablay(q.bad||0),200);}}
  draw(g){const live=!this.done,H=live&&!this.q.used;wood(g);GUHIT[this.m](g,this,H,this.T*1.1%1,this.down&&live,live);if(this.done)spark(g,78,110,this.T-this.done,16);}
 }
 // ---- how each step looks. H = nobody has touched it yet, so the white hand shows the move; c = its beat
@@ -184,7 +199,7 @@ huwag(g,{T,k,q},H,c,down,live){
  else{pot(g,78+no,112,52,'#d8c79a','#b5603a','#8a3f22');for(const[a,b,e]of[[-16,-4,1],[10,5,1],[14,-8,0],[-22,10,0]])O(g,e?'#9fb0ba':'#e0b23a',78+a+no,114+b,e?16:5,e?6:3);for(let i=0;i<8;i++){const z=(T*1.2+i*.37)%1;O(g,'#f1ead2',50+i*8,120-Math.sin(i*2)*10,3*(1-z)+1,2);}steam(g,78,88,T);L(g,'#2b1a12',120,150,146,92,6);L(g,'#c98d52',120,150,146,92,4);O(g,'#b5763a',120,151,7,5);}
  if(live){const b=Math.abs(Math.sin(T*2))*2;hand(g,22,30-b);R(g,'#2b1a12',6,44-b,40,9);R(g,'#e5503f',8,46-b,36,5);}bar(g,q.d||0);}};
 export const puri=v=>v>.85?'Perpekto! Perfect!':v>.55?'Magaling! Well done!':'Puwede na. Good enough!';
-// three steps, 0 to 1 each, as stars
-export const bituin=l=>{const v=l.reduce((a,b)=>a+b,0)/l.length;return v>.88?3:v>.55?2:1;};
+// three steps, 0 to 1 each, as stars: every step good = 3, some slips = 2, mostly slips = 1
+export const bituin=l=>{const v=l.reduce((a,b)=>a+b,0)/l.length;return v>.95?3:v>.55?2:1;};
 // the same picture again and again, for the lesson
 export const demo=step=>{let o=null,t0=0;return(g,t)=>{if(!o||t<t0)o=new Hakbang(step,{tell(){},say(){}});t0=t;o.T=t;o.draw(g);};};

@@ -17,7 +17,7 @@ export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
 const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
- nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},antasGabi:-1,tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
+ nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},gabiKita:0,gabiN:0,gabiNgayon:{d:-1,lv:0},tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
@@ -29,6 +29,8 @@ const upgrade=s=>{const o={...fresh(),intro:s.intro===undefined,...s},b=Object.k
  if(!s.nagawa)for(const k of DATING.slice(0,o.goal||0))o.nagawa[k]=1;
  // before version 18 a season had 10 days. The season stays, and lipat keeps every day already counted right
  if(s.buwan===undefined){const was=(s.year-1)*30+s.season*10+s.day,[b,d]=lumangPetsa(s.season,s.day);Object.assign(o,{buwan:b,day:d,lipat:was-((s.year-1)*TAON+b*DAYS+d),ulan:null,darating:null,fiesta:false});}
+ // before version 45 the player chose how wild the night was. Having chosen means they already met the creatures
+ if(s.antasGabi!==undefined){if(s.antasGabi>=0)o.gabiKita=1;delete o.antasGabi;}
  // a new tree grows on 1,12: nobody should load the game inside it
  if(!o.bukid&&o.map==='farm'&&o.x<38&&o.y>190&&o.y<216)o.x=40;return o;};
 const make=(bukid=0)=>{
@@ -85,7 +87,11 @@ export const bisitaLigaw=()=>{const l=ARAW_H.filter(kilala),t=today();return S.d
 // it stands on open grass, a short walk from your door
 export const tayoLigaw=()=>{const F=MAPS.farm,[a,b]=F.pinto,o=[];for(let y=4;y<F.h-1;y++)for(let x=1;x<F.w-1;x++){const d=Math.abs(x-a)+Math.abs(y-b);if(d<4||d>13||!lupa(x,y)||naroon(x,y)>=0||!TABI.some(([p,q])=>!solid('farm',x+p,y+q)))continue;if(F.trees.some(t=>Math.abs(t[1]-x)<2&&t[2]>=y&&t[2]<y+4))continue;o.push([x,y]);}return o.length?o[Math.floor(N(today(),53)*o.length)]:null;};
 // ---- the night. 0 = no creatures, 1 = just right, 2 = brave. They stay in the gubat
-export const antasGabi=()=>Math.max(0,S.antasGabi);
+// how wild tonight is in the gubat: 0 quiet, 1 one or two at a time, 2 more and faster.
+// Rolled by chance the first time it is needed in a night, then the same all night.
+// The first nights are gentle (never wild). The numbers are where each level stops: quiet below the first.
+export const TSANSA_GABI={una:3,baguhan:[.35,1,1],lagi:[.2,.8,1]};
+export const antasGabi=()=>{if(!gabiNa())return 0;const d=today();if(!S.gabiNgayon||S.gabiNgayon.d!==d){const n=S.gabiN||0,c=n<TSANSA_GABI.una?TSANSA_GABI.baguhan:TSANSA_GABI.lagi,r=rng.f();S.gabiN=n+1;S.gabiNgayon={d,lv:c.findIndex(p=>r<p)};}return S.gabiNgayon.lv;};
 // they caught you: only lakas, and at the end half of the wood you picked today
 export const nasaktan=n=>{S.en=Math.max(0,S.en-n);return S.en<1;};
 export const nahulog=()=>{const n=S.tabla?.[0]===today()?Math.min(S.inv.kahoy||0,S.tabla[1]>>1):0;if(n){add('kahoy',-n);S.tabla[1]=0;}return n;};

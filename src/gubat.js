@@ -15,12 +15,12 @@ export const gubat={
  tarangka(put){const g=this.M.gate;if(!g)return;const x=g.x*16+8,y=g.y*16;put(H.LILIM(g.kanan),g.kanan?this.M.w*16-12:12,y+33).setDepth(y+33).setAlpha(.96);put(H.KARATULA(g.kanan,'gubat'),g.kanan?x-9:x+9,y-1,5);},
  pasok(){
   if(st.S.goal<6&&!st.S.stat.tipon){sfx('no');return ui.toast('The gubat. Finish Lola’s first six things, then explore it.');}
-  const k=this.M.gate.kanan,M=MAPS.gubat;this.go('gubat',k?18:M.w*16-18,34*16+11,k?'r':'l');this.fade.end=()=>{this.after();this.unangGubat();};},
+  const k=this.M.gate.kanan,M=MAPS.gubat;this.hintW=3;this.sinabi=0;this.go('gubat',k?18:M.w*16-18,34*16+11,k?'r':'l');this.fade.end=()=>{this.after();this.unangGubat();};},
  uwiBukid(kanan){const g=MAPS.farm.gate;this.go('farm',g.x*16+8,g.y*16+11,g.kanan?'l':'r');this.fade.end=()=>this.after();},
  // walking off the edge with the keys works too
  sagilid(){const p=this.p,v=p.d==='l'?p.x<8:p.d==='r'&&p.x>this.M.w*16-8;if(!v)return;if(this.map==='dagat'){if(p.d==='l')this.saBayan();return;}if(this.map==='bayan'){if(p.d==='r'&&p.y>470)this.saDagat();return;}if(this.map==='gubat')this.uwiBukid();else if(this.map==='farm'&&this.M.gate&&Math.floor((p.y-4)/16)===this.M.gate.y&&(p.d==='r')===this.M.gate.kanan)this.pasok();},
  unangGubat(){const S=st.S;if(this.map!=='gubat')return;if(!S.alam.gubat){S.alam.gubat=1;st.learn(['gubat']);return ui.unangGubat(()=>this.gabiMuna());}this.gabiMuna();},
- gabiMuna(){if(this.map!=='gubat'||!st.gabiNa()||st.S.antasGabi>=0)return false;this.stop();ui.gabiTuro(0);return true;},
+ gabiMuna(){if(this.map!=='gubat'||!st.gabiNa()||st.S.gabiKita)return false;this.stop();ui.gabiTuro(0);return true;},
  // ---- the place
  pintaGubat(put){
   const M=this.M;this.still.push(this.add.image(0,0,this.tex(H.LUPA(M))).setOrigin(0).setDepth(0));put(H.CAVE(),176,113);
@@ -54,7 +54,9 @@ export const gubat={
  // ---- every frame
  gubatStep(dt){
   const p=this.p,S=st.S,gabi=st.gabiNa();for(const q of this.ligaw){q.t-=dt;if(q.t<0){q.up=q.up?0:1;q.t=q.up?.8:1.6+Math.random()*3;}}
-  if(gabi!==this.gabiBa)this.ligawin();if(this.map!=='gubat')return;if(gabi&&S.antasGabi<0&&!this.act)if(this.gabiMuna())return;
+  if(gabi!==this.gabiBa)this.ligawin();if(this.map!=='gubat')return;if(gabi&&!S.gabiKita&&!this.act)if(this.gabiMuna())return;
+  // tonight's mood, once each time you are in the gubat at night, after the name of the place
+  if(!gabi){this.sinabi=0;this.hintW=3;}else if(S.gabiKita&&!this.sinabi&&(this.hintW=(this.hintW??3)-dt)<0){this.sinabi=1;ui.gabiSabi();}
   const r=(p.y-4)/16,z=Object.keys(SONA).find(k=>r>=SONA[k][0]&&r<=SONA[k][1]+1)||'';if(z&&z!==this.sona&&!this.nakita.has(z)){this.nakita.add(z);ui.toast(LUGAR_G[z][0]+': '+LUGAR_G[z][1]);}if(z)this.sona=z;
   this.gabiStep(dt,gabi);},
  bisitaStep(dt){for(const q of this.ligaw){q.t-=dt;if(q.t<0){q.up=q.up?0:1;q.t=q.up?.8:1.6+Math.random()*3;}}if((this.bt=(this.bt||0)-dt)<0){this.bt=1;if(st.bisitaLigaw()!==this.bisita){for(const q of this.ligaw)for(let i=0;i<8;i++)this.parts.push({x:q.X,y:q.Y-8,vx:(Math.random()-.5)*60,vy:-Math.random()*30,l:.5,c:i%2?'#6fbf57':'#fffdf5'});this.ligawin();}this.balitaLigaw();}},

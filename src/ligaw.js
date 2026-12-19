@@ -4,7 +4,7 @@ import*as A from'./art.js';
 import*as st from'./state.js';
 import*as H from'./hayop.js';
 import{ITEMS}from'./data.js';
-import{LIGAW,NILALANG,ANTAS_GABI,W}from'./lang.js';
+import{LIGAW,NILALANG,GABI_HINT,W}from'./lang.js';
 import{sfx}from'./audio.js';
 const{R,O,N,mk}=A,IDS=Object.keys(LIGAW),GABI=['tarsier','kuwago','paniki'],CW=156,CH=132;
 const put=(g,c,x,y)=>g.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height));
@@ -52,11 +52,10 @@ export const ligaw=({h,pic,btn,panel,close,after,words,keepScroll})=>{
    h('p.note',{},l.length?'Animals you know sometimes visit your farm in the daytime. They only say hello.':'Tap an animal in the gubat and walk up to it softly.')],{side:h('span',{},l.length+' of 8'),onclose:out,foot:btn('Got it',out)});},
  // ---- the first night: who is out there, then you choose
  gabiTuro(i=0,back){
-  const ks=Object.keys(NILALANG),k=ks[i];if(!k)return this.gabiAntas(back);const[n,e,t]=NILALANG[k],p=k==='ramo'?H.RAMO(0):k==='duw'?H.DUW(0,1):H.KAPRE(0);
-  panel(n+': '+e,h('div.served',{},h('div.gabi',{},laki(p,96)),h('p',{},t)),{small:true,locked:!back,onclose:back,foot:[h('span.ilan',{},(i+1)+' of 3'),btn(i<2?'Next':'How many?',()=>this.gabiTuro(i+1,back))]});},
- gabiAntas(back){
-  const S=st.S,now=S.antasGabi;panel('Gabi sa gubat: night',[h('p',{},'How wild should the night be? You can change this any time in ☰, Settings.'),h('div.menu',{},ANTAS_GABI.map(([n,e,t],i)=>h('button.btn.dalawa.antasg'+(i===now?'':'.plain'),{type:'button','aria-pressed':String(i===now),onclick:()=>{sfx('tap');S.antasGabi=i;this.scene.save();if(back)back();else{close();this.hud();this.toast(i?'Gabi na. It is night. The road home is always safe.':'A quiet night. Only alitaptap, the fireflies, come out.');}}},h('span',{},n+': '+e),h('small',{},t)))),
-   h('p.note',{},'They take lakas, never your life. If you faint, you wake up at home and lose half of the kahoy you picked that day.'),back?btn('Who comes out at night?',()=>this.gabiTuro(0,back),'plain'):null],{small:true,locked:!back,onclose:back});},
+  const ks=Object.keys(NILALANG),k=ks[i];if(!k){st.S.gabiKita=1;this.scene.save();if(back)return back();close();this.hud();return this.gabiSabi();}const[n,e,t]=NILALANG[k],p=k==='ramo'?H.RAMO(0):k==='duw'?H.DUW(0,1):H.KAPRE(0);
+  panel(n+': '+e,h('div.served',{},h('div.gabi',{},laki(p,96)),h('p',{},t),i===2?h('p.note',{},'They take lakas, never your life. If you faint, you wake up at home and lose half of the kahoy you picked that day.'):null),{small:true,locked:!back,onclose:back,foot:[h('span.ilan',{},(i+1)+' of 3'),btn(i<2?'Next':'Got it',()=>this.gabiTuro(i+1,back))]});},
+ // one line about tonight, when you walk in at night (no menu: the night is chosen by chance)
+ gabiSabi(){const[t,e]=GABI_HINT[st.antasGabi()];this.toast(t+' '+e);},
  // ---- the buttons at the bottom while you are in the gubat
  gubatBelt(el){
   const S=st.S,gabi=st.gabiNa()&&st.antasGabi()>0,ok=(S.inv.kahoy||0)>1,sig='gubat'+gabi+ok+st.kilalaLahat()+S.lang;el.hidden=false;if(el._sig===sig)return;el._sig=sig;const sc=this.scene,b=(c,t,e,f,cls='')=>h('button'+cls,{type:'button','aria-label':t+', '+e,onclick:()=>{if(this.busy()||!sc.live||sc.fade)return;f();}},laki(c,28),h('span',{},t),h('small',{},e));
