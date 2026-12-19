@@ -116,7 +116,7 @@ export class Play extends Phaser.Scene{
  // the Palamuti tool: like planting, pick one in the tray, then tap the grass. It never takes anything away
  lagay(t){
   const S=st.S,{x,y}=t,p=this.p,k=S.palPili;
-  if(this.palAt(t)>=0){sfx('no');this.pula(x,y);return ui.toast('Something is already there. Use Kamay (hand) to put it away.');}
+  {const pi=this.palAt(t);if(pi>=0){this.hold=false;return this.ligpit(pi);}}
   if(!st.lupa(x,y)){if(MAPS.farm.field(x,y)){sfx('no');this.pula(x,y);return ui.toast('The field is for plants. Try the grass around it.');}return this.walk(t);}
   if(!k){sfx('no');return ui.toast(st.gamitList().length?'Pick one in the tray first.':'Nothing to place. Mang Isko in the bayan makes more.');}
   const q=PALAMUTI[k],a=x-(q.w-1>>1),m=st.ilapag(k,a,y,Math.floor(p.x/16)+','+Math.floor((p.y-4)/16));if(m){sfx('no');this.pula(x,y);return ui.toast(m);}
@@ -124,7 +124,7 @@ export class Play extends Phaser.Scene{
   if(!S.gamit[k])S.palPili='';if(this.ganda!==k){this.ganda=k;ui.toast(q.n+' means '+q.e+'. Ang ganda! So pretty!');}this.after();ui.hud();}
  // a red flash on the tile that did not work
  pula(x,y){for(let j=0;j<8;j++){const z=j*.8;this.parts.push({x:x*16+8,y:y*16+8,vx:Math.cos(z)*30,vy:Math.sin(z)*30,l:.45,c:'#e5503f'});}}
- // Kamay on a decoration: ask, then it goes back into the bayong
+ // Palamuti on a placed decoration: ask, then it goes back into the bayong (Kamay never does this)
  // sit on a bench or under the payong, or lie on the papag. Time passes, lakas comes back, and someone may join you
  upo(i,higa){const S=st.S,e=S.palamuti[i];if(!e)return;const[k,x,y]=e,q=PALAMUTI[k],p=this.p,mins=higa?(st.naps()[0]?.[1]||S.min+60)-S.min:60;this.stop();
   this.upoan={i,higa,from:S.min,to:Math.min(1380,S.min+mins),t:0,en:S.en,back:[p.x,p.y]};p.x=x*16+q.w*8+(q.w>1?-6:0);p.y=y*16+14;p.d='d';hush(true);ui.hud();}
@@ -133,7 +133,7 @@ export class Play extends Phaser.Scene{
   const g=st.guestsHere()?S.guest.find(w=>w!=='dong'&&A.WHO[w]):null,who=u.higa?null:g||(S.min<1260?'lola':null),end=()=>{if(this.katabi){this.katabi.destroy();this.katabi=null;}p.x=u.back[0];p.y=u.back[1];this.upoan=null;this.after();ui.hud();};
   if(!who)return ui.gumising(gain,u.higa,end);
   const l=KATABI[who==='lola'?'lola':'bisita'],n=(S.stat.upo|0)%l.length;this.katabi=this.add.image(p.x+18,p.y+1,this.tex(A.person(A.WHO[who],'l'))).setOrigin(.5,1).setDepth(p.y+.2);this.still.push(this.katabi);ui.katabi(who,l[n],gain,end);}
- ligpit(i){const S=st.S,q=S.palamuti[i]&&PALAMUTI[S.palamuti[i][0]];if(!q)return;ui.ask(q.n+' ('+q.e+'). Put it back in your bayong?','Put it away',()=>{if(S.palamuti[i]&&PALAMUTI[S.palamuti[i][0]]===q){st.iligpit(i);sfx('coin');this.ayusin();this.after();ui.hud();ui.toast(q.n+' is back in your bayong.');}},'Leave it');}
+ ligpit(i){const S=st.S,q=S.palamuti[i]&&PALAMUTI[S.palamuti[i][0]];if(!q)return;ui.ask(q.n+' ('+q.e+'). Put it back in your bayong?','Put back in bayong',()=>{if(S.palamuti[i]&&PALAMUTI[S.palamuti[i][0]]===q){st.iligpit(i);sfx('coin');this.ayusin();this.after();ui.hud();ui.toast(q.n+' is back in your bayong.');}},'Leave it');}
  // signs over the plants you can see: a check is ripe, a drop is dry
  senyas(cx,cy,W,H){
   const S=st.S,l=this.signs=this.signs||[];let n=0;if(S.tanda&&this.map==='farm'&&this.live&&this.mode!=='plow')for(const k in S.grid){const o=S.grid[k];if(!o.k)continue;const r=st.ripe(o);if(!r&&o.wet)continue;const i=k.indexOf(','),X=+k.slice(0,i)*16+8,Y=+k.slice(i+1)*16;if(X<cx-16||X>cx+W+16||Y<cy-16||Y>cy+H+16)continue;
@@ -146,7 +146,7 @@ export class Play extends Phaser.Scene{
  }
  tile(x,y){const hit=new Set();for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(x+a>=0&&y+b>=0&&x+a<this.M.w&&y+b<this.M.h)hit.add(this.ground(x+a,y+b).k);for(const k of hit)this.textures.get(k).refresh();this.sprite(x+','+y);}
  // room below the farm: the tool belt, and the seed tray too once there are beds down there
- baba(d){return this.map==='gubat'?90*d:this.map!=='farm'?0:(this.M.baba||st.S.gawa>2?215:90)*d;}
+ baba(d){return this.map==='gubat'?90*d:this.map!=='farm'?0:(this.M.baba||st.S.gawa>2?175:90)*d;}
  cam(){const V=this.scale,c=this.cameras.main,z=view.z,f=(v,s,m)=>snap(m<s?(m-s)/2:Math.max(0,Math.min(m-s,v-s/2)));if(c.zoom!==z)c.setOrigin(0,0).setZoom(z);const w=this.M.w*16,h=this.M.h*16,p=this.p,W=V.width/z,H=V.height/z,d=(devicePixelRatio||1)/z,
    tx=f(p.x,W,w),ty=this.map==='bayan'&&h>H?snap(Math.max(-B.TOP,Math.min(h-H,p.y-12-H/2))):f(p.y-12,H,h+this.baba(d)); // room below for the tool belt
   // The view holds still while you work, so the field never slides under your finger.
@@ -154,7 +154,7 @@ export class Play extends Phaser.Scene{
   const job=z=>z&&z.kind,still=this.M.grid&&this.live&&!this.keys.length&&!(this.act&&this.act.plow)&&(job(this.cur)||this.q.some(job)||(this.hold&&this.sw)||(ui.tool()[0]!=='kamay'&&!(this.cur&&!this.cur.kind)));
   if(this.camW!==W+this.map){this.camW=W+this.map;this.off=null;}let x=tx,y=ty;
   if(this.off){
-   if(still){const keep=(v,a,lo,hi)=>a-v<lo?a-lo:a-v>hi?a-hi:v,top=Math.min(90*d,H*.3),low=Math.min(210*d,H*.5);x=snap(Math.max(Math.min(0,tx),keep(this.at.x,p.x,30,W-30)));y=snap(keep(this.at.y,p.y,top+24,H-low));if(W<w)x=Math.min(x,w-W);if(H<h)y=Math.max(0,Math.min(y,h+this.baba(d)-H));this.off={x:x-tx,y:y-ty};}
+   if(still){const keep=(v,a,lo,hi)=>a-v<lo?a-lo:a-v>hi?a-hi:v,top=Math.min(90*d,H*.3),low=Math.min(175*d,H*.5);x=snap(Math.max(Math.min(0,tx),keep(this.at.x,p.x,30,W-30)));y=snap(keep(this.at.y,p.y,top+24,H-low));if(W<w)x=Math.min(x,w-W);if(H<h)y=Math.max(0,Math.min(y,h+this.baba(d)-H));this.off={x:x-tx,y:y-ty};}
    else{const k=Math.exp(-(this.dt||0)*5),o=this.off;o.x*=k;o.y*=k;if(Math.abs(o.x)<.6)o.x=0;if(Math.abs(o.y)<.6)o.y=0;x=snap(tx+o.x);y=snap(ty+o.y);}
   }else this.off={x:0,y:0};
   this.at={x,y};c.setScroll(x+(this.shake>0?Math.round(Math.random()*2-1):0),y);}
@@ -216,7 +216,7 @@ export class Play extends Phaser.Scene{
   else if(this.M.grid&&ui.tool()[0]==='itak'&&st.pullable(x,y)){this.hold=false;ui.bunot(x,y);}
   else if(tr&&hand){this.stop();this.q=[{tree:tr[0],x:tr[1],y:tr[2]}];}
   else if(!hand&&[this.cur,...this.q].some(z=>z&&z.kind&&Math.hypot(z.x*16+8-t.wx,z.y*16+8-t.wy)<36))return; // a miss while working does not call the work off
-  else if(pal>=0&&!sk){this.stop();return GAMIT_NG[st.S.palamuti[pal][0]]?ui.palGamit(pal):this.ligpit(pal);}
+  else if(pal>=0&&!sk){this.stop();if(GAMIT_NG[st.S.palamuti[pal][0]])return ui.palGamit(pal);sfx('tap');return ui.toast(PALAMUTI[st.S.palamuti[pal][0]].n+' is just for looks. Palamuti puts it back.');}
   else{if(this.M.grid&&!sk){const o=this.kind(x,y);if(o)ui.wrongTool(o);}else if(sk&&/pick|egg/.test(this.kind(x,y))&&this.sabi!==x+','+y){this.sabi=x+','+y;ui.toast('Tap Baba to get off, then pick it.');}if(!hand)this.sw='job';this.walk(t);}
  }
  // ---- visiting a friend: look around, but change nothing
