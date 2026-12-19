@@ -96,9 +96,10 @@ export const ui={scene:null,closeAll:close,
  kalPili(i){const sc=this.scene;if(this.busy()||!sc.live||sc.fade||sc.act||!sc.sakayan||sc.sakayan.up<1)return;sfx('tap');if(i===2)return sc.bumaba();if(i===1){const m=st.plowNote();if(m){sfx('no');return this.toast(m);}}if(i<2)sc.plowMode(i===1);},
  kamay(){toolI=0;},
  // Mang Isko: you talk to him first, then he builds or makes things for you
- kausapIsko(){const S=st.S,una=!S.iskoKilala,u=st.susunod();S.iskoKilala=1;if(una)st.learn(['karpintero']);
-  const[text,en]=una?['Magandang araw! Ako si Mang Isko, ang [karpintero] ng bayan. Kaibigan ako ng Lolo mo. Ano ang [gawa] natin?','Good day! I am Mang Isko, the town carpenter. I was your Lolo\'s friend. What shall we make?']:S.ipatayo?['Ginagawa na namin, apo! Umuwi ka at tingnan mo.','We are already building it, apo! Go home and see.']:['Uy, apo! Ano ang [gawa] natin ngayon? Para mas [ganda] ang bukid mo.','Hey, apo! What shall we make today? To make your farm more beautiful.'];
+ kausapIsko(){const S=st.S,una=!S.iskoKilala,u=st.susunod(),alok=!S.tinda?.b&&st.tindaKaya();S.iskoKilala=1;if(una)st.learn(['karpintero']);if(alok)st.learn(['tindahan']);
+  const[text,en]=alok&&!una?['Naririnig ko, magaling ka nang magluto! Gusto mo ba ng maliit na [tindahan] sa bahay ni Lola?','I hear you cook well now! Would you like a little store at Lola\'s house?']:S.tinda?.b===1?['Ginagawa na namin ang tindahan mo, apo! Umuwi ka at tingnan mo.','We are already building your store, apo! Go home and see.']:una?['Magandang araw! Ako si Mang Isko, ang [karpintero] ng bayan. Kaibigan ako ng Lolo mo. Ano ang [gawa] natin?','Good day! I am Mang Isko, the town carpenter. I was your Lolo\'s friend. What shall we make?']:S.ipatayo?['Ginagawa na namin, apo! Umuwi ka at tingnan mo.','We are already building it, apo! Go home and see.']:['Uy, apo! Ano ang [gawa] natin ngayon? Para mas [ganda] ang bukid mo.','Hey, apo! What shall we make today? To make your farm more beautiful.'];
   this.speak({who:'isko',name:'Mang Isko',text,en,note:una?h('p.note',{},'He builds more on your farm, and makes decorations from money, kahoy, kawayan or kabibe.'):null,reps:[
+   ...(alok?[{t:'Magpatayo po ng tindahan',en:'please build a store',w:['tindahan'],go:()=>this.tindaAlok()}]:[]),
    {t:'Magpatayo po',en:u?'please build ('+u.n.toLowerCase()+')':'please build',w:[],go:()=>this.pagandahin()},
    {t:'Gumawa po ng palamuti',en:'please make a decoration',w:['gawa','palamuti'],go:()=>this.gumawa()},
    {t:'Salamat po!',en:'thank you',w:['salamat'],plain:true}]});},

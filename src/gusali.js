@@ -9,6 +9,12 @@ const heart=(g,x,y,c='#e5503f')=>{R(g,c,x-3,y,3,3);R(g,c,x+1,y,3,3);R(g,c,x-2,y+
 export const usok=(g,x,y,T)=>{for(let i=0;i<3;i++){const q=(T*.5+i/3)%1;R(g,`rgba(255,253,245,${((1-q)*.75).toFixed(2)})`,x-4+i*4+Math.sin(T*3+i)*1.5,y-q*15,2+q*2|0,2+q*2|0);}};
 // ---- on the farm
 export const KUSINA=()=>art('kus',()=>mk(44,44,g=>{for(const x of[4,37])R(g,'#6e4526',x,16,3,27);for(let i=0;i<12;i++){const w=20+i*2;R(g,i%3?'#b98955':'#8f6436',22-w/2,5+i,w,1);}R(g,'#8a8f98',9,31,26,11);R(g,'#b3b9c0',9,29,26,4);for(const x of[12,24]){R(g,'#2b1a12',x,35,8,7);R(g,'#e5503f',x+2,38,4,3);R(g,'#ffc857',x+3,39,2,2);}O(g,'#2b1a12',16,26,5,3);R(g,'#5a5f68',25,25,8,4);R(g,'#8a8f98',33,26,4,1);}));
+// the tindahan by the house (version 52): striped awning, a shelf with up to 3 dishes, and the coin tin when it has money
+export const TINDAHAN=(l,tin)=>art('tnd'+l.join()+(tin?1:0),()=>mk(36,40,g=>{for(const x of[2,31])R(g,'#6e4526',x,10,3,29);R(g,'#5a3a24',5,12,26,14);R(g,'#7a4c2e',5,12,26,2);
+ for(let j=0;j<8;j++)for(let i=0;i<6;i++)R(g,i%2?'#fff1d8':'#e5503f',1+i*6-(j<2?0:0),2+j,6,1);R(g,'#b8392c',1,10,36,1);for(let i=0;i<6;i++)O(g,i%2?'#fff1d8':'#e5503f',4+i*6,11,3,1);
+ R(g,'#c98a4a',3,26,30,3);R(g,'#e8b06a',3,26,30,1);R(g,'#965d2b',4,29,28,9);for(let x=8;x<32;x+=6)R(g,'#7a4a22',x,29,1,9);
+ g.imageSmoothingEnabled=false;l.forEach((k,i)=>{if(k)g.drawImage(A.plate(k),5+i*9,17,10,8);});
+ if(tin){R(g,'#8f9aa1',26,30,6,7);R(g,'#c9d1d6',26,30,6,2);R(g,'#ffd257',27,28,4,2);R(g,'#f2a33a',28,28,2,1);}}));
 export const BALON=()=>art('balon',()=>mk(30,40,g=>{R(g,'#8a5a35',4,8,3,24);R(g,'#8a5a35',23,8,3,24);for(let i=0;i<7;i++)R(g,i%2?'#b5763a':'#965d2b',2+i,7-i,26-i*2,1);R(g,'#6e4526',5,14,20,2);R(g,'#f4e2c0',14,15,1,8);R(g,'#8a5a35',12,22,6,5);O(g,'#8a8f98',15,32,11,5);O(g,'#3f8fd0',15,30,8,3);for(let i=0;i<5;i++)R(g,'#b3b9c0',6+i*4,33+(i%2),3,2);}));
 // the plant house stands over 4 by 2 beds
 export const PUNLAAN=()=>art('punlaan',()=>mk(74,54,g=>{for(const x of[2,36,69])R(g,'#8a5a35',x,14,3,39);R(g,'#b5763a',2,14,70,2);for(let j=0;j<13;j++)R(g,j%4?'rgba(246,252,255,.9)':'#cfe3ea',4+(12-j)*.8,2+j,66-(12-j)*1.6,1);for(let x=10;x<70;x+=13)R(g,'#a9c5cf',x,2,1,13);R(g,'#8a5a35',2,50,70,2);}));
