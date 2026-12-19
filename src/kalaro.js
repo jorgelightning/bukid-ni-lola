@@ -6,7 +6,7 @@ import{petsaText}from'./petsa.js';
 import{MAPS,WATER,bukid}from'./maps.js';
 import{sfx}from'./audio.js';
 import*as K from'./kaibigan.js';
-import{saan,kailan,ngalan,goodAcc}from'./kodigo.js';
+import{saan,kailan,ngalan,goodAcc,ipadala}from'./kodigo.js';
 export const when=at=>{const d=Math.round((new Date().setHours(0,0,0,0)-new Date(at).setHours(0,0,0,0))/864e5);return d<1?'sent today':d<2?'sent yesterday':'sent '+d+' days ago';};
 export const HELLO=['Tuloy ka! = Come in!','Kumain ka na ba? = Have you eaten?','Salamat sa dalaw! = Thank you for visiting!'];
 export const kalaro=({h,pic,btn,panel})=>({
@@ -87,7 +87,7 @@ export const kalaro=({h,pic,btn,panel})=>({
  // when the game opens: what friends left while you were away
  async kaibiganDating(){
   if(!K.may()||this.scene?.live||st.visiting())return;const r=await K.dumating();
-  if(r.s!==200||!r.j.mail?.length||this.scene?.live)return;const lines=K.tanggap(r.j.mail);if(!lines.length)return;
+  if(r.s!==200||!r.j.mail?.length||this.scene?.live)return;const lines=K.tanggap(r.j.mail);if(!lines.length)return;ipadala('now'); // gifts and water go online soon, so another phone gets them too
   const who=[...new Set(lines.map(x=>x[0]))];let sent=false;
   const thanks=btn('Say salamat',async()=>{if(sent)return;sent=true;thanks.disabled=true;await Promise.all(who.map(n=>K.bigay(n,'salamat')));thanks.textContent='Salamat sent';},'plain');
   panel('While you were away',[h('div.kd-lola',{},pic(A.person(A.WHO.lola,'d'),2),h('p.kd-say',{},'“Your friends came by, apo! Look what they left.”')),h('ul.rows',{},lines.map(x=>h('li',{},h('div.what',{},h('strong',{},x[1]),h('span',{},x[2])))))],{small:true,onclose:()=>this.title(),foot:h('div.menu',{},lines.some(x=>!/salamat/.test(x[1]))?thanks:null,btn('Play',()=>this.title(),'big'))});

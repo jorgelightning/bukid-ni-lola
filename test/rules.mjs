@@ -176,7 +176,7 @@ t('save code: 20 signs from the safe alphabet, about 100 bits, typing is forgivi
  assert.equal(K.ayusin('k7qf-2mxd 9rth w4np 6jbc'),'K7QF2MXD9RTHW4NP6JBC');assert.equal(K.ayusin('oIlu'),'011V');assert(!K.tama('K7QF2MXD9RTHW4NP6JB'));assert(!K.tama('K7QF2MXD9RTHW4NP6JBI'));});
 t('online save points at the live service, and sends nothing before the farm has begun',()=>{assert.equal(K.IMBAKAN,'https://bukid-imbakan.bukid-imbakan.workers.dev');assert.equal(K.saan(),K.IMBAKAN);K.sulat({code:K.gawaKodigo(),n:1,h:''});let sent=0;const f=globalThis.fetch;globalThis.fetch=()=>{sent++;return f();};S().stat.begun=0;K.ipadala('now');globalThis.fetch=f;assert.equal(sent,0);K.sulat(null);assert.equal(K.basa(),null);});
 t('account names: cleaned while typing, 3 to 12 small letters or numbers; the robot check uses the site key',()=>{assert.equal(K.ngalan('Kit 2026!'),'kit2026');assert.equal(K.ngalan('Ñañay_Rosa-Maria'),'aayrosamaria');assert(K.goodAcc('kit2026'));for(const n of['ab','Kit2026','kit 2026','abcdefghijklm',''])assert(!K.goodAcc(n),n);assert.match(K.TURNSTILE,/^0x4[0-9A-Za-z_-]{10,}$/);});
-t('farm fingerprint ignores the save time and sees a change',()=>{const a=K.bakas(S());S().seen=123;assert.equal(K.bakas(S()),a);S().gold++;assert.notEqual(K.bakas(S()),a);assert.equal(K.kailan(Date.now()-5e3),'just now');assert.equal(K.kailan(Date.now()-864e5*3),'3 days ago');});
+t('farm fingerprint ignores the save time and sees a change',()=>{const a=K.bakas(S());S().seen=123;assert.equal(K.bakas(S()),a);Object.assign(S(),{min:S().min+300,x:1,y:2,hilo:3});S().stat.begun+=4;assert.equal(K.bakas(S()),a);S().gold++;assert.notEqual(K.bakas(S()),a);assert.equal(K.kailan(Date.now()-5e3),'just now');assert.equal(K.kailan(Date.now()-864e5*3),'3 days ago');});
 t('a farm from online loads only if it is a real farm, and never while visiting',()=>{assert(!st.fromFarm({v:2}));assert(!st.fromFarm(null));const o=JSON.parse(JSON.stringify(S()));o.gold=777;o.day=23;assert(st.fromFarm(o));assert.equal(S().gold,777);st.load();assert.equal(S().day,23);
  const f=D.unpack(D.pack({...S(),id:'friend002',name:'Kit',day:7}));st.visit(f);assert(st.visiting());assert(!st.fromFarm(o));st.uwi();assert(st.goodFarm(S()));});
 // the first online save: every answer is told honestly (a refused farm is never "waiting for internet")
@@ -189,4 +189,31 @@ t('a farm from online loads only if it is a real farm, and never while visiting'
  [r,k]=await try1(0);assert.equal(r,'net');assert.equal(k.st,'net');
  [r,k]=await try1([404,{error:'none'}],3);assert.equal(r,'gone');assert.equal(k,null);
  ran++;console.log('ok  the first online save says how it went: saved, refused, busy, no internet');}
+// two devices on one account: newer online + nothing new here = taken quietly (old farm kept for undo); both changed = the player chooses; only here = just saves
+{const f0=globalThis.fetch,on={n:0,farm:null,t:0},J=(s,j)=>new Response(JSON.stringify(j),{status:s}),meta=()=>({n:on.n,t:on.t,name:'',day:on.farm?.day||1});
+ globalThis.fetch=async(u,o)=>{const d=u.split('/v1/')[1],b=JSON.parse(o.body);if(d==='peek')return J(200,{ok:true,meta:meta()});if(d==='get')return J(200,{ok:true,farm:on.farm,meta:meta()});
+  if(d==='save'){if(on.n!==b.base&&!b.force)return J(409,{error:'changed',meta:meta()});on.n++;on.t=Date.now();on.farm=JSON.parse(JSON.stringify(b.farm));return J(200,{ok:true,n:on.n,t:on.t});}return J(400,{});};
+ const other=f=>{const o=JSON.parse(JSON.stringify(on.farm));f(o);on.farm=o;on.n++;on.t=Date.now();}; // the other phone saves
+ st.newGame(dice());S().stat.begun=1;S().gold=100;K.sulat({code:K.gawaKodigo(),n:0,h:'',st:'ok',acc:'kit2026',shown:1});
+ assert.equal(await K.ipadala('now'),'ok');assert.equal(K.basa().n,1);
+ // the fingerprint holds after a reload, also for a brand new farm (its keys come back in another order)
+ st.save();st.load();assert(K.pareho(S(),K.basa()));
+ // 1. the other phone played; this one did not: taken without the chooser, old farm kept, account kept
+ other(o=>{o.gold=999;o.day=5;});let k=await K.tingin();assert(k.newer);assert(!k.two);
+ assert.equal(await K.kunin(),true);assert.equal(S().gold,999);k=K.basa();assert.equal(k.n,2);assert.equal(k.acc,'kit2026');assert(!k.newer&&!k.two);
+ assert.equal(K.dati().farm.gold,100);assert.equal(K.dati().n,1);st.load();assert(K.pareho(S(),K.basa()));assert.equal(await K.ipadala('now'),undefined); // nothing new here, nothing sent
+ // a quiet update waits if it is not a safe moment, and never happens while visiting
+ other(o=>{o.gold=1500;});await K.tingin();assert.equal(await K.kunin(()=>false),false);assert.equal(S().gold,999);
+ const fr=D.unpack(D.pack({...S(),id:'friend002',name:'Kit'}));st.visit(fr);assert.equal(await K.kunin(),false);st.uwi();assert.equal(st.ako().gold,999);
+ assert.equal(await K.kunin(),true);assert.equal(S().gold,1500);assert.equal(K.dati().farm.gold,999); // one slot: replaced each time
+ // undo: this phone's farm from before comes back, the slot empties, and it goes online from here
+ assert(K.ibalik());assert.equal(S().gold,999);assert.equal(K.dati(),null);assert.equal(await K.ipadala('now'),'ok');assert.equal(on.farm.gold,999);
+ // 3. only this phone played: no question, it just saves
+ S().gold+=7;k=await K.tingin();assert(!k.newer&&!k.two);assert.equal(await K.ipadala('now'),'ok');assert.equal(on.farm.gold,1006);
+ // 2. both played: the chooser, nothing replaced, nothing sent
+ S().gold+=1;other(o=>{o.gold=5;});k=await K.tingin();assert(k.two);assert(!k.newer);assert.equal(await K.kunin(),false);assert.equal(S().gold,1007);assert.equal(await K.ipadala('now'),undefined);assert.equal(on.farm.gold,5);
+ // a save refused because the other phone saved first: the chooser only if this phone has something new
+ k=K.basa();delete k.two;K.sulat(k);assert.equal(await K.ipadala('now'),'two');
+ k=K.basa();delete k.two;k.h=K.bakas(S());k.shown=0;K.sulat(k);await K.ipadala('now');assert(!K.basa().two);
+ globalThis.fetch=f0;K.sulat(null);localStorage.removeItem(K.DATI);ran++;console.log('ok  two phones on one account: newer online is taken quietly with an undo copy, both changed asks, only here just saves');}
 console.log(ran+' passed');
