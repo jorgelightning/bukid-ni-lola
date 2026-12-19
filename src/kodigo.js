@@ -63,7 +63,7 @@ export const ipadala=async why=>{
   // hidden too soon after the last save: try once more when the service allows it, so the other phone sees this play
   if(why==='hide'&&!later)later=setTimeout(()=>{later=0;if(document.hidden)ipadala('hide');},65e3-(now-last)+500);return;}
  if(k.st==='rest'&&k.day===utcDay())return;
- if(globalThis.navigator&&navigator.onLine===false){if(k.st!=='net'){k.st='net';sulat(k);bago();}return'net';}
+ if(globalThis.navigator&&navigator.onLine===false){if(k.st!=='net'||!k.f){k.st='net';k.f=k.f||now;sulat(k);bago();}return'net';}
  sending=true;last=now;const id=gawaKodigo().slice(0,8),body={code:k.code,base:k.n||0,farm:{...S,kd:[...(Array.isArray(S.kd)?S.kd:[]).slice(-7),id]}};if(k.force)body.force=true;
  k.p={n:(k.n||0)+1,h:f,id};sulat(k); // sent, answer not seen yet
  // with an account, friends who visit see this: only what a visitor can see (the same as a farm link)
@@ -78,6 +78,7 @@ export const ipadala=async why=>{
  else if(r.s===429){if(q.n)return'soon';q.st='wait';} // too soon or busy: next time. Before the first save the player is told
  else if(r.s===400||r.s===413||r.s===403)q.st='bad'; // the service refused this farm: never call that "waiting for internet"
  else q.st='net';
+ if(q.st==='net'||q.st==='bad')q.f=q.f||Date.now();else delete q.f; // failing since: the dot turns red after a minute
  sulat(q);bago();return q.two?'two':q.st;};
 // when the game opens: did another phone change the online farm?
 // Three cases: online moved on and this phone has nothing new = take it quietly (k.newer); both changed = the player chooses (k.two);
@@ -118,6 +119,21 @@ export const ibalik=()=>{const d=dati();if(!d||!st.fromFarm(d.farm))return false
 export const simula=()=>{if(!saan())return;const go=w=>()=>{ipadala(w);};setInterval(go('timer'),6e4);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){tago=Date.now();ipadala('hide');}});addEventListener('pagehide',go('hide'));addEventListener('online',go('online'));};
 export const naka=()=>{const k=basa();return k&&!k.gone?k:null;};
+// the save-status dot (green tick, yellow three dots, red slash, grey dash). Pure, so the rules test it without the game
+export const SAGOT=6e4;
+export const minuto=(t,now=Date.now())=>{if(!t)return'';const m=Math.floor((now-t)/6e4);return m<1?'just now':m<60?m+(m===1?' minute ago':' minutes ago'):kailan(t,now);};
+export const dotKulay=(on,k,same,now=Date.now())=>{
+ if(!on)return null;
+ if(!k)return{c:'grey',line:'Not signed in. Your farm is only on this phone.',btn:'in'};
+ if(k.two)return{c:'yellow',line:'Two farms are different. Choose which to keep.',btn:'choose'};
+ if(k.st==='rest')return{c:'yellow',line:'Online saving rests until tomorrow. Your farm is safe on this phone.'};
+ if((k.st==='net'||k.st==='bad')&&k.f&&now-k.f>=SAGOT)return{c:'red',line:'Could not save online. Your farm is safe on this phone.',btn:'again'};
+ if(k.st==='wait')return{c:'yellow',line:'Online saving is busy. It tries again by itself.'};
+ if(!same||k.p||k.force||k.st==='net'||k.st==='bad')return{c:'yellow',line:'New play is waiting to be sent.',btn:'now'};
+ if(!k.n)return{c:'yellow',line:'Not saved online yet. It saves by itself when there is internet.',btn:'now'};
+ return{c:'green',line:'Saved online '+minuto(k.t,now)+'.'};};
+export const dotState=(now=Date.now())=>{const k=basa(),n=naka(),d=dotKulay(!!saan(),n,!n||pareho(bukidKo(),n),now);if(d&&!n&&k?.gone)d.line='The online copy was moved or deleted. Your farm is only on this phone.';return d;};
+const LOLA='bukid-kodigo-lola',lolaTold=v=>{try{if(v)store.setItem(LOLA,'1');return!!store.getItem(LOLA);}catch(e){return true;}};
 const oras=t=>{const d=new Date(t),H=d.getHours();return((H+11)%12+1)+':'+String(d.getMinutes()).padStart(2,'0')+(H<12?' am':' pm');};
 export const kailan=(t,now=Date.now())=>{if(!t)return'';if(now-t<6e4)return'just now';const a=new Date(t),b=new Date(now),d=Math.round((new Date(b.toDateString())-new Date(a.toDateString()))/864e5);return d<=0?'today '+oras(t):d===1?'yesterday':d+' days ago';};
 
@@ -128,6 +144,12 @@ const robotToken=d=>{try{return d?globalThis.turnstile.getResponse(d.dataset.w)|
 const h0=(t,c)=>{const e=document.createElement(t);e.className=c;return e;};
 const BACKUP='That is a backup code (it starts with BNL1), not a save code. Paste the whole backup code here, or load it with “Save my farm offline”, on the first screen or in Settings.';
 export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
+ let dotAt=0,tipT=0,tipOn=0;
+ const sdi=(c,big)=>h('i.sdi.'+c+(big?'.lg':''),{role:'img','aria-label':{green:'Green dot, saved online',yellow:'Yellow dot, waiting to be sent',red:'Red dot, could not save',grey:'Grey dot, not signed in'}[c]});
+ const DOTBTN={now:'Save now',again:'Try again',choose:'Choose'};
+ const dotGo=(me,b)=>{if(b==='in')return me.kodigoPasok();if(b==='choose')return me.kodigoDalawa();
+  ipadala('now').then(r=>{me.kodigoDot(true);me.toast(r==='ok'?'Saved online.':r==='net'?'No internet yet. It tries again by itself.':'Not saved yet. It tries again by itself.');
+   if(document.querySelector('.panel .kd-st'))me.scene?.live?me.ayos():me.title();});};
  let said='',typed=['','','','',''],tries=0,restUntil=0,found=null,tinignan=false;
  const kind=t=>h('p.kd-kind',{role:'status'},t),note=t=>h('p.note',{},t);
  const lola=t=>h('div.kd-lola',{},pic(A.person(A.WHO.lola,'d'),2),h('p.kd-say',{},t));
@@ -139,20 +161,32 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
  const where=f=>petsaText(f.buwan||0,f.day);
  return{
  kodigoOn:()=>!!saan(),
+ kdBtn(d){return d.btn&&DOTBTN[d.btn]?btn(DOTBTN[d.btn],()=>dotGo(this,d.btn)):null;},
+ kodigoDot(force){const e=document.getElementById('sd');if(!e)return;const now=Date.now();if(!force&&now-dotAt<4e3)return;dotAt=now;
+  const d=this.scene?.live&&!st.visiting()?dotState(now):null;e.hidden=!d;
+  if(!d){this.kodigoTip(false);return;}
+  if(e._c!==d.c){e._c=d.c;e.firstChild.className='sdi '+d.c;e.setAttribute('aria-label',{green:'Saved online',yellow:'Waiting to be sent',red:'Could not save online',grey:'Not signed in'}[d.c]+'. Tap to read.');}
+  if(d.c==='red'&&!lolaTold()&&!this.busy()&&!this.scene.fade){lolaTold(1);this.say('Don’t worry, apo. Your farm is still safe on this phone. I will send it when the internet is back.','lola');}
+  if(tipOn)this.kodigoTip(true);},
+ kodigoTip(open=!tipOn){const t=document.getElementById('sdtip');if(!t)return;clearTimeout(tipT);
+  const d=open&&dotState();if(!d){tipOn=0;t.hidden=true;return;}
+  tipOn=1;t.replaceChildren(...[h('span',{},d.line),d.btn?btn(DOTBTN[d.btn]||'Sign in',()=>{this.kodigoTip(false);dotGo(this,d.btn);}):null].filter(Boolean));t.hidden=false;
+  if(!t._o){t._o=1;document.addEventListener('pointerdown',e=>{if(tipOn&&!t.contains(e.target)&&!e.target.closest('#sd')){tipOn=0;t.hidden=true;}},true);}
+  tipT=setTimeout(()=>{tipOn=0;t.hidden=true;},9e3);},
  // back to Settings, with the online part in sight (on short phones it is below the fold)
  kodigoBalik(){if(!this.scene?.live)return this.title();this.ayos();const e=[...document.querySelectorAll('.panel .kd-online,.panel .kd-kind')].pop();e?.scrollIntoView({block:'nearest'});},
  // done: back to the first screen, or back to playing
  kdTapos(){if(this.scene?.live){close();this.hud?.();}else this.title();},
  // the status line and its buttons, inside Settings
  kodigoAyos(){
-  if(!saan())return[];const k=basa(),on=naka(),bk=()=>this.kodigoBalik(),out=[h('h3',{},'My account')];
-  const line=(c,a,b,x)=>h('div.kd-online',{},h('i.kd-dot',{style:'background:'+c}),h('div.what',{},h('strong',{},a),h('span',{},b)),x||null);
-  if(!on){const nm=naalala();out.push(line('#b8392c','Not signed in',k?.gone?'the online copy was moved or deleted on another phone':nm?'last signed in as '+nm:'your farm is only on this phone'),
+  if(!saan())return[];const k=basa(),on=naka(),bk=()=>this.kodigoBalik(),out=[h('h3',{},'My account')],dd=dotState();
+  const line=(c,a,b,x)=>h('div.kd-online'+(c&&c[0]!=='#'?'.kd-st.kc-'+c:''),{},c?c[0]==='#'?h('i.kd-dot',{style:'background:'+c}):sdi(c,1):null,h('div.what',{},h('strong',{},a),h('span',{},b)),x||null);
+  if(!on){const nm=naalala();out.push(line('grey','Not signed in',k?.gone?'the online copy was moved or deleted on another phone':nm?'last signed in as '+nm:'your farm is only on this phone'),
    menu(nm?gold('Sign in as '+nm,'type your password',()=>this.kodigoPasok()):gold('Sign in','or make an account',()=>this.kodigoPasok())));}
   else{
    const st0=on.two?['#d9bf8c','Two farms are different','choose which to keep when you open the game']:!on.n?['#d9bf8c','Not saved online yet',on.st==='bad'?'Lola could not save this farm online; it is safe on this phone':on.st==='wait'?'online saving is busy; it tries again by itself':on.st==='rest'?'online saving rests until tomorrow':'it saves when there is internet; your code works after that']:on.st==='bad'?['#d9bf8c','Could not save online lately','last saved online: '+kailan(on.t)+'; your farm is safe on this phone']:on.st==='rest'?['#d9bf8c','Online saving rests until tomorrow','the free limit is used up today; your farm is safe on this phone']:on.st==='net'?['#d9bf8c','Waiting for internet','it saves online when the internet is back']:['#2f7d36','Saved online: '+kailan(on.t),'your farm is safe online too'];
-   if(on.acc)out.push(line('#2f7d36','Signed in as '+on.acc,'your name and password open this farm on any phone'));
-   out.push(line(...st0));
+   const dbtn=dd?this.kdBtn(dd):null;if(on.acc){out.push(line(dd?.c||'green','Signed in as '+on.acc,'your name and password open this farm on any phone',dbtn));st0[0]=null;}else st0[0]=dd?.c||st0[0];
+   out.push(line(...st0,on.acc?null:dbtn));
    let shown=false,once=0,held=false,th=0;const a=h('span',{},'Show my code'),b=h('small',{},'•••• hidden: tap twice or hold');
    const show=v=>{shown=v;a.textContent=v?pangkat(on.code).join('-'):'Show my code';b.textContent=v?'tap to hide':'•••• hidden: tap twice or hold';sb.setAttribute('aria-label',v?'Hide my code':'Show my code, tap twice or hold');};
    const sb=h('button.btn.plain.dalawa.kodigo',{type:'button','aria-label':'Show my code, tap twice or hold',
@@ -191,7 +225,8 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
    bk();},'plain'))});},
  // 2. a new phone: "Sign in", or "Save my farm offline" for a save code or a backup code
  // first screen: one way in for a farm that lives somewhere else
- kodigoAko(){const a=naka()?.acc;return a?h('p.kd-ako',{},'Signed in as '+a+' · your farm saves online'):null;},
+ kodigoAko(){if(!saan())return null;const k=naka(),d=dotState();if(!d)return null;
+  return h('div.kd-online.kd-st.kc-'+d.c,{},sdi(d.c,1),h('div.what',{},h('strong',{},k?.acc?'Signed in as '+k.acc:k?'Saved online with a save code':'Not signed in'),h('span',{},k?d.line:'Your farm is only on this phone.')),d.btn&&d.btn!=='in'?this.kdBtn(d):null);},
  ibaBtn(){return saan()&&!naka()?row('Sign in','or make an account',()=>this.kodigoPasok()):null;},
  // my page and the Menu tile: signed in or not
  kodigoAkoPahina(){if(!saan())return null;const k=naka();return k?.acc?h('p.kd-ako',{},'Signed in as '+k.acc):h('p.note',{},k?'Saved online with a save code':'Not signed in · your farm is only on this phone');},

@@ -181,6 +181,25 @@ t('farm fingerprint ignores the save time and sees a change',()=>{const a=K.baka
 t('a farm from online loads only if it is a real farm, and never while visiting',()=>{assert(!st.fromFarm({v:2}));assert(!st.fromFarm(null));const o=JSON.parse(JSON.stringify(S()));o.gold=777;o.day=23;assert(st.fromFarm(o));assert.equal(S().gold,777);st.load();assert.equal(S().day,23);
  const f=D.unpack(D.pack({...S(),id:'friend002',name:'Kit',day:7}));st.visit(f);assert(st.visiting());assert(!st.fromFarm(o));st.uwi();assert(st.goodFarm(S()));});
 // the first online save: every answer is told honestly (a refused farm is never "waiting for internet")
+// the save-status dot: which colour, and when red appears
+t('save-status dot: grey, green, yellow, red only after a minute, and the odd cases',()=>{const N=1e6,ok={code:'x',n:3,t:N-12e4,st:'ok',acc:'kit2026'};
+ assert.equal(K.dotKulay(false,null,true,N),null);
+ assert.equal(K.dotKulay(true,null,true,N).c,'grey');assert.equal(K.dotKulay(true,null,true,N).btn,'in');
+ assert.equal(K.dotKulay(true,ok,true,N).c,'green');assert.equal(K.dotKulay(true,ok,true,N).line,'Saved online 2 minutes ago.');
+ assert.equal(K.dotKulay(true,ok,false,N).c,'yellow');assert.equal(K.dotKulay(true,ok,false,N).btn,'now');
+ assert.equal(K.dotKulay(true,{...ok,p:{n:4}},true,N).c,'yellow');
+ assert.equal(K.dotKulay(true,{...ok,st:'net',f:N-3e4},false,N).c,'yellow'); // 30 s of failing: still yellow
+ assert.equal(K.dotKulay(true,{...ok,st:'net',f:N-61e3},false,N).c,'red');assert.equal(K.dotKulay(true,{...ok,st:'net',f:N-61e3},false,N).btn,'again');
+ assert.equal(K.dotKulay(true,{...ok,st:'bad',f:N-9e4},true,N).c,'red');
+ assert.equal(K.dotKulay(true,{...ok,st:'net'},false,N).c,'yellow'); // an old record without a start time never jumps to red
+ assert.equal(K.dotKulay(true,{...ok,st:'rest'},true,N).c,'yellow');assert.equal(K.dotKulay(true,{...ok,st:'wait'},false,N).c,'yellow');
+ assert.equal(K.dotKulay(true,{...ok,two:{n:5}},false,N).btn,'choose');
+ assert.equal(K.dotKulay(true,{code:'x',n:0,st:'ok'},true,N).c,'yellow'); // never saved yet
+ assert.equal(K.minuto(N-30e3,N),'just now');assert.equal(K.minuto(N-6e4,N),'1 minute ago');assert.equal(K.minuto(N-59*6e4,N),'59 minutes ago');});
+{st.newGame();console.log('ok  save-status dot: the failing-since time is kept, and cleared when a save goes through');ran++;const f0=globalThis.fetch;st.newGame();S().stat.begun=1;K.sulat({code:K.gawaKodigo(),n:0,h:'',st:'ok'});
+ globalThis.fetch=async()=>{throw new Error('offline');};await K.ipadala('now');const a=K.basa();assert.equal(a.st,'net');assert.ok(a.f>0);
+ const f1=a.f;await K.ipadala('now');assert.equal(K.basa().f,f1); // the start stays the first failure
+ globalThis.fetch=async()=>new Response(JSON.stringify({ok:true,n:1,t:1}),{status:200});await K.ipadala('now');const b=K.basa();globalThis.fetch=f0;K.sulat(null);assert.equal(b.st,'ok');assert.equal(b.f,undefined);}
 {const f0=globalThis.fetch,try1=async(ans,n=0)=>{st.newGame();S().stat.begun=1;K.sulat({code:K.gawaKodigo(),n,h:'',st:'net'});globalThis.fetch=async()=>{if(ans===0)throw new Error('offline');return new Response(JSON.stringify(ans[1]),{status:ans[0]});};const r=await K.ipadala('now');globalThis.fetch=f0;const k=K.basa();K.sulat(null);return[r,k];};
  let[r,k]=await try1([200,{ok:true,n:1,t:1}]);assert.equal(r,'ok');assert.equal(k.n,1);
  [r,k]=await try1([400,{error:'shape'}]);assert.equal(r,'bad');assert.equal(k.st,'bad');assert.equal(k.n,0);

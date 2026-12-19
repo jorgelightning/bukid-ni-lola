@@ -65,7 +65,7 @@ const after=()=>ui.scene.after();
 export const ui={scene:null,closeAll:close,
  busy:()=>!!(open||talk||ui.scene?.nap),
  hud(){
-  const S=st.S;if(!S)return;this.hitsura();const t=Math.floor(S.min/10)*10,H=Math.floor(t/60),m=t%60;
+  const S=st.S;if(!S)return;this.hitsura();this.kodigoDot?.();const t=Math.floor(S.min/10)*10,H=Math.floor(t/60),m=t%60;
   $('time').textContent=((H+11)%12+1)+':'+String(m).padStart(2,'0')+(H<12?' am':' pm')+(this.scene?.sit?' · pahinga':S.rain?' · rain':st.isFiesta()?' · fiesta':'');
   this.kasya();const n=Math.round(S.en);$('en').style.width=n/S.max*100+'%';$('en').className=n<20?'low':'';$('lakas').setAttribute('aria-label','Lakas '+n+' of '+S.max);
   const g=st.goalNow(),have=g?Math.min(g[2],S.stat[g[1]]||0):0;$('goal').hidden=!g||!this.scene?.live;if(g)$('goal').textContent=st.maikli(g)+(g[2]>1?'  '+have+'/'+g[2]:'');
