@@ -24,6 +24,11 @@ for(const id in L.LESSON)for(const q of L.LESSON[id]){add(2,q.l);if(q.a)add(2,q.
 for(const id in L.USAP)for(const u of L.USAP[id])add(2,u.l);
 for(const k in L.W)add(2,L.W[k][0]);                                                                // the word lessons
 for(const[f,s]of files)for(const m of s.matchAll(/\[([^\]\[']{2,90})\]/g))if(/^[A-Z][A-Za-zñÑ’|, !?.-]*$/.test(m[1])&&/[a-z]/.test(m[1])&&!/[A-Za-z][.,][A-Za-z]/.test(m[1])&&m[1]!=='Tagalog, English, word')add(2,m[1]);
+// lines the game puts together while you play: greetings, Lola's requests, a pet that becomes yours
+const{ITEMS}=await import(pathToFileURL(join(src,'data.js')).href);
+for(const m of[0,800,1200]){const g=L.greet(m);add(2,g);add(2,g.replace(', apo',''));}
+for(const a of L.ASK)for(const n of[1,2,3])for(const k of L.BRING)add(2,a[0]+' '+L.NUM[n]+' '+ITEMS[k][0].toLowerCase()+'.');
+for(const k of['aso','pusa','itik','biik','kambing'])add(2,L.AMPON(k)[0]);
 export const lines=[...found.values()].sort((a,b)=>a.tier-b.tier||a.text.localeCompare(b.text));
 export const have=id=>existsSync(join(out,id+'.mp3'));
 // ---- THIS IS THE STEP TO FILL IN once the owner picks a voice service.
