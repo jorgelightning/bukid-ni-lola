@@ -27,6 +27,7 @@ for(const[f,s]of files)for(const m of s.matchAll(/\[([^\]\[']{2,90})\]/g))if(/^[
 export const lines=[...found.values()].sort((a,b)=>a.tier-b.tier||a.text.localeCompare(b.text));
 export const have=id=>existsSync(join(out,id+'.mp3'));
 // ---- THIS IS THE STEP TO FILL IN once the owner picks a voice service.
+// Voice chosen by the owner: woman, fil-PH-BlessicaNeural (Azure AI Speech or the same-named Microsoft voice; Google fil-PH female if Azure is not used).
 // Make out/<id>.mp3 for one line: send line.text to the service, save the sound it returns.
 // Keep the files small: mono, about 32 kbps. Do not put keys in this file; read them from the environment.
 export async function makeOne(line,file){throw new Error('No voice service chosen yet. Fill in makeOne() in tools/voice.mjs.');}
