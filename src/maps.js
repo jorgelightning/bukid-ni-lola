@@ -110,8 +110,8 @@ const palawak=M=>{
   field:(x,y)=>f0(x,y)||(y>=h0&&NGAYON[saLote(M,x,y)]?.[0]===1)});};
 // say what the three pieces of the farm that is laid down are now
 export const itakda=l=>{const F=MAPS.farm;NGAYON=Array.isArray(l)&&l.length===3?l:WALA();loteNg.set(F.n,NGAYON);const tr=[],so=[],sp=[];
- NGAYON.forEach((q,i)=>{const sx=LX[i]+3,sy=F.h0;so.push(sx+','+sy);if(!q[0]){const[a,b,c,d]=loteRect(F,i);for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)so.push(x+','+y);}if(q[0]===3)punoNg(F,i).forEach(([x,y],j)=>{tr.push([FRUIT[q[1+j]]?q[1+j]:'mangga',x,y]);so.push(x+','+y);});
-  sp.push({id:'lote'+i,at:[sx,sy],hit:[sx,sy-1,sx,sy]});if(q[0]===0||q[0]===4)sp.push({id:'lote'+i,at:[sx,sy],hit:loteRect(F,i)});});
+ NGAYON.forEach((q,i)=>{const sx=LX[i]+3,sy=F.h0+2;if(!q[0]){const[a,b,c,d]=loteRect(F,i);for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)so.push(x+','+y);}if(q[0]===3)punoNg(F,i).forEach(([x,y],j)=>{tr.push([FRUIT[q[1+j]]?q[1+j]:'mangga',x,y]);so.push(x+','+y);});
+  sp.push({id:'lote'+i,at:[sx,sy],hit:loteRect(F,i),lupa:true});});
  Object.assign(F,{trees:[...F.trees0,...tr],solid:new Set([...F.solid0,...so]),spots:[...F.spots0,...sp],sig:JSON.stringify(NGAYON)});};
 const memo=new Map();
 export const bukid=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!memo.has(n)){if(memo.size>60)memo.clear();memo.set(n,palawak(tarangkahan(n?bago(n)||DATI():DATI())));}return memo.get(n);};

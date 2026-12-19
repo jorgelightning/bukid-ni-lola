@@ -229,3 +229,13 @@ input{width:100%;min-height:48px;font:inherit;font-size:var(--f24);text-align:ce
 @media(max-width:374px){#sd .sdi{width:16px;height:16px}}.dalaw #sd,.dalaw #sdtip{display:none}
 #sdtip{position:absolute;top:62px;left:0;z-index:3;width:max-content;max-width:min(300px,100%);white-space:normal;display:flex;flex-direction:column;gap:8px;font-size:var(--f21);line-height:1.1;padding:8px 12px 10px}#sdtip .btn{align-self:flex-start}
 .kd-st.kc-green{background:#e7f3d9;border-color:var(--leaf)}.kd-st.kc-yellow{background:#fff4d6;border-color:#d9a21c}.kd-st.kc-red{background:#fbe4df;border-color:var(--red)}.kd-st.kc-grey{background:#efe9de;border-color:#9b8f80}
+
+/* round 58: the land picture before buying, and the new land that shines */
+.lupapic{position:relative;margin:0 0 8px}.lupapic img{display:block;width:100%;height:auto;image-rendering:pixelated;border:3px solid #7a4724;border-radius:10px;box-sizing:border-box}
+.lupapic .piraso{position:absolute;box-sizing:border-box;border:3px solid #ffd257;border-radius:6px;pointer-events:none}
+.lupapic.kinang .piraso{box-shadow:0 0 0 3px rgba(255,210,87,.5),inset 0 0 18px rgba(255,230,140,.85);animation:kinang 1s ease-in-out 3}
+@keyframes kinang{50%{box-shadow:0 0 0 7px rgba(255,210,87,.25),inset 0 0 30px rgba(255,240,170,1)}}
+.lupapic .bagong{position:absolute;left:50%;top:0;transform:translate(-50%,-60%);white-space:nowrap;background:#ffd257;border:2px solid #7a4724;border-radius:8px;padding:0 6px 2px;font-size:.85em;line-height:1.1}
+.lupapil .tatlo{margin-bottom:8px}.lupapil .tatlo .btn{padding:4px 2px 6px;text-align:center;line-height:1.05;min-width:0}.lupapil .tatlo .btn span,.lupapil .tatlo .btn small{display:block}
+@media (max-width:360px){.lupapil .tatlo .btn{font-size:.86em}}.lupapil .btn[aria-pressed=true]{background:#ffd257}
+@media (prefers-reduced-motion:reduce){.lupapic.kinang .piraso{animation:none}}

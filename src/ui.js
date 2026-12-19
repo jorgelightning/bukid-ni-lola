@@ -68,7 +68,7 @@ export const ui={scene:null,closeAll:close,
   const S=st.S;if(!S)return;this.hitsura();this.kodigoDot?.();const t=Math.floor(S.min/10)*10,H=Math.floor(t/60),m=t%60;
   $('time').textContent=((H+11)%12+1)+':'+String(m).padStart(2,'0')+(H<12?' am':' pm')+(this.scene?.sit?' · pahinga':S.rain?' · rain':st.isFiesta()?' · fiesta':'');
   this.kasya();const n=Math.round(S.en);$('en').style.width=n/S.max*100+'%';$('en').className=n<20?'low':'';$('lakas').setAttribute('aria-label','Lakas '+n+' of '+S.max);
-  const g=st.goalNow(),have=g?Math.min(g[2],S.stat[g[1]]||0):0;$('goal').hidden=!g||!this.scene?.live;if(g)$('goal').textContent=st.maikli(g)+(g[2]>1?'  '+have+'/'+g[2]:'');
+  const lg=st.lupaLayunin(),g=lg?null:st.goalNow(),have=g?Math.min(g[2],S.stat[g[1]]||0):0;$('goal').hidden=!(g||lg)||!this.scene?.live;if(lg)$('goal').textContent=lg;else if(g)$('goal').textContent=st.maikli(g)+(g[2]>1?'  '+have+'/'+g[2]:'');
   if(st.unaPa()&&st.guestsHere()&&!S.served&&this.scene?.live){$('goal').hidden=false;$('goal').textContent=S.map==='house'?'Hapunan: tap the table':'Hapunan: go home, '+FOLK[S.guest[0]].n+' is here';}
   const gl=$('goal'),bis=S.guest.length&&!st.unaPa()&&!S.served&&S.min<st.CLOSE&&this.scene?.live;
   if(bis){gl.hidden=false;gl.textContent=(S.guest.length>2?S.guest.length+' guests':st.sinoBisita())+(S.min<st.OPEN?', 5 pm':' at the house')+(st.ulam().length?' · ulam ready ✓':' · needs ulam')+' ›';}const bk=!bis&&g&&!(st.unaPa()&&st.guestsHere()&&!S.served)&&(S.goal>5?'listahan':BUKSAN[g[1]]);if(bk&&!gl.hidden)gl.textContent+=' ›';gl.classList.toggle('tap',!!(bis||bk));gl.onclick=bis?()=>{if(!this.busy()){sfx('tap');this.handa();}}:bk?()=>{if(!this.busy()){sfx('tap');this[bk]();}}:null;

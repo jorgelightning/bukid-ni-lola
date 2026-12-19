@@ -67,9 +67,9 @@ export class Play extends Phaser.Scene{
    for(const n in this.gr){const c=this.gr[n];if(this.textures.exists(c.k))this.textures.get(c.k).refresh();else this.textures.addCanvas(c.k,c.v);this.still.push(this.add.image(c.x,c.y,c.k).setOrigin(0).setDepth(0));}
    {const Y=M.h*16;this.still.push(this.add.rectangle(0,Y,M.w*16,140,parseInt(A.GRASS[S.season][0].slice(1),16)).setOrigin(0).setDepth(0));for(let i=0;i<19;i++)put(A.tree(i%3===1?'mangga':'puno',false),8+i*28,Y+30+(i%2)*9,13);for(let i=0;i<19;i++)put(A.tree(i%4===2?'mangga':'puno',false),22+i*28,Y+64+(i%2)*9,13);}
    const sa=(b,c,x,y,sh)=>put(c,...dito(b,x,y),sh),[kx,ky]=dito('B',104,112);for(const[k,x,y]of M.trees)this.treeImg[x+','+y]=put(A.tree(k,st.treeReady(k,x,y)),x*16+8,y*16+15,k==='niyog'||k==='papaya'||k==='kalamansi'?8:13);
-   // the new land: young trees are small, each piece has a sign, and a piece nobody bought is wild
+   // the new land: young trees are small, and a piece nobody bought is wild. No sign: you tap the land itself
    for(const[,x,y]of M.trees)if(st.bataPa(x,y))this.treeImg[x+','+y].setScale(.55);
-   S.lupa.forEach((q,i)=>{put(G.KARATULA(q.k),(LX[i]+3)*16+8,M.h0*16+15,5);if(!q.k)for(const[t,x,y]of st.ligawLote(i))put(A.OBJ(t),x*16+8,y*16+16);});
+   S.lupa.forEach((q,i)=>{if(!q.k)for(const[t,x,y]of st.ligawLote(i))put(A.OBJ(t),x*16+8,y*16+16);});
    const up=S.gawa>3?16:0;if(up)sa('B',G.BATO(),104,113).setDepth(ky);sa('B',A.KUBO(),104,113-up,up?0:40).setDepth(ky+1);if(up)this.still.push(this.add.image(kx,ky,this.tex(A.SHADE(44,9))).setDepth(1));
    if(S.gawa>0)sa('B',G.KUSINA(),24,111,18);if(S.gawa>1)sa('B',G.BALON(),56,159,10);if(S.gawa>2)put(G.PUNLAAN(),M.kama[0]*16+32,M.kama[3]*16+18).setDepth(M.kama[1]*16-1);this.jars=sa('B',G.SALANSAN(S.banga||[]),176,127,12);
    {const k=S.likha||{};this.boat=null;if(k.parol)sa('B',G.LIKHANG('parol',k.parol),62,94-up).setDepth(ky+2);if(k.saranggola)sa('K',G.LIKHANG('saranggola',k.saranggola),262,62).setDepth(ky-18);if(k.bangka)this.boat=put(G.LIKHANG('bangka',k.bangka),...M.bangka).setDepth(2);}
@@ -210,7 +210,7 @@ export class Play extends Phaser.Scene{
   else if(kid){this.stop();this.q=[{kid:kid.id,x:Math.floor(kid.x/16),y:Math.floor((kid.y-4)/16)}];}
   else if(this.M.grid&&ui.tool()[0]==='asarol'&&st.fillable(x,y)){if(this.dug!==x+','+y||this.T-this.dugT>1.5)this.job({x,y,kind:'fill'});} // a double tap never undoes the hole you just dug
   else if(pet&&hand){this.stop();pet.vx=pet.vy=0;pet.t=5;this.q=[{pet}];}
-  else if(sp){this.stop();this.q=[sp.walk?{walk:1,x:sp.walk[0],y:sp.walk[1],px:t.wx,py:t.wy}:{spot:sp.id,who:sp.who,x:sp.at[0],y:sp.at[1]}];}
+  else if(sp&&!(sp.lupa&&(nb||(tr&&hand)||pal>=0))){this.stop();this.q=[sp.walk?{walk:1,x:sp.walk[0],y:sp.walk[1],px:t.wx,py:t.wy}:{spot:sp.id,who:sp.who,x:sp.at[0],y:sp.at[1]}];}
   else if(nb)this.job(nb);
   // pulling out a plant asks once, then works on every plant until you change tools
   else if(this.M.grid&&ui.tool()[0]==='itak'&&st.pullable(x,y)){this.hold=false;ui.bunot(x,y);}

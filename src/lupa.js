@@ -1,7 +1,7 @@
 // Screens for the new land below the farm: buying a piece, clearing it, and what it becomes. The rules are in state.js
 import*as A from'./art.js';
 import*as st from'./state.js';
-import{FRUIT,PRESYO}from'./maps.js';
+import{FRUIT,PRESYO,MAPS,LX,loteRect,saLote,punoNg}from'./maps.js';
 import{ITEMS}from'./data.js';
 import{sfx}from'./audio.js';
 const PUNO=Object.keys(FRUIT),ILAN=['first','second','third'],SAAN=[['Ang kaliwa po.','the piece on the left'],['Ang gitna po.','the piece in the middle'],['Ang kanan po.','the piece on the right']];
@@ -11,6 +11,20 @@ const larawan=()=>A.art('bayanihan',()=>A.mk(176,92,g=>{const R=A.R,W=A.WHO,p=(k
  R(g,'#c08a58',34,36,108,48);for(let j=0;j<9;j++)R(g,'#a06d40',35,40+j*5,106,1);R(g,'#7a4c2a',34,36,108,1);R(g,'#7a4c2a',34,83,108,1);
  g.drawImage(A.TABLE(),18,2);p('lola',2,-6);p('rey',148,-4);p('puring',64,-6);g.drawImage(A.OBJ('weed'),146,50);g.drawImage(A.OBJ('rock'),150,66);g.drawImage(A.OBJ('stump'),12,62);
  p('dong',44,30,'r',1,'work');g.drawImage(A.KAL(1,false),62,46);p('tonyo',104,34,'l',3,'work');p('ben',112,52,'l',1,'work');p('me',40,54,'r',1,'work');}));
+const GILID=['left','middle','right'],TANIM=['mangga','kalamansi','papaya','kalamansi','niyog','sampalok'].map(k=>FRUIT[k]?k:'mangga');
+// your farm's new land as a picture: every piece as it is now, and piece i as it would look (look 1 field, 3 trees, 4 pond; 0 as it is)
+const larawanBukid=(i,look)=>{const F=MAPS.farm,S=st.S,x0=3,y0=F.h0,W=24,H=9,anyo=j=>j===i&&look?look:S.lupa[j].k,l=[],put=(c,x,b)=>l.push([b,c,x]),grid={};
+ const M={...F,ground:(x,y)=>{const j=saLote(F,x,y);return j<0?F.ground(x,y):anyo(j)===4?'w':'g';}};
+ for(let j=0;j<3;j++){const[a,b,c,d]=loteRect(F,j),k=anyo(j),bago=j===i&&!!look;
+  for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){const o=S.grid[x+','+y];if(bago){if(k===1)grid[x+','+y]={t:'soil'};}else if(o&&k===1)grid[x+','+y]=o;}
+  if(k===0)for(const[t,x,y]of st.ligawLote(j))put(A.OBJ(t),x*16+8,y*16+16);
+  if(k===3)punoNg(F,j).forEach(([x,y],n)=>put(A.tree(bago?TANIM[n]:FRUIT[S.lupa[j].puno?.[n]]?S.lupa[j].puno[n]:'mangga',bago),x*16+8,y*16+15));}
+ for(const[t,x,y]of F.trees0)if(y>=y0&&y<=y0+H&&x>=x0-1&&x<=x0+W)put(A.tree(t,false),x*16+8,y*16+15);
+ for(const k in grid){const o=grid[k],[x,y]=k.split(',').map(Number);if(o.t==='soil'){if(o.k)put(A.cropArt(o.k,st.stage(o)),x*16+8,y*16+14);}else put(A.OBJ(o.t==='egg'?'itlog':o.t),x*16+8,y*16+15);}
+ const c=document.createElement('canvas');c.width=W*16;c.height=H*16;const g=c.getContext('2d');g.translate(-x0*16,-y0*16);
+ for(let y=y0;y<y0+H;y++)for(let x=x0;x<x0+W;x++)A.drawTile(g,x,y,M,grid,S.season);
+ for(const[b,im,x]of l.sort((p,q)=>p[0]-q[0]))g.drawImage(im,Math.round(x-im.width/2),Math.round(b+1-im.height));return c;};
+const piraso=i=>'left:'+((LX[i]-3)/24*100).toFixed(2)+'%;top:33.33%;width:'+(7/24*100).toFixed(2)+'%;height:66.67%';
 export const lupa=({h,pic,btn,panel,close,after,peso,gold})=>({
  // after anything on the land changes: draw the farm again and save
  lupaBago(){this.scene.muli();after();},
@@ -36,12 +50,27 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold})=>({
  usapLupa(){
   const S=st.S,n=st.ilanLupa(),hp=Math.min(10,S.hearts.rey||0),p=st.presyoLupa(),less=st.buongPresyo()-p,back=()=>this.tao('rey',true);
   if(n>2)return this.speak({who:'rey',text:'All three pieces are yours now. I walk past them when I can. It is good to see that land alive again.',reps:[{t:'Salamat po!',en:'thank you',go:back}]});
-  const bili=i=>{const m=st.biliLupa(i);if(m){sfx('no');return this.speak({who:'rey',text:'It is '+peso(p)+', and you have '+peso(S.gold)+'. No hurry. The land has waited this long, it can wait for you.',reps:[{t:'Babalik po ako.',en:'I will come back',go:after}]});}
-   sfx('fanfare');this.scene.save();after();this.speak({who:'rey',text:'Then it is yours! I will write your name in the barangay book. It is full of tall grass, stumps and rocks. When you want help, stand at the sign on your land and call us. Bayanihan!',note:h('p.new',{},'The land is yours. Go home and look below your farm.'),reps:[{t:'Salamat po, Kapitan!',en:'thank you, Captain',go:after}]});};
   this.speak({who:'rey',text:(n?'More land? Good. A full field feeds the whole barangay. ':'The wild land below your Lola’s farm? It belongs to the barangay, and nobody has worked it for years. I would be glad to see it planted. ')+'The barangay asks '+peso(p)+' for '+(n?'the next piece.':'the first piece.')+(less?' That is '+peso(less)+' less, because you are a friend of this town.':''),
    note:h('p.note',{},hp<10?'Every heart with Kapitan Rey takes 2% off. You have '+hp+' of 10.':'You have all 10 hearts with Kapitan Rey: 20% off.'),
-   reps:[...S.lupa.map((q,i)=>q.k?null:{t:SAAN[i][0],en:SAAN[i][1]+', '+peso(p),go:()=>bili(i)}).filter(Boolean),{t:'Pag-iisipan ko po.',en:'I will think about it',go:back}]});
+   reps:[...S.lupa.map((q,i)=>q.k?null:{t:SAAN[i][0],en:SAAN[i][1]+', '+peso(p),go:()=>this.lupaLarawan(i)}).filter(Boolean),{t:'Pag-iisipan ko po.',en:'I will think about it',go:back}]});
  },
+ // ---- before you buy: your farm with the new piece in place, as a field, fruit trees or a fish pond
+ lupaLarawan(i,look=1){
+  const S=st.S,p=st.presyoLupa(),back=()=>this.tao('rey',true),libre=S.lupa.map((q,j)=>q.k?-1:j).filter(j=>j>=0),
+   SABI={1:'A field: 42 more tiles to plant, like your own field.',3:'Fruit trees: Aling Puring gives you 6 seedlings. No watering. Shake them once a day.',4:'A fish pond: Mang Ben digs it with you. Feed the fish darak, then catch them big.'},
+   b=(on,a,s,fn)=>h('button.btn.plain',{type:'button','aria-pressed':String(on),onclick:()=>{sfx('tap');fn();}},h('span',{},a),s?h('small',{},s):null);
+  panel('Land for sale',h('div.lupapil',{},h('div.lupapic',{},pic(larawanBukid(i,look),1,''),h('span.piraso',{style:piraso(i)})),
+    libre.length>1?h('div.tatlo',{},libre.map(j=>b(j===i,GILID[j][0].toUpperCase()+GILID[j].slice(1),'',()=>this.lupaLarawan(j,look)))):null,
+    h('div.tatlo',{},[[1,'Taniman','field'],[3,'Punuan','fruit trees'],[4,'Palaisdaan','fish pond']].map(([k,a,s])=>b(k===look,a,s,()=>this.lupaLarawan(i,k)))),
+    h('p',{role:'status'},SABI[look]),h('p.note',{},'It comes wild: tall grass, stumps and rocks. The neighbors help you clear it.')),
+   {small:true,onclose:back,foot:[btn('Not now',back,'plain'),btn('Buy it · '+peso(p),()=>this.biliLote(i),'big')]});},
+ // buying: not enough money gives a goal to save for; bought land shines in the picture
+ biliLote(i){const S=st.S,p=st.presyoLupa(),m=st.biliLupa(i);
+  if(m){sfx('no');S.lupaKulang=i;after();
+   return this.speak({who:'rey',text:'The '+GILID[i]+' land is '+peso(p)+'. You have '+peso(S.gold)+', so '+peso(p-S.gold)+' more. I will keep it for you.',note:h('p.note',{},'The line at the top counts it down as you sell.'),reps:[{t:'Sige po, babalik ako.',en:'okay, I will come back',go:after}]});}
+  sfx('fanfare');this.scene.save();after();
+  panel('Your new land',[h('div.lupapic.kinang',{},pic(larawanBukid(i,0),1,''),h('span.piraso',{style:piraso(i)},h('span.bagong',{},'Your new land'))),h('p',{},'It is yours, and wild for now. At home, tap it to call the neighbors.')],
+   {small:true,locked:true,foot:btn('OK',()=>this.speak({who:'rey',text:'Then it is yours! I will write your name in the barangay book. When you want help, tap your land and call us. Bayanihan!',note:h('p.new',{},'The land is yours. Go home and look below your farm.'),reps:[{t:'Salamat po, Kapitan!',en:'thank you, Captain',go:after}]}),'big')});},
  // ---- the stall button for Mang Ben and Aling Puring, once you have land
  lupaBtn(id){if(st.visiting()||!['ben','puring'].includes(id)||!st.ilanLupa())return null;const b=id==='ben';return h('button.btn.plain.dalawa',{type:'button',onclick:()=>{sfx('tap');this.usapKapit(id);}},h('span',{},b?'Tungkol po sa palaisdaan.':'Mga punla po para sa lupa ko.'),h('small',{},b?'about a fish pond on my land':'seedlings for my land'));},
  // ask a neighbor for help with your land; with more than one piece, say which
@@ -49,7 +78,7 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold})=>({
   const S=st.S,b=id==='ben',back=()=>this.tinda(id),l=st.lupaPara(id),ok={t:'Salamat po!',en:'thank you',go:back};
   if(i===undefined){
    if(!l.length){const may=b&&S.lupa.some(q=>q.k===4&&q.isda),dumi=S.lupa.some((q,j)=>q.k===1&&st.dumi(j)),iba=S.lupa.some(q=>q.k===(b?3:4));
-    return this.speak({who:id,text:may?'Your fish are still in the pond. Feed them darak every day, and catch them when they are big. Then come back, and I will bring you new ones.':dumi?'First the land must be clear: no tall grass, stumps or rocks. Then I will gladly help.':iba?(b?'Your land has fruit trees. If you want a pond there, make it a field again at the sign, then come back.':'Your land is a fish pond now. If you want trees there, make it a field again at the sign, then come back.'):'Your land is busy growing things. That is good to see!',reps:[ok]});}
+    return this.speak({who:id,text:may?'Your fish are still in the pond. Feed them darak every day, and catch them when they are big. Then come back, and I will bring you new ones.':dumi?'First the land must be clear: no tall grass, stumps or rocks. Then I will gladly help.':iba?(b?'Your land has fruit trees. If you want a pond there, tap your land and make it a field again, then come back.':'Your land is a fish pond now. If you want trees there, tap your land and make it a field again, then come back.'):'Your land is busy growing things. That is good to see!',reps:[ok]});}
    if(l.length>1)return this.speak({who:id,text:b?'A pond? Good! Which piece of land?':'Seedlings? Of course! For which piece of land?',reps:[...l.map(j=>({t:SAAN[j][0],en:['left','middle','right'][j]+' piece, '+(S.lupa[j].k===1?'a field':S.lupa[j].k===3?'new trees':'empty pond'),go:()=>this.usapKapit(id,j)})),{t:'Mamaya na po.',en:'later',go:back}]});
    i=l[0];}
   const q=S.lupa[i];
@@ -67,7 +96,7 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold})=>({
    note:h('div',{},puso?h('p.new',{},'You dug it together. +1 heart with Mang Ben.'):null,h('p.note',{},hp<10?'Every heart with Mang Ben takes 3% off the fish. You have '+hp+' of 10.':'You have all 10 hearts with Mang Ben: 30% off the fish.')),
    reps:[...Object.keys(st.SEMILYA).map(k=>({t:SABI[k],en:st.SEMILYA[k][0]+' small '+ITEMS[k][0].toLowerCase()+', '+peso(st.presyoSemilya(k)),go:()=>{const p=st.presyoSemilya(k),e=st.lagyanIsda(i,k);
      if(e){sfx('no');return this.speak({who:'ben',text:'They are '+peso(p)+', and you have '+peso(S.gold)+'. The pond can wait. Come back after you sell your harvest.',reps:[{t:'Babalik po ako.',en:'I will come back',go:back}]});}
-     sfx('water');this.scene.save();after();this.speak({who:'ben',text:'I will bring them to your farm this afternoon. Feed them darak every morning. Aling Nena sells it. When they are big, catch them at the sign.',note:h('p.new',{},'The '+ITEMS[k][0].toLowerCase()+' are in your pond.'),reps:[{t:'Salamat po, Mang Ben!',en:'thank you, Mang Ben',go:back}]});}})),{t:'Mamaya na po.',en:'later',go:back}]});
+     sfx('water');this.scene.save();after();this.speak({who:'ben',text:'I will bring them to your farm this afternoon. Feed them darak every morning. Aling Nena sells it. When they are big, tap the pond to catch them.',note:h('p.new',{},'The '+ITEMS[k][0].toLowerCase()+' are in your pond.'),reps:[{t:'Salamat po, Mang Ben!',en:'thank you, Mang Ben',go:back}]});}})),{t:'Mamaya na po.',en:'later',go:back}]});
  },
  // six trees from Aling Puring: tap one to change it
  punuan(i){

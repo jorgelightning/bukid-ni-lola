@@ -15,7 +15,7 @@ export const rng={f:Math.random};
 const rnd=()=>rng.f(),N=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s);};
 export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
-const fresh=()=>({max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
+const fresh=()=>({lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
  nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},gabiKita:0,gabiN:0,gabiNgayon:{d:-1,lv:0},tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
@@ -127,7 +127,9 @@ const sakop=i=>{const[a,b,c,d]=loteRect(MAPS.farm,i),o=[];for(let y=b;y<=d;y++)f
 // what grows wild on a piece: always the same for the same farm
 export const ligawLote=i=>sakop(i).map(([x,y])=>{const r=N(x*3+7+i,y*5+MAPS.farm.n%89);return r<.2?['weed',x,y]:r<.31?['rock',x,y]:r<.42?['stump',x,y]:null;}).filter(Boolean);
 export const dumi=i=>sakop(i).filter(c=>DUMI.test(S.grid[c.join()]?.t)).length;
-export const biliLupa=i=>{const q=S.lupa[i],p=presyoLupa();if(!q||q.k)return'This land is already yours.';if(S.gold<p)return'This land costs ₱'+p.toLocaleString('en')+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p;S.lupa[i]={k:1};for(const[t,x,y]of ligawLote(i))S.grid[x+','+y]={t};count('lupa');ayosLupa();return'';};
+export const biliLupa=i=>{const q=S.lupa[i],p=presyoLupa();if(!q||q.k)return'This land is already yours.';if(S.gold<p)return'This land costs ₱'+p.toLocaleString('en')+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p;S.lupa[i]={k:1};S.lupaKulang=-1;for(const[t,x,y]of ligawLote(i))S.grid[x+','+y]={t};count('lupa');ayosLupa();return'';};
+// the goal line while you save for a piece of land: how much more, or that you have enough
+export const lupaLayunin=()=>{const i=S.lupaKulang;if(!(i>=0)||!S.lupa?.[i]||S.lupa[i].k)return'';const m=presyoLupa()-S.gold,n=['left','middle','right'][i];return m>0?'Goal: ₱'+m.toLocaleString('en')+' more for the '+n+' land':'You have enough for the '+n+' land. See Kapitan Rey';};
 // bayanihan: the neighbors clear it in three hours, for rice and two ulam
 export const KAPIT=['rey','dong','tonyo','ben','puring'];
 const ulamIlan=()=>ulam().reduce((n,k)=>n+S.inv[k],0);
