@@ -43,6 +43,8 @@ const dalawa=([a,b])=>a===b?'2 '+ITEMS[a][0].toLowerCase():ITEMS[a][0].toLowerCa
 const at=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
 // the speaker next to a Tagalog line: shows only when its voice file exists and Voice is on
 const hearBtn=text=>{const b=h('button.hear',{type:'button',hidden:true,'aria-label':'Hear it: '+say(text),onclick:async e=>{e.stopPropagation();b.classList.add('on');const r=await hear(text);b.classList.remove('on');if(r==='mute')ui.toast('Sound is off. Turn it on in the menu.');else if(r==='none')b.hidden=true;}},'🔊');voiceReady().then(()=>{b.hidden=!(voiceOn()&&hasVoice(text));});return b;};
+// the speaker for a line: the whole sentence when it has a voice file, else each [Tagalog] part that has one
+const wholeHear=text=>{const whole=say(text),all=hearBtn(whole),parts=[...text.matchAll(/\[([^\]]*)\]/g)].map(m=>hearBtn(m[1]));voiceReady().then(()=>{if(hasVoice(whole))parts.forEach(b=>b.hidden=true);});return[all,parts];};
 const withHear=(b,text)=>h('div.vrow',{},b,hearBtn(text));
 const peso=n=>'₱'+n.toLocaleString('en');
 const btn=(label,fn,cls='',o={})=>h('button.btn'+(cls?'.'+cls:''),{type:'button',...o,onclick:()=>{sfx('tap');fn();}},label);
@@ -207,7 +209,7 @@ export const ui={scene:null,closeAll:close,
   const S=st.S,show=S.lang<1,help=h('p.help',{role:'status'},show&&en?en:'Tap a word to see what it means.');if(!text.includes('['))help.hidden=true;
   const foot=h('div.menu',{},reps.map(r=>{const hid=S.lang>1||(r.w&&r.w.length&&r.w.every(k=>st.isRipe(k)));return withHear(btn([h('span',{},r.t),r.en?h('small',{},hid?'':r.en):null],()=>{close();r.go&&r.go();},'reply'+(reps.length>1||r.plain?'.plain':'')),r.t);}),
    en&&!show?withHear(btn([h('span',{},'Ano po?'),h('small',{},'what was that?')],()=>{help.textContent=en;help.hidden=false;[...foot.children].forEach((b,i)=>{const s=b.querySelector('small');if(s&&!s.textContent)s.textContent=reps[i].en;});},'reply.plain'),'Ano po?'):null);
-  panel(name||(who==='lola'?'Lola':who==='me'?'Bayan':who==='ikaw'?'Ikaw (you)':st.person(who).n),[h('div.speech',{},pic(who==='me'?B.SIMBAHAN():A.FACE(who==='ikaw'?'me':who),who==='me'?.55:3,'face'),h('div.line',{},words(text,help),[...text.matchAll(/\[([^\]]*)\]/g)].map(m=>hearBtn(m[1])))),help,note||null,body||null],{small:true,locked:true,foot}).classList.add('low',...top?['high']:[]);
+  panel(name||(who==='lola'?'Lola':who==='me'?'Bayan':who==='ikaw'?'Ikaw (you)':st.person(who).n),[h('div.speech',{},pic(who==='me'?B.SIMBAHAN():A.FACE(who==='ikaw'?'me':who),who==='me'?.55:3,'face'),h('div.line',{},words(text,help),wholeHear(text))),help,note||null,body||null],{small:true,locked:true,foot}).classList.add('low',...top?['high']:[]);
  },
  level(text,then,note){this.speak({who:'lola',text,note,reps:['Not yet. English, please','A little','I understand it'].map((t,i)=>({t,go:()=>{st.S.lang=i;then();}}))});},
  // the first day: you come home from America
