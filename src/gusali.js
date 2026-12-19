@@ -13,7 +13,7 @@ export const KUSINA=()=>art('kus',()=>mk(44,44,g=>{for(const x of[4,37])R(g,'#6e
 export const TINDAHAN=(l,tin)=>art('tnd'+l.join()+(tin?1:0),()=>mk(36,40,g=>{for(const x of[2,31])R(g,'#6e4526',x,10,3,29);R(g,'#5a3a24',5,12,26,14);R(g,'#7a4c2e',5,12,26,2);
  for(let j=0;j<8;j++)for(let i=0;i<6;i++)R(g,i%2?'#fff1d8':'#e5503f',1+i*6-(j<2?0:0),2+j,6,1);R(g,'#b8392c',1,10,36,1);for(let i=0;i<6;i++)O(g,i%2?'#fff1d8':'#e5503f',4+i*6,11,3,1);
  R(g,'#c98a4a',3,26,30,3);R(g,'#e8b06a',3,26,30,1);R(g,'#965d2b',4,29,28,9);for(let x=8;x<32;x+=6)R(g,'#7a4a22',x,29,1,9);
- g.imageSmoothingEnabled=false;l.forEach((k,i)=>{if(k)g.drawImage(A.plate(k),5+i*9,17,10,8);});
+ g.imageSmoothingEnabled=false;const w=l.length>3;l.forEach((k,i)=>{if(k)g.drawImage(A.plate(k),w?4+i*5:5+i*9,w?(i%2?19:17):17,w?9:10,w?7:8);});
  if(tin){R(g,'#8f9aa1',26,30,6,7);R(g,'#c9d1d6',26,30,6,2);R(g,'#ffd257',27,28,4,2);R(g,'#f2a33a',28,28,2,1);}}));
 export const BALON=()=>art('balon',()=>mk(30,40,g=>{R(g,'#8a5a35',4,8,3,24);R(g,'#8a5a35',23,8,3,24);for(let i=0;i<7;i++)R(g,i%2?'#b5763a':'#965d2b',2+i,7-i,26-i*2,1);R(g,'#6e4526',5,14,20,2);R(g,'#f4e2c0',14,15,1,8);R(g,'#8a5a35',12,22,6,5);O(g,'#8a8f98',15,32,11,5);O(g,'#3f8fd0',15,30,8,3);for(let i=0;i<5;i++)R(g,'#b3b9c0',6+i*4,33+(i%2),3,2);}));
 // the plant house stands over 4 by 2 beds

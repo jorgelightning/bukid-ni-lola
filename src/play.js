@@ -93,6 +93,7 @@ export class Play extends Phaser.Scene{
   }
   this.ligawin();this.cam();ui.hud();
   // Mang Isko was paid: the new part goes up as soon as you are home
+  if(map==='farm'&&st.S.tinda?.up===1&&!st.visiting()){const go=()=>{if(st.S.tinda.up!==1||this.map!=='farm'||st.visiting())return;if(this.fade||ui.busy()||!this.live||st.S.ipatayo)return setTimeout(go,500);ui.tindaLaki();};setTimeout(go,900);}
   if(map==='farm'&&st.S.tinda?.b===1&&!st.visiting()){const go=()=>{if(st.S.tinda.b!==1||this.map!=='farm'||st.visiting())return;if(this.fade||ui.busy()||!this.live||st.S.ipatayo)return setTimeout(go,500);ui.tindaItayo();};setTimeout(go,900);}
   if(map==='farm'&&st.S.ipatayo&&!st.visiting()){const go=()=>{if(!st.S.ipatayo||this.map!=='farm'||st.visiting())return;if(this.fade||ui.busy()||!this.live)return setTimeout(go,500);ui.itayo();};setTimeout(go,800);}
  }
