@@ -49,5 +49,5 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const miss=lines.filter(l=>!have(l.id));if(miss.length&&a.includes('--missing'))for(const l of miss)console.log('  missing T'+l.tier+' '+l.id+'.mp3  '+l.text);
  }
  // the list the game reads, so a speaker button only shows when its file is there
- if(a.includes('--index')){mkdirSync(out,{recursive:true});writeFileSync(join(out,'list.json'),JSON.stringify(lines.filter(have).map(l=>l.id)));console.log('wrote audio/tl/list.json');}
+ if(a.includes('--index')){mkdirSync(out,{recursive:true});writeFileSync(join(out,'list.json'),JSON.stringify(lines.filter(l=>have(l.id)).map(l=>l.id)));console.log('wrote audio/tl/list.json');}
 }
