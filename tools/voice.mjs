@@ -33,6 +33,7 @@ export const have=id=>existsSync(join(out,id+'.mp3'));
 export async function makeOne(line,file){
  const key=process.env.AZURE_SPEECH_KEY,region=process.env.AZURE_SPEECH_REGION;
  if(!key||!region)throw new Error('Set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION in your own terminal first (never in a file or in chat).');
+ if(!/^[a-z0-9]+$/.test(region)||key.length<20)throw new Error('The key or region still looks like the example text. The region is one word like southeastasia; the key is a long string from the Azure page.');
  const esc=line.text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  const r=await fetch('https://'+region+'.tts.speech.microsoft.com/cognitiveservices/v1',{method:'POST',headers:{'Ocp-Apim-Subscription-Key':key,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-24khz-48kbitrate-mono-mp3','User-Agent':'bukid-voice-tool'},
   body:'<speak version="1.0" xml:lang="fil-PH"><voice name="fil-PH-BlessicaNeural">'+esc+'</voice></speak>'});
