@@ -5,6 +5,7 @@
 import{readFileSync,readdirSync,existsSync,mkdirSync,writeFileSync}from'node:fs';
 import{fileURLToPath,pathToFileURL}from'node:url';
 import{dirname,join}from'node:path';
+import{createHash}from'node:crypto';
 import{vid,say}from'../src/boses.js';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),src=join(root,'src'),out=join(root,'audio','tl');
 const L=await import(pathToFileURL(join(src,'lang.js')).href);
@@ -57,5 +58,5 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const miss=lines.filter(l=>!have(l.id));if(miss.length&&a.includes('--missing'))for(const l of miss)console.log('  missing T'+l.tier+' '+l.id+'.mp3  '+l.text);
  }
  // the list the game reads, so a speaker button only shows when its file is there
- if(a.includes('--index')){mkdirSync(out,{recursive:true});writeFileSync(join(out,'list.json'),JSON.stringify(lines.filter(l=>have(l.id)).map(l=>l.id)));console.log('wrote audio/tl/list.json');}
+ if(a.includes('--index')){mkdirSync(out,{recursive:true});writeFileSync(join(out,'list.json'),JSON.stringify(Object.fromEntries(lines.filter(l=>have(l.id)).map(l=>[l.id,createHash('md5').update(readFileSync(join(out,l.id+'.mp3'))).digest('hex').slice(0,6)]))));console.log('wrote audio/tl/list.json');}
 }

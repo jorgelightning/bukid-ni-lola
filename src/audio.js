@@ -10,13 +10,13 @@ pick:t=>{note(660,t,.08,'square',.04);note(990,t+.08,.14,'square',.04);},coin:t=
 const TUNE=[67,0,69,71,74,0,71,69,67,0,64,67,69,0,0,0,71,0,74,76,74,0,71,69,67,0,69,64,62,0,0,0],BASS=[43,50,55,50,40,47,52,47,45,52,57,52,38,45,50,45],hz=m=>440*2**((m-69)/12);
 export const sfx=k=>{try{if(!ac){ac=new(globalThis.AudioContext||globalThis.webkitAudioContext)();next=ac.currentTime+.6;setInterval(()=>{if(!ac||ac.state!=='running'||!S||S.mute||document.hidden)return;vol+=(aim-vol)*.12;if(vol<.03){next=ac.currentTime+.3;return;}if(next<ac.currentTime)next=ac.currentTime+.05;while(next<ac.currentTime+.5){const m=TUNE[step%32];if(m)note(hz(m),next,.5,'triangle',.028*vol);if(step%2===0)note(hz(BASS[(step/2)%16]),next,.6,'sine',.04*vol);step++;next+=.27;}},200);}if(ac.state==='suspended')ac.resume();if(S&&S.mute)return;F[k]&&F[k](ac.currentTime);}catch(e){}};
 // ---- Spoken Tagalog: audio/tl/<line>.mp3, listed in audio/tl/list.json. A file is fetched the first time it is played
-// (the service worker keeps it for offline). A line with no file has no speaker button.
+// (the service worker keeps it for offline). list.json gives each file a short stamp; a remade file has a new stamp, so phones fetch it again. A line with no file has no speaker button.
 let list=null,wait=null,vnow=null;const heard=new Map();
 export const voiceOn=()=>{try{return localStorage.getItem('bukid-boses')!=='off';}catch(e){return true;}};
 export const setVoice=on=>{try{localStorage.setItem('bukid-boses',on?'on':'off');}catch(e){}};
-export const voiceReady=()=>wait||(wait=fetch('audio/tl/list.json').then(r=>r.ok?r.json():[]).then(a=>{list=new Set(a);}).catch(()=>{list=new Set();wait=null;}));
+export const voiceReady=()=>wait||(wait=fetch('audio/tl/list.json').then(r=>r.ok?r.json():[]).then(a=>{list=new Map(Array.isArray(a)?a.map(i=>[i,'']):Object.entries(a));}).catch(()=>{list=new Map();wait=null;}));
 export const hasVoice=t=>!!list&&list.has(vid(t));
 export const anyVoice=()=>!!list&&list.size>0;
 // plays one line; says what happened: 'ok', 'mute' (Sound is off) or 'none' (no file, or it will not load)
-export const hear=async t=>{sfx('');if(S&&S.mute)return'mute';const id=vid(t);try{let b=heard.get(id);if(!b){const r=await fetch('audio/tl/'+id+'.mp3');if(!r.ok)return'none';b=await ac.decodeAudioData(await r.arrayBuffer());heard.set(id,b);}
+export const hear=async t=>{sfx('');if(S&&S.mute)return'mute';const id=vid(t);try{let b=heard.get(id);if(!b){const v=list&&list.get(id),r=await fetch('audio/tl/'+id+'.mp3'+(v?'?v='+v:''));if(!r.ok)return'none';b=await ac.decodeAudioData(await r.arrayBuffer());heard.set(id,b);}
  if(vnow){try{vnow.stop();}catch(e){}}const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();vnow=s;return'ok';}catch(e){return'none';}};
