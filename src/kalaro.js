@@ -28,7 +28,7 @@ export const kalaro=({h,pic,btn,panel})=>({
  // friends by account name: shown at the top of Mga kalaro when this phone has an account
  kaibiganTop(){
   if(!saan())return[];
-  if(!K.may())return[h('div.kd-lola',{},pic(A.person(A.WHO.lola,'d'),2),h('p.kd-say',{},'“Make an account first, apo. Then your friends can find you by name.”')),btn('Make an account',()=>this.kodigoGawa(),'plain')];
+  if(!K.may())return[h('div.kd-lola',{},pic(A.person(A.WHO.lola,'d'),2),h('p.kd-say',{},'“Sign in or make an account first, apo. Then your friends can find you by name.”')),btn('Sign in',()=>this.kodigoPasok(),'plain')];
   const box=h('div.kb-list',{},h('p.note',{role:'status'},'Looking for your friends…')),msg=h('p.kd-kind',{role:'status'},'');
   const say=t=>{msg.textContent=t;};
   const fill=async()=>{const r=await K.listahan();if(!box.isConnected)return;
