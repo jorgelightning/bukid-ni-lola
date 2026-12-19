@@ -25,7 +25,7 @@ const larawanBukid=(i,look)=>{const F=MAPS.farm,S=st.S,x0=3,y0=F.h0,W=24,H=9,any
  for(let y=y0;y<y0+H;y++)for(let x=x0;x<x0+W;x++)A.drawTile(g,x,y,M,grid,S.season);
  for(const[b,im,x]of l.sort((p,q)=>p[0]-q[0]))g.drawImage(im,Math.round(x-im.width/2),Math.round(b+1-im.height));return c;};
 const piraso=i=>'left:'+((LX[i]-3)/24*100).toFixed(2)+'%;top:33.33%;width:'+(7/24*100).toFixed(2)+'%;height:66.67%';
-export const lupa=({h,pic,btn,panel,close,after,peso,gold})=>({
+export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
  // after anything on the land changes: draw the farm again and save
  lupaBago(){this.scene.muli();after();},
  lote(i){
@@ -72,7 +72,7 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold})=>({
   panel('Your new land',[h('div.lupapic.kinang',{},pic(larawanBukid(i,0),1,''),h('span.piraso',{style:piraso(i)},h('span.bagong',{},'Your new land'))),h('p',{},'It is yours, and wild for now. At home, tap it to call the neighbors.')],
    {small:true,locked:true,foot:btn('OK',()=>this.speak({who:'rey',text:'Then it is yours! I will write your name in the barangay book. When you want help, tap your land and call us. Bayanihan!',note:h('p.new',{},'The land is yours. Go home and look below your farm.'),reps:[{t:'Salamat po, Kapitan!',en:'thank you, Captain',go:after}]}),'big')});},
  // ---- the stall button for Mang Ben and Aling Puring, once you have land
- lupaBtn(id){if(st.visiting()||!['ben','puring'].includes(id)||!st.ilanLupa())return null;const b=id==='ben';return h('button.btn.plain.dalawa',{type:'button',onclick:()=>{sfx('tap');this.usapKapit(id);}},h('span',{},b?'Tungkol po sa palaisdaan.':'Mga punla po para sa lupa ko.'),h('small',{},b?'about a fish pond on my land':'seedlings for my land'));},
+ lupaBtn(id){if(st.visiting()||!['ben','puring'].includes(id)||!st.ilanLupa())return null;const b=id==='ben';return h('div.vrow',{},h('button.btn.plain.dalawa',{type:'button',onclick:()=>{sfx('tap');this.usapKapit(id);}},h('span',{},b?'Tungkol po sa palaisdaan.':'Mga punla po para sa lupa ko.'),h('small',{},b?'about a fish pond on my land':'seedlings for my land')),hearBtn(b?'Tungkol po sa palaisdaan.':'Mga punla po para sa lupa ko.'));},
  // ask a neighbor for help with your land; with more than one piece, say which
  usapKapit(id,i){
   const S=st.S,b=id==='ben',back=()=>this.tinda(id),l=st.lupaPara(id),ok={t:'Salamat po!',en:'thank you',go:back};

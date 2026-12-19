@@ -5,7 +5,8 @@ import*as B from'./bayan.js';
 import*as st from'./state.js';
 import{CROPS,ITEMS,ENG,DISH,SEASONS,SEASON_NOTE,GOALS,LOLA,WISH,FOLK,TAO,ALAGA,HENS,KAL_NAMES,HEN_NAMES,HUSAY,ANTAS,LUTO,TIER}from'./data.js';
 import{TOOLS,D,W,TEACH,LEVEL,RIDE,SIGN,HAGGLE,AMPON,DUYAN,BALIK,greet}from'./lang.js';
-import{sfx}from'./audio.js';
+import{sfx,hear,voiceOn,setVoice,voiceReady,hasVoice,anyVoice}from'./audio.js';
+import{say}from'./boses.js';
 import{games}from'./laro.js';
 import{tanda,PALA,TINDAHAN}from'./gusali.js';
 import{PALAMUTI,GAMIT_NG,SALAWIKAIN}from'./pangarap.js';
@@ -40,6 +41,9 @@ const item=(k,s=2)=>k.startsWith('d_')?pic(A.plate(st.info(k).pl),1.25):k==='hen
 const stars=n=>h('span.stars',{'aria-label':n+' of 3 stars',role:'img'},'★'.repeat(n),h('i',{},'★'.repeat(3-n)));
 const dalawa=([a,b])=>a===b?'2 '+ITEMS[a][0].toLowerCase():ITEMS[a][0].toLowerCase()+' and '+ITEMS[b][0].toLowerCase();
 const at=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
+// the speaker next to a Tagalog line: shows only when its voice file exists and Voice is on
+const hearBtn=text=>{const b=h('button.hear',{type:'button',hidden:true,'aria-label':'Hear it: '+say(text),onclick:async e=>{e.stopPropagation();b.classList.add('on');const r=await hear(text);b.classList.remove('on');if(r==='mute')ui.toast('Sound is off. Turn it on in the menu.');else if(r==='none')b.hidden=true;}},'🔊');voiceReady().then(()=>{b.hidden=!(voiceOn()&&hasVoice(text));});return b;};
+const withHear=(b,text)=>h('div.vrow',{},b,hearBtn(text));
 const peso=n=>'₱'+n.toLocaleString('en');
 const btn=(label,fn,cls='',o={})=>h('button.btn'+(cls?'.'+cls:''),{type:'button',...o,onclick:()=>{sfx('tap');fn();}},label);
 const TREEFRUIT=['niyog','mangga','sampalok','papaya','malunggay','kalamansi'];
@@ -201,9 +205,9 @@ export const ui={scene:null,closeAll:close,
  // ---- Tagalog. One line of speech whose words can be tapped, with replies to choose from
  speak({who,name,text,en,reps,body,note,top}){
   const S=st.S,show=S.lang<1,help=h('p.help',{role:'status'},show&&en?en:'Tap a word to see what it means.');if(!text.includes('['))help.hidden=true;
-  const foot=h('div.menu',{},reps.map(r=>{const hid=S.lang>1||(r.w&&r.w.length&&r.w.every(k=>st.isRipe(k)));return btn([h('span',{},r.t),r.en?h('small',{},hid?'':r.en):null],()=>{close();r.go&&r.go();},'reply'+(reps.length>1||r.plain?'.plain':''));}),
+  const foot=h('div.menu',{},reps.map(r=>{const hid=S.lang>1||(r.w&&r.w.length&&r.w.every(k=>st.isRipe(k)));return withHear(btn([h('span',{},r.t),r.en?h('small',{},hid?'':r.en):null],()=>{close();r.go&&r.go();},'reply'+(reps.length>1||r.plain?'.plain':'')),r.t);}),
    en&&!show?btn([h('span',{},'Ano po?'),h('small',{},'what was that?')],()=>{help.textContent=en;help.hidden=false;[...foot.children].forEach((b,i)=>{const s=b.querySelector('small');if(s&&!s.textContent)s.textContent=reps[i].en;});},'reply.plain'):null);
-  panel(name||(who==='lola'?'Lola':who==='me'?'Bayan':who==='ikaw'?'Ikaw (you)':st.person(who).n),[h('div.speech',{},pic(who==='me'?B.SIMBAHAN():A.FACE(who==='ikaw'?'me':who),who==='me'?.55:3,'face'),h('div.line',{},words(text,help))),help,note||null,body||null],{small:true,locked:true,foot}).classList.add('low',...top?['high']:[]);
+  panel(name||(who==='lola'?'Lola':who==='me'?'Bayan':who==='ikaw'?'Ikaw (you)':st.person(who).n),[h('div.speech',{},pic(who==='me'?B.SIMBAHAN():A.FACE(who==='ikaw'?'me':who),who==='me'?.55:3,'face'),h('div.line',{},words(text,help),[...text.matchAll(/\[([^\]]*)\]/g)].map(m=>hearBtn(m[1])))),help,note||null,body||null],{small:true,locked:true,foot}).classList.add('low',...top?['high']:[]);
  },
  level(text,then,note){this.speak({who:'lola',text,note,reps:['Not yet. English, please','A little','I understand it'].map((t,i)=>({t,go:()=>{st.S.lang=i;then();}}))});},
  // the first day: you come home from America
@@ -254,12 +258,12 @@ export const ui={scene:null,closeAll:close,
  ride(home){
   const S=st.S,cv=h('canvas',{width:156,height:214,role:'img','aria-label':'Inside the jeepney'}),g=cv.getContext('2d'),line=h('div.line',{}),who=h('strong',{}),face=h('div',{}),help=h('p.help',{role:'status'}),foot=h('div.menu',{}),t0=performance.now();let k=0,last=t0,d=0,coin=null,paid=false,leg=0,stop=false,raf=0,msg='';
   const tell=(id,key)=>{msg=key;const[t,e]=RIDE[key];who.textContent=st.person(id).n;face.replaceChildren(pic(A.FACE(id),2.4,'face'));line.replaceChildren(...words('['+t+']',help));help.textContent=S.lang<1?e:'Tap a word to see what it means.';};
-  const opt=(t,e,fn,hot)=>btn([h('span',{},t),h('small',{},S.lang>1?'':e)],fn,'reply'+(hot?'':'.plain'));
+  const opt=(t,e,fn,hot)=>withHear(btn([h('span',{},t),h('small',{},S.lang>1?'':e)],fn,'reply'+(hot?'':'.plain')),t);
   const out=()=>{cancelAnimationFrame(raf);close();this.grew(st.use(['para','bayad','bayan']));this.arriveAt(home);};
   const para=()=>{if(leg<2)return tell('dong','malayo');stop=true;tell('dong','ingat');foot.replaceChildren(opt('Salamat po!','thank you, get off',out,true));};
   const pay=()=>{const r=st.ride();paid=true;st.learn(['bayad','sukli','para','bayan']);this.hud();if(r.free)tell('dong','libre');else{coin=0;sfx('coin');tell('puring','abot');}foot.replaceChildren(opt('Para po!','stop here, please',para));};
   const draw=n=>{raf=requestAnimationFrame(draw);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;if(!stop)k+=dt;if(coin!=null){const was=coin;coin+=dt;if(was<2.2&&coin>=2.2){sfx('coin');if(msg==='abot')tell('dong','sukli');}}
-   if(paid&&!stop){d+=dt;const l=d>11?2:d>5?1:0;if(l!==leg){leg=l;tell(l===1?'joy':'andres',l===1?'tulay':'dito');if(l===2)foot.firstChild.classList.remove('plain');}}
+   if(paid&&!stop){d+=dt;const l=d>11?2:d>5?1:0;if(l!==leg){leg=l;tell(l===1?'joy':'andres',l===1?'tulay':'dito');if(l===2)foot.querySelector('.btn').classList.remove('plain');}}
    B.ride(g,{k,leg,near:Math.max(0,Math.min(1,(d-11)/5)),home,coin,stop});};
   foot.append(opt('Bayad po!','here is my fare',pay,true),opt('Magkano po?','how much is it?',()=>{this.grew(st.use(['magkano']));tell('dong','kinse');}));
   panel(home?'Pauwi: going home':'Sakay: to the bayan',[h('div.speech',{},face,h('div',{},who,line)),h('div.jeep',{},cv),help],{small:true,locked:true,foot});tell('puring','start');raf=requestAnimationFrame(draw);
@@ -473,6 +477,7 @@ export const ui={scene:null,closeAll:close,
  menu(){
   if(!this.scene.live)return;const S=st.S,bk=()=>this.menu(),t=(p,a,b,go)=>{const c=typeof p==='string'?tanda(p):p;return h('button.kahon',{type:'button',onclick:()=>{sfx('tap');go();}},pic(c,40/Math.max(c.width,c.height)),h('span',{},a),h('small',{},b));};
   panel('Menu',[h('div.kahons',{},t('mukha:lola','How to play','lessons',()=>this.aralan(bk)),t('lutuan','Cookbook','dishes',()=>this.book()),t('petsa','Kalendaryo','calendar',()=>this.kalendaryo(0,bk)),t('laro','Mga laro','mini games',()=>this.mgaLaro()),t('aklat','Kwaderno','my words',()=>this.words()),S.tinda?.b||st.tindaBihasa().length?t(TINDAHAN(['pitlog','',''],0),'Tindahan','my store',()=>this.tindaUsad(bk)):null,(k=>{const x=this.kdTile?.();if(x)k.append(x);return k;})(t('ayos','Settings','account, backup',()=>this.ayos()))),
+   anyVoice()?h('div.dalawahan',{},btn(voiceOn()?'Voice: on':'Voice: off',()=>{setVoice(!voiceOn());this.menu();},'plain',{'aria-pressed':String(voiceOn())})):null,
    h('div.dalawahan',{},btn(S.mute?'Sound: off':'Sound: on',()=>{S.mute=!S.mute;this.scene.save();this.menu();},'plain',{'aria-pressed':String(!S.mute)}),btn(this.bagoV?'Get version '+this.bagoV:'Version '+ber.N,()=>this.bersyon(),this.bagoV?'':'plain'))],{small:true});
  },
  // something went wrong: text to copy and send to a friend who can help
@@ -542,6 +547,6 @@ export const ui={scene:null,closeAll:close,
  }};
 // with Fewer words: only the two things that matter most today, one sentence each
 export const paikliin=l=>{const R=[/fainted|fell asleep/,/coming for hapunan/,/Fiesta|birthday|has begun/,/withered/,/Lola has something/,/raining/],k=t=>{const i=R.findIndex(r=>r.test(t));return i<0?9:i;};return l.map((t,i)=>[k(t),i,t.split(/(?<=[.!?]) /)[0]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,2).map(q=>q[2]);};
-Object.assign(ui,lessons({h,pic,btn,panel,close,after}),games({h,pic,btn,stars,panel,close,after}),mirror({h,pic,btn,panel,close,after,words}),kalaro({h,pic,btn,panel}),tahanan({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,peso,at,gold}),tulong({h,pic,btn,panel,close,after,keepScroll,peso,gold,words}),lupa({h,pic,btn,panel,close,after,peso,gold}),bukid({h,btn,panel,close,after}),ligaw({h,pic,btn,panel,close,after,words,keepScroll}),surf({h,pic,btn,stars,panel,close,after}),gabay({h,pic,btn,panel,close,after}),balita({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScroll,bukas:()=>open}),benta({h,pic,icon:A.icon,item,btn,stars,panel,after,peso,keepScroll,bukas:()=>open}),kodigo({h,pic,btn,panel,close,peso,A,petsaText}));
+Object.assign(ui,lessons({h,pic,btn,panel,close,after}),games({h,pic,btn,stars,panel,close,after}),mirror({h,pic,btn,panel,close,after,words}),kalaro({h,pic,btn,panel}),tahanan({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,peso,at,gold}),tulong({h,pic,btn,panel,close,after,keepScroll,peso,gold,words}),lupa({h,pic,btn,panel,close,after,peso,gold,hearBtn,withHear}),bukid({h,btn,panel,close,after}),ligaw({h,pic,btn,panel,close,after,words,keepScroll}),surf({h,pic,btn,stars,panel,close,after}),gabay({h,pic,btn,panel,close,after}),balita({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScroll,bukas:()=>open}),benta({h,pic,icon:A.icon,item,btn,stars,panel,after,peso,keepScroll,bukas:()=>open}),kodigo({h,pic,btn,panel,close,peso,A,petsaText}));
 addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'&&!open._locked){e.preventDefault();e.stopImmediatePropagation();open._close();}
  else if(e.key==='Tab'){const f=[...open.querySelectorAll('button:not(:disabled),textarea,input')];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}},true);

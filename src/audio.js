@@ -1,5 +1,6 @@
 // Small synth sounds and a quiet tune. Nothing to download.
 import{S}from'./state.js';
+import{vid}from'./boses.js';
 let ac=null,step=0,next=0,vol=1,aim=1;
 // the tune fades out while you doze, and comes back when you wake
 export const hush=q=>{aim=q?0:1;};
@@ -8,3 +9,14 @@ const F={huni:t=>{[1568,2093,1760,2349,1976].forEach((f,i)=>note(f,t+i*.11,.9,'s
 pick:t=>{note(660,t,.08,'square',.04);note(990,t+.08,.14,'square',.04);},coin:t=>{note(988,t,.07,'square',.04);note(1319,t+.07,.22,'square',.04);},pet:t=>{note(780,t,.08,'sine',.06,980);note(980,t+.1,.12,'sine',.05,1200);},no:t=>note(200,t,.16,'square',.04,130),door:t=>note(330,t,.2,'triangle',.08,160),goal:t=>[523,659,784,1047].forEach((f,i)=>note(f,t+i*.09,.18,'square',.04)),morning:t=>[392,523,659,784,659,784].forEach((f,i)=>note(f,t+i*.13,.24,'triangle',.08)),good:t=>note(1047,t,.18,'triangle',.1),text:t=>note(440,t,.02,'square',.012)};
 const TUNE=[67,0,69,71,74,0,71,69,67,0,64,67,69,0,0,0,71,0,74,76,74,0,71,69,67,0,69,64,62,0,0,0],BASS=[43,50,55,50,40,47,52,47,45,52,57,52,38,45,50,45],hz=m=>440*2**((m-69)/12);
 export const sfx=k=>{try{if(!ac){ac=new(globalThis.AudioContext||globalThis.webkitAudioContext)();next=ac.currentTime+.6;setInterval(()=>{if(!ac||ac.state!=='running'||!S||S.mute||document.hidden)return;vol+=(aim-vol)*.12;if(vol<.03){next=ac.currentTime+.3;return;}if(next<ac.currentTime)next=ac.currentTime+.05;while(next<ac.currentTime+.5){const m=TUNE[step%32];if(m)note(hz(m),next,.5,'triangle',.028*vol);if(step%2===0)note(hz(BASS[(step/2)%16]),next,.6,'sine',.04*vol);step++;next+=.27;}},200);}if(ac.state==='suspended')ac.resume();if(S&&S.mute)return;F[k]&&F[k](ac.currentTime);}catch(e){}};
+// ---- Spoken Tagalog: audio/tl/<line>.mp3, listed in audio/tl/list.json. A file is fetched the first time it is played
+// (the service worker keeps it for offline). A line with no file has no speaker button.
+let list=null,wait=null,vnow=null;const heard=new Map();
+export const voiceOn=()=>{try{return localStorage.getItem('bukid-boses')!=='off';}catch(e){return true;}};
+export const setVoice=on=>{try{localStorage.setItem('bukid-boses',on?'on':'off');}catch(e){}};
+export const voiceReady=()=>wait||(wait=fetch('audio/tl/list.json').then(r=>r.ok?r.json():[]).then(a=>{list=new Set(a);}).catch(()=>{list=new Set();wait=null;}));
+export const hasVoice=t=>!!list&&list.has(vid(t));
+export const anyVoice=()=>!!list&&list.size>0;
+// plays one line; says what happened: 'ok', 'mute' (Sound is off) or 'none' (no file, or it will not load)
+export const hear=async t=>{sfx('');if(S&&S.mute)return'mute';const id=vid(t);try{let b=heard.get(id);if(!b){const r=await fetch('audio/tl/'+id+'.mp3');if(!r.ok)return'none';b=await ac.decodeAudioData(await r.arrayBuffer());heard.set(id,b);}
+ if(vnow){try{vnow.stop();}catch(e){}}const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();vnow=s;return'ok';}catch(e){return'none';}};

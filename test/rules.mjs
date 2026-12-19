@@ -360,4 +360,9 @@ t('tindahan 2: a suki buys a favorite and gives ♥ +1, once a day each, apart f
  const u=bukas();u.lv=0;u.slot=[null,null,null];S().hearts.ben=2;S().inv.d_ptilapia_3=3;st.tindaLagay(0,'d_ptilapia_3');st.nextDay();S().min=1100;S().inv.d_ptilapia_3=3;st.tindaLagay(0,'d_ptilapia_3');assert(!st.tindaBenta().some(q=>q.suki));assert.equal(S().hearts.ben,2,'no suki at step 1');});
 t('tindahan 2: a version 52 store carries on: shelf, tin, sales and today’s buyers',()=>{const o=JSON.parse(JSON.stringify(S()));o.tinda={b:2,slot:[['d_pitlog_3',2],null,null],tin:78,d:st.today(),n:1,sold:12,st:[3,3,3,3,3,3],ds:{pitlog:12}};mem['bukid-ni-lola-1']=JSON.stringify(o);st.newGame();assert(st.load());
  const t=S().tinda;assert.equal(st.tindaLugar(),3);assert.equal(st.sarap(),3);S().min=1000;const b=st.tindaBenta();assert.equal(b.length,2,'2 dishes left');assert.equal(t.tin,78*3);assert.equal(t.sold,14);assert(!b.some(q=>q.suki));});
+{const B=await import('../src/boses.js'),V=await import('../tools/voice.mjs');
+t('voice files: one name per line, notes and brackets do not change it, and every line has a safe name',()=>{assert.equal(B.vid('Tungkol po sa lupa.'),'tungkol-po-sa-lupa');assert.equal(B.vid('[Mahal|expensive ang kamatis!]'),B.vid('Mahal ang kamatis'));assert.equal(B.vid('Opo, Ma’am!'),'opo-maam');
+ assert.equal(B.say('[Para|for sa suki!]'),'Para sa suki!');assert(V.lines.filter(l=>l.tier===1).length>100,'tier 1 has the phrases the player says');
+ for(const l of V.lines){assert(/^[a-z0-9ñ-]{1,70}$/.test(l.id),l.id);assert.equal(B.vid(l.text),l.id);}
+ for(const x of['Tungkol po sa lupa.','Mga punla po para sa lupa ko.','Magkano po ito?','Salamat po!'])assert.equal(V.lines.find(l=>l.id===B.vid(x))?.tier,1,x+' is tier 1');});}
 console.log(ran+' passed');

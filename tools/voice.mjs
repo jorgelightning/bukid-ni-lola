@@ -1,0 +1,43 @@
+// Voice lines for Bukid ni Lola.   node tools/voice.mjs            -> counts, and which audio files are missing
+//                                  node tools/voice.mjs --list     -> every line (tier, id, text)
+//                                  node tools/voice.mjs --make     -> makes the missing files (needs makeOne, see below)
+// Tier 1 = what the player says or chooses (build these first). Tier 2 = other short Tagalog.
+import{readFileSync,readdirSync,existsSync,mkdirSync,writeFileSync}from'node:fs';
+import{fileURLToPath,pathToFileURL}from'node:url';
+import{dirname,join}from'node:path';
+import{vid,say}from'../src/boses.js';
+const root=join(dirname(fileURLToPath(import.meta.url)),'..'),src=join(root,'src'),out=join(root,'audio','tl');
+const L=await import(pathToFileURL(join(src,'lang.js')).href);
+const found=new Map();const add=(tier,t)=>{t=say(t);if(!t||!/[a-zA-Z]/.test(t))return;const id=vid(t);if(!id)return;const o=found.get(id);if(!o)found.set(id,{id,tier,text:t});else if(tier<o.tier)o.tier=tier;};
+const files=readdirSync(src).filter(f=>f.endsWith('.js')&&f!=='boses.js').map(f=>[f,readFileSync(join(src,f),'utf8')]);
+// ---- tier 1: what the player says
+for(const[f,s]of files){
+ for(const m of s.matchAll(/\bt:'([A-Z][^'\\]*)',en:/g))add(1,m[1]);                                   // reply choices
+ for(const m of s.matchAll(/\bopt\('([^'\\]+)'/g))add(1,m[1]);                                    // jeepney and other options
+ for(const m of s.matchAll(/Say: ([^'\\]+?)'/g))add(1,m[1]);                                      // "Say: Tungkol po sa lupa."
+ for(const m of s.matchAll(/h\('span',\{\},(?:b\?'([^']+)':)?'([^']+)'\)/g))for(const x of[m[1],m[2]])if(x&&/\bpo\b/i.test(x))add(1,x);   // button labels such as Mga punla po para sa lupa ko.
+}
+for(const id in L.LESSON)for(const q of L.LESSON[id])for(const r of q.r||[])add(1,r[0]);
+for(const id in L.USAP)for(const u of L.USAP[id])add(1,u.s.map(x=>x[0]).join(' ')+'.');   // the sentence the player builds, word by word
+// ---- tier 2: everything else
+for(const id in L.LESSON)for(const q of L.LESSON[id]){add(2,q.l);if(q.a)add(2,q.a);}
+for(const id in L.USAP)for(const u of L.USAP[id])add(2,u.l);
+for(const k in L.W)add(2,L.W[k][0]);                                                                // the word lessons
+for(const[f,s]of files)for(const m of s.matchAll(/\[([^\]\[']{2,90})\]/g))if(/^[A-Z][A-Za-zñÑ’|, !?.-]*$/.test(m[1])&&/[a-z]/.test(m[1])&&!/[A-Za-z][.,][A-Za-z]/.test(m[1])&&m[1]!=='Tagalog, English, word')add(2,m[1]);
+export const lines=[...found.values()].sort((a,b)=>a.tier-b.tier||a.text.localeCompare(b.text));
+export const have=id=>existsSync(join(out,id+'.mp3'));
+// ---- THIS IS THE STEP TO FILL IN once the owner picks a voice service.
+// Make out/<id>.mp3 for one line: send line.text to the service, save the sound it returns.
+// Keep the files small: mono, about 32 kbps. Do not put keys in this file; read them from the environment.
+export async function makeOne(line,file){throw new Error('No voice service chosen yet. Fill in makeOne() in tools/voice.mjs.');}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+ const a=process.argv.slice(2);
+ if(a.includes('--list')){for(const l of lines)console.log(l.tier+'\t'+l.id+'\t'+l.text);}
+ else if(a.includes('--make')){mkdirSync(out,{recursive:true});const only=a.includes('--tier1')?1:2;for(const l of lines.filter(l=>l.tier<=only&&!have(l.id))){await makeOne(l,join(out,l.id+'.mp3'));console.log('made',l.id);}}
+ else{
+  for(const t of[1,2]){const q=lines.filter(l=>l.tier===t),miss=q.filter(l=>!have(l.id));console.log('Tier '+t+': '+q.length+' lines, '+q.reduce((n,l)=>n+l.text.length,0)+' characters, '+miss.length+' audio files missing');}
+  const miss=lines.filter(l=>!have(l.id));if(miss.length&&a.includes('--missing'))for(const l of miss)console.log('  missing T'+l.tier+' '+l.id+'.mp3  '+l.text);
+ }
+ // the list the game reads, so a speaker button only shows when its file is there
+ if(a.includes('--index')){mkdirSync(out,{recursive:true});writeFileSync(join(out,'list.json'),JSON.stringify(lines.filter(have).map(l=>l.id)));console.log('wrote audio/tl/list.json');}
+}

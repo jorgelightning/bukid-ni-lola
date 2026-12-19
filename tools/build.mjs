@@ -4,7 +4,7 @@
 import{readFileSync,writeFileSync}from'node:fs';
 import{createHash}from'node:crypto';
 import{execSync}from'node:child_process';
-const files=['index.html','style.css','manifest.webmanifest','vendor/phaser.min.js','vendor/jersey-15.woff2','icons/icon-192.png','icons/icon-512.png','icons/apple-180.png',...['main','play','ui','laro','state','maps','data','lang','bayan','art','audio','anyo','salamin','turo','dalaw','kalaro','pangarap','gusali','tahanan','tulong','bersyon','petsa','kusina','bukid','balita','benta','hayop','gubat','ligaw','dagat','surf','sakay','gabay','gising','lupa','kodigo'].map(f=>'src/'+f+'.js')];
+const files=['index.html','style.css','manifest.webmanifest','vendor/phaser.min.js','vendor/jersey-15.woff2','icons/icon-192.png','icons/icon-512.png','icons/apple-180.png',...['main','play','ui','laro','state','maps','data','lang','bayan','art','audio','boses','anyo','salamin','turo','dalaw','kalaro','pangarap','gusali','tahanan','tulong','bersyon','petsa','kusina','bukid','balita','benta','hayop','gubat','ligaw','dagat','surf','sakay','gabay','gising','lupa','kodigo'].map(f=>'src/'+f+'.js')];
 const h=createHash('sha256');for(const f of files)h.update(f).update(readFileSync(f));const v=h.digest('hex').slice(0,10);
 // The number players see. A changed game must never go out under a number that is already published.
 const n=+readFileSync('src/bersyon.js','utf8').match(/N=(\d+)/)[1];let old='';try{old=execSync('git show HEAD:sw.js',{stdio:['ignore','pipe','ignore']}).toString();}catch(e){}
@@ -17,6 +17,9 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addA
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('bukid-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 // The saved copy answers first, so the game opens the same with or without internet.
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
+ // Spoken Tagalog (audio/tl) is not in the first install. Each file is fetched when first played and kept in its own cache, so it works offline afterwards. The list is fetched fresh when online.
+ if(u.pathname.includes('/audio/tl/'))return e.respondWith(caches.open('boses').then(async c=>{const fresh=u.pathname.endsWith('list.json');if(!fresh){const k=await c.match(r);if(k)return k;}
+  try{const n=await fetch(r);if(n.ok)c.put(r,n.clone());return n;}catch(x){return(await c.match(r))||Response.error();}}));
  e.respondWith(caches.open(CACHE).then(async c=>(r.mode==='navigate'?await c.match('./'):await c.match(r,{ignoreSearch:true}))||fetch(r)));});
 `);
 console.log('version '+n+', sw.js '+v+', '+files.length+' files');
