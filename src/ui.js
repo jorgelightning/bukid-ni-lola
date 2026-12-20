@@ -317,6 +317,7 @@ export const ui={scene:null,closeAll:close,
   if(id==='damuhan')return sign('damo','There was a basketball court here once.',tulong('kort'));
   if(id==='rizal')return this.say('Dr. Jose Rizal. He wrote two books, and a country woke up. Somebody leaves him fresh flowers.');
   if(id==='karpinterya')return this.kausapIsko();
+  if(id==='buwanan')return st.maySama()?this.buwanan():this.say('A shady spot in the plaza, apo. Children like to wait here.');
   if(id==='pier'){st.learn(['hila']);return this.isda();}if(id==='preso'){st.learn(['tsinelas','lata','laro']);return this.preso();}
  },
  // ---- kwaderno: your words, growing

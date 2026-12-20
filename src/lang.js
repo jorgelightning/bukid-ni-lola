@@ -177,5 +177,8 @@ Object.assign(D,{kulay:'color',tabla:'board',kuwento:'story',marami:'many',gusto
 // version 54: Mang Isko and the bigger tindahan
 Object.assign(D,{dami:'a lot, so many',nang:'already, now',bumibili:'buying, are buying',palakihin:'to make bigger',nagluluto:'cooking, are cooking',luto:'cooking, what you cook',tao:'people, person',kahon:'box, crate',kainin:'eat it',ibigay:'give it',ilagay:'put it'});
 
+// version 68: hiring Totoy and Nene by the month
+Object.assign(D,{naghahanap:'looking for',kami:'we',trabaho:'work, a job',buwan:'month'});
+
 // how to count what Lola asks for, in English: [one, more]
 export const BILANG={kangkong:['bunch of water spinach','bunches of water spinach'],kamatis:['tomato','tomatoes'],talong:['eggplant','eggplants'],sitaw:['bunch of long beans','bunches of long beans'],labanos:['radish','radishes'],gabi:['taro root','taro roots'],sibuyas:['onion','onions'],bawang:['head of garlic','heads of garlic'],luya:['piece of ginger','pieces of ginger'],palay:['bundle of rice plants','bundles of rice plants'],itlog:['egg','eggs'],malunggay:['bunch of moringa leaves','bunches of moringa leaves'],sampalok:['tamarind','tamarinds'],niyog:['coconut','coconuts'],papaya:['green papaya','green papayas'],mangga:['mango','mangoes'],kahoy:['piece of wood','pieces of wood'],bato:['stone','stones']};
