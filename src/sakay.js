@@ -3,6 +3,7 @@ import*as A from'./art.js';
 import*as st from'./state.js';
 import{ui}from'./ui.js';
 import{sfx}from'./audio.js';
+import*as B from'./bayan.js';
 const{mk,art,R,O,L}=A;
 export const TAAS=17; // how high you sit
 // her front (d) and back (u). You sit behind her head, so these are drawn over you
@@ -15,7 +16,29 @@ export const KALH=(fr,d)=>art('kalh'+fr+d,()=>mk(34,34,g=>{
 // the plow, and a foot stepping down
 export const IKON={araro:()=>art('ikararo',()=>mk(24,24,g=>{L(g,'#2b1a12',2,6,15,16,4);L(g,'#b98955',2,6,15,16,2);L(g,'#2b1a12',13,16,20,3,4);L(g,'#b98955',13,16,20,3,2);R(g,'#2b1a12',8,14,10,8);R(g,'#a4adb5',9,15,8,6);R(g,'#e3e8eb',9,15,8,2);R(g,'#8a5a35',3,21,18,2);})),
  baba:()=>art('ikbaba',()=>mk(24,24,g=>{R(g,'#2b1a12',9,2,7,10);R(g,'#3b62a8',10,2,5,9);R(g,'#2b1a12',8,11,12,6);R(g,'#8a4a24',9,12,10,4);R(g,'#b9703c',9,12,6,1);for(const i of[0,1,2])R(g,'#e5503f',2+i,15+i*2,5-i*2,2);R(g,'#e5503f',3,8,3,7);R(g,'#6dbb49',2,20,20,3);}))};
+// ---- version 64: the night the jeep stop moved. A UFO carries the jeep to its new place, about 5 seconds, a tap skips it
+const UFO=()=>art('ufo',()=>mk(80,34,g=>{O(g,'#2b1a12',40,12,15,11);O(g,'#bfe9ff',40,13,13,9);R(g,'#eef9ff',33,7,6,3);O(g,'#2b1a12',40,22,39,10);O(g,'#9aa3b0',40,22,37,8);R(g,'#c9d1d6',12,17,56,2);
+ [['#ffd257',14],['#e5503f',28],['#7ee07e',52],['#ffd257',66]].forEach(([c,x])=>O(g,c,x,24,3,2));}));
+// the news the next morning, in Kapitan Rey's words
+export const BALITA_DYIP=w=>{const tl=w==='lawa'?'lawa':'dagat',en=w==='lawa'?'pond':'sea';return['Apo, inilipat ng barangay ang hintuan ng dyip sa kabilang dulo ng bukid mo, malayo sa '+tl+'. Bumabaha kasi doon. Pero... may nakakita raw ng mga ilaw sa langit kagabi.',
+ 'Apo, the barangay moved the jeep stop to the other end of your farm, away from the '+en+'. It floods there. But... they say someone saw lights in the sky last night.'];};
 export const sakay={
+ dyipGabi(){const M=this.M,D=M.dyip;if(!D){st.S.ufo=1;return this.save();}
+  const to={x:this.jeepImg.x,y:this.jeepImg.y},d=D.dati.map(k=>k.split(',').map(Number)).filter(([,y])=>y>=23+M.o.J[1]),from={x:(Math.min(...d.map(q=>q[0]))+3)*16,y:(24+M.o.J[1])*16+1},calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  this.stop();this.q=[];this.keys=[];this.jeepImg.setVisible(false);
+  const dark=this.add.rectangle(0,0,4000,4000,0x141846,.55).setOrigin(0).setScrollFactor(0).setDepth(5000),jeep=this.add.image(from.x,from.y,this.tex(B.JEEP(D.flip))).setOrigin(.5,1).setDepth(5002),
+   beam=this.add.triangle(0,0,18,0,0,80,36,80,0xbfffbe,.5).setOrigin(.5,0).setDepth(5001).setVisible(false),ufo=this.add.image(from.x+260,from.y-170,this.tex(UFO())).setDepth(5003);
+  this.ufo={t:0,calm,from,to,dark,jeep,beam,ufo};this.tutok={x:from.x,y:from.y};ui.hud();},
+ ufoStep(dt){const U=this.ufo;if(!U)return;U.t+=dt;const k=U.t,ease=q=>{q=Math.max(0,Math.min(1,q));return q*q*(3-2*q);},mix=(a,b,q)=>a+(b-a)*q;
+  if(U.calm){U.jeep.setPosition(U.to.x,U.to.y);this.tutok={x:U.to.x,y:U.to.y};U.ufo.setVisible(false);U.dark.setAlpha(Math.max(0,1-k/1.6));if(k>=1.6)this.ufoTapos();return;}
+  const arrive=ease(k/1.4),carry=ease((k-2)/1.6),leave=ease((k-4.1)/.9),x=mix(U.from.x,U.to.x,carry),lift=ease((k-1.5)/.6)*(1-ease((k-3.5)/.5));
+  U.jeep.setPosition(x,mix(U.from.y,U.to.y,carry)-lift*34+(lift>.5?Math.sin(k*9)*2:0));
+  U.ufo.setPosition(k<1.4?mix(U.from.x+260,U.from.x,arrive):mix(x,x-300,leave),(k<1.4?mix(U.from.y-170,U.from.y-104,arrive):U.from.y-104)-leave*150);
+  U.beam.setVisible(k>1.3&&k<4.1).setPosition(U.ufo.x,U.ufo.y+8);
+  this.tutok={x,y:U.from.y};U.dark.setAlpha(k>4.3?Math.max(0,1-(k-4.3)/.7):1);if(k>=5)this.ufoTapos();},
+ ufoTapos(){const U=this.ufo;if(!U)return;this.ufo=null;this.tutok=null;for(const q of[U.dark,U.jeep,U.beam,U.ufo])q.destroy();this.jeepImg.setVisible(true);st.S.ufo=1;this.off=null;this.save();ui.hud();
+  const[tl,en]=BALITA_DYIP(this.M.water);ui.ibalita({k:'dyip',p:'mukha:rey',t:'Kapitan Rey: the jeep stop moved',s:'Your paths are the same. Only the stop is new.'},true);
+  ui.speak({who:'rey',name:'Kapitan Rey',text:tl,en,reps:[{t:'Ay, salamat po!',en:'oh, thank you',w:['salamat']}]});},
  get kal(){return this.pets.find(q=>q.k==='kal');},
  // call her: she walks to you, then you hop on. araro = start with the plow already on
  tawagin(araro){if(this.sakayan||this.tawag||!this.kal)return;this.plowMode(false);this.tawag={araro};sfx('moo');ui.hud();ui.hint(st.petName('kal')+' is coming to you',()=>this.hindiNa());},
