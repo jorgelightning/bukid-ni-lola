@@ -2,7 +2,7 @@
 // Only words and numbers here. The rules are in state.js and the screens in tahanan.js.
 // ---- Pagandahin: built one after the other. p = price
 export const PAGANDA=[
-{id:'kusina',n:'Dirty kitchen',e:'a kitchen outside',p:2000,b:'Cook 2 dishes at the same time',how:'When you cook, you can pick a second dish to cook with it. Same time, same lakas.',s:'Now the smoke stays outside, and you can cook two dishes together.'},
+{id:'kusina',n:'Dirty kitchen',e:'a kitchen outside',p:2000,b:'Cook 2 portions at once',how:'When you cook, you can make 2 portions of the same dish. Double the ingredients, the same time and lakas.',s:'Now the smoke stays outside, and you can cook 2 portions at once.'},
 {id:'balon',n:'Balon',e:'a well',p:5000,b:'Watering takes no lakas',how:'Water every plant you have, and your lakas stays full.',s:'Your Lolo dug this one with his brothers. It only needed a roof and a bucket.'},
 {id:'punlaan',n:'Punlaan',e:'a plant house',p:10000,b:'8 beds, grows any season',how:'It stands below the road, under the store. Every crop grows there, and the new season never withers it.',s:'Kamatis in the rains! The neighbors will talk.'},
 {id:'bato',n:'Bahay na bato',e:'a stone house',p:20000,b:'Dinner for up to 4 guests',how:'More guests come at once. One dish still feeds the whole table.',s:'This house was always too small for everyone I love. Not anymore.'}];

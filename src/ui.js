@@ -374,9 +374,9 @@ export const ui={scene:null,closeAll:close,
    h('p.note',{},'Eat kanin with a dish for more lakas. Guests need a bowl each, and so do you and Lola.')],{small:true,onclose:back,foot:btn('Got it',back)});
  },
  // three steps with your finger. ready = you said you know how, or just had the lesson
- cook(id,ready,k2){
-  if(!st.recipe(id).ok)return;if(!ready&&!st.S.alam.kusina)return this.alamin('kusina',()=>this.cook(id,true,k2));
-  const unang=!st.S.best[id];if(!(k2?st.isabay(id,k2):st.spend(id)))return;st.S.alam.kusina=1;this.hud();
+ cook(id,ready,x=1){
+  if(!st.recipe(id).ok)return;if(!ready&&!st.S.alam.kusina)return this.alamin('kusina',()=>this.cook(id,true,x));
+  const unang=!st.S.best[id];if(!st.spend(id,x))return;st.S.alam.kusina=1;this.hud();
   const d=DISH[id],lv=st.lutoLv(id),steps=globalThis.dbg?.klasiko?HAKBANG[id]:buoin(id,lv),lang=Math.max(0,st.S.lang),tier=lang+lv,new_=[],ripe=[],score=[],cv=h('canvas',{width:KW,height:KH,role:'img'}),g=cv.getContext('2d'),a=h('h3',{},''),b=h('p.res',{role:'status'},''),num=h('span.hakbang',{},'');let n=0,now=null,raf=0,last=0,off=false,asked='',fix=null;
   const eng=k=>ENG[k]||ITEMS[k][0].toLowerCase(),same=k=>eng(k)===ITEMS[k][0].toLowerCase();
   // a wrong pick: "Hindi iyan. Ito ang sibuyas: onion." (the thing that was picked, named kindly)
@@ -393,14 +393,14 @@ export const ui={scene:null,closeAll:close,
   const P=e=>{const r=cv.getBoundingClientRect(),z=Math.min(r.width/KW,r.height/KH);return[(e.clientX-r.left-(r.width-KW*z)/2)/z,(e.clientY-r.top-(r.height-KH*z)/2)/z];};
   cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(x){}now.press(...P(e));});cv.addEventListener('pointermove',e=>now.drag(...P(e)));for(const t of['pointerup','pointercancel'])cv.addEventListener(t,()=>now.lift());cv.addEventListener('contextmenu',e=>e.preventDefault());
   const go=t=>{if(off||last&&!cv.isConnected)return;raf=requestAnimationFrame(go);const raw=(t-(last||t))/1000,dt=Math.min(.05,raw);last=t;now.step(dt,Math.min(raw,.5));now.draw(g);};
-  const tapos=()=>{off=true;cancelAnimationFrame(raf);const s=bituin(score),was=st.lutoLv(id),k=st.finish(id,s),kk=k2&&st.finish(k2,s),ii=kk&&st.info(kk),i=st.info(k),lvl=st.lutoLv(id),two=st.serves(id)>1,pili=lvl>2&&!st.timpla(id);sfx('goal');
+  const tapos=()=>{off=true;cancelAnimationFrame(raf);const s=bituin(score),was=st.lutoLv(id),k=st.finish(id,s,x),i=st.info(k),lvl=st.lutoLv(id),lahat=st.serves(id)*x,pili=lvl>2&&!st.timpla(id);sfx('goal');
    // the kalan stays open: cook the same again, pick another dish, or ✕. Everything was counted in finish and after, once
-   const m=st.cookNote(id),muli=st.recipe(id).ok&&!m,sabay=!!k2&&muli&&st.kasabay(id).includes(k2),isa=btn(sabay?'Cook both again':'Cook again',()=>this.cook(id,true,sabay?k2:undefined)),iba=btn('Other dishes',()=>this.kitchen(id),muli?'plain':'');
+   const m=st.cookNote(id),muli=st.recipe(id).ok&&!m,dalawa=x>1&&muli&&st.doble(id),isa=btn(dalawa?'Cook 2 portions again':'Cook again',()=>this.cook(id,true,dalawa?2:1)),iba=btn('Other dishes',()=>this.kitchen(id),muli?'plain':'');
    for(const x of[isa,iba]){x.disabled=true;setTimeout(()=>{x.disabled=false;},600);}
-   panel(ii?i.name+' and '+ii.name:i.name,h('div.served',{},ii?h('div.parade',{},pic(A.plate(i.pl),3.6),pic(A.plate(ii.pl),3.6)):pic(A.plate(i.pl),5),stars(s),lvl>was?h('p.new',{},ANTAS[lvl][0]+'! '+LUTO.p[lvl]):null,two?h('p.state.ok',{},'One pot, 2 servings.'):null,h('p',{},['','Lola eats every bite. Next time, go slowly.','Masarap! Lola wants seconds.','Perfect. Lola is wiping her eyes.'][s]),s<3?h('p.note.tala',{},'Slow, careful hands make 3 stars. More stars sell for more.'):null,unang?h('p.new',{},'New dish in your cookbook'):null,new_.length?h('p.note.tala',{},'New in your Kwaderno: '+new_.map(k=>W[k][0]+' = '+W[k][1]).join(', ')):null,h('p',{},`${d.inom?'Drink':'Eat'} it for ${i.e} lakas, sell it at your tindahan for ${peso(i.p)}, ${d.inom?'or serve it with dinner for +1 heart.':'save it for a guest, or bring it to the fiesta.'}`),pili?btn('Choose my timpla',()=>this.timpla(id,()=>this.kitchen(id)),'plain'):null,muli?null:h('p.note.ubos',{},m||'Not enough left to cook it again.')),{small:true,foot:[muli?isa:null,iba]});after();this.grew(ripe);};
+   panel(i.name,h('div.served',{},x>1?h('div.parade',{},pic(A.plate(i.pl),3.6),pic(A.plate(i.pl),3.6)):pic(A.plate(i.pl),5),stars(s),lvl>was?h('p.new',{},ANTAS[lvl][0]+'! '+LUTO.p[lvl]):null,lahat>1?h('p.state.ok',{},x>1?'Two fires, '+lahat+' servings.':'One pot, 2 servings.'):null,h('p',{},['','Lola eats every bite. Next time, go slowly.','Masarap! Lola wants seconds.','Perfect. Lola is wiping her eyes.'][s]),s<3?h('p.note.tala',{},'Slow, careful hands make 3 stars. More stars sell for more.'):null,unang?h('p.new',{},'New dish in your cookbook'):null,new_.length?h('p.note.tala',{},'New in your Kwaderno: '+new_.map(k=>W[k][0]+' = '+W[k][1]).join(', ')):null,h('p',{},`${d.inom?'Drink':'Eat'} it for ${i.e} lakas, sell it at your tindahan for ${peso(i.p)}, ${d.inom?'or serve it with dinner for +1 heart.':'save it for a guest, or bring it to the fiesta.'}`),pili?btn('Choose my timpla',()=>this.timpla(id,()=>this.kitchen(id)),'plain'):null,muli?null:h('p.note.ubos',{},m||'Not enough left to cook it again.')),{small:true,foot:[muli?isa:null,iba]});after();this.grew(ripe);};
   if(globalThis.dbg){dbg.kamay=()=>now;dbg.punto=()=>score;} // test hooks, only on localhost
   voiceReady().then(()=>{if(!off&&now&&now.tawag)say();}); // the voice list may arrive after the first request: show it again
-  simula();panel(k2?d.n+' and '+DISH[k2].n:d.n,h('div.cooking.kamay',{},cv,h('div',{},a,b)),{small:true,locked:true,side:num});raf=requestAnimationFrame(go);
+  simula();panel(x>1?d.n+': 2 portions':d.n,h('div.cooking.kamay',{},cv,h('div',{},a,b)),{small:true,locked:true,side:num});raf=requestAnimationFrame(go);
  },
  fiesta(){
   const S=st.S,ks=Object.keys(S.inv).filter(k=>k.startsWith('d_'));if(S.fiesta)return this.say('You have already shared a dish today. Everyone is still talking about it.','nena');

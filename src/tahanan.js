@@ -207,8 +207,8 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  },
  // a second dish with the first, once the dirty kitchen is built
  sabay(id){
-  const l=st.kasabay(id);if(!l.length)return this.cook(id);
-  panel('Cook two at once?',[h('p',{},'The dirty kitchen has two fires. Pick a dish to cook together with '+DISH[id].n+'. Same time, same lakas.'),h('ul.rows',{},l.map(k=>row(pic(A.plate(k+(st.timpla(k)?'_'+st.timpla(k):'')),1.25),DISH[k].n,DISH[k].eng+' · '+peso(DISH[k].p),btn('Add',()=>this.cook(id,null,k),'',{'aria-label':'Add '+DISH[k].n}))))],{small:true,onclose:()=>this.kitchen(id),foot:btn('Just '+DISH[id].n,()=>this.cook(id),'plain')});
+  if(!st.doble(id))return this.cook(id);const d=DISH[id],pl=A.plate(id+(st.timpla(id)?'_'+st.timpla(id):''));
+  panel('Ilang luto? How many portions?',[h('div.parade',{},pic(pl,2.2),pic(pl,2.2)),h('p',{},'The dirty kitchen has two fires. Cook 2 portions of '+d.n+' at once: double the ingredients, the same time and lakas.'),h('p.note',{},'2 portions use: '+Object.keys(d.need).map(n=>d.need[n]*2+' '+ITEMS[n][0].toLowerCase()).join(', ')+'.')],{small:true,onclose:()=>this.kitchen(id),foot:[btn('Isa lang: 1',()=>this.cook(id),'plain'),btn('Dalawa: 2 portions',()=>this.cook(id,null,2))]});
  },
  // Lola's birthday
  kaarawanNiLola(undas){

@@ -264,11 +264,10 @@ export const cookCost=id=>({en:(DISH[id].easy?3:COOK.en)/(lutoLv(id)?2:1),min:DI
 export const cookNote=id=>S.en<cookCost(id).en?'You are too tired to cook. Eat something or sleep first.':DISH[id].allDay&&S.min>=COOK.by?'Lechon turns over the coals all day. Start before noon.':'';
 const pass=m=>{S.min=Math.min(1435,S.min+m);};
 export const cookRice=()=>{if(!has('palay'))return false;add('palay',-1);add('kanin',4);count('rice');return true;};
-export const spend=id=>{if(!recipe(id).ok||cookNote(id))return false;const c=cookCost(id);S.en-=c.en;if(DISH[id].allDay)S.min=COOK.done;else pass(c.min);for(const k in DISH[id].need)add(k,-DISH[id].need[k]);return true;};
-// the dirty kitchen: a second dish with the first. It takes its ingredients, and no more time or lakas
-export const kasabay=id=>S.gawa<1||DISH[id].allDay?[]:Object.keys(DISH).filter(k=>!DISH[k].allDay&&recipe(k).open&&Object.keys(DISH[k].need).every(n=>has(n,DISH[k].need[n]+(DISH[id].need[n]||0))));
-export const isabay=(id,k)=>{if(!kasabay(id).includes(k)||!spend(id))return false;for(const n in DISH[k].need)add(n,-DISH[k].need[n]);return true;};
-export const finish=(id,stars)=>{S.luto[id]=luto(id)+1;const t=timpla(id),k='d_'+id+'_'+stars+(t?'_'+t:'');add(k,serves(id));count('cook');S.best[id]=Math.max(S.best[id]||0,stars);S.stat.dishes=cooked();return k;};
+export const spend=(id,x=1)=>{if(!recipe(id).ok||cookNote(id)||x>1&&!doble(id))return false;const c=cookCost(id);S.en-=c.en;if(DISH[id].allDay)S.min=COOK.done;else pass(c.min);for(const k in DISH[id].need)add(k,-DISH[id].need[k]*x);return true;};
+// the dirty kitchen: two fires make 2 portions of the same dish. Double the ingredients, the same time and lakas, one cook
+export const doble=id=>S.gawa>=1&&!DISH[id].allDay&&recipe(id).open&&Object.keys(DISH[id].need).every(n=>has(n,DISH[id].need[n]*2));
+export const finish=(id,stars,x=1)=>{S.luto[id]=luto(id)+1;const t=timpla(id),k='d_'+id+'_'+stars+(t?'_'+t:'');add(k,serves(id)*x);count('cook');S.best[id]=Math.max(S.best[id]||0,stars);S.stat.dishes=cooked();return k;};
 export const judge=k=>{if(!isFiesta()||S.fiesta||!has(k)||!k.startsWith('d_'))return null;const i=info(k);add(k,-1);S.fiesta=true;const fits=WISH[S.season].d.includes(i.dish),again=S.ribbons.some(r=>r.dish===i.dish),score=i.stars*2+(fits?3:0)-(again?1:0),place=score>=8?1:score>=5?2:3,prize=(DISH[i.dish].p+[0,500,250,100][place])*(tampok()==='pista'?2:1);S.gold+=prize;S.ribbons.push({year:S.year,season:S.season,buwan:S.buwan,dish:i.dish,place});count('fiesta');return{place,prize,fits,again,name:i.name};};
 // ---- dinner. Guests are chosen in the morning, so you can plan for them
 export const OPEN=1020,CLOSE=1320;
