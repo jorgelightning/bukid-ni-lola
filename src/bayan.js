@@ -118,4 +118,10 @@ const KARPINTERYA=()=>art('karp',()=>mk(76,72,g=>{
 }));
 // the front counter, drawn over Mang Isko so he stands behind it
 const KARP_HARAP=()=>art('karph',()=>mk(76,24,g=>{R(g,'#c98d52',4,4,68,20);for(let i=0;i<68;i+=8)R(g,'#a86f3a',4+i,6,1,18);R(g,'#e8c586',2,1,72,4);for(let i=0;i<5;i++)R(g,'#f6e6c4',44+i*3,0,2,1);}));
-export{KARPINTERYA,KARP_HARAP,JEEP,SIMBAHAN,PANADERYA,ESKWELA,BAKURAN,WATAWAT,KLASE,UPUAN,LAMESA,HEALTH,TABING,MERKADO,MESA,PUWESTO,RIZAL,ILAW,BANGKO,BANGKA,GROUND,TOP,ride};
+// your own place to eat, at the foot of the market: posts and a half roof while Mang Isko builds, then the counter and its sign
+const KAINAN=(bukas,ngalan)=>art('kainan'+(bukas?ngalan:''),()=>mk(96,60,g=>{for(const x of[4,46,89])R(g,'#8a5a35',x,16,3,42);
+ if(!bukas){R(g,'#b5763a',4,16,88,3);roof(g,2,4,48,12,['#c98a4a','#965d2b','#e8b06a']);for(let j=0;j<3;j++)R(g,'#b98a54',14+j*3,50-j*4,40,3);R(g,'#8a8f98',68,50,18,8);R(g,'#b3b9c0',71,46,12,5);return;}
+ roof(g,0,2,96,18,['#b8452f','#8f3527','#d9654c']);R(g,'#fff6df',22,22,52,9);letters(g,R,'#23407a',ngalan.toUpperCase(),48-(ngalan.length*4-1>>1),24);
+ R(g,'#5a3a24',8,32,80,12);R(g,'#c98a4a',4,44,88,4);R(g,'#e8b06a',4,44,88,1);R(g,'#965d2b',6,48,84,10);for(let x=12;x<90;x+=8)R(g,'#7a4a22',x,48,1,10);
+ for(const x of[16,40,64]){O(g,'#8a8f98',x+7,42,7,3);O(g,'#c9d1d6',x+7,40,6,2);R(g,'#5a6068',x+6,36,2,2);}}));
+export{KAINAN,KARPINTERYA,KARP_HARAP,JEEP,SIMBAHAN,PANADERYA,ESKWELA,BAKURAN,WATAWAT,KLASE,UPUAN,LAMESA,HEALTH,TABING,MERKADO,MESA,PUWESTO,RIZAL,ILAW,BANGKO,BANGKA,GROUND,TOP,ride};

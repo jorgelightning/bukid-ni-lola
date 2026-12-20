@@ -6,6 +6,7 @@ import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG}from'./lang.js';
 import{MAPS,FRUIT,itakdaDaan,ilatag,itakda,loteRect,saLote,PRESYO}from'./maps.js';
 import{CLASSIC,SUIT,goodLook}from'./anyo.js';
 import{ARALIN,SAKIT}from'./aralin.js';
+import{umaga as umagaKainan,benta as kainanBenta,nagtanong,natupad}from'./kainan.js';
 const KEY='bukid-ni-lola-1';
 export let S=null;
 // while you visit a friend, S is a copy of their farm and your own waits in HOME. Nothing is saved until you are back
@@ -16,7 +17,7 @@ export const rng={f:Math.random};
 const rnd=()=>rng.f(),N=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s);};
 export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1,daan:2};
 // fields added after the first release; old farms get them when they load
-const fresh=()=>({aral:{u:0,p:0},sakit:'',suri:-99,sine:0,tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
+const fresh=()=>({bilin:[],handaan:0,hingi:[],kain:{b:0,pangalan:'',araw:0,menu:[null,null,null],kita:0,d:-1,n:0,sold:0,pila:[],mali:0,tanghali:0},aral:{u:0,p:0},sakit:'',suri:-99,sine:0,tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
  daan:{},bagong:0,ufo:0,iskoBato:0,nagawa:{},laktaw:{},una:'',tabi:{},upa:{},buwanan:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,yari:{},iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},gabiKita:0,gabiN:0,gabiNgayon:{d:-1,lv:0},tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
@@ -80,7 +81,7 @@ export const susunodMesa=()=>{for(let i=0;i<TAON;i++){const[b,d]=petsa(today()+i
 // the place itself, without what has grown or been dug on it
 export const solidAt=(map,x,y)=>{const M=MAPS[map];return x<0||y<3||x>=M.w||y>=M.h||M.ground(x,y)==='w'||M.solid.has(x+','+y);};
 // things you built, and the school garden, stand in the way too
-const tayo=(map,x,y)=>map==='farm'?(S.gawa>0&&MAPS.farm.tayo[0].includes(x+','+y))||(S.gawa>1&&MAPS.farm.tayo[1].includes(x+','+y)):map==='bayan'&&tapos('esk')&&x<3&&y>8&&y<12;
+const tayo=(map,x,y)=>map==='farm'?(S.gawa>0&&MAPS.farm.tayo[0].includes(x+','+y))||(S.gawa>1&&MAPS.farm.tayo[1].includes(x+','+y)):(map==='bayan'&&(tapos('esk')&&x<3&&y>8&&y<12||S.kain?.b>1&&x>3&&x<10&&y>27&&y<30));
 export const solid=(map,x,y)=>{const M=MAPS[map],k=x+','+y;if(tayo(map,x,y)||(map==='farm'&&(harang().has(k)||tindaDito(k))))return true;if(M.inside)return!M.inside(x,y)||M.solid.has(k)||!!M.gubat&&hadlang(M,k);
  if(x<0||y<3||x>=M.w||y>=M.h||M.ground(x,y)==='w'||M.solid.has(k)||(isFiesta()&&MAPS.farm.mesa.includes(k)))return true;const o=S.grid[k];return!!o&&(o.t==='rock'||o.t==='stump');};
 // ---- the gubat. n = how many you get, c = the lakas it takes, g = nights until it grows back
@@ -465,7 +466,7 @@ export const goalNow=()=>{if(S.dalaw)return null;if(S.goal<UNA)return GOALS[S.go
 export const mayGoal=()=>!S.dalaw&&ilanTapos()<GOALS.length;
 export const checkGoal=()=>{const g=S.dalaw||pahingaLista()?null:(S.goal<UNA?[GOALS[S.goal]]:[...kard().map(q=>q.g),...Object.keys(GRUPO).flatMap(pila)]).find(q=>tapat(q)>=q[2]);if(g){S.nagawa[ID(g)]=1;S.goal++;S.listahan=[today(),S.listahan[0]===today()?S.listahan[1]+1:1];S.gold+=40;return maikli(g);}return null;};
 export const nextDay=late=>{
- const note=[],dar=bukasGuests();{const b=tindaBenta(true);if(b.length)note.push('Your tindahan sold '+b.length+' more today: '+peso(b.reduce((n,q)=>n+q.p,0))+' is in the tin.'+(b.some(q=>q.puso)?' Your suki '+b.filter(q=>q.puso).map(q=>q.who).join(' and ')+' ♥ +1.':''));if(!S.alam.tinda&&!S.tinda.b&&tindaKaya()){S.alam.tinda=1;note.push('Mang Isko heard about your cooking. He wants to see you at his karpinterya in the bayan.');}if(!S.alam.kahon&&S.stat.cook){S.alam.kahon=1;note.push('Lola: “Apo, ang luto mo ay para sa tao, hindi para sa kahon. Kainin mo, ibigay mo, o ilagay mo sa tindahan.” Your cooking is for people, not for the crate. Eat it, give it, or put it in your tindahan.'+(S.tinda.b?'':tindaKaya()?' Mang Isko in the bayan can build you one.':' Cook '+(TINDA.luto-tindaLuto())+' more times and Mang Isko in the bayan can build you one.'));}if(!S.alam.tinda2&&tindaLaki()&&!S.tinda.up){S.alam.tinda2=1;note.push('People in the bayan talk about your tindahan. Mang Isko wants to make it bigger: go and see him.');}}tapusinNila();count('sleep');const basa=S.rain;const fed=mine().filter(k=>S.pets[k].f===today()&&S.pets[k].b>=TIWALA),twice=k=>S.pets[k].b>=LAMBING?2:1,henFed=S.fed;
+ const note=[],dar=bukasGuests();kainanBenta(true);{const b=tindaBenta(true);if(b.length)note.push('Your tindahan sold '+b.length+' more today: '+peso(b.reduce((n,q)=>n+q.p,0))+' is in the tin.'+(b.some(q=>q.puso)?' Your suki '+b.filter(q=>q.puso).map(q=>q.who).join(' and ')+' ♥ +1.':''));if(!S.alam.tinda&&!S.tinda.b&&tindaKaya()){S.alam.tinda=1;note.push('Mang Isko heard about your cooking. He wants to see you at his karpinterya in the bayan.');}if(!S.alam.kahon&&S.stat.cook){S.alam.kahon=1;note.push('Lola: “Apo, ang luto mo ay para sa tao, hindi para sa kahon. Kainin mo, ibigay mo, o ilagay mo sa tindahan.” Your cooking is for people, not for the crate. Eat it, give it, or put it in your tindahan.'+(S.tinda.b?'':tindaKaya()?' Mang Isko in the bayan can build you one.':' Cook '+(TINDA.luto-tindaLuto())+' more times and Mang Isko in the bayan can build you one.'));}if(!S.alam.tinda2&&tindaLaki()&&!S.tinda.up){S.alam.tinda2=1;note.push('People in the bayan talk about your tindahan. Mang Isko wants to make it bigger: go and see him.');}}tapusinNila();count('sleep');const basa=S.rain;const fed=mine().filter(k=>S.pets[k].f===today()&&S.pets[k].b>=TIWALA),twice=k=>S.pets[k].b>=LAMBING?2:1,henFed=S.fed;
  for(const k in S.grid){const o=S.grid[k];if(o.t!=='soil')continue;if(o.k)delete o.z;else if(S.goal>3&&!punla(...k.split(',').map(Number))&&(o.z=(o.z||0)+1)>=BARE){delete S.grid[k];continue;}if(o.k&&o.wet)o.age=Math.min(CROPS[o.k].d,o.age+1);o.wet=o.wet===2;}
  for(const q of S.lupa){const d=q.isda;if(d&&d.g<3){d.g+=d.f===today()?1:.5;if(d.g>=3)note.push('The '+d.k+' in your pond are big. Tap the pond to catch them.');}}
  if(!S.alam.lupa&&S.gold>=PRESYO[0]&&!ilanLupa()){S.alam.lupa=1;note.push('Kapitan Rey says the wild land below your farm needs a farmer. Talk to him at the plaza in the bayan.');}
@@ -474,7 +475,7 @@ export const nextDay=late=>{
   if(S.kwento.liza){add('itlog',3);add('malunggay',3);note.push('Ate Liza sent 3 itlog and 3 malunggay from your inaanak.');}
   if(S.kwento.joy){add('s_'+BIDA[S.buwan],5);note.push('The children left you 5 '+ITEMS[BIDA[S.buwan]][0].toLowerCase()+' seeds.');}}
  for(const id in S.buwanan)if(!natitiraBuwan(id)){delete S.buwanan[id];note.push(KATULONG[id].n+'\u2019s month of helping is done. You can hire again at the plaza in the bayan.');}
- S.rain=uulan(S.day,true);
+ S.rain=uulan(S.day,true);umagaKainan(note);
  // now and then a cold, a cough or a headache: mostly after rain or a night outside. It costs nothing and is gone by the next day
  S.sakit=S.sakit||!S.intro?'':late||rnd()<(basa?.35:.03)?Object.keys(SAKIT)[late==='hilo'?2:Math.floor(rnd()*3)]:'';if(S.sakit)note.push('You woke up with '+SAKIT[S.sakit].n+'. Talk to Lola at home: she has a remedy.');
  for(const k in S.grid){const o=S.grid[k];if(o.t==='patubig'){for(const[a,b]of around(...k.split(',').map(Number))){const q=S.grid[a+','+b];if(q&&q.t==='soil')q.wet=true;}}if(S.rain&&o.t==='soil')o.wet=true;}
@@ -592,10 +593,10 @@ export const tindaKuha=i=>{const t=tt(),q=t.slot[i];if(!q)return 0;add(q[0],q[1]
 export const tindaKita=()=>{const t=tt(),g=t.tin;if(!g)return 0;S.gold+=g;t.tin=0;count('earned',g);return g;};
 // the buyers whose hour has come. all: the rest of today's too (the window stays open while you sleep). A buyer who finds the shelf empty just walks on
 export const tindaBenta=(all=false)=>{const t=tt();if(t.b<2||visiting())return[];if(t.d!==today()){t.d=today();t.n=0;t.k=tindaBilang();}if(t.k==null)t.k=tindaBilang();const H=tindaOras(),due=all?H.length:H.filter(m=>m<=S.min).length,out=[];
- while(t.n<due){const n=t.n++,l=t.slot.map((q,i)=>q?i:-1).filter(i=>i>=0);if(!l.length)continue;const r=(today()+n)%SUKI.length,id=SUKI[r],love=person(id).love;
+ while(t.n<due){const n=t.n++,l=t.slot.map((q,i)=>q?i:-1).filter(i=>i>=0),r=(today()+n)%SUKI.length,id=SUKI[r],love=person(id).love;if(t.lv&&!l.some(j=>love.includes(info(t.slot[j][0]).dish)))nagtanong(id);if(!l.length)continue;
   // step 2: a suki takes a favorite if it is on the shelf, anyone else the espesyal. Step 1, or neither on the shelf: they go down the shelf as before
   let i=t.lv?l.find(j=>love.includes(info(t.slot[j][0]).dish)):undefined;const suki=i!==undefined;if(!suki&&t.lv)i=l.find(j=>t.slot[j][0]===t.esp);if(i===undefined)i=l[(today()+n)%l.length];
-  const q=t.slot[i],f=info(q[0]),g=tindaPresyo(q[0]),esp=!!t.lv&&t.esp===q[0];
+  const q=t.slot[i],f=info(q[0]),g=tindaPresyo(q[0]);natupad(id,f.dish);const esp=!!t.lv&&t.esp===q[0];
   if(--q[1]<1){t.slot[i]=null;if(t.esp===q[0])t.esp=null;}t.tin+=g;t.sold++;t.st.push(f.stars);if(t.st.length>20)t.st.shift();t.ds[f.dish]=(t.ds[f.dish]||0)+1;count('sold');
   let puso=0;if(suki){const a=(t.alam||(t.alam={}))[id]||(t.alam[id]=[]);if(!a.includes(f.dish))a.push(f.dish);const sk=t.suki||(t.suki={});if(sk[id]!==today()&&(S.hearts[id]||0)<10){sk[id]=today();S.hearts[id]=(S.hearts[id]||0)+1;puso=1;count('suki');}}
   out.push({who:TINDA.bili[r],id,k:q[0],name:f.name,p:g,stars:f.stars,suki,puso,esp});}
@@ -620,6 +621,8 @@ export const tindaLakihan=()=>{const t=tt();if(!yariNa('laki'))return false;dele
 export const tindaLayunin=()=>{const t=S.tinda;if(!t||t.b<2||t.lv||t.up||S.dalaw||S.goal<UNA)return'';const m=TINDA2.sold-t.sold,s=sarap();return m>0?'Goal: sell '+m+' more at your tindahan':s<TINDA2.sarap?'Goal: sarap '+TINDA2.sarap+' at your tindahan (now '+s+')':'Goal: ask Mang Isko for a bigger tindahan';};
 // what a suki is known to love: found out by selling it to them
 export const sukiAlam=id=>S.tinda?.alam?.[id]||[];
+// Lola is the tindera: while there is food on the shelf, 7 am to 6 pm, she sits at the window. Company at the house calls her in
+export const lolaTinda=()=>{const t=S.tinda;return!!t&&t.b>1&&!visiting()&&S.min>=420&&S.min<1080&&!guestsHere()&&t.slot.some(Boolean);};
 // ---- Balik-sigla. What you carry of one thing, what is asked, and giving it
 export const tapos=id=>(S.proy[id]||[]).length>2;
 const dishKeys=id=>Object.keys(S.inv).filter(k=>k.startsWith('d_'+id+'_'));

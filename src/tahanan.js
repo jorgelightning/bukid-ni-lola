@@ -4,6 +4,7 @@ import*as A from'./art.js';
 import*as B from'./bayan.js';
 import*as G from'./gusali.js';
 import*as st from'./state.js';
+import*as K from'./kainan.js';
 import{ITEMS,DISH,SEASONS,SEASON_NOTE,CROPS}from'./data.js';
 import{DAYS,BUWAN,LINGGO,TAMPOK,BIDA,LIGA,arawNg,petsaText}from'./petsa.js';
 import{MAPS}from'./maps.js';
@@ -90,7 +91,10 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
   const pick=lagay>=0?[h('h3',{},'Put on the shelf'),laman.length?h('div.laman.benta.puno',{},laman.map(k=>{const f=st.info(k);return h('button.cell',{type:'button','aria-label':f.name+', '+f.stars+' stars, you have '+S.inv[k]+', '+peso(f.p)+' each',onclick:()=>{const n=st.tindaLagay(lagay,k);if(!n)return;sfx('good');after();this.scene.save();sc_ayos(this.scene);this.toast(n+' '+f.name+' on the shelf.');again();}},h('b',{},String(S.inv[k])),item(k),h('span',{},f.name),stars(f.stars),h('em',{},peso(f.p)));})):h('p.empty',{},'No cooked dishes in your bayong. Cook at the kalan, then come back.')]:[];
   const q=pili>=0&&t.slot[pili],f=q&&st.info(q[0]),e=q&&t.lv&&t.esp===q[0];
   const take=()=>btn('Take back to bayong',()=>{st.tindaKuha(pili);sfx('tap');after();this.scene.save();sc_ayos(this.scene);again();},'plain');
-  panel('Tindahan',[h('p.note',{},t.lv?'Neighbors come by '+H.length+' times today, 7 am to 6 pm. A suki buys a favorite first. Others take the espesyal, if you pick one.':'Neighbors come by '+H.length+' times a day, 7 am to 6 pm, even while you are away. Each dish sells at its star price, every time.'),
+  panel('Tindahan',[h('div.handa',{},pic(A.FACE('lola'),2,'face'),h('p',{},h('strong',{},'Lola is your tindera. '),st.lolaTinda()?'“Ako ang bahala sa tindahan, apo.” She sells only what you put here.':t.slot.some(Boolean)?'She sits at the window from 7 am to 6 pm.':'“Walang laman, apo.” Put food on the shelf and she will mind the store.')),
+   st.lolaTinda()?btn('Kausapin si Lola (talk to Lola)',()=>{close();this.lola();},'plain'):null,
+   t.lv||S.bilin.length?h('div.dalawahan',{},btn('Mga order ('+S.bilin.length+')',()=>this.bilin(()=>this.tindahan()),'plain'),btn('Hinahanap',()=>this.hinahanap(()=>this.tindahan()),'plain')):null,
+   h('p.note',{},t.lv?'Neighbors come by '+H.length+' times today, 7 am to 6 pm. A suki buys a favorite first. Others take the espesyal, if you pick one.':'Neighbors come by '+H.length+' times a day, 7 am to 6 pm, even while you are away. Each dish sells at its star price, every time.'),
    h('p',{},(came<H.length?'Next buyer: about '+oras(H[came])+'.':'No more buyers today. They come again tomorrow.')+(t.sold?' Sold in all: '+t.sold+'.':'')),
    h('div.laman.benta.tinda',{},t.slot.map(cell)),...pick,
    h('button.tindaSarap',{type:'button',onclick:()=>{sfx('tap');this.tindaUsad(()=>this.tindahan());}},h('span',{},'Sarap: '+(sr?sr+' ★':'— (after 5 sold)')),h('span',{},(t.lv?'Mga suki':'How it is going')+' ›'))],
@@ -113,16 +117,16 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  },
  // Menu → Tindahan: the steps, how close the next one is, and the suki
  tindaUsad(back){
-  const S=st.S,t=S.tinda||{},T=st.TINDA,T2=st.TINDA2,sr=st.sarap(),bi=st.tindaLuto(),at=!t.b||t.b<2?0:t.lv?2:1;
+  const S=st.S,t=S.tinda||{},T=st.TINDA,T2=st.TINDA2,sr=st.sarap(),bi=st.tindaLuto(),at=!t.b||t.b<2?0:t.lv?2:1,k=S.kain,KN=K.KAINAN,may=at===2&&!k.b;
   const bar=(a,n,m,x)=>h('div.sukat',{},h('div',{},h('span',{},a),h('span'+(n>=m?'.ok':''),{},(n>=m?'✓ ':'')+(x||n+' of '+m))),h('div.guhit',{'aria-hidden':'true'},h('i',{style:'width:'+Math.min(100,Math.round(n/m*100))+'%'})));
-  const rows=at===0?[bar('Times you cooked, any dishes',Math.min(bi,T.luto),T.luto)]:at===1?[bar('Sold at your tindahan',t.sold,T2.sold),bar('Sarap (need '+T2.sarap+')',sr,T2.sarap,sr?sr+' of '+T2.sarap:'after 5 sold')]:[h('p',{},'Sold in all: '+t.sold+'. Sarap: '+(sr||'—')+'.')];
-  const next=at===0?(t.b===1?'Mang Isko is building it. '+(st.natitira('tinda')?'Ready '+st.kailan(st.natitira('tinda'))+'.':'Go home.'):'Mang Isko builds you a tindahan: '+peso(T.p)+' and '+T.kahoy+' kahoy.'):at===1?(t.up?'Mang Isko is making it bigger. '+(st.natitira('laki')?'Ready '+st.kailan(st.natitira('laki'))+'.':'Go home.'):'Mang Isko makes the shelf bigger: 5 places, suki and an espesyal. '+peso(T2.p)+' and '+T2.kahoy+' kahoy.'):'Orders for tomorrow, and a kainan in the bayan. They come in a later version.';
+  const rows=at===0?[bar('Times you cooked, any dishes',Math.min(bi,T.luto),T.luto)]:at===1?[bar('Sold at your tindahan',t.sold,T2.sold),bar('Sarap (need '+T2.sarap+')',sr,T2.sarap,sr?sr+' of '+T2.sarap:'after 5 sold')]:k.b?[h('p',{},'Sold at your tindahan: '+t.sold+'. At your '+K.pangalan().toLowerCase()+': '+k.sold+'. Sarap: '+(sr||'—')+'.')]:[bar('Sold at your tindahan',t.sold,KN.sold),bar('Sarap (need '+KN.sarap+')',sr,KN.sarap,sr?sr+' of '+KN.sarap:'after 5 sold'),bar('Hearts with Kapitan Rey',S.hearts.rey||0,KN.puso)];
+  const next=at===0?(t.b===1?'Mang Isko is building it. '+(st.natitira('tinda')?'Ready '+st.kailan(st.natitira('tinda'))+'.':'Go home.'):'Mang Isko builds you a tindahan: '+peso(T.p)+' and '+T.kahoy+' kahoy.'):at===1?(t.up?'Mang Isko is making it bigger. '+(st.natitira('laki')?'Ready '+st.kailan(st.natitira('laki'))+'.':'Go home.'):'Mang Isko makes the shelf bigger: 5 places, suki and an espesyal. '+peso(T2.p)+' and '+T2.kahoy+' kahoy.'):!k.b?(K.kayaNa()?'Talk to Kapitan Rey at the plaza for a permit: '+peso(KN.permit)+'.':'A place to eat in the bayan. Kapitan Rey gives the permit, '+peso(KN.permit)+'. Orders come to your tindahan already.'):k.b===1?'Mang Isko builds it: '+peso(KN.p)+', '+KN.kahoy+' kahoy and '+KN.bato+' bato.':k.b===2?'Mang Isko is building it. Ready tomorrow.':'Your '+K.pangalan().toLowerCase()+' is open at the foot of the market. Set its menu and serve lunch.';
   const H=t.b>1?st.tindaOras():[],came=t.d===st.today()?t.n:0;
   const suki=at===2?[h('h3',{},'Mga suki'),h('p.note',{},'Sell a neighbor a favorite: ♥ +1, once a day each. This is apart from the food you bring them.'),h('ul.rows',{},st.SUKI.filter(id=>id!=='andres'||S.met?.andres).map(id=>{const p=st.person(id),k=st.sukiAlam(id),m=p.love.length-k.length;
     return h('li',{},pic(A.FACE(id),2,'face'),h('div.what',{},h('strong',{},p.n),h('span',{},'Loves: '+[...k.map(d=>DISH[d].n),...Array(m).fill('?')].join(', ')),m?h('span',{},HINT[id]||p.wish):null,this.heartRow(S.hearts[id]||0)));}))]:[];
-  panel('Tindahan',[h('div.hagdan',{},['Tindahan sa bahay','Suki at espesyal','Kainan sa bayan'].map((x,i)=>h('div'+(i===at&&at<2?'.on':i<at?'.done':''),{},h('b',{},String(i+1)),' '+x,h('small',{},i<at?'done ✓':i===at&&at<2?'next':'later')))),
+  panel('Tindahan',[h('div.hagdan',{},['Tindahan sa bahay','Suki at espesyal','Kainan sa bayan'].map((x,i)=>h('div'+(i<at||i===2&&k.b>2?'.done':i===at?'.on':''),{},h('b',{},String(i+1)),' '+x,h('small',{},i<at||i===2&&k.b>2?'done ✓':i===at?'next':'later')))),
    ...rows,h('div.handa',{},pic(A.FACE('isko'),2,'face'),h('p',{},h('strong',{},'Next: '),next)),
-   t.b>1?h('p.note',{},'Buyers today: '+Math.min(came,H.length)+' of '+H.length+'. Sarap is the stars of your last 20 sold. 2.5 or more: 1 more buyer. 2.8: 2 more'+(t.lv?'. 2.9: 3 more':'')+'. It never takes buyers away.'):null,...suki],
+   t.b>1?h('p.note',{},'Buyers today: '+Math.min(came,H.length)+' of '+H.length+'. Sarap is the stars of your last 20 sold. 2.5 or more: 1 more buyer. 2.8: 2 more'+(t.lv?'. 2.9: 3 more':'')+'. It never takes buyers away.'):null,at===2?h('div.dalawahan',{},btn('Mga order ('+S.bilin.length+')',()=>this.bilin(()=>this.tindaUsad(back)),'plain'),btn('Hinahanap',()=>this.hinahanap(()=>this.tindaUsad(back)),'plain')):null,...suki],
    {onclose:back===false?close:back||(()=>this.menu())});
  },
  // ---- balik-sigla: bring the town back to life
