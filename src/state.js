@@ -19,7 +19,7 @@ export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1,daan:2};
 // fields added after the first release; old farms get them when they load
 const fresh=()=>({bilin:[],handaan:0,hingi:[],kain:{b:0,pangalan:'',araw:0,menu:[null,null,null],kita:0,d:-1,n:0,sold:0,pila:[],mali:0,tanghali:0},aral:{u:0,p:0},sakit:'',suri:-99,sine:0,tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
- daan:{},bagong:0,ufo:0,iskoBato:0,nagawa:{},laktaw:{},una:'',tabi:{},upa:{},buwanan:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,yari:{},iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},gabiKita:0,gabiN:0,gabiNgayon:{d:-1,lv:0},tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
+ daan:{},bagong:0,ufo:0,iskoBato:0,nagawa:{},laktaw:{},una:'',tabi:{},upa:{},buwanan:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,yari:{},iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},gabiKita:0,gabiN:0,gabiNgayon:{d:-1,lv:0},tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{},tulong:null,dala:{},pasa:{}});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
@@ -155,6 +155,26 @@ const ulamIlan=()=>ulam().reduce((n,k)=>n+S.inv[k],0);
 export const bayanihanKulang=()=>!has('kanin')?'Cook kanin (rice) for them first.':ulamIlan()<2?'Cook 2 ulam for them first. You have '+ulamIlan()+'.':S.min>840?'It is late. Ask them before 2 pm.':'';
 export const bayanihan=i=>{const q=S.lupa[i];if(!q||q.k!==1||!dumi(i))return'There is nothing to clear.';const m=bayanihanKulang();if(m)return m;add('kanin',-1);for(let j=0;j<2;j++)add(ulam().sort((a,b)=>info(a).p-info(b).p)[0],-1);
  for(const c of sakop(i)){const k=c.join();if(DUMI.test(S.grid[k]?.t))delete S.grid[k];}for(const w of KAPIT)S.hearts[w]=Math.min(10,(S.hearts[w]||0)+1);pass(180);count('bayanihan');return'';};
+// ---- bayanihan the other way: some mornings a neighbor asks you for help. dala = what you bring, may = everyone who is there
+export const TULONG={kubo:{who:'ben',may:['ben','dong','tonyo','rey'],oras:3,dala:{kanin:1,ulam:1}},ani:{who:'puring',may:['puring','nena','liza'],oras:2,dala:{kanin:2}},bakod:{who:'rey',may:['rey','andres','dong'],oras:2,dala:{kahoy:3}}};
+// not before the 4th day, then every 4 to 6 days, never on the morning of a big feast. The jobs take turns
+const tulongUmaga=()=>{const t=today(),q=S.tulong;if(!S.intro||t<(q?q.sunod:4)||mesaOn(S.buwan,S.day))return;const n=q?q.n:0;S.tulong={k:Object.keys(TULONG)[n%3],d:t,n:n+1,sunod:t+4+Math.floor(N(t,91)*3),kita:0,tapos:0};};
+export const tulongNgayon=()=>{const q=S.tulong;return q&&!HOME&&q.d===today()&&!q.tapos&&TULONG[q.k]?q:null;};
+// has the neighbor still to knock? Once a day, and only while there is time
+export const tulongTawag=()=>!!tulongNgayon()&&!S.tulong.kita&&S.min<=840;
+export const tulongKita=()=>{if(S.tulong)S.tulong.kita=1;};
+const dalaKulang=(k,n)=>k==='ulam'?ulamIlan()<n&&n+' ulam':!has(k,n)&&(k==='kanin'?n+' kanin (cooked rice)':n+' kahoy (wood)');
+export const tulongKulang=()=>{const q=tulongNgayon();if(!q)return'Nobody needs help just now.';if(S.min>840)return'It is late. The work starts before 2 pm.';const l=Object.entries(TULONG[q.k].dala).map(([k,n])=>dalaKulang(k,n)).filter(Boolean);return l.length?'You still need '+l.join(' and ')+'.':'';};
+export const tulongGawin=()=>{const m=tulongKulang();if(m)return m;const J=TULONG[S.tulong.k];for(const k in J.dala)for(let i=0;i<J.dala[k];i++)add(k==='ulam'?ulam().sort((a,b)=>info(a).p-info(b).p)[0]:k,-1);
+ for(const w of J.may){S.hearts[w]=Math.min(10,(S.hearts[w]||0)+1);meet(w);}pass(J.oras*60);S.tulong.tapos=1;count('tulong');return'';};
+// saying no costs nothing
+export const tumanggi=()=>{if(tulongNgayon())S.tulong.tapos=2;};
+// ---- pasalubong: something you brought home from the bayan or the dagat, once a day for each neighbor
+const dinala=(k,n=1)=>{S.dala={...S.dala,[k]:Math.min(S.inv[k]||0,(S.dala?.[k]||0)+n)};};
+// a shell from the dagat can be given anywhere but the beach. Things from the bayan are given once you are home
+export const pasaList=()=>HOME?[]:Object.keys(S.dala||{}).filter(k=>S.dala[k]>0&&has(k)&&(k==='kabibe'?S.map!=='dagat':!['bayan','dagat','gubat'].includes(S.map)));
+export const pasaKaya=id=>!!person(id)&&S.pasa?.[id]!==today()&&pasaList().length>0;
+export const pasalubong=(id,k)=>{if(!pasaKaya(id)||!pasaList().includes(k))return null;add(k,-1);S.dala[k]--;S.pasa={...S.pasa,[id]:today()};const was=S.hearts[id]||0;S.hearts[id]=Math.min(10,was+1);meet(id);count('pasalubong');return{gain:S.hearts[id]-was};};
 // what a clear piece becomes: 1 a field again, 3 fruit trees, 4 a fish pond
 export const gawingLupa=(i,k,puno)=>{const q=S.lupa[i],l=sakop(i);if(!q||!q.k)return'Buy this land first.';
  if(q.k===1){if(dumi(i))return'Clear the land first.';if(l.some(c=>{const o=S.grid[c.join()];return o&&(o.k||o.t==='patubig');}))return'Pick or pull out the plants there first.';}
@@ -273,7 +293,7 @@ export const stock=()=>({seeds:Object.keys(CROPS).filter(k=>CROPS[k].in.includes
  farm:[{k:'darak',p:10},{k:'patubig',p:150,mat:{bato:3,kahoy:2}},...(S.hens<6?[{k:'hen',p:300}]:[])]});
 const monthKey=()=>S.year+'-'+S.buwan;
 export const buy=(it,n=1)=>{if(it.k==='litson'&&S.pig===monthKey())return'Aling Nena can order only one whole pig each month.';if(it.k==='litson')n=1;if(S.gold<it.p*n)return'Not enough money.';for(const m in it.mat||{})if(!has(m,it.mat[m]*n))return'You need '+Object.entries(it.mat).map(([a,b])=>b+' '+ITEMS[a][0].toLowerCase()).join(' and ')+'.';
- S.gold-=it.p*n;for(const m in it.mat||{})add(m,-it.mat[m]*n);if(it.k==='litson')S.pig=monthKey();if(it.k==='hen')S.hens++;else add(it.k,n);if(it.k.startsWith('s_'))count('bili');return'';};
+ S.gold-=it.p*n;for(const m in it.mat||{})add(m,-it.mat[m]*n);if(it.k==='litson')S.pig=monthKey();if(it.k==='hen')S.hens++;else add(it.k,n);if(S.map==='bayan'&&it.k!=='hen'&&!it.k.startsWith('s_')&&!['darak','patubig'].includes(it.k))dinala(it.k,n);if(it.k.startsWith('s_'))count('bili');return'';};
 export const cooked=()=>Object.keys(S.best).length;
 export const recipe=id=>{const d=DISH[id],lock=!!d.lock&&!(d.lock==='pan'?tapos('pan'):S.kwento[d.lock]),open=!lock&&(cooked()>=d.after||!!S.best[id]||S.bukas.includes(id));return{open,lock,ok:open&&Object.keys(d.need).every(k=>has(k,d.need[k])),left:d.after-cooked()};};
 // cooking takes time and lakas. lechon is a whole day over the coals
@@ -378,7 +398,7 @@ export const nahuli=()=>Object.keys(ISDA).filter(k=>S.baul[k]).length;
 export const castNote=()=>castsLeft()<1?'The fish have gone quiet. Come back tomorrow.':S.en<CAST?'You are too tired to fish. Eat something first.':'';
 export const cast=()=>{if(castNote())return null;const l=kagat();S.isda=[today(),ilanHagis()-castsLeft()+1];S.en-=CAST;pass(10);let r=rnd()*l.reduce((s,k)=>s+ISDA[k].a,0);const k=l.find(q=>(r-=ISDA[q].a)<0)||l[0];return{k,pull:ISDA[k].pull};};
 // with Lolo's rod, two fish every cast
-export const land=k=>{const n=nahuli()>7?2:1,bago=!S.baul[k];add(k,n);count('isda',n);S.baul[k]=(S.baul[k]||0)+n;if(bago)count('uri');return{n,bago,ilan:nahuli()};};
+export const land=k=>{const n=nahuli()>7?2:1,bago=!S.baul[k];add(k,n);dinala(k,n);count('isda',n);S.baul[k]=(S.baul[k]||0)+n;if(bago)count('uri');return{n,bago,ilan:nahuli()};};
 export const presoNote=()=>S.presoDay===today()?'You already trained today.':S.en<PRESO?'You are tired, so this one is gentle.':'';
 export const preso=stars=>{count('preso');pass(15);if(presoNote())return null;S.presoDay=today();S.en-=PRESO;const was=S.max;S.max=Math.min(top(),S.max+stars);return{gain:S.max-was,max:S.max};};
 // ---- the dagat: how big the waves are changes every day, 0 small to 2 big. Kai is on the beach until 6 pm
@@ -388,7 +408,7 @@ export const alonNote=()=>S.alon.araw===today()?'You already brought home shells
 export const umalon=(tama,kab)=>{count('alon');if(tama>11)count('sunod');const m=alonNote();pass(20);if(m)return null;S.alon.araw=today();S.en-=SURF;const was=S.max,h=S.hearts.kai||0,dagdag=kab?[0,5,10][alonNgayon()]:0,n=kab+dagdag;S.max=Math.min(top(),S.max+1);S.hearts.kai=Math.min(10,h+1);if(n)add('kabibe',n);return{n,dagdag,puso:S.hearts.kai-h,gain:S.max-was,max:S.max};};
 // seashells on the sand. New ones wash up after three nights
 export const mayKabibe=i=>(S.dagat[i]||0)<=today();
-export const pulutin=i=>{if(!MAPS.dagat.kabibe[i]||!mayKabibe(i))return false;S.dagat[i]=today()+3;add('kabibe');return true;};
+export const pulutin=i=>{if(!MAPS.dagat.kabibe[i]||!mayKabibe(i))return false;S.dagat[i]=today()+3;add('kabibe');dinala('kabibe');return true;};
 export const sungka=won=>{count('laro');pass(40);if(!won)return false;count('sungka');if(S.sungkaDay===today()||(S.hearts.andres||0)>=10)return false;S.sungkaDay=today();S.hearts.andres=(S.hearts.andres||0)+1;return true;};
 // ---- the bayan. Kuya Dong drives there from 6 am to 6 pm, and waits to bring you home at any hour
 export const FARE=15,LAST=1080;
@@ -475,7 +495,7 @@ export const nextDay=late=>{
   if(S.kwento.liza){add('itlog',3);add('malunggay',3);note.push('Ate Liza sent 3 itlog and 3 malunggay from your inaanak.');}
   if(S.kwento.joy){add('s_'+BIDA[S.buwan],5);note.push('The children left you 5 '+ITEMS[BIDA[S.buwan]][0].toLowerCase()+' seeds.');}}
  for(const id in S.buwanan)if(!natitiraBuwan(id)){delete S.buwanan[id];note.push(KATULONG[id].n+'\u2019s month of helping is done. You can hire again at the plaza in the bayan.');}
- S.rain=uulan(S.day,true);umagaKainan(note);
+ S.rain=uulan(S.day,true);umagaKainan(note);tulongUmaga();
  // now and then a cold, a cough or a headache: mostly after rain or a night outside. It costs nothing and is gone by the next day
  S.sakit=S.sakit||!S.intro?'':late||rnd()<(basa?.35:.03)?Object.keys(SAKIT)[late==='hilo'?2:Math.floor(rnd()*3)]:'';if(S.sakit)note.push('You woke up with '+SAKIT[S.sakit].n+'. Talk to Lola at home: she has a remedy.');
  for(const k in S.grid){const o=S.grid[k];if(o.t==='patubig'){for(const[a,b]of around(...k.split(',').map(Number))){const q=S.grid[a+','+b];if(q&&q.t==='soil')q.wet=true;}}if(S.rain&&o.t==='soil')o.wet=true;}
