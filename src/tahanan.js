@@ -50,10 +50,10 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  },
  pagandahin(back){
   const S=st.S,u=st.susunod(),here=S.map==='bayan',paid=!!S.ipatayo,ok=u&&!paid&&S.gold>=u.p;
-  panel('Karpinterya ni Mang Isko',[...this.isko('build',back),h('p.note',{},!u?'Everything is built. Lolo would not believe his eyes.':paid?'Mang Isko is already working on the '+u.n.toLowerCase()+'. Go home to see it go up.':'One at a time, in this order. Pay here, and it goes up when you get home.'),
-   h('ul.rows.gawa',{},PAGANDA.map((q,i)=>h('li'+(i>S.gawa?'.mamaya':''),{},h('div.kuha',{},fit(GAWA[i](),54)),h('div.what',{},h('strong',{},q.n,h('em',{},' '+q.e)),h('span',{},q.b),i<S.gawa?h('span.ok',{},'Built ✓'):h('span',{},peso(q.p))))))],
+  panel('Karpinterya ni Mang Isko',[...this.isko('build',back),h('p.note',{},!u?'Everything is built. Lolo would not believe his eyes.':paid?'Mang Isko is building the '+u.n.toLowerCase()+'. '+(st.natitira('gawa')?'It will be ready '+st.kailan(st.natitira('gawa'))+'.':'It is ready. Go home and see.'):'One at a time, in this order. Pay here, and the workers start on your farm. Small ones take 1 day, big ones 2 days.'),
+   h('ul.rows.gawa',{},PAGANDA.map((q,i)=>h('li'+(i>S.gawa?'.mamaya':''),{},h('div.kuha',{},fit(GAWA[i](),54)),h('div.what',{},h('strong',{},q.n,h('em',{},' '+q.e)),h('span',{},q.b),i<S.gawa?h('span.ok',{},'Built ✓'):h('span',{},peso(q.p)+' · '+(q.araw>1?q.araw+' days':'1 day'))))))],
    {side:gold(),onclose:back||close,foot:u&&!paid&&here?btn(ok?'Build: '+u.n+' · '+peso(u.p):u.n+': '+peso(u.p-S.gold)+' more',()=>{if(!ok){sfx('no');return this.toast('Not enough money yet. Cooked dishes earn the most.');}
-    this.ask('Pay Mang Isko '+peso(u.p)+' for the '+u.n.toLowerCase()+'?','Build it',()=>{if(!st.ipatayo())return;sfx('coin');after();this.scene.save();close();this.say('Sige! I go ahead to your farm with my helpers. When you get home, the '+u.n.toLowerCase()+' is up.','isko');},'Not yet');},ok?'':'plain.dim'):btn('Got it',back||close)});
+    this.ask('Pay Mang Isko '+peso(u.p)+' for the '+u.n.toLowerCase()+'? It takes '+(u.araw>1?u.araw+' days.':'1 day.'),'Build it',()=>{if(!st.ipatayo())return;sfx('coin');after();this.scene.save();close();this.say('Sige! My helpers start today. The '+u.n.toLowerCase()+' will be ready '+st.kailan(u.araw)+', apo.','isko');},'Not yet');},ok?'':'plain.dim'):btn('Got it',back||close)});
  },
  gumawa(back,pili,n=1){
   const S=st.S,here=S.map==='bayan',ayos=['bakod','pinto',...Object.keys(PALAMUTI).filter(k=>!bakod(k))],cost=(q,m)=>q.mat?Object.keys(q.mat).map(k=>q.mat[k]*m+' '+k).join(', '):peso(q.p*m);
@@ -65,7 +65,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
    {side:gold(),onclose:back||close,foot:!here?btn('Got it',back||close):btn(q?'Make '+n+' '+q.n+' · '+cost(q,n):'Pick one to make',()=>{if(!q)return;const m=st.gawin(pili,n);if(m){sfx('no');return this.toast(m);}sfx('coin');after();this.scene.save();this.toast('Gawa na! '+n+' '+q.n+' in your bayong.');again(pili,n);},q&&can(pili,n)?'big':'plain.dim')});
  },
  itayo(){
-  const u=st.itayo(),sc=this.scene;if(!u)return;const i=st.S.gawa-1,F=MAPS.farm,at=([x,y])=>i===2?[x+(F.kama[0]-10)*16,y+(F.kama[1]-25)*16]:[x+F.o.B[0]*16,y+F.o.B[1]*16],[x,y]=at([[30,128],[72,170],[192,396],[104,130]][i]),end=()=>{after();sc.kislap(at([[24,96],[56,145],[192,412],[104,96]][i]));sfx('goal');this.say(u.s,'lola',()=>this.toast(u.b+'. '+u.how));};
+  const u=st.itayo(),sc=this.scene;if(!u)return;const i=st.S.gawa-1,F=MAPS.farm,at=([x,y])=>i===2?[x+(F.kama[0]-10)*16,y+(F.kama[1]-25)*16]:[x+F.o.B[0]*16,y+F.o.B[1]*16],[x,y]=at([[30,128],[72,170],[192,396],[104,130]][i]),end=()=>{after();sc.pista(at([[24,96],[56,145],[192,412],[104,96]][i]));sfx('goal');this.say(u.w+' '+u.s,'lola',()=>this.toast(u.b+'. '+u.how));};
   sc.go('farm',x,y,i===2?'d':'u');sc.fade.end=end;
  },
  // ---- the tindahan (version 52): Mang Isko offers it once you cook well, builds it when you are home, and you stock its shelf
@@ -75,11 +75,11 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
   panel('Tindahan sa bahay',[sabi('isko','A little window store on the side of Lola’s house. A sari-sari like Aling Nena’s, but with your food. The neighbors buy while you farm.'),
    h('ul.plain',{},tik(bi>=T.luto,'Cook '+T.luto+' times, any dishes ('+Math.min(bi,T.luto)+' so far)')),
    h('p.note',{},'3 places on the shelf, up to 3 of one dish in each. 4 neighbors come by each day, 7 am to 6 pm. Each dish sells at its star price, every time. The coins wait in a tin at the window.')],
-   {side:gold(),onclose:close,foot:ok&&here&&!S.tinda.b?btn(may?'Build it · '+peso(T.p)+' and '+T.kahoy+' kahoy':'Build it: '+peso(T.p)+' and '+T.kahoy+' kahoy',()=>{const e=st.tindaBayad();if(e){sfx('no');return this.toast(e);}sfx('coin');after();this.scene.save();close();this.say('Sige! I go ahead to your farm with my helpers. When you get home, your tindahan is up.','isko');},may?'':'plain.dim'):btn('Got it',close)});
+   {side:gold(),onclose:close,foot:ok&&here&&!S.tinda.b?btn(may?'Build it · '+peso(T.p)+' and '+T.kahoy+' kahoy':'Build it: '+peso(T.p)+' and '+T.kahoy+' kahoy',()=>{const e=st.tindaBayad();if(e){sfx('no');return this.toast(e);}sfx('coin');after();this.scene.save();close();this.say('Sige! My helpers start today. Your tindahan will be ready tomorrow, apo.','isko');},may?'':'plain.dim'):btn('Got it',close)});
  },
  tindaItayo(){
   const back=st.tindaTayo(),sc=this.scene;if(!back)return;const T=st.tindaAt(),[x,y]=T.at;
-  sc.go('farm',x*16+8,y*16+12,'u');sc.fade.end=()=>{after();sc.kislap([T.x*16+16,T.y*16+12]);sfx('goal');
+  sc.go('farm',x*16+8,y*16+12,'u');sc.fade.end=()=>{after();sc.pista([T.x*16+16,T.y*16+12]);sfx('goal');
    this.say('Ayan na ang tindahan mo, apo! Put your cooked dishes on the shelf. The neighbors will come by.','isko',()=>this.toast(back.length?'Your '+back.map(k=>PALAMUTI[k].n.toLowerCase()).join(', ')+' went back to your bayong to make room.':'Tap the window store to fill its shelf.'));};
  },
  tindahan(lagay=-1,pili=-1){
@@ -105,10 +105,10 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
   panel('Mas malaking tindahan',[sabi('isko','Your tindahan is busy! I can make the shelf longer, with 5 places. More neighbors will come, and the ones who come often become your suki.'),
    h('ul.plain',{},tik(t.sold>=T2.sold,'Sell '+T2.sold+' at your tindahan ('+t.sold+' so far)'),tik(sr>=T2.sarap,'Sarap '+T2.sarap+' or more (now '+(sr||'—')+')')),
    h('p.note',{},'5 places. 6 buyers a day, up to 9 if masarap. Espesyal: pick a dish of the day, 10% more. Suki: sell a neighbor a favorite and they like you more, ♥ +1 once a day.')],
-   {side:gold(),onclose:close,foot:ok&&here&&!t.up?btn(may?'Make it bigger · '+peso(T2.p)+' and '+T2.kahoy+' kahoy':'Make it bigger: '+peso(T2.p)+' and '+T2.kahoy+' kahoy',()=>{const e=st.tindaPalaki();if(e){sfx('no');return this.toast(e);}sfx('coin');after();this.scene.save();close();this.say('Sige! When you get home, your shelf is longer.','isko');},may?'':'plain.dim'):btn('Got it',close)});
+   {side:gold(),onclose:close,foot:ok&&here&&!t.up?btn(may?'Make it bigger · '+peso(T2.p)+' and '+T2.kahoy+' kahoy':'Make it bigger: '+peso(T2.p)+' and '+T2.kahoy+' kahoy',()=>{const e=st.tindaPalaki();if(e){sfx('no');return this.toast(e);}sfx('coin');after();this.scene.save();close();this.say('Sige! My helpers start today. Your longer shelf will be ready tomorrow.','isko');},may?'':'plain.dim'):btn('Got it',close)});
  },
  tindaLaki(){
-  if(!st.tindaLakihan())return;const sc=this.scene,T=st.tindaAt();after();sc.save();sc_ayos(sc);sc.kislap?.([T.x*16+16,T.y*16+12]);sfx('goal');
+  if(!st.tindaLakihan())return;const sc=this.scene,T=st.tindaAt();after();sc.save();sc.muli?.();sc.pista?.([T.x*16+16,T.y*16+12]);sfx('goal');
   this.say('Mas malaki na ang tindahan mo, apo! Five places now. Your suki will come for their favorites.','isko',()=>this.toast('Tap a dish on the shelf to make it the espesyal.'));
  },
  // Menu → Tindahan: the steps, how close the next one is, and the suki
@@ -116,7 +116,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
   const S=st.S,t=S.tinda||{},T=st.TINDA,T2=st.TINDA2,sr=st.sarap(),bi=st.tindaLuto(),at=!t.b||t.b<2?0:t.lv?2:1;
   const bar=(a,n,m,x)=>h('div.sukat',{},h('div',{},h('span',{},a),h('span'+(n>=m?'.ok':''),{},(n>=m?'✓ ':'')+(x||n+' of '+m))),h('div.guhit',{'aria-hidden':'true'},h('i',{style:'width:'+Math.min(100,Math.round(n/m*100))+'%'})));
   const rows=at===0?[bar('Times you cooked, any dishes',Math.min(bi,T.luto),T.luto)]:at===1?[bar('Sold at your tindahan',t.sold,T2.sold),bar('Sarap (need '+T2.sarap+')',sr,T2.sarap,sr?sr+' of '+T2.sarap:'after 5 sold')]:[h('p',{},'Sold in all: '+t.sold+'. Sarap: '+(sr||'—')+'.')];
-  const next=at===0?(t.b===1?'Mang Isko is building it. Go home.':'Mang Isko builds you a tindahan: '+peso(T.p)+' and '+T.kahoy+' kahoy.'):at===1?(t.up?'Mang Isko is making it bigger. Go home.':'Mang Isko makes the shelf bigger: 5 places, suki and an espesyal. '+peso(T2.p)+' and '+T2.kahoy+' kahoy.'):'Orders for tomorrow, and a kainan in the bayan. They come in a later version.';
+  const next=at===0?(t.b===1?'Mang Isko is building it. '+(st.natitira('tinda')?'Ready '+st.kailan(st.natitira('tinda'))+'.':'Go home.'):'Mang Isko builds you a tindahan: '+peso(T.p)+' and '+T.kahoy+' kahoy.'):at===1?(t.up?'Mang Isko is making it bigger. '+(st.natitira('laki')?'Ready '+st.kailan(st.natitira('laki'))+'.':'Go home.'):'Mang Isko makes the shelf bigger: 5 places, suki and an espesyal. '+peso(T2.p)+' and '+T2.kahoy+' kahoy.'):'Orders for tomorrow, and a kainan in the bayan. They come in a later version.';
   const H=t.b>1?st.tindaOras():[],came=t.d===st.today()?t.n:0;
   const suki=at===2?[h('h3',{},'Mga suki'),h('p.note',{},'Sell a neighbor a favorite: ♥ +1, once a day each. This is apart from the food you bring them.'),h('ul.rows',{},st.SUKI.filter(id=>id!=='andres'||S.met?.andres).map(id=>{const p=st.person(id),k=st.sukiAlam(id),m=p.love.length-k.length;
     return h('li',{},pic(A.FACE(id),2,'face'),h('div.what',{},h('strong',{},p.n),h('span',{},'Loves: '+[...k.map(d=>DISH[d].n),...Array(m).fill('?')].join(', ')),m?h('span',{},HINT[id]||p.wish):null,this.heartRow(S.hearts[id]||0)));}))]:[];
