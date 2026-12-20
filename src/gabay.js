@@ -73,7 +73,7 @@ export const gabay=({h,pic,btn,panel,close,after})=>({
  gabayIlaw(){const q=st.S.gabay&&this.scene?.map==='farm'&&!this.scene.sakayan&&HAKBANG[st.S.gabay-1],i=q&&q.tool!==this.tool()[0]?['kamay','asarol','binhi','tubig','itak'].indexOf(q.tool):-1;[...document.getElementById('belt').children].forEach((b,j)=>b.classList.toggle('dito',j===i));},
  // ---- the picture lessons
  aralan(back){const again=()=>this.aralan(back),S=st.S;
-  panel('Turo ni Lola: lessons',[h('p.note',{},'Short lessons with pictures. Tap one.'),h('div.menu',{},S.gabay||S.goal>5||!S.intro||this.scene.map!=='farm'?null:btn('Show me on the farm',()=>{close();this.simulaGabay();}),...Object.keys(ARAL).map(k=>h('button.btn.plain.dalawa',{type:'button',onclick:()=>{sfx('tap');this.turo(k,null,again);}},h('span',{},ARAL[k].n),h('small',{},ARAL[k].e))),btn('Mga laro: mini games',()=>this.mgaLaro(),'plain'),btn('Everything, in words',()=>this.help(again),'plain'))],{small:true,onclose:back||after});}
+  panel('Turo ni Lola: lessons',[h('p.note',{},'Short lessons with pictures. Tap one.'),h('div.menu',{},S.gabay||S.goal>5||!S.intro||this.scene.map!=='farm'?null:btn('Show me on the farm',()=>{close();this.simulaGabay();}),...Object.keys(ARAL).map(k=>h('button.btn.plain.dalawa',{type:'button',onclick:()=>{sfx('tap');this.turo(k,null,again);}},h('span',{},ARAL[k].n),h('small',{},ARAL[k].e))),btn('Mga laro: mini games',()=>this.mgaLaro(),'plain'),btn('Everything, in words',()=>this.help(again),'plain'))],{small:true,onclose:()=>{close();after();}});}
 });
 // ---- on the farm: Lola walks with you, and an arrow shows the place
 export const gabayan={

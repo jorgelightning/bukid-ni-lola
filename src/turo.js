@@ -64,8 +64,8 @@ export const lessons=({h,pic,btn,panel,close,after})=>({
   const show=()=>{[a.textContent,b.textContent]=L.pages[i];num.textContent=(i+1)+' of '+N_;t0=performance.now();next.textContent=i<N_-1?'Next':back?'Got it':L.last||'Practice';prev.textContent=i?'Back':'Not now';};
   const turn=d=>{i+=d;if(i<0){off();close();return back?back():after();}if(i>=N_){off();close();return back?back():then();}show();};
   const tick=n=>{raf=requestAnimationFrame(tick);if(!cv.isConnected&&bad)return off();bad=true;g.clearRect(0,0,cv.width,L.h);const q=Math.max(0,(n-t0)/1000);L.pages[i][2](g,q);if(tag){const w=L.tawag(i,q);if(tag.textContent!==w){tag.textContent=w;tag.hidden=!w;tag.classList.toggle('talon',i===2);}}};
-  panel(L.n+': '+L.e,h('div.cooking.laro.turo',{},tag?h('div.dagatan',{},cv,tag):cv,h('div',{},a,b)),{small:true,locked:true,side:num,foot:[prev,next]});show();raf=requestAnimationFrame(tick);
+  panel(L.n+': '+L.e,h('div.cooking.laro.turo',{},tag?h('div.dagatan',{},cv,tag):cv,h('div',{},a,b)),{small:true,locked:true,x:true,onclose:()=>{off();close();after();},side:num,foot:[prev,next]});show();raf=requestAnimationFrame(tick);
  },
  // all the lessons in one list, from the main menu
- mgaLaro(){const list=()=>this.mgaLaro();panel('Mga laro: mini games',[h('p.note',{},'Tap one to see what it is and how it goes.'),h('div.menu',{},Object.keys(TURO).map(k=>h('button.btn.plain.dalawa',{type:'button',onclick:()=>this.turo(k,null,list)},h('span',{},TURO[k].n),h('small',{},TURO[k].e))))],{small:true,onclose:()=>this.menu()});}
+ mgaLaro(){const list=()=>this.mgaLaro();panel('Mga laro: mini games',[h('p.note',{},'Tap one to see what it is and how it goes.'),h('div.menu',{},Object.keys(TURO).map(k=>h('button.btn.plain.dalawa',{type:'button',onclick:()=>this.turo(k,null,list)},h('span',{},TURO[k].n),h('small',{},TURO[k].e))))],{small:true,onclose:()=>{close();after();}});}
 });
