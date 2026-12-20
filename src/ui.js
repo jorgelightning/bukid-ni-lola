@@ -90,7 +90,10 @@ export const ui={scene:null,closeAll:close,
   this.belt();this.tray();this.sabiV();
  },
  // the row at the top: the full date if it fits, then a short month, then short money
- kasya(){const S=st.S,sig=[S.buwan,S.day,S.gold,innerWidth,S.malaki,$('time').textContent.length,this.scene?.live,document.fonts?.status].join();if(sig===this._kasya)return;this._kasya=sig;
+ kasya(){
+  // small phones: when the top buttons wrap to a second row (☰ drops down), Lola's task and the goal move below them so the ☰ stays tappable
+  if(!this._baba){this._baba=new ResizeObserver(()=>{const h=$('hud');$('top').style.top=h.offsetHeight>74?h.offsetTop+h.offsetHeight+6+'px':'';});this._baba.observe($('hud'));}
+  const S=st.S,sig=[S.buwan,S.day,S.gold,innerWidth,S.malaki,$('time').textContent.length,this.scene?.live,document.fonts?.status].join();if(sig===this._kasya)return;this._kasya=sig;
   for(const i of[1,2,3]){$('day').textContent=petsaText(S.buwan,S.day,Math.min(2,i));$('gold').textContent=i>2&&S.gold>9999?'₱'+Math.floor(S.gold/1000)+'k':peso(S.gold);if($('menu').offsetTop<9)break;}
  },
  // ---- the tool belt. A tap only does the job of the tool in your hand
@@ -494,8 +497,9 @@ export const ui={scene:null,closeAll:close,
  menu(){
   if(!this.scene.live)return;const S=st.S,bk=()=>this.menu(),t=(p,a,b,go)=>{const c=typeof p==='string'?tanda(p):p;return h('button.kahon',{type:'button',onclick:()=>{sfx('tap');go();}},pic(c,40/Math.max(c.width,c.height)),h('span',{},a),h('small',{},b));};
   panel('Menu',[h('div.kahons',{},t('mukha:lola','How to play','lessons',()=>this.aralan(bk)),t('lutuan','Cookbook','dishes',()=>this.book()),t('petsa','Kalendaryo','calendar',()=>this.kalendaryo(0,bk)),t('laro','Mga laro','mini games',()=>this.mgaLaro()),t('aklat','Kwaderno','my words',()=>this.words()),S.tinda?.b||S.stat.cook?t(TINDAHAN(['pitlog','',''],0),'Tindahan','my store',()=>this.tindaUsad(bk)):null,(k=>{const x=this.kdTile?.();if(x)k.append(x);return k;})(t('ayos','Settings','account, backup',()=>this.ayos()))),
-   anyVoice()?h('div.dalawahan',{},btn(voiceOn()?'Tagalog voice: on':'Tagalog voice: off',()=>{setVoice(!voiceOn());this.menu();},'plain',{'aria-pressed':String(voiceOn())})):null,
-   h('div.dalawahan',{},btn(S.mute?'Music & sounds: off':'Music & sounds: on',()=>{S.mute=!S.mute;this.scene.save();this.menu();},'plain',{'aria-pressed':String(!S.mute)}),btn(this.bagoV?'Get version '+this.bagoV:'Version '+ber.N,()=>this.bersyon(),this.bagoV?'':'plain'))],{small:true});
+   // three sound switches, each on its own. Music and effects travel with the farm; the voice is kept on this phone
+   h('div.dalawahan',{},[['Music','walaMusika'],['Sound effects','walaEpekto']].map(([n,k])=>btn(n+(S[k]?': off':': on'),()=>{S[k]=!S[k];this.scene.save();this.menu();},'plain',{'aria-pressed':String(!S[k])}))),
+   h('div.dalawahan',{},anyVoice()?btn(voiceOn()?'Tagalog voice: on':'Tagalog voice: off',()=>{setVoice(!voiceOn());this.menu();},'plain',{'aria-pressed':String(voiceOn())}):null,btn(this.bagoV?'Get version '+this.bagoV:'Version '+ber.N,()=>this.bersyon(),this.bagoV?'':'plain'))],{small:true});
  },
  // something went wrong: text to copy and send to a friend who can help
  ulat(){
@@ -552,7 +556,7 @@ export const ui={scene:null,closeAll:close,
  // starting over asks twice, and the second answer needs a moment, so a fast double tap cannot erase a farm
  ulit(){
   const S=st.S,keep='Keep my farm';this.ask('Start over? You will lose '+(S.name?S.name+'’s farm':'this farm')+': '+petsaText(S.buwan,S.day)+(S.year>1?' of year '+S.year:'')+', '+peso(S.gold)+', your animals and everything you grew.','Start over',()=>{
-   this.ask('Are you sure? This erases the farm for good. It cannot be undone.','Yes, erase it',()=>{const{malaki,tanda,maikli,mute}=st.S;this.kodigoAlis();Object.assign(st.newGame(dice()),{malaki,tanda,maikli,mute});this.scene.enter('farm',st.S.x,st.S.y,'d');st.save();this.title();},keep,true);
+   this.ask('Are you sure? This erases the farm for good. It cannot be undone.','Yes, erase it',()=>{const{malaki,tanda,maikli,walaMusika,walaEpekto}=st.S;this.kodigoAlis();Object.assign(st.newGame(dice()),{malaki,tanda,maikli,walaMusika,walaEpekto});this.scene.enter('farm',st.S.x,st.S.y,'d');st.save();this.title();},keep,true);
    const b=[...open.querySelectorAll('footer .btn')].pop();b.disabled=true;setTimeout(()=>{b.disabled=false;},1200);},keep,true);
  },
  title(){
