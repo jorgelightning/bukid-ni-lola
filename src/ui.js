@@ -11,6 +11,7 @@ import{games}from'./laro.js';
 import{tanda,PALA,TINDAHAN}from'./gusali.js';
 import{PALAMUTI,GAMIT_NG,SALAWIKAIN}from'./pangarap.js';
 import{lessons}from'./turo.js';
+import{paaralan}from'./paaralan.js';
 import{gabay}from'./gabay.js';
 import{ulat}from'./gising.js';
 import{mirror}from'./salamin.js';
@@ -277,14 +278,14 @@ export const ui={scene:null,closeAll:close,
  tao(id,no){
   const S=st.S;if(S.map==='farm')return this.sakay();st.meet(id);if(st.lessonFor(id))return this.teach(id,()=>this.tao(id));const of=st.offerFrom(id);if(of&&!no)return this.ampon(of,()=>this.tao(id,true));if(id!=='dong'&&st.kuwento(id))return this.kuwento(id,()=>this.tao(id,true));
   if(id==='dong')return this.sakay();if(['puring','ben','tonyo'].includes(id))return this.tinda(id);
-  const f=st.person(id),text=greet(S.min).replace(', apo','')+' '+(id==='rey'&&st.tapos('pan')?st.tapos('kort')?'Bread in the morning, basketball at night. I sleep very well now.':'The bakery is open again! I walk past it three times a day.':f.talk||(id==='liza'?'I come to see my nanay here. The baby likes the jeepney.':''));
+  const f=st.person(id),text=greet(S.min).replace(', apo','')+(st.naipasa(1)&&S.name?' '+S.name+'!':'')+' '+(id==='rey'&&st.tapos('pan')?st.tapos('kort')?'Bread in the morning, basketball at night. I sleep very well now.':'The bakery is open again! I walk past it three times a day.':f.talk||(id==='liza'?'I come to see my nanay here. The baby likes the jeepney.':''));
   this.speak({who:id,text,note:h('div',{},this.hearts(id),st.kaarawan()===id?h('p.new',{},'It is their birthday! A dish today is worth 2 more hearts.'):st.tampok()==='puso'?h('p.new',{},'Hearts day! A dish today is worth 2 more hearts.'):null),reps:[id==='kai'?{t:'Surf tayo!',en:'let us surf',go:()=>this.sakayAlon()}:null,id==='andres'?{t:'Laro po tayo ng sungka!',en:'play sungka',go:()=>{st.learn(['laro']);this.sungka();}}:null,id==='joy'&&!st.likhaNote()?{t:'Gawa po tayo!',en:'make something with the children',go:()=>this.likha()}:null,(id==='joy'&&!st.tapos('esk'))||(id==='rey'&&!st.tapos('kort'))?{t:'Tutulong po ako.',en:'help rebuild the town',go:()=>this.sigla(id==='joy'?'esk':'kort')}:null,id==='rey'?{t:'Tungkol po sa lupa.',en:'about the land below my farm',go:()=>this.usapLupa()}:null,st.usapFor(id)?{t:'Usap po tayo.',en:'let us talk: make a sentence',go:()=>this.usapan(id,()=>this.tao(id,true))}:null,S.gave[id]?null:{t:'Para po sa inyo.',en:'this is for you (give food)',go:()=>this.bigay(id)},{t:'Paalam po!',en:'goodbye',go:after}].filter(Boolean)});
  },
  // give someone a dish you cooked, once a day
  bigay(id){
   const S=st.S,f=st.person(id),ks=Object.keys(S.inv).filter(k=>k.startsWith('d_')),back=()=>['puring','ben','tonyo'].includes(id)?this.tinda(id):this.tao(id);
   if(S.gave[id]){sfx('no');return this.toast('You already brought '+f.n+' food today.');}
-  panel('For '+f.n,ks.length?[this.hearts(id),h('p',{},(S.hearts[id]||0)>2?f.n+' loves '+at(f.love.map(d=>DISH[d].n.toLowerCase()))+'.':'Bring food a few times and you will learn what they love.'),h('ul.rows',{},ks.map(k=>{const i=st.info(k);return h('li',{},item(k),h('div.what',{},h('strong',{},i.name+' ',stars(i.stars)),h('span',{},DISH[i.dish].eng)),btn('Give',()=>{const r=st.give(id,k);if(!r)return;sfx('goal');
+  panel('For '+f.n,ks.length?[this.hearts(id),h('p',{},(S.hearts[id]||0)>2||st.naipasa(3)?f.n+' loves '+at(f.love.map(d=>DISH[d].n.toLowerCase()))+'.':'Bring food a few times and you will learn what they love.'),h('ul.rows',{},ks.map(k=>{const i=st.info(k);return h('li',{},item(k),h('div.what',{},h('strong',{},i.name+' ',stars(i.stars)),h('span',{},DISH[i.dish].eng)),btn('Give',()=>{const r=st.give(id,k);if(!r)return;sfx('goal');
    panel(f.n,h('div.served',{},pic(A.FACE(id),4,'face'),h('p',{},'“'+r.line+'”'),this.hearts(id),h('p.new',{},(r.bday?'Happy birthday! ':'')+(r.love?'A favorite! ':'')+'+'+r.gain+(r.gain===1?' heart':' hearts')),h('p.note',{},'They gave you '+r.gift.map(x=>r.n+' '+st.info(x).name.toLowerCase()).join(' and ')+'.')),{small:true,foot:btn('Walang anuman (you are welcome)',()=>{close();after();if(r.story)this.say(r.story,id);})});after();}));}))]:h('p.empty',{},'You have no cooked dish with you. Cook one at home, and bring it along.'),{onclose:back,foot:ks.length?null:btn('Back',back,'plain')});
  },
  // ---- the palengke
@@ -303,7 +304,7 @@ export const ui={scene:null,closeAll:close,
  lugar(id){
   const S=st.S,sign=(k,more,reps)=>this.speak({who:'me',text:'['+SIGN[k][0]+'] '+more,en:SIGN[k][1],reps:reps||[{t:'Sige po.',en:'okay',go:after}]});
   if(id==='simbahan')return S.dasal?this.toast('You already sat here today. The candles are still burning.'):sign('simbahan','Rest here for a while?',[{t:'Opo.',en:'yes',go:()=>{S.dasal=true;st.count('kandila');S.en=Math.min(S.max,S.en+20);sfx('good');after();this.toast('You light a candle for Lola. +20 lakas');}},{t:'Mamaya na po.',en:'later',go:after}]);
-  if(id==='eskwela'){const l=st.due().slice(0,5);return l.length?this.review(l):st.tapos('esk')?this.toast('All your words are watered. Come back tomorrow.'):this.sigla('esk');}
+  if(id==='eskwela')return this.paaralan();
   if(id==='halamanan')return this.say('Mine has a leaf! Mine has a leaf! And tomorrow we water yours again.','nene');
   const tulong=k=>[{t:'Tutulong po ako.',en:'I will help rebuild it',go:()=>this.sigla(k)},{t:'Sige po.',en:'okay',go:after}];if(id==='panaderya'&&st.tapos('pan'))return this.tinapay();if(id==='damuhan'&&st.tapos('kort'))return this.liga();
   if(id==='panaderya')return sign('sarado','The oven is cold and the window is boarded up. It still smells a little of pandesal.',tulong('pan'));
@@ -562,6 +563,6 @@ export const ui={scene:null,closeAll:close,
  }};
 // with Fewer words: only the two things that matter most today, one sentence each
 export const paikliin=l=>{const R=[/fainted|fell asleep/,/coming for hapunan/,/Fiesta|birthday|has begun/,/withered/,/Lola has something/,/raining/],k=t=>{const i=R.findIndex(r=>r.test(t));return i<0?9:i;};return l.map((t,i)=>[k(t),i,t.split(/(?<=[.!?]) /)[0]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,2).map(q=>q[2]);};
-Object.assign(ui,lessons({h,pic,btn,panel,close,after}),games({h,pic,btn,stars,panel,close,after}),mirror({h,pic,btn,panel,close,after,words}),kalaro({h,pic,btn,panel}),tahanan({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,peso,at,gold}),tulong({h,pic,btn,panel,close,after,keepScroll,peso,gold,words}),lupa({h,pic,btn,panel,close,after,peso,gold,hearBtn,withHear}),bukid({h,btn,panel,close,after}),ligaw({h,pic,btn,panel,close,after,words,keepScroll}),surf({h,pic,btn,stars,panel,close,after}),gabay({h,pic,btn,panel,close,after}),balita({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScroll,bukas:()=>open}),benta({h,pic,icon:A.icon,item,btn,stars,panel,after,peso,keepScroll,bukas:()=>open}),kodigo({h,pic,btn,panel,close,peso,A,petsaText}));
+Object.assign(ui,paaralan({h,pic,btn,panel,close,after,hearBtn}),lessons({h,pic,btn,panel,close,after}),games({h,pic,btn,stars,panel,close,after}),mirror({h,pic,btn,panel,close,after,words}),kalaro({h,pic,btn,panel}),tahanan({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,peso,at,gold}),tulong({h,pic,btn,panel,close,after,keepScroll,peso,gold,words}),lupa({h,pic,btn,panel,close,after,peso,gold,hearBtn,withHear}),bukid({h,btn,panel,close,after}),ligaw({h,pic,btn,panel,close,after,words,keepScroll}),surf({h,pic,btn,stars,panel,close,after}),gabay({h,pic,btn,panel,close,after}),balita({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScroll,bukas:()=>open}),benta({h,pic,icon:A.icon,item,btn,stars,panel,after,peso,keepScroll,bukas:()=>open}),kodigo({h,pic,btn,panel,close,peso,A,petsaText}));
 addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'&&!open._locked){e.preventDefault();e.stopImmediatePropagation();open._close();}
  else if(e.key==='Tab'){const f=[...open.querySelectorAll('button:not(:disabled),textarea,input')];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}},true);

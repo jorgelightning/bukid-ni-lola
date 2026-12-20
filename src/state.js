@@ -5,6 +5,7 @@ import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,PALMAX,BAK
 import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG}from'./lang.js';
 import{MAPS,FRUIT,ilatag,itakda,loteRect,saLote,PRESYO}from'./maps.js';
 import{CLASSIC,SUIT,goodLook}from'./anyo.js';
+import{ARALIN}from'./aralin.js';
 const KEY='bukid-ni-lola-1';
 export let S=null;
 // while you visit a friend, S is a copy of their farm and your own waits in HOME. Nothing is saved until you are back
@@ -15,7 +16,7 @@ export const rng={f:Math.random};
 const rnd=()=>rng.f(),N=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s);};
 export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
-const fresh=()=>({tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
+const fresh=()=>({aral:{u:0,p:0},tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
  nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},gabiKita:0,gabiN:0,gabiNgayon:{d:-1,lv:0},tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
@@ -306,8 +307,20 @@ export const dinner=(k,dr,ks)=>{
   const t=S.told[id]||0,story=t<3&&now>=(t+1)*3?f.story[t]:null;if(story)S.told[id]=t+1;return{id,love,hearts:now,gain:now-was,gift,n,story,own,inom,mine,side,bday:bd===id,line:love?f.yes:f.ok};});};
 // ---- pounding rice: once a day, makes you stronger for good
 export const TRAIN=25,TOP=200;
+// ---- the school. u = lessons finished, p = exams passed: always in order, and u is p or p+1.
+// Each lesson makes the lakas bar 1 bigger and each passed exam 2 more, and the top of the bar rises by the same
+export const top=()=>TOP+S.aral.u+2*S.aral.p;
+export const aralLakas=n=>15+2*Math.floor((n-1)/6);
+export const pagsusulitMin=()=>Math.round(S.max/4);
+export const pagsusulitLakas=()=>Math.max(pagsusulitMin(),Math.round(S.en/2));
+export const naipasa=n=>S.aral.p>=n;
+export const klaseNote=()=>S.aral.u>S.aral.p?'Pass the exam first.':!ARALIN[S.aral.u]?.w?'The next lesson is coming soon.':S.en<aralLakas(S.aral.u+1)?'Pagod ka yata. You are too tired to study. Eat or rest first.':'';
+export const tapusKlase=()=>{if(klaseNote())return null;const n=S.aral.u+1,lakas=aralLakas(n);S.en-=lakas;S.aral={...S.aral,u:n};S.max+=1;pass(60);learn(ARALIN[n-1].w.map(w=>w[0]));count('klase');return{n,lakas,max:S.max};};
+// the lakas is spent when the exam starts, pass or fail
+export const simulaPagsusulit=()=>{if(S.aral.u<=S.aral.p||S.en<pagsusulitMin())return null;const c=pagsusulitLakas();S.en=Math.max(0,S.en-c);S.pagsusulit=S.aral.u;pass(30);return c;};
+export const ipasa=()=>{const n=S.aral.u;if(n<=S.aral.p||S.pagsusulit!==n)return null;const U=ARALIN[n-1];S.pagsusulit=0;S.aral={...S.aral,p:n};S.max+=2;S.gold+=U.pera||0;for(const id of U.puso||[])S.hearts[id]=Math.min(10,(S.hearts[id]||0)+1);for(const k in U.binhi||{})add(k,U.binhi[k]);count('pasado');return{n,max:S.max};};
 export const canTrain=()=>S.trained?'Your arms are still shaking from this morning. Again tomorrow.':S.en<TRAIN?'You are too tired to pound rice. Eat something first.':'';
-export const train=stars=>{if(canTrain())return null;S.en-=TRAIN;S.trained=true;count('bayo');const was=S.max;S.max=Math.min(TOP,S.max+[0,2,3,5][stars]);add('darak');pass(20);return{gain:S.max-was,max:S.max};};
+export const train=stars=>{if(canTrain())return null;S.en-=TRAIN;S.trained=true;count('bayo');const was=S.max;S.max=Math.min(top(),S.max+[0,2,3,5][stars]);add('darak');pass(20);return{gain:S.max-was,max:S.max};};
 // ---- alaga. Two hearts a day at most, one for petting and one for food. Nothing bad happens if you forget
 // ids: kal, h0 to h5 for the hens, and the keys of ALAGA
 export const TIWALA=3,LAMBING=8;
@@ -336,12 +349,12 @@ export const cast=()=>{if(castNote())return null;const l=kagat();S.isda=[today()
 // with Lolo's rod, two fish every cast
 export const land=k=>{const n=nahuli()>7?2:1,bago=!S.baul[k];add(k,n);count('isda',n);S.baul[k]=(S.baul[k]||0)+n;if(bago)count('uri');return{n,bago,ilan:nahuli()};};
 export const presoNote=()=>S.presoDay===today()?'You already trained today.':S.en<PRESO?'You are tired, so this one is gentle.':'';
-export const preso=stars=>{count('preso');pass(15);if(presoNote())return null;S.presoDay=today();S.en-=PRESO;const was=S.max;S.max=Math.min(TOP,S.max+stars);return{gain:S.max-was,max:S.max};};
+export const preso=stars=>{count('preso');pass(15);if(presoNote())return null;S.presoDay=today();S.en-=PRESO;const was=S.max;S.max=Math.min(top(),S.max+stars);return{gain:S.max-was,max:S.max};};
 // ---- the dagat: how big the waves are changes every day, 0 small to 2 big. Kai is on the beach until 6 pm
 export const SURF=15,gisingSiKai=()=>S.min>=330&&S.min<1080,alonNgayon=()=>Math.floor(N(today()*3,5)*3);
 export const alonNote=()=>S.alon.araw===today()?'You already brought home shells today, so this ride is just for fun.':S.en<SURF?'You are tired, so this ride is just for fun.':'';
 // the first ride of the day counts: shells, a heart, and a little stronger for good
-export const umalon=(tama,kab)=>{count('alon');if(tama>11)count('sunod');const m=alonNote();pass(20);if(m)return null;S.alon.araw=today();S.en-=SURF;const was=S.max,h=S.hearts.kai||0,dagdag=kab?[0,5,10][alonNgayon()]:0,n=kab+dagdag;S.max=Math.min(TOP,S.max+1);S.hearts.kai=Math.min(10,h+1);if(n)add('kabibe',n);return{n,dagdag,puso:S.hearts.kai-h,gain:S.max-was,max:S.max};};
+export const umalon=(tama,kab)=>{count('alon');if(tama>11)count('sunod');const m=alonNote();pass(20);if(m)return null;S.alon.araw=today();S.en-=SURF;const was=S.max,h=S.hearts.kai||0,dagdag=kab?[0,5,10][alonNgayon()]:0,n=kab+dagdag;S.max=Math.min(top(),S.max+1);S.hearts.kai=Math.min(10,h+1);if(n)add('kabibe',n);return{n,dagdag,puso:S.hearts.kai-h,gain:S.max-was,max:S.max};};
 // seashells on the sand. New ones wash up after three nights
 export const mayKabibe=i=>(S.dagat[i]||0)<=today();
 export const pulutin=i=>{if(!MAPS.dagat.kabibe[i]||!mayKabibe(i))return false;S.dagat[i]=today()+3;add('kabibe');return true;};
@@ -603,7 +616,7 @@ export const larongLiga=hits=>{count('basket',hits);pass(20);if(!ligaPays())retu
 export const kuwento=id=>!!KUWENTO[id]&&(S.hearts[id]||0)>9&&(S.told[id]||0)>2&&!S.kwento[id];
 export const tapusin=id=>{if(!kuwento(id))return false;S.kwento[id]=today();count('kwento');if(id==='rey')S.gold+=1000;return true;};
 // Lola's birthday: any dish you cooked. You get stronger, because she makes you eat too
-export const paraKayLola=k=>{if((kaarawan()!=='lola'&&tampok()!=='undas')||S.gave.lola||!has(k)||!info(k).dish)return null;add(k,-1);S.gave.lola=true;const was=S.max;S.max=Math.min(TOP,S.max+3);S.en=S.max;count('bigay');return{gain:S.max-was};};
+export const paraKayLola=k=>{if((kaarawan()!=='lola'&&tampok()!=='undas')||S.gave.lola||!has(k)||!info(k).dish)return null;add(k,-1);S.gave.lola=true;const was=S.max;S.max=Math.min(top(),S.max+3);S.en=S.max;count('bigay');return{gain:S.max-was};};
 // ---- you: a name and a look, changed whenever you like, and clothes you earn
 export const cleanName=n=>String(n||'').replace(/[\[\]|<>]/g,'').replace(/\s+/g,' ').trim().slice(0,12).trim();
 export const setMe=(o,n)=>{if(goodLook(o))S.me={...o};S.name=cleanName(n)||S.name;S.suit='';S.asked=true;};
