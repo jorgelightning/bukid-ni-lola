@@ -5,7 +5,7 @@ import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,PALMAX,BAK
 import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG}from'./lang.js';
 import{MAPS,FRUIT,ilatag,itakda,loteRect,saLote,PRESYO}from'./maps.js';
 import{CLASSIC,SUIT,goodLook}from'./anyo.js';
-import{ARALIN}from'./aralin.js';
+import{ARALIN,SAKIT}from'./aralin.js';
 const KEY='bukid-ni-lola-1';
 export let S=null;
 // while you visit a friend, S is a copy of their farm and your own waits in HOME. Nothing is saved until you are back
@@ -16,7 +16,7 @@ export const rng={f:Math.random};
 const rnd=()=>rng.f(),N=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s);};
 export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
-const fresh=()=>({aral:{u:0,p:0},tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
+const fresh=()=>({aral:{u:0,p:0},sakit:'',suri:-99,sine:0,tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
  nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},gabiKita:0,gabiN:0,gabiNgayon:{d:-1,lv:0},tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
@@ -314,10 +314,18 @@ export const aralLakas=n=>15+2*Math.floor((n-1)/6);
 export const pagsusulitMin=()=>Math.round(S.max/4);
 export const pagsusulitLakas=()=>Math.max(pagsusulitMin(),Math.round(S.en/2));
 export const naipasa=n=>S.aral.p>=n;
-export const klaseNote=()=>S.aral.u>S.aral.p?'Pass the exam first.':!ARALIN[S.aral.u]?.w?'The next lesson is coming soon.':S.en<aralLakas(S.aral.u+1)?'Pagod ka yata. You are too tired to study. Eat or rest first.':'';
+export const klaseNote=()=>S.aral.u>S.aral.p?'Pass the exam first.':!ARALIN[S.aral.u]?'You finished all 24 units.':S.en<aralLakas(S.aral.u+1)?'Pagod ka yata. You are too tired to study. Eat or rest first.':'';
 export const tapusKlase=()=>{if(klaseNote())return null;const n=S.aral.u+1,lakas=aralLakas(n);S.en-=lakas;S.aral={...S.aral,u:n};S.max+=1;pass(60);learn(ARALIN[n-1].w.map(w=>w[0]));count('klase');return{n,lakas,max:S.max};};
 // the lakas is spent when the exam starts, pass or fail
 export const simulaPagsusulit=()=>{if(S.aral.u<=S.aral.p||S.en<pagsusulitMin())return null;const c=pagsusulitLakas();S.en=Math.max(0,S.en-c);S.pagsusulit=S.aral.u;pass(30);return c;};
+// Lola's home remedy, any time you are sick
+export const lunas=()=>{if(!S.sakit)return null;const was=S.en;S.sakit='';S.en=Math.min(S.max,S.en+15);count('lunas');return{gain:Math.round(S.en-was)};};
+// the health center opens with unit 14: a free check once a week, and the nurse helps any time you are sick
+export const healthBukas=()=>naipasa(14),libreSuri=()=>today()-S.suri>=7;
+export const suri=()=>{if(!healthBukas())return null;const sakit=S.sakit,libre=libreSuri(),was=S.en;S.sakit='';if(libre){S.suri=today();S.en=Math.min(S.max,S.en+10);count('suri');}pass(15);return{sakit,libre,gain:Math.round(S.en-was)};};
+// movie night at the plaza opens with unit 23: from 5 pm, one film a day
+export const SINE_ORAS=1020,sineNote=()=>!naipasa(23)?'locked':S.min<SINE_ORAS?'maaga':S.sine===today()?'napanood':'';
+export const manood=()=>{if(sineNote())return null;const was=S.en;S.sine=today();S.en=Math.min(S.max,S.en+15);pass(60);count('sine');return{gain:Math.round(S.en-was)};};
 export const ipasa=()=>{const n=S.aral.u;if(n<=S.aral.p||S.pagsusulit!==n)return null;const U=ARALIN[n-1];S.pagsusulit=0;S.aral={...S.aral,p:n};S.max+=2;S.gold+=U.pera||0;for(const id of U.puso||[])S.hearts[id]=Math.min(10,(S.hearts[id]||0)+1);for(const k in U.binhi||{})add(k,U.binhi[k]);count('pasado');return{n,max:S.max};};
 export const canTrain=()=>S.trained?'Your arms are still shaking from this morning. Again tomorrow.':S.en<TRAIN?'You are too tired to pound rice. Eat something first.':'';
 export const train=stars=>{if(canTrain())return null;S.en-=TRAIN;S.trained=true;count('bayo');const was=S.max;S.max=Math.min(top(),S.max+[0,2,3,5][stars]);add('darak');pass(20);return{gain:S.max-was,max:S.max};};
@@ -435,7 +443,7 @@ export const goalNow=()=>{if(S.dalaw)return null;if(S.goal<UNA)return GOALS[S.go
 export const mayGoal=()=>!S.dalaw&&ilanTapos()<GOALS.length;
 export const checkGoal=()=>{const g=S.dalaw||pahingaLista()?null:(S.goal<UNA?[GOALS[S.goal]]:[...kard().map(q=>q.g),...Object.keys(GRUPO).flatMap(pila)]).find(q=>tapat(q)>=q[2]);if(g){S.nagawa[ID(g)]=1;S.goal++;S.listahan=[today(),S.listahan[0]===today()?S.listahan[1]+1:1];S.gold+=40;return maikli(g);}return null;};
 export const nextDay=late=>{
- const note=[],dar=bukasGuests();{const b=tindaBenta(true);if(b.length)note.push('Your tindahan sold '+b.length+' more today: '+peso(b.reduce((n,q)=>n+q.p,0))+' is in the tin.'+(b.some(q=>q.puso)?' Your suki '+b.filter(q=>q.puso).map(q=>q.who).join(' and ')+' ♥ +1.':''));if(!S.alam.tinda&&!S.tinda.b&&tindaKaya()){S.alam.tinda=1;note.push('Mang Isko heard about your cooking. He wants to see you at his karpinterya in the bayan.');}if(!S.alam.kahon&&S.stat.cook){S.alam.kahon=1;note.push('Lola: “Apo, ang luto mo ay para sa tao, hindi para sa kahon. Kainin mo, ibigay mo, o ilagay mo sa tindahan.” Your cooking is for people, not for the crate. Eat it, give it, or put it in your tindahan.'+(S.tinda.b?'':tindaKaya()?' Mang Isko in the bayan can build you one.':' Cook '+(TINDA.luto-tindaLuto())+' more times and Mang Isko in the bayan can build you one.'));}if(!S.alam.tinda2&&tindaLaki()&&!S.tinda.up){S.alam.tinda2=1;note.push('People in the bayan talk about your tindahan. Mang Isko wants to make it bigger: go and see him.');}}tapusinNila();count('sleep');const fed=mine().filter(k=>S.pets[k].f===today()&&S.pets[k].b>=TIWALA),twice=k=>S.pets[k].b>=LAMBING?2:1,henFed=S.fed;
+ const note=[],dar=bukasGuests();{const b=tindaBenta(true);if(b.length)note.push('Your tindahan sold '+b.length+' more today: '+peso(b.reduce((n,q)=>n+q.p,0))+' is in the tin.'+(b.some(q=>q.puso)?' Your suki '+b.filter(q=>q.puso).map(q=>q.who).join(' and ')+' ♥ +1.':''));if(!S.alam.tinda&&!S.tinda.b&&tindaKaya()){S.alam.tinda=1;note.push('Mang Isko heard about your cooking. He wants to see you at his karpinterya in the bayan.');}if(!S.alam.kahon&&S.stat.cook){S.alam.kahon=1;note.push('Lola: “Apo, ang luto mo ay para sa tao, hindi para sa kahon. Kainin mo, ibigay mo, o ilagay mo sa tindahan.” Your cooking is for people, not for the crate. Eat it, give it, or put it in your tindahan.'+(S.tinda.b?'':tindaKaya()?' Mang Isko in the bayan can build you one.':' Cook '+(TINDA.luto-tindaLuto())+' more times and Mang Isko in the bayan can build you one.'));}if(!S.alam.tinda2&&tindaLaki()&&!S.tinda.up){S.alam.tinda2=1;note.push('People in the bayan talk about your tindahan. Mang Isko wants to make it bigger: go and see him.');}}tapusinNila();count('sleep');const basa=S.rain;const fed=mine().filter(k=>S.pets[k].f===today()&&S.pets[k].b>=TIWALA),twice=k=>S.pets[k].b>=LAMBING?2:1,henFed=S.fed;
  for(const k in S.grid){const o=S.grid[k];if(o.t!=='soil')continue;if(o.k)delete o.z;else if(S.goal>3&&!punla(...k.split(',').map(Number))&&(o.z=(o.z||0)+1)>=BARE){delete S.grid[k];continue;}if(o.k&&o.wet)o.age=Math.min(CROPS[o.k].d,o.age+1);o.wet=o.wet===2;}
  for(const q of S.lupa){const d=q.isda;if(d&&d.g<3){d.g+=d.f===today()?1:.5;if(d.g>=3)note.push('The '+d.k+' in your pond are big. Tap the pond to catch them.');}}
  if(!S.alam.lupa&&S.gold>=PRESYO[0]&&!ilanLupa()){S.alam.lupa=1;note.push('Kapitan Rey says the wild land below your farm needs a farmer. Talk to him at the plaza in the bayan.');}
@@ -444,6 +452,8 @@ export const nextDay=late=>{
   if(S.kwento.liza){add('itlog',3);add('malunggay',3);note.push('Ate Liza sent 3 itlog and 3 malunggay from your inaanak.');}
   if(S.kwento.joy){add('s_'+BIDA[S.buwan],5);note.push('The children left you 5 '+ITEMS[BIDA[S.buwan]][0].toLowerCase()+' seeds.');}}
  S.rain=uulan(S.day,true);
+ // now and then a cold, a cough or a headache: mostly after rain or a night outside. It costs nothing and is gone by the next day
+ S.sakit=S.sakit||!S.intro?'':late||rnd()<(basa?.35:.03)?Object.keys(SAKIT)[late==='hilo'?2:Math.floor(rnd()*3)]:'';if(S.sakit)note.push('You woke up with '+SAKIT[S.sakit].n+'. Talk to Lola at home: she has a remedy.');
  for(const k in S.grid){const o=S.grid[k];if(o.t==='patubig'){for(const[a,b]of around(...k.split(',').map(Number))){const q=S.grid[a+','+b];if(q&&q.t==='soil')q.wet=true;}}if(S.rain&&o.t==='soil')o.wet=true;}
  if(S.rain)note.push('It is raining. Your crops are watered.');
  if(tapos('esk')){let n=0;for(const k in S.grid){const o=S.grid[k];if(n<6&&o.k&&!o.wet&&!ripe(o)){o.wet=true;n++;}}if(n)note.push('The school children watered '+n+' of your plants.');}
@@ -627,7 +637,8 @@ export const earned=k=>!!SUIT[k]&&SUIT[k].have(S)>=SUIT[k].of;
 export const newSuit=()=>{const k=Object.keys(SUIT).find(q=>!S.suits[q]&&earned(q));if(k)S.suits[k]=1;return k;};
 const good=s=>s&&s.v===1&&s.grid&&s.inv&&s.stat&&Number.isFinite(s.day)&&Number.isFinite(s.gold)&&MAPS[s.map];
 let store=null;try{store=globalThis.localStorage;}catch(e){}
-export const save=()=>{if(HOME)return true;if(!S)return false;S.seen=Date.now();try{store.setItem(KEY,JSON.stringify(S));return true;}catch(e){return false;}};
+export const save=()=>{if(HOME)return true;if(!S)return false;S.seen=Date.now();// inside the school is saved as its front step, so a phone still on an older version can open the farm
+ try{store.setItem(KEY,JSON.stringify(S.map==='klase'?{...S,map:'bayan',x:56,y:142}:S));return true;}catch(e){return false;}};
 export const load=()=>{try{const s=JSON.parse(store.getItem(KEY));if(good(s)){S=upgrade(s);ilatag(S.bukid);ayosLupa();return true;}}catch(e){}return false;};
 // the backup also carries your saved friends
 export const code=kalaro=>'BNL1.'+btoa(unescape(encodeURIComponent(JSON.stringify({...ako(),...(kalaro?{kalaro}:{})}))));

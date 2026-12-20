@@ -210,7 +210,7 @@ export const ui={scene:null,closeAll:close,
   const S=st.S,show=S.lang<1,help=h('p.help',{role:'status'},show&&en?en:'Tap a word to see what it means.');if(!text.includes('['))help.hidden=true;
   const foot=h('div.menu',{},reps.map(r=>{const hid=S.lang>1||(r.w&&r.w.length&&r.w.every(k=>st.isRipe(k)));return withHear(btn([h('span',{},r.t),r.en?h('small',{},hid?'':r.en):null],()=>{close();r.go&&r.go();},'reply'+(reps.length>1||r.plain?'.plain':'')),r.t);}),
    en&&!show?withHear(btn([h('span',{},'Ano po?'),h('small',{},'what was that?')],()=>{help.textContent=en;help.hidden=false;[...foot.children].forEach((b,i)=>{const s=b.querySelector('small');if(s&&!s.textContent)s.textContent=reps[i].en;});},'reply.plain'),'Ano po?'):null);
-  panel(name||(who==='lola'?'Lola':who==='me'?'Bayan':who==='ikaw'?'Ikaw (you)':st.person(who).n),[h('div.speech',{},pic(who==='me'?B.SIMBAHAN():A.FACE(who==='ikaw'?'me':who),who==='me'?.55:3,'face'),h('div.line',{},words(text,help),wholeHear(text))),help,note||null,body||null],{small:true,locked:true,foot}).classList.add('low',...top?['high']:[]);
+  panel(name||(who==='lola'?'Lola':who==='me'?'Bayan':who==='ikaw'?'Ikaw (you)':st.person(who).n),[h('div.speech',{},pic(who==='me'?B.SIMBAHAN():who==='health'?B.HEALTH(false):A.FACE(who==='ikaw'?'me':who),who==='me'?.55:who==='health'?1.2:3,'face'),h('div.line',{},words(text,help),wholeHear(text))),help,note||null,body||null],{small:true,locked:true,foot}).classList.add('low',...top?['high']:[]);
  },
  level(text,then,note){this.speak({who:'lola',text,note,reps:['Not yet. English, please','A little','I understand it'].map((t,i)=>({t,go:()=>{st.S.lang=i;then();}}))});},
  // the first day: you come home from America
@@ -224,6 +224,7 @@ export const ui={scene:null,closeAll:close,
  },
  lola(){
   const S=st.S;if(S.lang<0)return this.level('Let us speak more Tagalog at home, [apo.] How much do you know?',()=>this.lola());
+  if(S.sakit)return this.lunas();
   if(st.tampok()==='undas'&&!S.gave.lola&&!this.bati){this.bati=true;return this.speak({who:'lola',text:'Your Lolo would have been so happy to see you here.',note:h('p.note',{},'Today is Undas, when we remember the people we miss.'),reps:[{t:'Kain po tayo, para kay Lolo.',en:'let us eat, for Lolo',go:()=>this.kaarawanNiLola(true)},{t:'Mamaya na po.',en:'later',go:()=>this.lola()}]});}if(st.kaarawan()==='lola'&&!S.gave.lola&&!this.bati){this.bati=true;return this.speak({who:'lola',text:greet(S.min)+' What is that smile for?',reps:[{t:'Maligayang bati, Lola!',en:'happy birthday, Lola!',go:()=>this.kaarawanNiLola()},{t:'Mamaya na po.',en:'later',go:()=>this.lola()}]});}this.bati=false;
   if(S.utos){const[a,b]=st.utosDone();return S.utos.k==='bring'?this.give():a>=b?this.thanks():this.askLola();}
   if(S.utosDay<st.today()){st.newUtos();return this.askLola(true);}
@@ -305,6 +306,8 @@ export const ui={scene:null,closeAll:close,
   const S=st.S,sign=(k,more,reps)=>this.speak({who:'me',text:'['+SIGN[k][0]+'] '+more,en:SIGN[k][1],reps:reps||[{t:'Sige po.',en:'okay',go:after}]});
   if(id==='simbahan')return S.dasal?this.toast('You already sat here today. The candles are still burning.'):sign('simbahan','Rest here for a while?',[{t:'Opo.',en:'yes',go:()=>{S.dasal=true;st.count('kandila');S.en=Math.min(S.max,S.en+20);sfx('good');after();this.toast('You light a candle for Lola. +20 lakas');}},{t:'Mamaya na po.',en:'later',go:after}]);
   if(id==='eskwela')return this.paaralan();
+  if(id==='health')return this.health();
+  if(id==='sine')return st.naipasa(23)?this.sine():this.say('Just an open corner of the plaza, apo. Good for a show.');
   if(id==='halamanan')return this.say('Mine has a leaf! Mine has a leaf! And tomorrow we water yours again.','nene');
   const tulong=k=>[{t:'Tutulong po ako.',en:'I will help rebuild it',go:()=>this.sigla(k)},{t:'Sige po.',en:'okay',go:after}];if(id==='panaderya'&&st.tapos('pan'))return this.tinapay();if(id==='damuhan'&&st.tapos('kort'))return this.liga();
   if(id==='panaderya')return sign('sarado','The oven is cold and the window is boarded up. It still smells a little of pandesal.',tulong('pan'));

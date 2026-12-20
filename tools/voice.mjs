@@ -39,6 +39,13 @@ for(const t of['Naririnig ko, nagluluto ka na! Gusto mo ba ng maliit na tindahan
  for(const id in K.RESEP)for(const s of K.RESEP[id]){if(s[0]==='lagay')s[4].forEach(k=>ask.add(k));if(s[0]!=='lagay'&&!old.has(s[2]))add(2,s[2]);}   // new step lines of the real recipes
  for(const k of ask){add(1,L.ILAGAY(k));pick.add(k);}
  for(const k of pick)add(2,L.HINDI(k));}
+// the school: unit words, sentences and questions, Ma'am Celia, Lola's remedies, the nurse and movie night. Lines with the player's name stay text only
+{const A=await import(pathToFileURL(join(src,'aralin.js')).href),P=[];const isa=(tier,t)=>{if(t&&!t.includes('@'))add(tier,t);};
+ for(const u of A.ARALIN){for(const w of u.w)isa(2,w[1]);for(const s of u.s)isa(1,s[0]);for(const q of u.q){isa(2,q[0]);for(const x of q[2])isa(1,x);}}
+ for(const k in A.SAKIT){const s=A.SAKIT[k];isa(1,s.a[0]);isa(2,s.lola[0]);isa(2,s.nars[0]);}
+ for(const k in A.NARS)isa(k==='mabuti'?1:2,A.NARS[k][0]);
+ for(const f of A.SINE){for(const l of f.l)isa(2,l[0]);}isa(2,A.SINE_TANONG[0]);for(const r of A.SINE_TANONG[2])isa(1,r[0]);
+ for(const t of['Magandang araw! Ako si Ma’am Celia. Dahan-dahan lang tayo.','Ang husay mo! Natapos mo ang lahat ng aralin.','Handa ka na ba sa pagsusulit?','Pagod ka yata. Kumain ka muna o magpahinga, tapos bumalik ka.','Magaling! Puwede ka nang kumuha ng pagsusulit.','Ayos lang iyan. Mag-aral at subukan ulit.','Hanggang sa susunod na aralin!'])isa(2,t);}
 export const lines=[...found.values()].sort((a,b)=>a.tier-b.tier||a.text.localeCompare(b.text));
 export const have=id=>existsSync(join(out,id+'.mp3'));
 // ---- THIS IS THE STEP TO FILL IN once the owner picks a voice service.

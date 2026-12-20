@@ -21,7 +21,45 @@ const PANADERYA=open=>art('pan'+open,()=>mk(88,76,g=>{R(g,open?'#f6d9a8':'#cdbb9
  if(open){R(g,'#fff1cf',32,40,44,22);for(let j=0;j<2;j++)for(let i=0;i<7;i++){O(g,'#c9823a',35+i*6,48+j*9,2,2);R(g,'#eab565',34+i*6,46+j*9,3,1);}R(g,'#8a5a35',32,51,44,1);for(let i=0;i<9;i++)R(g,i%2?'#fff6ec':'#e0913a',28+i*6,31,6,8);R(g,'#fff6df',32,12,24,11);O(g,'#c9823a',44,18,8,3);R(g,'#eab565',39,16,9,2);}
  else{R(g,'#3a2a20',32,40,44,22);for(const[a,b]of[[38,46],[60,52]])L(g,'#a9895c',30,a+4,77,b+2,4);}
 }));
-const ESKWELA=()=>art('esk',()=>mk(98,66,g=>{R(g,'#f4ecd2',4,28,86,36);R(g,'#4f9a68',4,52,86,12);roof(g,0,8,94,20,['#4a7fa8','#39658a','#6ba0c8']);for(const x of[9,27,55,73]){R(g,'#7a5a3a',x,34,14,13);R(g,'#8fd3ee',x+1,35,12,11);for(let i=1;i<4;i++)R(g,'#e8f6fb',x+1,35+i*3,12,1);}R(g,'#7a4a26',43,34,10,30);R(g,'#a86f3a',44,36,8,28);R(g,'#c9d1d6',94,2,2,62);R(g,'#3458a8',80,4,14,4);R(g,'#d0392e',80,8,14,4);R(g,'#fff6cf',90,4,4,8);}));
+// the village schoolhouse: cream walls, red-brown base and trim, a raised front with a gable and a sign, wide doors, grille windows, steps
+const ESKWELA=()=>art('esk',()=>mk(98,90,g=>{const W='#f6e3a1',T='#a8442f',M='#cfd9d2',m='#aebcb4';
+ for(let j=0;j<18;j++){const k=Math.round((18-j)*.7);R(g,j%4===3?m:M,k,20+j,98-2*k,1);}for(let i=6;i<94;i+=5)R(g,m,i,28,1,10);
+ R(g,T,0,38,98,3);R(g,W,3,41,92,37);R(g,T,3,70,92,8);R(g,'#8f3527',3,76,92,2);
+ R(g,W,28,22,42,56);R(g,T,28,70,13,8);R(g,T,57,70,13,8);for(const x of[28,68])R(g,'#e3cb82',x,22,2,48);
+ for(let j=0;j<17;j++){const w=2+j*3;R(g,W,49-(w>>1),5+j,w,1);R(g,T,49-(w>>1)-2,5+j,3,1);R(g,T,49+(w>>1)-1,5+j,3,1);}R(g,T,25,22,48,2);
+ R(g,T,31,25,36,11);R(g,'#fff6df',32,26,34,9);letters(g,R,'#23407a','PAARALAN',33,28);
+ letters(g,R,'#23407a','SIPAG AT',2,43);letters(g,R,'#23407a','TIYAGA',71,43);
+ for(const x of[5,17,72,84]){R(g,'#7a4a26',x-1,50,11,19);R(g,'#8fd3ee',x,51,9,17);for(const i of[2,6])R(g,'#f4f8f8',x+i,51,1,17);for(const j of[55,60,65])R(g,'#f4f8f8',x,j,9,1);}
+ R(g,'#7a4a26',37,42,24,36);R(g,'#3a2a20',41,45,16,33);for(const x of[38,55]){R(g,'#a86f3a',x,45,5,33);R(g,'#8a5a35',x+2,47,1,29);}
+ for(let j=0;j<4;j++)R(g,j%2?'#a7a093':'#cfc8b8',37-j*3,78+j*3,24+j*6,3);
+ for(const x of[4,11,18,78,85,91]){O(g,'#3f8f3a',x,83,3,3);R(g,'#ffd257',x,81,1,1);}
+}));
+// the quadrangle: plain concrete with a stone path to the steps
+const BAKURAN=()=>art('bakuran',()=>mk(100,66,g=>{R(g,'#c9c5ba',0,0,100,66);for(let x=0;x<100;x+=25)R(g,'#bab6aa',x,0,1,66);for(let y=0;y<66;y+=22)R(g,'#bab6aa',0,y,100,1);for(let y=0;y<66;y+=8){R(g,'#dcd5c3',42,y+1,7,6);R(g,'#d3ccb9',50,y+1,8,6);}},null));
+// the Philippine flag on its raised yellow base
+const WATAWAT=()=>art('watawat',()=>mk(30,80,g=>{for(let j=0;j<3;j++)R(g,j%2?'#e0b84a':'#f2cf6a',4+(2-j)*3-2,70+j*3,26-(2-j)*6+0,3);R(g,'#b9c2c8',9,4,2,66);O(g,'#f2cf6a',10,3,1,1);
+ R(g,'#1d4fb0',11,5,17,6);R(g,'#d0392e',11,11,17,6);for(let j=0;j<12;j++)R(g,'#fff',11,5+j,j<6?j+2:13-j,1);R(g,'#ffd257',12,10,2,2);}));
+// ---- inside the classroom
+const KLASE=()=>art('klase',()=>mk(192,160,g=>{
+ R(g,'#1c120c',0,0,192,160);R(g,'#e3f0d4',14,6,164,42);R(g,'#a8442f',14,42,164,6);
+ R(g,'#c99a63',14,48,164,96);for(let y=56;y<144;y+=8)R(g,'#b98a54',14,y,164,1);for(let y=48;y<144;y+=16)for(let x=30;x<176;x+=32)R(g,'#b98a54',x+(y%32?16:0),y,1,8);
+ R(g,'#fff6df',58,7,76,9);letters(g,R,'#23407a','A B K D E G H I L',62,9);
+ R(g,'#8a5a35',56,17,80,26);R(g,'#2f6b4a',58,19,76,22);letters(g,R,'#f4f8e8','MAGANDANG',62,23);letters(g,R,'#f4f8e8','ARAW PO',66,31);R(g,'#f4f8f8',62,39,6,1);R(g,'#ffd257',72,39,4,1);
+ // the map of the Philippines
+ R(g,'#7a5a3a',24,10,28,32);R(g,'#8fd3ee',26,12,24,28);for(const[x,y,w,h]of[[29,14,8,6],[31,19,5,6],[34,24,4,3],[29,27,4,3],[34,29,6,3],[33,33,10,5],[25,27,2,6]])R(g,'#5cb83f',x+4,y,w,h);
+ // bulletin board and electric fan
+ R(g,'#7a5a3a',142,20,30,22);R(g,'#d9b070',144,22,26,18);for(const[x,y,c]of[[146,24,'#fff'],[155,25,'#f8a8b8'],[163,23,'#ffd257'],[149,32,'#8fd3ee'],[160,33,'#fff']])R(g,c,x,y,6,6);
+ R(g,'#5a6068',162,6,8,3);O(g,'#8a9298',158,11,7,7);O(g,'#dfe6ea',158,11,5,5);R(g,'#5a6068',157,6,2,11);R(g,'#5a6068',153,10,11,2);O(g,'#2b3238',158,11,1,1);
+ // jalousie windows in the side walls
+ for(const y of[60,92,120])for(const x of[6,178]){R(g,'#7a5a3a',x,y,8,20);for(let j=1;j<19;j+=3)R(g,'#bfeaff',x+1,y+j,6,2);}
+ R(g,'#8a5a35',94,144,20,16);R(g,'#c99a63',96,144,16,16);R(g,'#8f3527',96,146,16,6);
+}));
+// a wooden armchair, the writing arm on the right
+const UPUAN=()=>art('upuan',()=>mk(18,18,g=>{R(g,'#8a5a35',2,2,11,6);R(g,'#a9743f',2,3,11,2);R(g,'#8a5a35',2,9,11,3);R(g,'#c98d52',9,7,8,3);for(const x of[2,11])R(g,'#5a3419',x,12,2,5);R(g,'#5a3419',15,10,2,7);}));
+const LAMESA=()=>art('lamesa',()=>mk(32,20,g=>{R(g,'#c98d52',1,2,30,5);R(g,'#8a5a35',2,7,28,9);R(g,'#5a3419',3,16,3,4);R(g,'#5a3419',26,16,3,4);R(g,'#d0392e',5,0,8,3);R(g,'#fff6df',20,1,7,2);}));
+// the health center (shut until unit 14) and the white sheet for movie night
+const HEALTH=open=>art('health'+open,()=>mk(52,48,g=>{R(g,open?'#f4f8f4':'#cfd3cc',3,16,46,32);R(g,open?'#4fb3a0':'#8a9a94',3,41,46,7);roof(g,0,1,52,16,open?['#3f9a88','#2f7f70','#5cbca9']:['#8d9a94','#74807b','#9ba8a2']);R(g,'#7a5a3a',21,26,11,22);R(g,open?'#a86f3a':'#6a4a34',22,27,9,21);for(const x of[7,37]){R(g,'#7a5a3a',x,23,10,11);R(g,open?'#8fd3ee':'#5a6a70',x+1,24,8,9);}R(g,'#fff',21,8,11,11);R(g,'#d0392e',25,9,3,9);R(g,'#d0392e',22,12,9,3);}));
+const TABING=()=>art('tabing',()=>mk(64,42,g=>{for(const x of[0,61]){R(g,'#6b4630',x,2,3,40);}R(g,'#4a3322',0,3,64,2);R(g,'#f4f4ee',5,7,54,27);R(g,'#dfe0d8',5,31,54,3);for(const x of[5,56]){R(g,'#4a3322',x,4,1,4);R(g,'#4a3322',x+2,4,1,4);}R(g,'#8fd3ee',10,11,44,12);R(g,'#5cb83f',10,23,44,6);O(g,'#ffd257',46,16,4,4);R(g,'#6f5a4a',18,21,13,7);O(g,'#6f5a4a',31,20,4,4);R(g,'#2b1a12',20,27,2,3);R(g,'#2b1a12',27,27,2,3);}));
 const MERKADO=()=>art('merk',()=>mk(188,74,g=>{R(g,'#5a3e2a',8,36,172,36);for(let i=0;i<172;i+=10)R(g,'#4c3322',8+i,36,1,36);for(const x of[6,62,120,177])R(g,'#8f9aa1',x,32,5,40);for(let j=0;j<32;j++)R(g,j%8===7?'#7d9a8f':'#9dbbae',2+(32-j)*.35,4+j,184-(32-j)*.7,1);for(let i=8;i<182;i+=6)R(g,'#86a498',i,5,1,30);R(g,'#b5563a',30,14,14,4);R(g,'#b5563a',118,22,18,5);for(let i=0;i<18;i++)R(g,['#e5503f','#ffd257','#3f8fd0','#5cb83f'][i%4],8+i*10,38,6,5);}));
 const MESA=k=>art('mes'+k,()=>mk(52,26,g=>{R(g,k==='isda'?'#c9dbe2':'#b5763a',2,8,48,5);R(g,k==='isda'?'#9cb6c0':'#8f5732',2,13,48,11);
  if(k==='isda')for(let i=0;i<5;i++){O(g,'#7fa3b8',8+i*9,7,4,2);R(g,'#dcebf2',5+i*9,6,4,1);R(g,'#5b7d92',11+i*9,5,2,5);}
@@ -79,4 +117,4 @@ const KARPINTERYA=()=>art('karp',()=>mk(76,72,g=>{
 }));
 // the front counter, drawn over Mang Isko so he stands behind it
 const KARP_HARAP=()=>art('karph',()=>mk(76,24,g=>{R(g,'#c98d52',4,4,68,20);for(let i=0;i<68;i+=8)R(g,'#a86f3a',4+i,6,1,18);R(g,'#e8c586',2,1,72,4);for(let i=0;i<5;i++)R(g,'#f6e6c4',44+i*3,0,2,1);}));
-export{KARPINTERYA,KARP_HARAP,JEEP,SIMBAHAN,PANADERYA,ESKWELA,MERKADO,MESA,PUWESTO,RIZAL,ILAW,BANGKO,BANGKA,GROUND,TOP,ride};
+export{KARPINTERYA,KARP_HARAP,JEEP,SIMBAHAN,PANADERYA,ESKWELA,BAKURAN,WATAWAT,KLASE,UPUAN,LAMESA,HEALTH,TABING,MERKADO,MESA,PUWESTO,RIZAL,ILAW,BANGKO,BANGKA,GROUND,TOP,ride};
