@@ -1,9 +1,9 @@
 // Rules and saving. No drawing here, so it can be tested on its own.
 import{CROPS,ITEMS,DISH,SEASONS,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA,HENS,HUSAY,LUTO,PARAMI,DATING,GRUPO,MAIKLI}from'./data.js';
 import{DAYS,TAON,BUWAN,TAMPOK,TIANGGE,LIGA,GAWAAN,KAARAWAN,BIDA,lumangPetsa}from'./petsa.js';
-import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,PALMAX,BAKMAX,bakod,KATULONG,halaga,saan}from'./pangarap.js';
+import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,PALMAX,BAKMAX,DAANMAX,bakod,KATULONG,halaga,saan}from'./pangarap.js';
 import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG}from'./lang.js';
-import{MAPS,FRUIT,ilatag,itakda,loteRect,saLote,PRESYO}from'./maps.js';
+import{MAPS,FRUIT,itakdaDaan,ilatag,itakda,loteRect,saLote,PRESYO}from'./maps.js';
 import{CLASSIC,SUIT,goodLook}from'./anyo.js';
 import{ARALIN,SAKIT}from'./aralin.js';
 const KEY='bukid-ni-lola-1';
@@ -14,11 +14,11 @@ export const ako=()=>HOME||S;
 export const visiting=()=>HOME&&S.dalaw;
 export const rng={f:Math.random};
 const rnd=()=>rng.f(),N=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s);};
-export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
+export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1,daan:2};
 // fields added after the first release; old farms get them when they load
 const fresh=()=>({aral:{u:0,p:0},sakit:'',suri:-99,sine:0,tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
- nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},gabiKita:0,gabiN:0,gabiNgayon:{d:-1,lv:0},tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
+ daan:{},bagong:0,ufo:0,iskoBato:0,nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},gabiKita:0,gabiN:0,gabiNgayon:{d:-1,lv:0},tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
@@ -41,11 +41,26 @@ const make=(bukid=0)=>{
  return{v:1,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:'',day:1,season:0,year:1,min:360,gold:300,en:100,inv:{s_kamatis:4,s_kangkong:4,s_bawang:3,palay:2,bawang:1,darak:3},seed:'kamatis',grid:g,hens:2,love:0,fed:false,petted:false,milk:false,rest:false,trees:{},rain:false,best:{},stat:{},goal:0,fiesta:false,ribbons:[],map:'farm',x:F.start[0],y:F.start[1],lola:0,mute:false,...fresh(),bukid:F.n};};
 // a new farm: 3 ripe kangkong and 4 dug tiles in the row closest to the house, and wild things further away
 const simula=(g,F)=>{const[a,b]=F.simula,n=F.n%89;for(let i=0;i<3;i++)g[(a+1+i)+','+b]={t:'soil',k:'kangkong',age:2};for(let i=0;i<4;i++)g[(a+5+i)+','+b]={t:'soil'};
- for(const[x,y]of F.cells){const k=x+','+y,r=N(x+3+n,y+9+n*2);if(g[k]||(x<a+11&&x>=a-3&&Math.abs(y-b)<4))continue;if(r<.2)g[k]={t:'weed'};else if(r<.29)g[k]={t:'rock'};else if(r<.36)g[k]={t:'stump'};}};
-export const newGame=bukid=>{S=make(bukid);ayosLupa();return S;};
+ for(const[x,y]of F.cells){const k=x+','+y;let r=N(x+3+n,y+9+n*2);if(g[k]||Math.abs(y-b)<3||(x<a+11&&x>=a-3&&Math.abs(y-b)<4))continue;const m=N((x/3|0)+n,(y/3|0)+n*3)<.5?1.7:.3;r/=m;if(r<.2)g[k]={t:'weed'};else if(r<.29)g[k]={t:'rock'};else if(r<.36)g[k]={t:'stump'};}};
+export const newGame=bukid=>{S=make(bukid);Object.assign(S,{bagong:1,ufo:1});ayosLupa();return S;};
+// ---- paths, version 64. S.daan['x,y'] = 'l' a dirt path (lakas), 'b' stepping stones (from Mang Isko)
+export const ayosDaan=()=>{if(!S.daan||typeof S.daan!=='object')S.daan={};itakdaDaan(S.daan,S.bagong);
+ // the jeep stop moved: whatever stood where it now waits goes into your bayong
+ const F=MAPS.farm;if(!F.dyip)return;const ts=new Set(F.dyip.tiles);
+ if(S.palamuti?.some(q=>lapag(...q).some(k=>ts.has(k))))S.palamuti=S.palamuti.filter(q=>{const on=lapag(...q).some(k=>ts.has(k));if(on)S.gamit={...S.gamit,[q[0]]:(S.gamit?.[q[0]]|0)+1};return!on;});
+ for(const k of ts){if(S.daan[k]==='b')S.gamit={...S.gamit,batong:(S.gamit?.batong|0)+1};delete S.daan[k];const o=S.grid[k];if(o){if(o.t==='egg')add('itlog');delete S.grid[k];}}};
+export const daanDito=(x,y)=>S.daan?.[x+','+y]||'';
+export const bilis=(x,y)=>MAPS.farm.ground(x,y)==='s'||daanDito(x,y)?1.3:1;
+// where a path can go: open ground, never the field, water, a tree, a building or a decoration
+export const daanPuwede=(x,y)=>{const k=x+','+y,F=MAPS.farm;return x>=0&&y>=3&&x<F.w&&y<F.h&&F.ground(x,y)==='g'&&!F.field(x,y)&&!F.solid.has(k)&&!tindaDito(k)&&!daanDito(x,y)&&!S.grid[k]&&naroon(x,y)<0;};
+export const daanLagay=(x,y,k)=>{if(!daanPuwede(x,y))return'A path goes on open grass.';if(Object.keys(S.daan).length>=DAANMAX)return'That is all the path one farm can hold: '+DAANMAX+' pieces.';
+ if(k==='b'){if((S.gamit?.batong|0)<1)return'No Batong daan left in your bayong. Mang Isko in the bayan makes more.';S.gamit={...S.gamit,batong:S.gamit.batong-1};}else{if(S.en<COST.daan)return'You are too tired. Eat or sleep first.';S.en-=COST.daan;}
+ S.daan={...S.daan,[x+','+y]:k};itakdaDaan(S.daan,S.bagong);S.stat.daan=(S.stat.daan||0)+1;return'';};
+// only what you laid comes up. Stones go back in the bayong; the lakas of a dirt path was spent
+export const daanAlis=(x,y)=>{const k=x+','+y,q=S.daan?.[k];if(!q)return'';const{[k]:_,...d}=S.daan;S.daan=d;itakdaDaan(d,S.bagong);if(q==='b')S.gamit={...S.gamit,batong:(S.gamit?.batong|0)+1};return q;};
 // roll another farm. Only before the story begins, so a farm in use never changes
 export const ibangBukid=n=>{if(S.intro||S.dalaw||S.stat.dig||S.stat.pick)return false;const{me,name,suit,asked,mute,malaki,tanda,maikli,stat}=S;S={...make(n),me,name,suit,asked,mute,malaki,tanda,maikli,stat};ayosLupa();return true;};
-export const visit=f=>{if(!HOME)HOME=S;S={...make(f.bukid),id:f.id,name:f.name,me:f.me,suit:f.suit,season:f.season,buwan:f.buwan,day:f.day,hens:f.hens,bond:f.bond,grid:{...f.grid},lupa:(f.lupa||[]).length===3?f.lupa.map(q=>({k:q.k,puno:q.puno,araw:-99,m:q.m,isda:q.k===4?{k:'tilapia',n:6,g:1,f:0}:null})):fresh().lupa,gawa:f.gawa||0,pets:f.pets,inv:{},gold:0,min:600,goal:999,intro:true,asked:true,palamuti:f.palamuti||[],malaki:HOME.malaki,tanda:HOME.tanda,maikli:HOME.maikli,mute:HOME.mute,dalaw:f};ayosLupa();S.lupa.forEach((q,i)=>{if(q.k!==1)return;if(q.m===2)for(const c of sakop(i))S.grid[c.join()]={t:'soil'};else for(const[t,x,y]of ligawLote(i))S.grid[x+','+y]={t};});if(S.gawa>2)kama();};
+export const visit=f=>{if(!HOME)HOME=S;S={...make(f.bukid),id:f.id,name:f.name,me:f.me,suit:f.suit,season:f.season,buwan:f.buwan,day:f.day,hens:f.hens,bond:f.bond,grid:{...f.grid},lupa:(f.lupa||[]).length===3?f.lupa.map(q=>({k:q.k,puno:q.puno,araw:-99,m:q.m,isda:q.k===4?{k:'tilapia',n:6,g:1,f:0}:null})):fresh().lupa,gawa:f.gawa||0,pets:f.pets,inv:{},gold:0,min:600,goal:999,intro:true,asked:true,palamuti:f.palamuti||[],daan:f.daan||{},bagong:f.bagong|0,ufo:1,malaki:HOME.malaki,tanda:HOME.tanda,maikli:HOME.maikli,mute:HOME.mute,dalaw:f};ayosLupa();S.lupa.forEach((q,i)=>{if(q.k!==1)return;if(q.m===2)for(const c of sakop(i))S.grid[c.join()]={t:'soil'};else for(const[t,x,y]of ligawLote(i))S.grid[x+','+y]={t};});if(S.gawa>2)kama();};
 export const uwi=()=>{if(HOME){S=HOME;HOME=null;ilatag(S.bukid);ayosLupa();}};
 export const add=(k,n=1)=>{S.inv[k]=(S.inv[k]||0)+n;if(S.inv[k]<=0)delete S.inv[k];};
 export const has=(k,n=1)=>(S.inv[k]||0)>=n;
@@ -99,7 +114,7 @@ export const nahulog=()=>{const n=S.tabla?.[0]===today()?Math.min(S.inv.kahoy||0
 // ---- palamuti: [kind, x, y], x and y = the left and lowest tile it stands on
 export const lapag=(k,x,y)=>{const p=PALAMUTI[k],o=[];for(let b=0;b<p.h;b++)for(let a=0;a<p.w;a++)o.push((x+a)+','+(y-b));return o;};
 let HL=null,HS=new Set();const harang=()=>{if(HL!==S.palamuti){HL=S.palamuti;HS=new Set(HL.filter(q=>!PALAMUTI[q[0]].ok).flatMap(q=>lapag(...q)));}return HS;};
-export const lupa=(x,y)=>{const k=x+','+y,F=MAPS.farm;return x>=0&&y>=3&&x<F.w&&y<F.h&&F.ground(x,y)==='g'&&!F.field(x,y)&&!F.solid.has(k)&&!F.bukas.has(k)&&!tindaDito(k);};
+export const lupa=(x,y)=>{const k=x+','+y,F=MAPS.farm;return x>=0&&y>=3&&x<F.w&&y<F.h&&F.ground(x,y)==='g'&&!S?.daan?.[k]&&!F.field(x,y)&&!F.solid.has(k)&&!F.bukas.has(k)&&!tindaDito(k);};
 // where you can walk from the door, on an empty farm or with things standing in the way
 const lakad=no=>{const F=MAPS.farm,from=F.spots[0].at,seen=new Set([from.join()]),Q=[from];for(const[x,y]of Q)for(const[a,b]of TABI){const X=x+a,Y=y+b,k=X+','+Y;if(seen.has(k)||no.has(k)||X<0||Y<3||X>=F.w||Y>=F.h||F.ground(X,Y)==='w'||F.solid.has(k))continue;seen.add(k);Q.push([X,Y]);}return seen;};
 const TABI=[[0,1],[1,0],[-1,0],[0,-1]],beside=(s,x,y)=>TABI.some(([a,b])=>s.has((x+a)+','+(y+b)));let DATI0={};
@@ -110,17 +125,17 @@ export const naroon=(x,y)=>S.palamuti.findIndex(q=>lapag(...q).includes(x+','+y)
 export const bakante=(k,x,y,me='')=>{const l=lapag(k,x,y);if(!l.every(t=>lupa(...t.split(',').map(Number))))return'It needs open grass'+(PALAMUTI[k].w>1?', '+PALAMUTI[k].w+' tiles wide':'')+'.';if(l.some(t=>naroon(...t.split(',').map(Number))>=0))return'Something already stands there.';if(PALAMUTI[k].ok)return'';if(l.includes(me))return'You are standing there.';return abot(l)?'':'That would block the way.';};
 // made by Mang Isko: they wait in the bayong (S.gamit) until you place them with the Palamuti tool
 export const gamitList=()=>Object.keys(PALAMUTI).filter(k=>(S.gamit?.[k]|0)>0);
-export const mayPalamuti=()=>gamitList().length>0||S.palamuti.length>0;
+export const mayPalamuti=()=>true; // dirt paths need nothing but lakas, so the tool is always there
 export const gawin=(k,n=1)=>{const p=PALAMUTI[k];if(!p||!Number.isInteger(n)||n<1)return'No such thing.';if(p.mat&&!Object.keys(p.mat).every(q=>has(q,p.mat[q]*n)))return p.n+' needs '+halagaNg(p,n)+'. Find them in the '+saan(p)+'.';
  if(S.gold<p.p*n)return'That is ₱'+(p.p*n).toLocaleString('en')+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p.p*n;for(const q in p.mat||{})add(q,-p.mat[q]*n);S.gamit={...S.gamit,[k]:(S.gamit?.[k]|0)+n};count('gumawa',n);return'';};
 export const halagaNg=(p,n=1)=>p.mat?Object.keys(p.mat).map(k=>p.mat[k]*n+' '+k).join(', '):'₱'+(p.p*n).toLocaleString('en');
-export const ilapag=(k,x,y,me)=>{const p=PALAMUTI[k];if(!p)return'No such thing.';if((S.gamit?.[k]|0)<1)return'No '+p.n+' left in your bayong. Mang Isko in the bayan makes more.';{const b=bakod(k),n=S.palamuti.filter(q=>bakod(q[0])===b).length;if(n>=(b?BAKMAX:PALMAX))return b?'That is all the fence one farm can hold: '+BAKMAX+' pieces.':'The farm is full. Put something away first.';}const m=bakante(k,x,y,me);if(m)return m;
+export const ilapag=(k,x,y,me)=>{const p=PALAMUTI[k];if(!p)return'No such thing.';if(k==='batong')return daanLagay(x,y,'b');if((S.gamit?.[k]|0)<1)return'No '+p.n+' left in your bayong. Mang Isko in the bayan makes more.';{const b=bakod(k),n=S.palamuti.filter(q=>bakod(q[0])===b).length;if(n>=(b?BAKMAX:PALMAX))return b?'That is all the fence one farm can hold: '+BAKMAX+' pieces.':'The farm is full. Put something away first.';}const m=bakante(k,x,y,me);if(m)return m;
  S.gamit={...S.gamit,[k]:S.gamit[k]-1};S.palamuti=[...S.palamuti,[k,x,y]];S.stat.palamuti=Math.max(S.stat.palamuti||0,S.palamuti.length);return'';};
 // back into the bayong, ready to place again
 export const iligpit=i=>{const q=S.palamuti[i];if(!q)return'';S.gamit={...S.gamit,[q[0]]:(S.gamit?.[q[0]]|0)+1};S.palamuti=S.palamuti.filter((_,j)=>j!==i);return q[0];};
 // ---- new land. S.lupa[i] = {k: 0 not bought, 1 a field, 3 fruit trees, 4 a fish pond; puno: the six trees; araw: the day they were planted;
 // isda: {k: which fish, n: how many, g: how grown (3 is big), f: the day they last ate}}
-export const ayosLupa=()=>{if(!Array.isArray(S.lupa)||S.lupa.length!==3||!S.lupa.every(q=>q&&[0,1,3,4].includes(q.k)&&(q.k!==3||Array.isArray(q.puno))))S.lupa=fresh().lupa;itakda(S.lupa.map(q=>[q.k,...(q.k===3?q.puno:[])]));};
+export const ayosLupa=()=>{if(!Array.isArray(S.lupa)||S.lupa.length!==3||!S.lupa.every(q=>q&&[0,1,3,4].includes(q.k)&&(q.k!==3||Array.isArray(q.puno))))S.lupa=fresh().lupa;itakda(S.lupa.map(q=>[q.k,...(q.k===3?q.puno:[])]));ayosDaan();};
 export const ilanLupa=()=>S.lupa.filter(q=>q.k).length,buongPresyo=()=>PRESYO[Math.min(2,ilanLupa())],
  // the barangay asks less from a friend of the town: 2% less for every heart with Kapitan Rey
  presyoLupa=()=>Math.round(buongPresyo()*(1-.02*Math.min(10,S.hearts.rey||0))/50)*50;
@@ -539,8 +554,8 @@ const tt=()=>S.tinda||(S.tinda=fresh().tinda),peso=n=>'₱'+n.toLocaleString('en
 // where it stands: 2x2 tiles by the right wall of the house (tiles 9-10, 4-5 of the house block), or the nearest open grass to it on a farm where a tree grows there
 const TCAND=[];for(let y=1;y<10;y++)for(let x=-3;x<15;x++)TCAND.push([x,y]);TCAND.sort((a,b)=>Math.hypot(a[0]-9,(a[1]-4)*1.5)-Math.hypot(b[0]-9,(b[1]-4)*1.5));
 let TAT=null,TAK='';
-export const tindaAt=()=>{const F=MAPS.farm,[bx,by]=F.o.B,key=F.n+':'+bx+','+by;if(TAK===key)return TAT;
- const ok=(x,y)=>{const k=x+','+y;return y>=3&&x>=0&&x<F.w&&F.ground(x,y)==='g'&&!F.field(x,y)&&!F.solid.has(k)&&!F.bukas.has(k);},c=TCAND.find(([dx,dy])=>ok(bx+dx,by+dy)&&ok(bx+dx+1,by+dy)&&ok(bx+dx,by+dy+1)&&ok(bx+dx+1,by+dy+1))||[9,4];
+export const tindaAt=()=>{const F=MAPS.farm,[bx,by]=F.o.B,key=F.n+':'+bx+','+by+':'+F.lupaLang(bx+9,by+4)+F.lupaLang(bx+10,by+5);if(TAK===key)return TAT;
+ const ok=(x,y)=>{const k=x+','+y;return y>=3&&x>=0&&x<F.w&&F.lupaLang(x,y)==='g'&&!F.field(x,y)&&!F.solid.has(k)&&!F.bukas.has(k);},c=TCAND.find(([dx,dy])=>ok(bx+dx,by+dy)&&ok(bx+dx+1,by+dy)&&ok(bx+dx,by+dy+1)&&ok(bx+dx+1,by+dy+1))||[9,4];
  const x=bx+c[0],y=by+c[1],at=[[x,y+2],[x+1,y+2],[x-1,y+1],[x+2,y+1],[x-1,y],[x+2,y],[x,y-1]].find(([a,b])=>ok(a,b))||[x,y+2];TAK=key;TAT={x,y,at};return TAT;};
 export const tindaTiles=()=>{const{x,y}=tindaAt();return[x+','+y,(x+1)+','+y,x+','+(y+1),(x+1)+','+(y+1)];};
 const tindaDito=k=>S.tinda?.b>1&&tindaTiles().includes(k);
@@ -553,7 +568,7 @@ export const tindaBayad=()=>{const t=tt();if(t.b)return'Mang Isko is already on 
 // it goes up when you are home. What stood there moves: a decoration back to the bayong, an egg into it, weeds and rocks are cleared
 export const tindaTayo=()=>{const t=tt();if(t.b!==1)return null;t.b=2;t.d=today();t.k=tindaBilang();t.n=tindaOras().filter(m=>m<=S.min).length;const ts=new Set(tindaTiles()),back=[];
  S.palamuti=S.palamuti.filter(q=>{const on=lapag(...q).some(k=>ts.has(k));if(on){S.gamit[q[0]]=(S.gamit[q[0]]|0)+1;back.push(q[0]);}return!on;});
- for(const k of ts){const o=S.grid[k];if(!o)continue;if(o.t==='egg')add('itlog');delete S.grid[k];}count('tinda');return back;};
+ for(const k of ts){if(daanDito(...k.split(',').map(Number)))daanAlis(...k.split(',').map(Number));const o=S.grid[k];if(!o)continue;if(o.t==='egg')add('itlog');delete S.grid[k];}count('tinda');return back;};
 export const tindaLagay=(i,k)=>{const t=tt();if(t.b<2||!(i>=0&&i<tindaLugar())||t.slot[i]||!k?.startsWith('d_')||!has(k)||t.slot.some(q=>q&&q[0]===k))return 0;const n=Math.min(TINDA.max,S.inv[k]);add(k,-n);t.slot[i]=[k,n];return n;};
 export const tindaKuha=i=>{const t=tt(),q=t.slot[i];if(!q)return 0;add(q[0],q[1]);t.slot[i]=null;if(t.esp===q[0])t.esp=null;return q[1];};
 export const tindaKita=()=>{const t=tt(),g=t.tin;if(!g)return 0;S.gold+=g;t.tin=0;count('earned',g);return g;};

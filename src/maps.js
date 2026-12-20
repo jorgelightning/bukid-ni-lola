@@ -97,6 +97,45 @@ const tarangkahan=M=>{
   for(const q of M.spots){const[a,b,c,e]=q.hit;if(x>=a-2&&x<=c+2&&y>=b-1&&y<=e+2)s+=9;}for(let i=0;i<4;i++)for(const j of[-2,-1,0,1])if(M.solid.has((x+d*i)+','+(y+j)))s+=j?1:3;for(const t of M.trees){if(Math.abs(t[1]-x)<3&&t[2]>y&&t[2]<y+4)s+=4;if(Math.abs(t[1]-x)<2&&t[2]===y-1)s+=2;}
   if(M.ground(x,y)!=='s'&&M.ground(x+d*2,y)!=='s')s+=6;if(y===8+M.o.B[1])s+=1;l.push([s,x,y]);}
  l.sort((a,b)=>a[0]-b[0]);if(!l.length)return M;const[,x,y]=l[0];M.gate={x,y,kanan:x>0};M.bukas.add(x+','+y);M.spots.push({id:'gubat',at:[x,y],hit:[x,y-1,x,y]});return M;};
+// ---- version 64: the jeep stops at the end of the road away from the water, facing out toward the town.
+// Only the jeep, its sign and the two spots move. The way into the gubat was chosen before, so it stays
+const hintuan=M=>{
+ const wet=x=>{let n=0;for(let y=3;y<M.h;y++)if(M.ground(x,y)==='w')n++;return n;},a=wet(0),b=wet(M.w-1),side=M.water==='ilog'?'':a>b?'R':b>a?'L':'';
+ M.J=x=>x+M.o.J[0]*16;M.dagdag=new Set();M.dyip=null;if(!side)return M;
+ const[ox,oy]=M.o.J,luma=new Set(move(SOLID.J,M.o.J)),iba=new Set([...M.solid].filter(k=>!luma.has(k))),G=M.gate;
+ const tiles=[[25,22],...rect(20,23,24,24)],hit=[...rect(20,21,24,23),...rect(25,21,25,22)];
+ for(let i=0;i<8;i++){
+  const A=side==='L'?25+i:0,dx=side==='R'?6-i:0,tx=x=>side==='L'?A-x:x+dx,y1=y=>y+oy;
+  const sol=tiles.map(([x,y])=>[tx(x),y1(y)]),all=[...sol,...hit.map(([x,y])=>[tx(x),y1(y)])];
+  if(!all.every(([x,y])=>x>=0&&x<M.w&&M.ground(x,y)!=='w'))continue;
+  if(!sol.every(([x,y])=>!M.field(x,y)&&!iba.has(x+','+y)&&!(G&&Math.abs(x-G.x)<2&&y===G.y)))continue;
+  const spots=M.spots.map(q=>{if(q.id!=='sakay'&&q.id!=='sign')return q;const[h0,h1,h2,h3]=q.hit,u=tx(h0-ox),v=tx(h2-ox);return{...q,at:[tx(q.at[0]-ox),q.at[1]],hit:[Math.min(u,v),h1,Math.max(u,v),h3]};});
+  const solid=new Set([...iba,...sol.map(c=>c.join())]),N={...M,solid,spots};
+  if(spots.some(q=>q.id!=='sakay'&&q.id!=='sign'&&q.id!=='gubat'&&!iba.has(q.at.join())&&sol.some(([x,y])=>x===q.at[0]&&y===q.at[1])))continue;
+  if(!ayos(N,G?[G.x+','+G.y]:[]))continue;
+  M.solid=solid;M.spots=spots;M.J=side==='L'?x=>(A+1)*16-x-ox*16:x=>x+dx*16;M.dyip={flip:side==='L',tiles:sol.map(c=>c.join()),dati:[...luma]};
+  for(const c of[...rect(19,21,22,25)])M.bukas.add(tx(c[0])+','+(c[1]+oy));
+  const xs=sol.map(c=>c[0]),lo=side==='L'?0:Math.min(...xs),hi=side==='L'?Math.max(...xs):M.w-1;for(let x=lo;x<=hi;x++)for(const y of[23,24])if(M.ground(x,y+oy)==='g'&&!M.field(x,y+oy))M.dagdag.add(x+','+(y+oy));
+  return M;
+ }
+ return M;};
+// what a new farm starts with: a dirt path from the door to the jeep, to the coop and to the field. It follows the old roads where it can
+const ugnay=M=>{
+ const open=(x,y)=>x>=0&&y>=3&&x<M.w&&y<M.h&&M.ground(x,y)!=='w'&&!M.solid.has(x+','+y)&&!M.field(x,y),old=(x,y)=>M.ground(x,y)==='s'||M.dagdag.has(x+','+y);
+ const gawa=goal=>{const from=M.pinto.join(),d=new Map([[from,0]]),back=new Map(),Q=[[0,M.pinto[0],M.pinto[1],-1]];
+  while(Q.length){let m=0;for(let i=1;i<Q.length;i++)if(Q[i][0]<Q[m][0])m=i;const[c,x,y,dir]=Q.splice(m,1)[0],k=x+','+y;if(c>d.get(k))continue;if(goal(x,y)){for(let t=k;t;t=back.get(t))M.ugnay.add(t);return;}
+   TABI.forEach(([a,b],i)=>{const X=x+a,Y=y+b,K=X+','+Y;if(!open(X,Y))return;const n=c+(old(X,Y)||M.ugnay.has(K)?1:3)+(dir>=0&&i!==dir?.4:0);if(n<(d.get(K)??1e9)){d.set(K,n);back.set(K,k);Q.push([n,X,Y,i]);}});}};
+ const by=id=>{const s=M.spots.find(q=>q.id===id),[a,b,c,e]=s.hit;return(x,y)=>x>=a-1&&x<=c+1&&y>=b&&y<=e+1&&!(x>=a&&x<=c&&y>=b&&y<=e&&M.solid.has(x+','+y));};
+ M.ugnay=new Set();gawa(by('sakay'));gawa(by('coop'));gawa((x,y)=>TABI.some(([a,b])=>M.field(x+a,y+b)));return M;};
+// a hedge gives the coop and the kalabaw a corner. Only to look at, you walk through it
+const bakod=M=>{
+ const by=M.o.B[1],l=[],ok=(x,y)=>x>=0&&x<M.w&&M.ground(x,y)==='g'&&!M.field(x,y)&&!M.solid.has(x+','+y)&&!M.bukas.has(x+','+y)&&!M.ugnay.has(x+','+y)&&!M.trees.some(t=>t[1]===x&&t[2]===y);
+ for(const[a,b]of[[11+M.o.K[0],18+M.o.K[0]],[20+(M.o.P||M.o.K)[0],24+(M.o.P||M.o.K)[0]]]){for(let x=a;x<=b;x++)if(ok(x,3+by))l.push([x,3+by]);for(let y=4+by;y<8+by;y++)for(const x of[a,b])if(ok(x,y)&&y!==6+by)l.push([x,y]);}
+ M.halaman=l;return M;};
+// paths the player laid (by tile: 'l' dirt, 'b' stones), and whether this farm began after version 64
+let DAAN={},BAGONG=false;
+export const itakdaDaan=(daan,bagong)=>{DAAN=daan||{};BAGONG=!!bagong;};
+export const bagongBukid=()=>BAGONG;
 // ---- new land below every farm: a strip with three signs, a road, and three pieces of 7 by 6 tiles. Nothing above it moves.
 // what a piece is now: [0] not bought, [1] yours, a field, [3, six trees] fruit trees, [4] a fish pond
 export const LX=[4,12,20],PRESYO=[4000,9000,16000];const WALA=()=>[[0],[0],[0]];
@@ -111,7 +150,10 @@ const palawak=M=>{
   const bx=M.bangka[0]>>4,ok=x=>!M.solid.has(x+','+(h0-4))&&seen.has(x+','+(h0-4));c=[13,9,17,5,21,25].find(x=>Math.abs(bx-x)>2&&ok(x)&&ok(x+1))??13;M.alon=M.alon.filter(([x])=>x!==c&&x!==c+1);}
  const dike=(x,y)=>c>=0&&(x===c||x===c+1)&&y>=h0-4&&y<=h0;
  return Object.assign(M,{h0,h:h0+11,tulay:c,solid0:M.solid,trees0:M.trees,spots0:M.spots,
-  ground:(x,y)=>{if(dike(x,y))return's';if(y<h0)return g0(x,y);if(dagat&&g0(x,y)==='w')return'w';if(y===h0+1&&x>=4&&x<=27)return's';const i=saLote(M,x,y);return i>=0&&NGAYON[i][0]===4?'w':'g';},
+  // lupaLang = the ground as the farm came, without what the player laid
+  lupaLang:(x,y)=>{if(dike(x,y))return's';if(y<h0){const t=g0(x,y),k=x+','+y;if(t==='w')return t;if(BAGONG)return M.ugnay.has(k)?'s':t==='s'?'g':t;return M.dagdag.has(k)?'s':t;}if(dagat&&g0(x,y)==='w')return'w';if(y===h0+1&&x>=4&&x<=27)return BAGONG?'g':'s';const i=saLote(M,x,y);return i>=0&&NGAYON[i][0]===4?'w':'g';},
+  ground:(x,y)=>{const t=M.lupaLang(x,y);return t==='g'&&DAAN[x+','+y]==='l'?'s':t;},
+  bato:(x,y)=>DAAN[x+','+y]==='b',
   field:(x,y)=>f0(x,y)||(y>=h0&&NGAYON[saLote(M,x,y)]?.[0]===1)});};
 // say what the three pieces of the farm that is laid down are now
 export const itakda=l=>{const F=MAPS.farm;NGAYON=Array.isArray(l)&&l.length===3?l:WALA();loteNg.set(F.n,NGAYON);const tr=[],so=[],sp=[];
@@ -119,7 +161,7 @@ export const itakda=l=>{const F=MAPS.farm;NGAYON=Array.isArray(l)&&l.length===3?
   sp.push({id:'lote'+i,at:[sx,sy],hit:loteRect(F,i),lupa:true});});
  Object.assign(F,{trees:[...F.trees0,...tr],solid:new Set([...F.solid0,...so]),spots:[...F.spots0,...sp],sig:JSON.stringify(NGAYON)});};
 const memo=new Map();
-export const bukid=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!memo.has(n)){if(memo.size>60)memo.clear();memo.set(n,palawak(tarangkahan(n?bago(n)||DATI():DATI())));}return memo.get(n);};
+export const bukid=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!memo.has(n)){if(memo.size>60)memo.clear();memo.set(n,palawak(bakod(ugnay(hintuan(tarangkahan(n?bago(n)||DATI():DATI()))))));}return memo.get(n);};
 // ---- the gubat behind each farm. The same number always grows the same forest.
 // From the top: the cave and its rocks, the deep forest, the river with one bridge, the edge of the forest, and the road home
 export const SONA={kweba:[7,12],loob:[13,20],gilid:[23,33]};
