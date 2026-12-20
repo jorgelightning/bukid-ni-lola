@@ -18,7 +18,7 @@ export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1};
 // fields added after the first release; old farms get them when they load
 const fresh=()=>({aral:{u:0,p:0},sakit:'',suri:-99,sine:0,tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
- nagawa:{},laktaw:{},una:'',tabi:{},upa:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},gabiKita:0,gabiN:0,gabiNgayon:{d:-1,lv:0},tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
+ nagawa:{},laktaw:{},una:'',tabi:{},upa:{},buwanan:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},gabiKita:0,gabiN:0,gabiNgayon:{d:-1,lv:0},tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{}});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
@@ -209,9 +209,14 @@ export const act=(kind,x,y)=>{
  S.en-=c;return r;};
 export const shake=(k,x,y)=>{if(!treeReady(k,x,y))return null;S.trees[x+','+y]=1;const n=k==='malunggay'||k==='kalamansi'?2:1+(rnd()<.35?1:0);const m=k==='mangga'&&tampok()==='mangga'?n*2:n;add(FRUIT[k],m);count('tree');return{item:FRUIT[k],n:m};};
 export const feedHens=()=>{if(S.fed)return'The hens have eaten today.';if(!has('darak'))return'No darak left. Aling Nena sells it down the road.';add('darak',-1);S.fed=true;count('feed');return'The hens are fed. Look for eggs in the morning.';};
-// ---- katulong: pay one for a day, and that work is done for you. They never use your lakas
+// ---- katulong: pay one for a day on the farm, or for a month (DAYS days) at the plaza, and that work is done for you.
+// They never use your lakas. S.buwanan[id] = the first day the month no longer covers
 export const gawain=id=>Object.keys(S.grid).filter(k=>{const o=S.grid[k];return o.k&&(id==='totoy'?!ripe(o)&&!o.wet:ripe(o));});
-export const upahan=id=>S.upa[id]===today();
+export const natitira=id=>Math.max(0,(S.buwanan[id]||0)-today());
+export const upahan=id=>S.upa[id]===today()||natitira(id)>0;
+// a month is 4 days' pay, and half a day more for each new land and for the punlaan (the most is 6 days' pay)
+export const presyoBuwan=id=>KATULONG[id].p*(8+ilanLupa()+(S.gawa>2?1:0))/2;
+export const upaBuwan=id=>{const q=KATULONG[id],p=presyoBuwan(id);if(natitira(id))return q.n+' is already hired for the month.';if(S.gold<p)return'A month of '+q.n+' costs ₱'+p.toLocaleString('en')+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p;S.buwanan[id]=today()+DAYS;count('upa');return'';};
 export const maySama=()=>S.goal>5&&S.intro&&!visiting();
 export const upa=id=>{const q=KATULONG[id];if(upahan(id))return q.n+' is already helping today.';if(!gawain(id).length)return id==='totoy'?'No plant is dry right now.':'Nothing is ripe right now.';if(S.gold<q.p)return'Not enough money.';S.gold-=q.p;S.upa[id]=today();count('upa');return'';};
 export const tulungan=(id,k)=>{const o=S.grid[k];if(!upahan(id)||!gawain(id).includes(k))return null;if(id==='totoy'){o.wet=true;return'tubig';}const c=o.k,q=CROPS[c];add(c,c==='palay'&&tampok()==='ani'?2:1);count('pick');if(q.re)o.age=q.d-q.re;else{delete o.k;delete o.age;}return c;};
@@ -451,6 +456,7 @@ export const nextDay=late=>{
   let dead=0;for(const k in S.grid){const o=S.grid[k];if(o.k&&!CROPS[o.k].in.includes(S.season)&&!punla(...k.split(',').map(Number))){S.grid[k]={t:'weed'};dead++;}}if(dead)note.push(dead+' plants withered in the new season.');
   if(S.kwento.liza){add('itlog',3);add('malunggay',3);note.push('Ate Liza sent 3 itlog and 3 malunggay from your inaanak.');}
   if(S.kwento.joy){add('s_'+BIDA[S.buwan],5);note.push('The children left you 5 '+ITEMS[BIDA[S.buwan]][0].toLowerCase()+' seeds.');}}
+ for(const id in S.buwanan)if(!natitira(id)){delete S.buwanan[id];note.push(KATULONG[id].n+'\u2019s month of helping is done. You can hire again at the plaza in the bayan.');}
  S.rain=uulan(S.day,true);
  // now and then a cold, a cough or a headache: mostly after rain or a night outside. It costs nothing and is gone by the next day
  S.sakit=S.sakit||!S.intro?'':late||rnd()<(basa?.35:.03)?Object.keys(SAKIT)[late==='hilo'?2:Math.floor(rnd()*3)]:'';if(S.sakit)note.push('You woke up with '+SAKIT[S.sakit].n+'. Talk to Lola at home: she has a remedy.');

@@ -3,7 +3,7 @@
 import*as A from'./art.js';
 import*as G from'./gusali.js';
 import*as st from'./state.js';
-import{BUWAN}from'./petsa.js';
+import{BUWAN,DAYS}from'./petsa.js';
 import{ITEMS,DISH,CROPS,GRUPO,GOALS}from'./data.js';
 import{PALAMUTI,PALMAX,KATULONG,PROYEKTO,halaga,saan,bakod}from'./pangarap.js';
 import{TULONG,LISTA}from'./lang.js';
@@ -36,13 +36,28 @@ export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>
    h('div.tanim',{role:'img','aria-label':'Two ripe plants and two dry ones'},[['kamatis',3,'ok'],['talong',1,'uhaw'],['sitaw',3,'ok'],['labanos',1,'uhaw']].map(([k,s,g])=>h('div',{},S.tanda?pic(G.SENYAS(g),2):null,pic(A.cropArt(k,s),2)))),
    h('p',{},S.tanda?'A check means ripe: pick it. A drop means dry: water it.':'Two of these are ripe and two are dry. With signs you can tell right away.')],{small:true,onclose:back,foot:btn('Got it',back)});
  },
+ // ---- hiring for a month: a short chat with Totoy and Nene at the plaza. The rules are in state.js
+ buwanan(){
+  const ids=Object.keys(KATULONG),libre=ids.filter(id=>!st.natitira(id)),later={t:'Sa susunod na.',en:'next time',go:after};
+  if(!libre.length)return this.say('Totoy and Nene are already working on your farm this month.');
+  this.speak({who:libre[0],name:libre.map(id=>KATULONG[id].n).join(' at '),text:'[Magandang araw po! Naghahanap po kami ng trabaho.]',en:'Good day! We are looking for work.',
+   note:h('p.note',{},'Hire for a whole month ('+DAYS+' days), and they work on your farm every day.'),
+   reps:[...libre.map(id=>({t:'Si '+KATULONG[id].n+'.',en:KATULONG[id].n+', who '+KATULONG[id].g,go:()=>this.isangBuwan(id)})),later]});
+ },
+ isangBuwan(id){
+  const q=KATULONG[id],p=st.presyoBuwan(id);
+  this.speak({who:id,name:q.n,text:'[Isang buwan po? Opo, kaya ko po!]',en:'A whole month? Yes, I can!',
+   note:h('p.note',{},h('strong',{},peso(p)+' for '+DAYS+' days. '),(id==='totoy'?'Totoy waters every dry plant.':'Nene picks every ripe one.')+' The pay grows as your farm grows. You have '+peso(st.S.gold)+'.'),
+   reps:[{t:'Sige, isang buwan.',en:'all right, one month',go:()=>{const m=st.upaBuwan(id);if(m){sfx('no');after();return this.toast(m);}sfx('coin');this.scene.sila?.[id]?.setVisible(false);after();this.scene.save();
+     this.speak({who:id,name:q.n,text:'[Salamat po! Pupunta na po ako sa bukid.]',en:'Thank you! I am going to your farm now.',reps:[{t:'Sige, ingat.',en:'all right, take care',go:after}]});}},{t:'Sa susunod na.',en:'next time',go:()=>this.buwanan()}]});
+ },
  // ---- the two helpers
  katulong(){
   const S=st.S,ids=Object.keys(KATULONG),t=TULONG[ids.some(st.upahan)?'ako':'alok'],help=h('p.help',{role:'status'},t[1]),out=()=>{close();after();};
   panel('Katulong: a helper',[h('div.handa',{},pic(A.person(A.WHO.totoy,'d'),2),pic(A.person(A.WHO.nene,'d'),2),h('div.line',{},words(t[0],help))),help,
    h('p',{},'They help in the field for one day. You pay their baon, which is pocket money.'),
    h('ul.rows',{},ids.map(id=>{const q=KATULONG[id],n=st.gawain(id).length,up=st.upahan(id),ok=n>0&&S.gold>=q.p;return h('li',{},h('div.what',{},h('strong',{},q.n+' '+q.g,h('em',{},' '+peso(q.p))),h('span',{},up?(n?n+' to go':'All done for now'):id==='totoy'?(n?n+(n>1?' dry plants':' dry plant')+' now':'no dry plants now'):n?n+' ripe now, for your bag':'nothing is ripe now')),
-     up?h('span.ok',{},'Helping ✓'):btn('Hire',()=>{const m=st.upa(id);if(m){sfx('no');return this.toast(m);}sfx('coin');after();this.scene.save();this.katulong();this.toast(q.n+': Ako na po! Let me do it!');},ok?'':'plain.dim',{'aria-label':'Hire '+q.n+' for '+peso(q.p)}));})),
+     up?h('span.ok',{},st.natitira(id)?'Month ✓ '+st.natitira(id)+(st.natitira(id)>1?' days':' day'):'Helping ✓'):btn('Hire',()=>{const m=st.upa(id);if(m){sfx('no');return this.toast(m);}sfx('coin');after();this.scene.save();this.katulong();this.toast(q.n+': Ako na po! Let me do it!');},ok?'':'plain.dim',{'aria-label':'Hire '+q.n+' for '+peso(q.p)}));})),
    h('p.note',{},'They use none of your lakas. If you go home or ride to the bayan, they finish without you. Tomorrow you choose again.')],{small:true,side:gold(),onclose:out,foot:btn('Got it',out)});
  },
  // ---- para sa salu-salo: what to do next for each food
