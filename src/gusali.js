@@ -9,6 +9,16 @@ const heart=(g,x,y,c='#e5503f')=>{R(g,c,x-3,y,3,3);R(g,c,x+1,y,3,3);R(g,c,x-2,y+
 export const usok=(g,x,y,T)=>{for(let i=0;i<3;i++){const q=(T*.5+i/3)%1;R(g,`rgba(255,253,245,${((1-q)*.75).toFixed(2)})`,x-4+i*4+Math.sin(T*3+i)*1.5,y-q*15,2+q*2|0,2+q*2|0);}};
 // ---- on the farm
 export const KUSINA=()=>art('kus',()=>mk(44,44,g=>{for(const x of[4,37])R(g,'#6e4526',x,16,3,27);for(let i=0;i<12;i++){const w=20+i*2;R(g,i%3?'#b98955':'#8f6436',22-w/2,5+i,w,1);}R(g,'#8a8f98',9,31,26,11);R(g,'#b3b9c0',9,29,26,4);for(const x of[12,24]){R(g,'#2b1a12',x,35,8,7);R(g,'#e5503f',x+2,38,4,3);R(g,'#ffc857',x+3,39,2,2);}O(g,'#2b1a12',16,26,5,3);R(g,'#5a5f68',25,25,8,4);R(g,'#8a8f98',33,26,4,1);}));
+// a construction site (version 69): posts, planks, a lumber pile and a sign. bukas: the middle stays open (in front of the house)
+const TITIK={G:['111','100','101','101','111'],A:['010','101','111','101','101'],W:['101','101','101','111','101']};
+export const GAWAAN=(w,h,bukas)=>art('gawaan'+w+h+(bukas?1:0),()=>mk(w,h,g=>{
+ const posts=bukas?[1,22,w-25,w-4]:[1,w-4],gilid=bukas?[[1,24],[w-25,24]]:[[1,w-2]];
+ if(!bukas)R(g,'#b08a5a',3,h-6,w-6,5);
+ for(const x of posts){R(g,'#8a5a35',x,4,3,h-5);R(g,'#c98f55',x,4,1,h-5);}
+ for(const[x,n]of gilid){for(const y of[7,h/2|0]){R(g,'#d9a866',x,y,n,3);R(g,'#8f6436',x,y+3,n,1);}for(let i=0;i<n;i++)R(g,'#6e4526',x+i,10+Math.round(i/n*((h/2|0)-11)),1,1);}
+ for(let i=0;i<3;i++){R(g,'#d9a866',4+i,h-4-i*3,17,2);R(g,'#8f6436',4+i,h-2-i*3,17,1);R(g,'#f0cf94',20+i,h-4-i*3,1,2);}
+ const sx=w-24;R(g,'#6e4526',sx+4,h-6,2,6);R(g,'#6e4526',sx+15,h-6,2,6);R(g,'#2b1a12',sx,h-16,21,11);R(g,'#ffd257',sx+1,h-15,19,9);
+ [...'GAWA'].forEach((c,i)=>TITIK[c].forEach((r,y)=>[...r].forEach((b,x)=>{if(b==='1')R(g,'#2b1a12',sx+3+i*4+x,h-13+y,1,1);})));}));
 // the tindahan by the house (version 52): striped awning, a shelf with up to 3 dishes, and the coin tin when it has money
 export const TINDAHAN=(l,tin)=>art('tnd'+l.join()+(tin?1:0),()=>mk(36,40,g=>{for(const x of[2,31])R(g,'#6e4526',x,10,3,29);R(g,'#5a3a24',5,12,26,14);R(g,'#7a4c2e',5,12,26,2);
  for(let j=0;j<8;j++)for(let i=0;i<6;i++)R(g,i%2?'#fff1d8':'#e5503f',1+i*6-(j<2?0:0),2+j,6,1);R(g,'#b8392c',1,10,36,1);for(let i=0;i<6;i++)O(g,i%2?'#fff1d8':'#e5503f',4+i*6,11,3,1);

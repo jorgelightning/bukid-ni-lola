@@ -2,10 +2,12 @@
 // Only words and numbers here. The rules are in state.js and the screens in tahanan.js.
 // ---- Pagandahin: built one after the other. p = price
 export const PAGANDA=[
-{id:'kusina',n:'Dirty kitchen',e:'a kitchen outside',p:2000,b:'Cook 2 portions at once',how:'When you cook, you can make 2 portions of the same dish. Double the ingredients, the same time and lakas.',s:'Now the smoke stays outside, and you can cook 2 portions at once.'},
-{id:'balon',n:'Balon',e:'a well',p:5000,b:'Watering takes no lakas',how:'Water every plant you have, and your lakas stays full.',s:'Your Lolo dug this one with his brothers. It only needed a roof and a bucket.'},
-{id:'punlaan',n:'Punlaan',e:'a plant house',p:10000,b:'8 beds, grows any season',how:'It stands below the road, under the store. Every crop grows there, and the new season never withers it.',s:'Kamatis in the rains! The neighbors will talk.'},
-{id:'bato',n:'Bahay na bato',e:'a stone house',p:20000,b:'Dinner for up to 4 guests',how:'More guests come at once. One dish still feeds the whole table.',s:'This house was always too small for everyone I love. Not anymore.'}];
+{id:'kusina',araw:1,w:'Tapos na ang kusina, apo!',n:'Dirty kitchen',e:'a kitchen outside',p:2000,b:'Cook 2 portions at once',how:'When you cook, you can make 2 portions of the same dish. Double the ingredients, the same time and lakas.',s:'Now the smoke stays outside, and you can cook 2 portions at once.'},
+{id:'balon',araw:1,w:'Tapos na ang balon, apo! Malamig ang tubig.',n:'Balon',e:'a well',p:5000,b:'Watering takes no lakas',how:'Water every plant you have, and your lakas stays full.',s:'Your Lolo dug this one with his brothers. It only needed a roof and a bucket.'},
+{id:'punlaan',araw:2,w:'Tapos na ang punlaan, apo! Magtanim na tayo.',n:'Punlaan',e:'a plant house',p:10000,b:'8 beds, grows any season',how:'It stands below the road, under the store. Every crop grows there, and the new season never withers it.',s:'Kamatis in the rains! The neighbors will talk.'},
+{id:'bato',araw:2,w:'Tapos na ang bahay na bato, apo! Ang ganda!',n:'Bahay na bato',e:'a stone house',p:20000,b:'Dinner for up to 4 guests',how:'More guests come at once. One dish still feeds the whole table.',s:'This house was always too small for everyone I love. Not anymore.'}];
+// Days Mang Isko's helpers need for the window store and for its longer shelf (the list above has its own, araw)
+export const ARAW_TINDA={tinda:1,laki:1};
 // ---- Balik-sigla: any 3 of the 5 gifts open it. piso = money, binhi = any seeds, a dish id = that dish, cooked
 export const PROYEKTO={
 pan:{n:'Panaderya',e:'bakery',who:'tonyo',w:'The oven is fine. It only needs people.',p:'2 hot pandesal at your door every morning, and harina (flour) to cook with.',ok:'The whole street smells like bread. People stop and talk again.',need:[['itlog',6],['gatas',3],['kahoy',10],['niyog',5],['piso',1500]]},

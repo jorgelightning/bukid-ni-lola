@@ -38,7 +38,7 @@ export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>
  },
  // ---- hiring for a month: a short chat with Totoy and Nene at the plaza. The rules are in state.js
  buwanan(){
-  const ids=Object.keys(KATULONG),libre=ids.filter(id=>!st.natitira(id)),later={t:'Sa susunod na.',en:'next time',go:after};
+  const ids=Object.keys(KATULONG),libre=ids.filter(id=>!st.natitiraBuwan(id)),later={t:'Sa susunod na.',en:'next time',go:after};
   if(!libre.length)return this.say('Totoy and Nene are already working on your farm this month.');
   this.speak({who:libre[0],name:libre.map(id=>KATULONG[id].n).join(' at '),text:'[Magandang araw po! Naghahanap po kami ng trabaho.]',en:'Good day! We are looking for work.',
    note:h('p.note',{},'Hire for a whole month ('+DAYS+' days), and they work on your farm every day.'),
@@ -57,7 +57,7 @@ export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>
   panel('Katulong: a helper',[h('div.handa',{},pic(A.person(A.WHO.totoy,'d'),2),pic(A.person(A.WHO.nene,'d'),2),h('div.line',{},words(t[0],help))),help,
    h('p',{},'They help in the field for one day. You pay their baon, which is pocket money.'),
    h('ul.rows',{},ids.map(id=>{const q=KATULONG[id],n=st.gawain(id).length,up=st.upahan(id),ok=n>0&&S.gold>=q.p;return h('li',{},h('div.what',{},h('strong',{},q.n+' '+q.g,h('em',{},' '+peso(q.p))),h('span',{},up?(n?n+' to go':'All done for now'):id==='totoy'?(n?n+(n>1?' dry plants':' dry plant')+' now':'no dry plants now'):n?n+' ripe now, for your bag':'nothing is ripe now')),
-     up?h('span.ok',{},st.natitira(id)?'Month ✓ '+st.natitira(id)+(st.natitira(id)>1?' days':' day'):'Helping ✓'):btn('Hire',()=>{const m=st.upa(id);if(m){sfx('no');return this.toast(m);}sfx('coin');after();this.scene.save();this.katulong();this.toast(q.n+': Ako na po! Let me do it!');},ok?'':'plain.dim',{'aria-label':'Hire '+q.n+' for '+peso(q.p)}));})),
+     up?h('span.ok',{},st.natitiraBuwan(id)?'Month ✓ '+st.natitiraBuwan(id)+(st.natitiraBuwan(id)>1?' days':' day'):'Helping ✓'):btn('Hire',()=>{const m=st.upa(id);if(m){sfx('no');return this.toast(m);}sfx('coin');after();this.scene.save();this.katulong();this.toast(q.n+': Ako na po! Let me do it!');},ok?'':'plain.dim',{'aria-label':'Hire '+q.n+' for '+peso(q.p)}));})),
    h('p.note',{},'They use none of your lakas. If you go home or ride to the bayan, they finish without you. Tomorrow you choose again.')],{small:true,side:gold(),onclose:out,foot:btn('Got it',out)});
  },
  // ---- para sa salu-salo: what to do next for each food
