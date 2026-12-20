@@ -39,6 +39,10 @@ for(const t of['Naririnig ko, nagluluto ka na! Gusto mo ba ng maliit na tindahan
  for(const id in K.RESEP)for(const s of K.RESEP[id]){if(s[0]==='lagay')s[4].forEach(k=>ask.add(k));if(s[0]!=='lagay'&&!old.has(s[2]))add(2,s[2]);}   // new step lines of the real recipes
  for(const k of ask){add(1,L.ILAGAY(k));pick.add(k);}
  for(const k of pick)add(2,L.HINDI(k));}
+// the kainan and the orders: what a customer says for each dish, and the new lines of Lola, Kapitan Rey, Mang Isko and the neighbors
+{const{DISH}=await import(pathToFileURL(join(src,'data.js')).href);for(const d in DISH)add(2,'Pabili po ng '+DISH[d].n.toLowerCase()+'.');
+ for(const t of['Wala na po, pasensiya na.'])add(1,t);
+ for(const t of['Ako ang bahala sa tindahan, apo.','Walang laman, apo.','May nagpabilin, apo.','Walang order.','Sige po, sa susunod na lang.','Salamat po! Ang sarap!','Masarap daw ang luto mo!','Heto na ang permiso mo. Si Mang Isko ang magtatayo.','Ginagawa pa namin.','Nasa tindahan si Lola.'])add(2,t);}
 // the school: unit words, sentences and questions, Ma'am Celia, Lola's remedies, the nurse and movie night. Lines with the player's name stay text only
 {const A=await import(pathToFileURL(join(src,'aralin.js')).href),P=[];const isa=(tier,t)=>{if(t&&!t.includes('@'))add(tier,t);};
  for(const u of A.ARALIN){for(const w of u.w)isa(2,w[1]);for(const s of u.s)isa(1,s[0]);for(const q of u.q){isa(2,q[0]);for(const x of q[2])isa(1,x);}}
