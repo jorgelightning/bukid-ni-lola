@@ -17,6 +17,6 @@ export const setVoice=on=>{try{localStorage.setItem('bukid-boses',on?'on':'off')
 export const voiceReady=()=>wait||(wait=fetch('audio/tl/list.json').then(r=>r.ok?r.json():[]).then(a=>{list=new Map(Array.isArray(a)?a.map(i=>[i,'']):Object.entries(a));}).catch(()=>{list=new Map();wait=null;}));
 export const hasVoice=t=>!!list&&list.has(vid(t));
 export const anyVoice=()=>!!list&&list.size>0;
-// plays one line; says what happened: 'ok', 'mute' (Sound is off) or 'none' (no file, or it will not load)
-export const hear=async t=>{sfx('');if(S&&S.mute)return'mute';const id=vid(t);try{let b=heard.get(id);if(!b){const v=list&&list.get(id),r=await fetch('audio/tl/'+id+'.mp3'+(v?'?v='+v:''));if(!r.ok)return'none';b=await ac.decodeAudioData(await r.arrayBuffer());heard.set(id,b);}
+// plays one line; says what happened: 'ok' or 'none' (no file, or it will not load). Voice follows only the Voice switch, never Sound (S.mute): sfx('') only starts the audio context, and makes no sound
+export const hear=async t=>{sfx('');const id=vid(t);try{let b=heard.get(id);if(!b){const v=list&&list.get(id),r=await fetch('audio/tl/'+id+'.mp3'+(v?'?v='+v:''));if(!r.ok)return'none';b=await ac.decodeAudioData(await r.arrayBuffer());heard.set(id,b);}
  if(vnow){try{vnow.stop();}catch(e){}}const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();vnow=s;return'ok';}catch(e){return'none';}};

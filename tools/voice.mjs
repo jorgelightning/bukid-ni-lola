@@ -32,6 +32,13 @@ for(const a of L.ASK)for(const n of[1,2,3])for(const k of L.BRING)add(2,a[0]+' '
 for(const k of['aso','pusa','itik','biik','kambing'])add(2,L.AMPON(k)[0]);
 // whole sentences a neighbor says that are shown with [Tagalog] parts inside (the speaker plays the whole sentence)
 for(const t of['Naririnig ko, nagluluto ka na! Gusto mo ba ng maliit na tindahan sa bahay ni Lola?'])add(2,t);
+// cooking: Lola asks for each ingredient ("Ilagay ang bawang.", the player taps it) and corrects a wrong pick ("Hindi iyan. Ito ang sibuyas.")
+{const K=await import(pathToFileURL(join(src,'kusina.js')).href),ask=new Set(),pick=new Set(K.GAYA.flat());
+ for(const id in K.HAKBANG)for(const s of K.HAKBANG[id])if(s[0]==='lagay')s[4].forEach(k=>ask.add(k));
+ const old=new Set(Object.values(K.HAKBANG).flat().map(q=>q[2]));
+ for(const id in K.RESEP)for(const s of K.RESEP[id]){if(s[0]==='lagay')s[4].forEach(k=>ask.add(k));if(s[0]!=='lagay'&&!old.has(s[2]))add(2,s[2]);}   // new step lines of the real recipes
+ for(const k of ask){add(1,L.ILAGAY(k));pick.add(k);}
+ for(const k of pick)add(2,L.HINDI(k));}
 export const lines=[...found.values()].sort((a,b)=>a.tier-b.tier||a.text.localeCompare(b.text));
 export const have=id=>existsSync(join(out,id+'.mp3'));
 // ---- THIS IS THE STEP TO FILL IN once the owner picks a voice service.

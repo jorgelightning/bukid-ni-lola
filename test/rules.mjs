@@ -1,5 +1,5 @@
 import assert from'node:assert/strict';
-const mem={};globalThis.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v;},removeItem:k=>{delete mem[k];}};
+const L5=await import('../src/lang.js');const mem={};globalThis.localStorage={getItem:k=>mem[k]??null,setItem:(k,v)=>{mem[k]=v;},removeItem:k=>{delete mem[k];}};
 const st=await import('../src/state.js'),{CROPS,DISH,ITEMS,GOALS,TAO,FOLK,ALAGA,ENG,HUSAY,TIER}=await import('../src/data.js');
 const{MAPS,bukid,dice,sa}=await import('../src/maps.js'),{BUWAN,TAMPOK,KAARAWAN,GAWAAN,BIDA,LIGA,TIANGGE,lumangPetsa}=await import('../src/petsa.js'),{HAKBANG,PAANO,Hakbang,bituin}=await import('../src/kusina.js');const laro=await import('../src/laro.js'),K5=await import('../src/kusina.js');let ran=0;const t=(n,f)=>{st.newGame();st.rng.f=()=>.99;f();ran++;console.log("ok  "+n);};const S=()=>st.S;
 import*as anyo from'../src/anyo.js';
@@ -261,7 +261,7 @@ t('save-status dot: grey, green, yellow, red only after a minute, and the odd ca
  globalThis.fetch=f0;K.sulat(null);localStorage.removeItem(K.DATI);ran++;console.log('ok  a save whose answer was lost is not two farms; the same farm never asks; a real conflict still asks');}
 // ---- version 45: keep cooking, stars that mean something, the night by chance
 // play one step with a list of [what, x, y] or ['wait', seconds]; returns how well it went
-const gawa=(m,k,list,o={})=>{const t0=globalThis.setTimeout;globalThis.setTimeout=f=>f();const H=new Hakbang([m,k,'','',o.list],{tell(){},say(){},bihasa:!!o.bihasa});H.T=o.T||0;for(const[a,x,y]of list){if(a==='wait'){for(let i=0;i<x*60&&!H.done;i++)H.step(1/60,1/60);continue;}if(a==='down')H.press(x,y);else if(a==='move')H.drag(x,y);else H.lift();H.step(1/60,1/60);}globalThis.setTimeout=t0;return H.done?H.v:null;};
+const gawa=(m,k,list,o={})=>{const t0=globalThis.setTimeout;globalThis.setTimeout=f=>f();const H=new Hakbang([m,k,'','',o.list],{tell(){},say(){},bihasa:!!o.bihasa,rng:o.rng||(()=>.5),...o.opt});H.T=o.T||0;for(const[a,x,y]of list){if(a==='wait'){for(let i=0;i<x*60&&!H.done;i++)H.step(1/60,1/60);continue;}if(a==='down')H.press(x,y);else if(a==='move')H.drag(x,y);else H.lift();H.step(1/60,1/60);}globalThis.setTimeout=t0;return H.done?H.v:null;};
 const tap=(x,y)=>[['down',x,y],['up'],['wait',.3]];
 t('stars follow mistakes: careful hands get 3, slips and rushing get fewer, and every try makes a dish',()=>{
  const{sablay,MABILIS}=K5;assert.deepEqual([0,1,2,3].map(n=>sablay(n)),[1,.7,.7,.4]);assert.deepEqual([0,1,2,3,4].map(n=>sablay(n,1)),[1,1,.7,.7,.4]);
@@ -270,9 +270,9 @@ t('stars follow mistakes: careful hands get 3, slips and rushing get fewer, and 
  // pounding: taps beside the piles are slips
  const pound=miss=>{const l=[];for(let i=0;i<miss;i++)l.push(...tap(140,130));for(let p=0;p<4;p++)for(let j=0;j<3;j++)l.push(...tap(42+p*24,118));return gawa('dikdik','bawang',l);};assert.equal(pound(0),1);assert.equal(pound(2),.7);assert.equal(pound(5),.4);
  // squeezing: a calm rub is fine, a wild rub splashes, on a fast or a slow phone alike
- const rub=(sp,fps)=>{const H=new Hakbang(['piga','kalamansi'],{tell(){},say(){}});H.press(60,90);let x=60,d=1;for(let i=0;i<fps*20&&!H.done;i++){x+=d*sp/fps;if(x>100||x<56)d=-d;H.drag(x,90);H.step(Math.min(.05,1/fps),1/fps);}return H.v;};
+ const rub=(sp,fps)=>{const H=new Hakbang(['piga','kalamansi'],{tell(){},say(){},rng:()=>.5});H.press(60,90);let x=60,d=1;for(let i=0;i<fps*20&&!H.done;i++){x+=d*sp/fps;if(x>100||x<56)d=-d;H.drag(x,90);H.step(Math.min(.05,1/fps),1/fps);}return H.v;};
  for(const fps of[60,12]){assert.equal(rub(MABILIS*.6,fps),1,fps);assert(rub(MABILIS*1.8,fps)<1,fps);}
- const scrape=(sp,fps)=>{const H=new Hakbang(['kayod','niyog'],{tell(){},say(){}});for(let k=0;k<40&&!H.done;k++){H.press(78,66);let y=66;const f=Math.max(1,Math.ceil(50/sp*fps));for(let i=1;i<=f;i++){y=66+50*i/f;H.drag(78,y);H.step(Math.min(.05,1/fps),1/fps);}H.lift();for(let i=0;i<fps*.2;i++)H.step(Math.min(.05,1/fps),1/fps);}return H.v;};
+ const scrape=(sp,fps)=>{const H=new Hakbang(['kayod','niyog'],{tell(){},say(){},rng:()=>.5});for(let k=0;k<40&&!H.done;k++){H.press(78,66);let y=66;const f=Math.max(1,Math.ceil(50/sp*fps));for(let i=1;i<=f;i++){y=66+50*i/f;H.drag(78,y);H.step(Math.min(.05,1/fps),1/fps);}H.lift();for(let i=0;i<fps*.2;i++)H.step(Math.min(.05,1/fps),1/fps);}return H.v;};
  for(const fps of[60,15])assert.equal(scrape(200,fps),1,fps);assert(scrape(1200,60)<1);
  // flipping: too soon, just right, burnt
  const flip=s=>gawa('baliktad','itlog',[['wait',s],['down',78,130],['move',78,100],['up'],['wait',1.2]]);assert.equal(flip(4.5),.7);assert.equal(flip(7),1);assert.equal(flip(10.5),.4);
@@ -365,4 +365,44 @@ t('voice files: one name per line, notes and brackets do not change it, and ever
  assert.equal(B.say('[Para|for sa suki!]'),'Para sa suki!');assert(V.lines.filter(l=>l.tier===1).length>100,'tier 1 has the phrases the player says');
  for(const l of V.lines){assert(/^[a-z0-9ñ-]{1,70}$/.test(l.id),l.id);assert.equal(B.vid(l.text),l.id);}
  for(const x of['Tungkol po sa lupa.','Mga punla po para sa lupa ko.','Magkano po ito?','Salamat po!'])assert.equal(V.lines.find(l=>l.id===B.vid(x))?.tier,1,x+' is tier 1');});}
+t('ingredient picking: Lola asks in Tagalog, the right pick goes in, a wrong pick is one slip, and the dish always finishes',()=>{
+ const{ILAGAY,HINDI}=L5,mk=(id,i,o={})=>{const step=HAKBANG[id][i],got=[],H=new Hakbang(step,{tell(v){got.push(v);},say(){},bihasa:false,rng:o.rng||Math.random,tier:o.tier||0,avoid:Object.keys(DISH[id].need),sagot:(k,ok)=>got.push([k,ok]),...o.opt});return{H,got};};
+ const pick=(H,k)=>{const i=H.list.indexOf(k),p=H.spot[i];H.press(p[0],p[1]);H.step(.02,.02);H.lift();H.step(.02,.02);};   // a tap on the picture
+ const t0=globalThis.setTimeout;globalThis.setTimeout=f=>f();
+ try{
+ assert.equal(ILAGAY('bawang'),'Ilagay ang bawang.');assert.equal(HINDI('sibuyas'),'Hindi iyan. Ito ang sibuyas.');
+ // right picks: asked order, one at a time; 0 slips = 1
+ {const{H,got}=mk('tinola',1);const want=[...H.ask];assert.equal(want.length,4);assert.deepEqual([...want].sort(),['luya','malunggay','manok','papaya']);for(const k of want){assert.equal(H.tawag,k);pick(H,k);}assert(H.done);assert.equal(H.v,1);assert.deepEqual(got.filter(Array.isArray).map(x=>x[0]),want);assert(got.filter(Array.isArray).every(x=>x[1]));}
+ // the tray: real ones plus look-alikes, never an ingredient of the dish, no repeats, no more than the 7 places
+ for(const tier of[0,1,2,3,5])for(const id of['tinola','gsitaw','sinigang','karekare','halohalo','binakol']){const{H}=mk(id,id==='sinigang'?2:1,{tier});const real=HAKBANG[id].find(s=>s[0]==='lagay')[4],ex=H.list.filter(k=>!real.includes(k)),n=tier<1?1:tier<3?2:3;assert.equal(new Set(H.list).size,H.list.length,id);assert(H.list.length<=7);assert.equal(ex.length,Math.min(7-real.length,n),id+' tier '+tier);for(const k of ex)assert(!(k in DISH[id].need),id+' has '+k);for(const p of H.spot)assert(p&&p.length===2);}
+ // a wrong pick: one slip (.7), a kind word naming what was picked, Lola still waits; more slips never fail the dish
+ for(const[bad,v]of[[0,1],[1,.7],[2,.7],[3,.4],[9,.4]]){const said=[],{H,got}=mk('tinola',1,{opt:{say:t=>said.push(t),name:k=>HINDI(k)}});for(let i=0;i<bad;i++){const w=H.tawag,x=H.list.find(k=>k!==w&&!(H.q.in||[]).map(j=>H.list[j]).includes(k));pick(H,x);assert(!H.done);assert.equal(H.tawag,w);assert.equal(said[said.length-1],HINDI(x));}for(const k of[...H.ask])pick(H,k);assert(H.done,'finishes');assert.equal(H.v,v,bad+' wrong picks');}
+ // a drag to the pot is a pick too, and a tap on a picture already in does nothing
+ {const{H}=mk('tinola',1),k=H.tawag,p=H.spot[H.list.indexOf(k)];H.press(p[0],p[1]);H.drag(78,116);H.lift();assert.equal(H.q.in.length,1);H.press(p[0],p[1]);H.lift();assert.equal(H.q.in.length,1);}
+ // the order is shuffled: every ingredient is asked first about equally often, and the tray places move
+ {const first={},slot={};for(let i=0;i<1200;i++){const{H}=mk('tinola',1);first[H.ask[0]]=(first[H.ask[0]]||0)+1;slot[H.list.indexOf('luya')]=(slot[H.list.indexOf('luya')]||0)+1;}for(const k of['luya','manok','papaya','malunggay'])assert(first[k]>220&&first[k]<380,k+' first '+first[k]);assert(Object.keys(slot).length>=4);}
+ // level scaling: more help at the start, fewer look-alikes; none at all above 7 places
+ {const cnt=tier=>mk('gsitaw',1,{tier}).H.list.length-3;assert.deepEqual([0,1,2,3,4].map(cnt),[1,2,2,3,3]);}
+ // every ingredient the game can ask for has a Tagalog name and a Kwaderno word
+ {const ask=new Set();for(const id in K5.RESEP)for(const x of K5.RESEP[id])if(x[0]==='lagay')x[4].forEach(k=>ask.add(k));for(const k of[...ask,...K5.GAYA.flat()]){assert(ITEMS[k],k);assert(L5.W[k],k+' is in the Kwaderno words');}}
+ }finally{globalThis.setTimeout=t0;}});
+t('real recipes: every dish has its full recipe in cooking order, a cook plays a part of it, and always picks an ingredient',()=>{
+ const{buoin,RESEP}=K5,OK={basag:['itlog','niyog'],baliktad:['itlog','isda','torta','kanin'],budbod:['itlog','isda','ensa'],hiwa:['kabute','labanos','kamatis','luya','kalamansi','papaya','sitaw','kangkong'],piga:['kalamansi','sampalok'],lagay:['kaldero','kawali','palayok','kawayan','baso','masa','mangkok','sinigang','karekare','baboy'],dikdik:['bawang','bigas','mani','yelo'],buhos:['pulot','suka','toyo','gatas','buko','tubig'],halo:['kabute','biko','ensa','bigas','salabat','kalamansi','kanin','adobo','sitaw','mangga','karekare'],ikot:['baboy'],paypay:['kaldero','kawayan','kawali','talong','pugon','lechon'],masa:['masa'],kayod:['yelo','niyog'],balat:['mangga'],huwag:['haluin','buksan']};
+ for(const id in DISH){const R=RESEP[id];assert(R&&R.length>=4&&R.length<=7,id+' steps '+(R&&R.length));
+  const used=new Set();for(const x of R){assert(PAANO[x[0]],id+' move '+x[0]);assert(OK[x[0]].includes(x[1]),id+': '+x[0]+' with '+x[1]+' cannot be drawn');assert(x[2]&&x[3],id);used.add(x[1]);if(x[0]==='lagay'){assert(x[4].length>=1&&x[4].length<=4,id);x[4].forEach(k=>{assert(ITEMS[k],k);used.add(k);});}}
+  for(const k in DISH[id].need)if(k!=='litson')assert(used.has(k),id+' never uses '+k);   // litson is the whole pig that gets stuffed
+  assert(R.some(x=>x[0]==='lagay'),id+' has an ingredient step');
+  for(let lv=0;lv<4;lv++)for(let i=0;i<60;i++){const p=buoin(id,lv),idx=p.map(x=>R.indexOf(x));assert(p.length===Math.min(R.length,lv?4:3)||p.length===Math.min(R.length,4)||p.length===3,id);assert(p.length>=3&&p.length<=4);assert(idx.every(j=>j>=0)&&idx.every((j,n)=>!n||j>idx[n-1]),id+' keeps the recipe order');assert(p.some(x=>x[0]==='lagay'),id+' picks an ingredient');if(!lv)assert.equal(p.length,3);}}
+ // adobo and sinigang use every ingredient across the recipe, and cooks differ
+ const seen=new Set();for(let i=0;i<200;i++)seen.add(buoin('sinigang',2).map(x=>x[2]).join());assert(seen.size>8,'sinigang cooks differ: '+seen.size);
+ const four=lv=>{let n=0;for(let i=0;i<2000;i++)if(buoin('adobo',lv).length===4)n++;return n/2000;};assert(four(0)===0&&four(1)>.3&&four(1)<.5&&four(3)>.7&&four(3)<.9);
+ // sinigang's 6 ingredients are all in its recipe, adobo's suka and simmer are in it
+ assert(RESEP.adobo.some(x=>x[0]==='buhos'&&x[1]==='suka')&&RESEP.adobo.some(x=>x[0]==='paypay'));assert(RESEP.sinigang.some(x=>x[0]==='lagay'&&x[4].includes('kamatis')));
+ // numbers inside a step stay in a fair range, and the middle of the range is the old fixed number
+ const V=r=>new Hakbang(['basag','itlog','',''],{tell(){},say(){},rng:r}).V;
+ const mid=V(()=>.5);assert.deepEqual([mid.taps,mid.tuhog,mid.turn,mid.fire,mid.piga,mid.kayod,mid.masa,mid.wait,mid.heat],[3,.72,22,2.6,480,620,6,5,1]);
+ let lo,hi;for(let i=0;i<500;i++){const v=V(Math.random);for(const k of['tuhog','turn','fire','piga','kayod','masa','wait','heat']){lo={...lo,[k]:Math.min(lo?.[k]??9e9,v[k])};hi={...hi,[k]:Math.max(hi?.[k]??-9e9,v[k])};}assert(v.cx.every((x,j)=>j===0||x-v.cx[j-1]>10)&&v.cx[0]>34&&v.cx[4]<120);assert([3,4].includes(v.taps));}
+ assert(lo.tuhog>=.64&&hi.tuhog<=.8&&lo.turn>=18&&hi.turn<=26&&lo.piga>=420&&hi.piga<=540&&lo.masa>=5&&hi.masa<=7&&lo.heat>=.86&&hi.heat<=1.14&&lo.wait>=4&&hi.wait<=6&&lo.fire>=2.2&&hi.fire<=3,JSON.stringify([lo,hi]));
+ // the prices and the star thresholds are the ones from before
+ assert.deepEqual([3,2,1].map(s=>K5.bituin(Array(3).fill(s===3?1:s===2?.7:.4))),[3,2,1]);assert.equal(K5.sablay(1),.7);});
 console.log(ran+' passed');
