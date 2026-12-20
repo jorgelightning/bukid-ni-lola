@@ -53,15 +53,17 @@ export const tawag=async(door,body,o={})=>{
  catch(e){return{s:0};}finally{clearTimeout(tm);}};
 // the farm as it goes online: your own, never a friend's you are visiting
 const bukidKo=()=>st.ako();
+// test-only: on localhost, adding ?fast to the address makes the save and check waits ten times shorter. Anywhere else it is 1
+export const Z=(()=>{try{return['localhost','127.0.0.1'].includes(location.hostname)&&/[?&]fast(&|$)/.test(location.search)?0.1:1;}catch(e){return 1;}})();
 let sending=false,last=0,later=0,tago=0,bago=()=>{},suriT=0,suriNa=false,tanong=null;
 export const kapag=f=>{bago=f;};
 export const ipadala=async why=>{
  const k=basa();if(!saan()||!k||k.two||sending||st.visiting()||!st.S)return;
  const S=bukidKo();if(!S?.stat?.begun)return;
  const f=bakas(S),now=Date.now();if(pareho(S,k)&&!k.force&&(!k.acc||k.shown))return;
- if(why!=='now'&&now-last<(why==='timer'?18e4:65e3)){
+ if(why!=='now'&&now-last<(why==='timer'?18e4*Z:65e3*Z)){
   // hidden too soon after the last save: try once more when the service allows it, so the other phone sees this play
-  if(why==='hide'&&!later)later=setTimeout(()=>{later=0;if(document.hidden)ipadala('hide');},65e3-(now-last)+500);return;}
+  if(why==='hide'&&!later)later=setTimeout(()=>{later=0;if(document.hidden)ipadala('hide');},65e3*Z-(now-last)+500);return;}
  if(k.st==='rest'&&k.day===utcDay())return;
  if(globalThis.navigator&&navigator.onLine===false){if(k.st!=='net'||!k.f){k.st='net';k.f=k.f||now;sulat(k);bago();}return'net';}
  sending=true;last=now;const id=gawaKodigo().slice(0,8),body={code:k.code,base:k.n||0,farm:{...S,kd:[...(Array.isArray(S.kd)?S.kd:[]).slice(-7),id]}};if(k.force)body.force=true;
@@ -359,14 +361,14 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
  // (before version 61 a refused save waited silently for the next time the game opened, and this device stopped saving online)
  async kodigoSuri(why){
   const k=naka(),now=Date.now();if(!saan()||!k?.n||st.visiting()||!this.scene?.live||document.hidden||suriNa)return;
-  if(!k.two&&now-suriT<(why==='timer'?17e4:5e3))return;suriNa=true;
+  if(!k.two&&now-suriT<(why==='timer'?17e4*Z:5e3*Z))return;suriNa=true;
   try{const q=k.two?k:await tingin();suriT=Date.now();if(!this.scene?.live)return;
    if(q?.newer&&!pareho(bukidKo(),q)){q.two=q.newer;delete q.newer;sulat(q);} // played here too since the last save: both changed
    if(q?.newer)return void await this.kodigoKusa();
    if(q?.two&&q.two.n!==tanong&&this.kodigoLigtas()&&!this.busy()){tanong=q.two.n;this.kodigoDalawa(true);}}
   finally{suriNa=false;}},
  async kodigoBumalik(hours){
-  if(saan()&&naka()?.n&&!st.visiting()&&Date.now()-tago>=3e4){const k=await tingin();if(k?.newer&&await this.kodigoKusa())return;}
+  if(saan()&&naka()?.n&&!st.visiting()&&Date.now()-tago>=3e4*Z){const k=await tingin();if(k?.newer&&await this.kodigoKusa())return;}
   if(this.scene?.live&&!st.visiting())this.balik(hours);},
  kodigoDalawa(laro){
   const k=naka();if(!k?.two)return laro?this.kdTapos():this.kodigoBalik();const S=st.S,o=k.two;
