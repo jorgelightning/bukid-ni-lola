@@ -46,6 +46,10 @@ for(const t of['Naririnig ko, nagluluto ka na! Gusto mo ba ng maliit na tindahan
  for(const k in A.NARS)isa(k==='mabuti'?1:2,A.NARS[k][0]);
  for(const f of A.SINE){for(const l of f.l)isa(2,l[0]);}isa(2,A.SINE_TANONG[0]);for(const r of A.SINE_TANONG[2])isa(1,r[0]);
  for(const t of['Magandang araw! Ako si Ma’am Celia. Dahan-dahan lang tayo.','Ang husay mo! Natapos mo ang lahat ng aralin.','Handa ka na ba sa pagsusulit?','Pagod ka yata. Kumain ka muna o magpahinga, tapos bumalik ka.','Magaling! Puwede ka nang kumuha ng pagsusulit.','Ayos lang iyan. Mag-aral at subukan ulit.','Hanggang sa susunod na aralin!'])isa(2,t);}
+// neighbors asking for help, and pasalubong
+for(const k in L.PAKI)add(2,L.PAKI[k][0]);
+for(const k in L.SAGOT_TULONG)add(k==='oo'||k==='mamaya'||k==='hindi'?1:2,L.SAGOT_TULONG[k][0]);
+for(const k in L.PASA)add(k==='alay'||k==='anuman'?1:2,L.PASA[k][0]);
 export const lines=[...found.values()].sort((a,b)=>a.tier-b.tier||a.text.localeCompare(b.text));
 export const have=id=>existsSync(join(out,id+'.mp3'));
 // ---- THIS IS THE STEP TO FILL IN once the owner picks a voice service.
