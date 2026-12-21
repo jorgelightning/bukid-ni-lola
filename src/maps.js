@@ -101,7 +101,8 @@ const tarangkahan=M=>{
 // Only the jeep, its sign and the two spots move. The way into the gubat was chosen before, so it stays
 const hintuan=M=>{
  const wet=x=>{let n=0;for(let y=3;y<M.h;y++)if(M.ground(x,y)==='w')n++;return n;},a=wet(0),b=wet(M.w-1),side=M.water==='ilog'?'':a>b?'R':b>a?'L':'';
- M.J=x=>x+M.o.J[0]*16;M.dagdag=new Set();M.dyip=null;if(!side)return M;
+ M.J=x=>x+M.o.J[0]*16;M.dagdag=new Set();M.dyip=null;M.paradahan=new Set(move(block(20,23,24,24),M.o.J)); // the ground under the jeep and Kuya Dong
+if(!side)return M;
  const[ox,oy]=M.o.J,luma=new Set(move(SOLID.J,M.o.J)),iba=new Set([...M.solid].filter(k=>!luma.has(k))),G=M.gate;
  const tiles=[[25,22],...rect(20,23,24,24)],hit=[...rect(20,21,24,23),...rect(25,21,25,22)];
  for(let i=0;i<8;i++){
@@ -113,7 +114,7 @@ const hintuan=M=>{
   const solid=new Set([...iba,...sol.map(c=>c.join())]),N={...M,solid,spots};
   if(spots.some(q=>q.id!=='sakay'&&q.id!=='sign'&&q.id!=='gubat'&&!iba.has(q.at.join())&&sol.some(([x,y])=>x===q.at[0]&&y===q.at[1])))continue;
   if(!ayos(N,G?[G.x+','+G.y]:[]))continue;
-  M.solid=solid;M.spots=spots;M.J=side==='L'?x=>(A+1)*16-x-ox*16:x=>x+dx*16;M.dyip={flip:side==='L',tiles:sol.map(c=>c.join()),dati:[...luma]};
+  M.solid=solid;M.spots=spots;M.J=side==='L'?x=>(A+1)*16-x-ox*16:x=>x+dx*16;M.dyip={flip:side==='L',tiles:sol.map(c=>c.join()),dati:[...luma]};M.paradahan=new Set(sol.slice(1).map(c=>c.join()));
   for(const c of[...rect(19,21,22,25)])M.bukas.add(tx(c[0])+','+(c[1]+oy));
   const xs=sol.map(c=>c[0]),lo=side==='L'?0:Math.min(...xs),hi=side==='L'?Math.max(...xs):M.w-1;for(let x=lo;x<=hi;x++)for(const y of[23,24])if(M.ground(x,y+oy)==='g'&&!M.field(x,y+oy))M.dagdag.add(x+','+(y+oy));
   return M;

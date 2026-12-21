@@ -412,6 +412,8 @@ export const pulutin=i=>{if(!MAPS.dagat.kabibe[i]||!mayKabibe(i))return false;S.
 export const sungka=won=>{count('laro');pass(40);if(!won)return false;count('sungka');if(S.sungkaDay===today()||(S.hearts.andres||0)>=10)return false;S.sungkaDay=today();S.hearts.andres=(S.hearts.andres||0)+1;return true;};
 // ---- the bayan. Kuya Dong drives there from 6 am to 6 pm, and waits to bring you home at any hour
 export const FARE=15,LAST=1080;
+// The jeep is at the farm from 6 am to 6 pm. When Kuya Dong is over for hapunan it waits until he goes home
+export const dyipDito=()=>visiting()||(S.min>=360&&S.min<LAST)||(S.guest.includes('dong')&&S.min>=LAST&&S.min<CLOSE);
 export const person=id=>FOLK[id]||TAO[id];
 export const rideNote=()=>S.map==='farm'&&S.min>=LAST?'The last jeepney to the bayan left at 6 pm. Kuya Dong comes back at 6 in the morning.':'';
 export const ride=()=>{if(rideNote())return null;const free=S.kwento.dong||S.gold<FARE;if(!free)S.gold-=FARE;pass(30);if(S.map==='farm')count('sakay');return{free:!!free};};

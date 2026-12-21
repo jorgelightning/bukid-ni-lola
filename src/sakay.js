@@ -23,6 +23,19 @@ const UFO=()=>art('ufo',()=>mk(80,34,g=>{O(g,'#2b1a12',40,12,15,11);O(g,'#bfe9ff
 export const BALITA_DYIP=w=>{const tl=w==='lawa'?'lawa':'dagat',en=w==='lawa'?'pond':'sea';return['Apo, inilipat ng barangay ang hintuan ng dyip sa kabilang dulo ng bukid mo, malayo sa '+tl+'. Bumabaha kasi doon. Pero... may nakakita raw ng mga ilaw sa langit kagabi.',
  'Apo, the barangay moved the jeep stop to the other end of your farm, away from the '+en+'. It floods there. But... they say someone saw lights in the sky last night.'];};
 export const sakay={
+ // ---- version 72: the jeep drives in at 6 am and leaves at 6 pm. dyipStep compares the picture with the clock
+ // (st.dyipDito): a jeep that should be here drives in, one that should be gone drives off
+ dyipSimula(){const S=st.S,d=st.dyipDito(),umaga=S.intro&&S.ufo&&S.min<420&&!st.visiting()&&this.dyipAraw!==st.today();
+  this.biyahe=null;this.uwiGabi=!!this.hatid;this.jeepX=this.jeepImg.x;this.dyipLitaw(d?!umaga:this.uwiGabi);if(d)this.dyipAraw=st.today();this.hatid=false;},
+ dyipLitaw(on){this.jeepImg.setVisible(on);for(const q of this.dongImg)q.setVisible(on);},
+ dyipStep(dt){if(this.ufo||this.fade||!this.live||!this.jeepImg)return;const d=st.dyipDito(),B0=this.biyahe,im=this.jeepImg;
+  if(!B0){if(d===im.visible||ui.busy())return;
+   if(!d&&!this.uwiGabi)ui.toast('Umalis na ang dyip. The jeepney left. Back at 6 am.');this.uwiGabi=false;
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return this.dyipLitaw(d);
+   sfx('busina');this.biyahe={t:0,d};if(d)im.setVisible(true);else for(const q of this.dongImg)q.setVisible(false);}
+  const b=this.biyahe,layo=this.M.dyip?.flip?-48-this.jeepX:this.M.w*16+48-this.jeepX;b.t+=dt;
+  const q=Math.max(0,Math.min(1,(b.t-(b.d?0:.7))/3)),k=b.d?(1-q)*(1-q):q*q;im.setPosition(Math.round(this.jeepX+layo*k),im.y);
+  if(q>=1){im.setPosition(this.jeepX,im.y);this.biyahe=null;this.dyipLitaw(b.d);}},
  dyipGabi(){const M=this.M,D=M.dyip;if(!D){st.S.ufo=1;return this.save();}
   const to={x:this.jeepImg.x,y:this.jeepImg.y},d=D.dati.map(k=>k.split(',').map(Number)).filter(([,y])=>y>=23+M.o.J[1]),from={x:(Math.min(...d.map(q=>q[0]))+3)*16,y:(24+M.o.J[1])*16+1},calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   this.stop();this.q=[];this.keys=[];this.jeepImg.setVisible(false);
