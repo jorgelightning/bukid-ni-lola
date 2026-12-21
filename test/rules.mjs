@@ -242,6 +242,19 @@ t('save-status dot: grey, green, yellow, red only after a minute, and the odd ca
  // a save refused because the other phone saved first: the chooser only if this phone has something new
  k=K.basa();delete k.two;K.sulat(k);assert.equal(await K.ipadala('now'),'two');
  k=K.basa();delete k.two;k.h=K.bakas(S());k.shown=0;K.sulat(k);await K.ipadala('now');assert(!K.basa().two);
+ // version 76: both played = the farm with more things done stays, with no question; time open, sleeping and money do not count
+ {const base=()=>{k=K.basa();delete k.two;delete k.newer;k.h='';K.sulat(k);};localStorage.removeItem(K.DATI);
+  assert.equal(K.iskor({stat:{begun:9,earned:5000,sleep:30,hilo:2,pick:3,cook:2}}),5);
+  // more play here: this farm stays and goes online, the other is the backup
+  S().stat.pick=(S().stat.pick||0)+10;S().gold=2000;other(o=>{o.gold=5;o.stat.sleep=(o.stat.sleep||0)+50;o.stat.earned=99999;o.min=1400;});k=await K.tingin();assert(k.two);
+  let w=await K.pumili();assert.equal(w.w,'dito');assert.equal(S().gold,2000);assert(!K.basa().two);await new Promise(r=>setTimeout(r,30));assert.equal(on.farm.gold,2000);assert.equal(K.dati().farm.gold,5);assert.equal(K.dati().mula,'online');
+  // more play there: that farm comes in, this one is the backup
+  for(let i=0;i<3&&K.basa().p;i++)await new Promise(r=>setTimeout(r,30));S().gold=2100;S().stat.pick+=1;other(o=>{o.gold=7777;o.stat.cook=(o.stat.cook||0)+20;});k=await K.tingin();assert(k.two);
+  assert.equal(await K.pumili(()=>false),null);assert.equal(S().gold,2100);w=await K.pumili();assert.equal(w.w,'online');assert.equal(S().gold,7777);assert.equal(K.dati().farm.gold,2100);assert.equal(K.dati().mula,'dito');assert(!K.basa().two);assert(K.pareho(S(),K.basa()));
+  // the backup brings the other one back
+  assert(K.ibalik());assert.equal(S().gold,2100);
+  // a tie goes to the one played last
+  assert.equal(K.alin({stat:{pick:2},seen:10},{stat:{pick:2}},{t:20}),'online');assert.equal(K.alin({stat:{pick:2},seen:30},{stat:{pick:2}},{t:20}),'dito');}
  globalThis.fetch=f0;K.sulat(null);localStorage.removeItem(K.DATI);ran++;console.log('ok  two phones on one account: newer online is taken quietly with an undo copy, both changed asks, only here just saves');}
 // version 46: a save whose answer never came back (the game closed as it saved) is not "two farms"; the same farm is never a question
 {const f0=globalThis.fetch,on={n:0,farm:null,t:0},J=(s,j)=>new Response(JSON.stringify(j),{status:s}),meta=()=>({n:on.n,t:on.t,name:'',day:on.farm?.day||1});let lose=false,drop=false;
