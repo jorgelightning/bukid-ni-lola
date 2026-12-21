@@ -73,7 +73,7 @@ export class Play extends Phaser.Scene{
    S.lupa.forEach((q,i)=>{if(!q.k)for(const[t,x,y]of st.ligawLote(i))put(A.OBJ(t),x*16+8,y*16+16);});
    const up=S.gawa>3?16:0;if(up)sa('B',G.BATO(),104,113).setDepth(ky);sa('B',A.KUBO(),104,113-up,up?0:40).setDepth(ky+1);if(up)this.still.push(this.add.image(kx,ky,this.tex(A.SHADE(44,9))).setDepth(1));
    this.tnd=null;if(S.tinda?.b>1){const T=st.tindaAt();this.tnd=put(this.tindaPic(),T.x*16+(T.x-M.o.B[0]===9&&T.y-M.o.B[1]===4?10:16),T.y*16+31,16);}
-   if(S.gawa>0)sa('B',G.KUSINA(),24,111,18);if(S.gawa>1)sa('B',G.BALON(),56,159,10);if(S.gawa>2)put(G.PUNLAAN(),M.kama[0]*16+32,M.kama[3]*16+18).setDepth(M.kama[1]*16-1);this.jars=sa('B',G.SALANSAN(S.banga||[]),176,127,12);
+   if(S.gawa>0)sa('B',G.KUSINA(),24,111,18);if(S.gawa>1){const[bx,by]=st.balonAt();put(G.BALON(),bx*16+8,by*16+15,10);}if(S.gawa>2)put(G.PUNLAAN(),M.kama[0]*16+32,M.kama[3]*16+18).setDepth(M.kama[1]*16-1);this.jars=sa('B',G.SALANSAN(S.banga||[]),176,127,12);
    {const k=S.likha||{};this.boat=null;if(k.parol)sa('B',G.LIKHANG('parol',k.parol),62,94-up).setDepth(ky+2);if(k.saranggola)sa('K',G.LIKHANG('saranggola',k.saranggola),262,62).setDepth(ky-18);if(k.bangka)this.boat=put(G.LIKHANG('bangka',k.bangka),...M.bangka).setDepth(2);}
    sa('K',A.COOP(),216,96,22);sa('B',A.LUSONG(),56,111,8);sa('K',A.POST(),248,95,4);{const[hx,hy]=dito('K',310,95);if(!M.trees.some(([,x,y])=>Math.abs(x*16+8-hx)<=14&&Math.abs(y*16+16-hy)<=24))sa('K',A.POST(),310,95,4);} // the other end of the duyan: a second post when there is no tree there, so it never hangs from nothing
    this.duyan=sa('K',A.DUYAN(false),280,102).setDepth(ky-16);this.still.push(this.add.image(...dito('K',280,102),this.tex(A.SHADE(20,2))).setDepth(1));sa('B',A.OBJ('crate'),152,127);sa('B',A.OBJ('poso'),168,159);sa('S',A.person(A.WHO.nena,'d'),160,354);sa('S',A.STALL(),160,367,24);sa('S',A.OBJ('board'),88,367,8);sa('J',A.OBJ('sign'),408,367,6);this.jeepImg=sa('J',B.JEEP(!!M.dyip?.flip),368,384,0);this.dongImg=[];if(!(st.guestsHere()&&S.guest.includes('dong'))){const d=sa('J',A.person(A.WHO.dong,'d'),328,382,7);this.dongImg=[d,this.still[this.still.length-1]];}this.dyipSimula();
@@ -110,7 +110,7 @@ export class Play extends Phaser.Scene{
  tayuan(put,dito){
   const M=this.M,l=st.ginagawa();
   for(const q of l){let x,y,w,h;
-   if(q.id==='kusina')[x,y]=dito('B',25,112),w=46,h=44;else if(q.id==='balon')[x,y]=dito('B',56,160),w=40,h=40;
+   if(q.id==='kusina')[x,y]=dito('B',25,112),w=46,h=44;else if(q.id==='balon'){const[bx,by]=st.balonAt();x=bx*16+8;y=by*16+16;w=40;h=40;}
    else if(q.id==='punlaan')x=M.kama[0]*16+32,y=M.kama[3]*16+18,w=84,h=52;else if(q.id==='bato')[x,y]=dito('B',104,115),w=108,h=52;
    else{const T=st.tindaAt();x=T.x*16+16,y=T.y*16+33,w=48,h=44;}
    put(G.GAWAAN(w,h,q.id==='bato'),x,y);
