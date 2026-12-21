@@ -145,9 +145,9 @@ export class Play extends Phaser.Scene{
  lagay(t){
   const S=st.S,{x,y}=t,p=this.p,k=S.palPili;
   {const pi=this.palAt(t);if(pi>=0){this.hold=false;return this.ligpit(pi);}}
-  {const q=st.daanDito(x,y);if(q&&this.palAt(t)<0){this.hold=false;st.daanAlis(x,y);sfx('pick');this.tile(x,y);this.after();ui.hud();return ui.toast(q==='b'?'Batong daan is back in your bayong.':'Path cleared. The lakas was already spent.');}}
+  {const q=st.daanDito(x,y)||((!k||k==='daang'||k==='batong')&&st.handaDito(x,y)?'s':'');if(q&&this.palAt(t)<0){this.hold=false;st.daanAlis(x,y);sfx('pick');this.tile(x,y);this.after();ui.hud();return ui.toast(q==='b'?'Batong daan is back in your bayong.':q==='s'?'Road cleared. Lay a Daang lupa here if you want it back.':'Path cleared. The lakas was already spent.');}}
   if(k==='daang'||k==='batong'){if(this.palAt(t)>=0){this.hold=false;return this.ligpit(this.palAt(t));}if(MAPS.farm.field(x,y)){sfx('no');this.pula(x,y);return ui.toast('The field is for plants. Try the grass around it.');}if(!st.daanPuwede(x,y))return this.walk(t);const m=st.daanLagay(x,y,k==='batong'?'b':'l');if(m){sfx('no');this.pula(x,y);return ui.toast(m);}
-   sfx('dig');this.face(x*16+8,y*16+8);this.tile(x,y);for(let j=0;j<8;j++)this.parts.push({x:x*16+8,y:y*16+8,vx:(Math.random()-.5)*50,vy:-Math.random()*40,l:.45,c:j%2?'#efd196':'#fbe6b8'});if(k==='batong'&&!S.gamit.batong)S.palPili='';if(this.ganda!==k){this.ganda=k;ui.toast(k==='batong'?'Batong daan: stepping stones. You walk faster on a path.':'Daang lupa: a dirt path. Each piece uses 2 lakas. You walk faster on a path.');}this.after();return ui.hud();}
+   sfx('dig');this.face(x*16+8,y*16+8);this.tile(x,y);for(let j=0;j<8;j++)this.parts.push({x:x*16+8,y:y*16+8,vx:(Math.random()-.5)*50,vy:-Math.random()*40,l:.45,c:j%2?'#efd196':'#fbe6b8'});if(k==='batong'&&!S.gamit.batong)S.palPili='';if(this.ganda!==k){this.ganda=k;ui.toast(k==='batong'?'Batong daan: stepping stones. You walk faster on a path.':'Daang lupa: a dirt path. Each piece uses 2 lakas. You walk faster on a path. Tap any path or road to clear it.');}this.after();return ui.hud();}
   if(!st.lupa(x,y)){if(MAPS.farm.field(x,y)){sfx('no');this.pula(x,y);return ui.toast('The field is for plants. Try the grass around it.');}return this.walk(t);}
   if(!k){sfx('no');return ui.toast(st.gamitList().length?'Pick one in the tray first.':'Nothing to place. Mang Isko in the bayan makes more.');}
   const q=PALAMUTI[k],a=x-(q.w-1>>1),m=st.ilapag(k,a,y,Math.floor(p.x/16)+','+Math.floor((p.y-4)/16));if(m){sfx('no');this.pula(x,y);return ui.toast(m);}
@@ -158,12 +158,12 @@ export class Play extends Phaser.Scene{
  // Palamuti on a placed decoration: ask, then it goes back into the bayong (Kamay never does this)
  // sit on a bench or under the payong, or lie on the papag. Time passes, lakas comes back, and someone may join you
  upo(i,higa){const S=st.S,e=S.palamuti[i];if(!e)return;const[k,x,y]=e,q=PALAMUTI[k],p=this.p,mins=higa?(st.naps()[0]?.[1]||S.min+60)-S.min:60;this.stop();
-  this.upoan={i,higa,from:S.min,to:Math.min(1380,S.min+mins),t:0,en:S.en,back:[p.x,p.y]};p.x=x*16+q.w*8+(q.w>1?-6:0);p.y=y*16+14;p.d='d';hush(true);ui.hud();}
+  this.upoan={i,higa,k,from:S.min,to:Math.min(1380,S.min+mins),t:0,en:S.en,back:[p.x,p.y]};p.x=higa?x*16+16:k==='bangko'?x*16+9:x*16+q.w*8-7;p.y=higa?y*16+10:k==='bangko'?y*16+13:y*16+19;p.d='d';hush(true);ui.hud();}
  upoStep(dt){const u=this.upoan,S=st.S;if(u.done)return;u.t+=dt;const o=S.min,q=Math.min(1,u.t/(u.higa?3.4:2.4));st.doze(Math.max(0,u.from+(u.to-u.from)*q-o));if((o/10|0)!==(S.min/10|0))ui.hud();
   if(q<1)return;u.done=true;S.min=u.to;st.count(u.higa?'papag':'upo');hush(false);sfx('goal');const gain=Math.round(S.en-u.en),p=this.p;
   const g=st.guestsHere()?S.guest.find(w=>w!=='dong'&&A.WHO[w]):null,who=u.higa?null:g||(S.min<1260?'lola':null),end=()=>{if(this.katabi){this.katabi.destroy();this.katabi=null;}p.x=u.back[0];p.y=u.back[1];this.upoan=null;this.after();ui.hud();};
   if(!who)return ui.gumising(gain,u.higa,end);
-  const l=KATABI[who==='lola'?'lola':'bisita'],n=(S.stat.upo|0)%l.length;this.katabi=this.add.image(p.x+18,p.y+1,this.tex(A.person(A.WHO[who],'l'))).setOrigin(.5,1).setDepth(p.y+.2);this.still.push(this.katabi);ui.katabi(who,l[n],gain,end);}
+  const l=KATABI[who==='lola'?'lola':'bisita'],n=(S.stat.upo|0)%l.length;this.katabi=this.add.image(p.x+(u.k==='bangko'?15:18),p.y+1,this.tex(A.person(A.WHO[who],u.k==='bangko'?'d':'l'))).setOrigin(.5,1).setDepth(p.y+(u.k==='bangko'?6.2:.2));this.still.push(this.katabi);ui.katabi(who,l[n],gain,end);}
  ligpit(i){const S=st.S,q=S.palamuti[i]&&PALAMUTI[S.palamuti[i][0]];if(!q)return;ui.ask(q.n+' ('+q.e+'). Put it back in your bayong?','Put back in bayong',()=>{if(S.palamuti[i]&&PALAMUTI[S.palamuti[i][0]]===q){st.iligpit(i);sfx('coin');this.ayusin();this.after();ui.hud();ui.toast(q.n+' is back in your bayong.');}},'Leave it');}
  // signs over the plants you can see: a check is ripe, a drop is dry
  senyas(cx,cy,W,H){
@@ -415,7 +415,7 @@ export class Play extends Phaser.Scene{
   const sk=this.sakayan,taas=sk?Math.round(TAAS*sk.up+Math.sin(sk.up*Math.PI)*9)-(sk.up>=1&&p.mv&&sk.kal.fr%2?1:0):0,look=this.idle>=LOOKUP&&!this.sit&&!sk;if(this.map==='farm')this.duyan.setX(dito('K',280,0)[0]+(this.nap?Math.round(Math.sin(this.T*2.6)):0));this.me.setVisible(!this.nap);this.shade.setVisible(!this.nap&&!sk);
   if(look)for(let i=0;i<3;i++)if((this.T*2|0)%4>i){O(v,'#2b1a12',p.x-5+i*5,p.y-40,2,2);R(v,'#fffdf5',p.x-6+i*5,p.y-41,2,2);}
   if(this.nap||this.idle>=DIM){const [X,Y]=this.nap?dito('K',292,66):[p.x+9,p.y-30];for(let i=0;i<3;i++){const q=(this.T*.5+i/3)%1,s=2+i%2,a=X+q*12,b=Y-q*18,f=`rgba(255,253,245,${(1-q).toFixed(2)})`;R(v,f,a,b,s+2,1);R(v,f,a+s/2,b+s/2,1,1);R(v,f,a,b+s,s+2,1);}}
-  this.me.setTexture(this.tex(this.sit&&!sk?A.SEAT(this.idle>=DIM||!!this.upoan?.higa):A.person(A.WHO.me,look?'dldr'[(this.T*1.2|0)%4]:p.d,sk?0:fr,pose))).setPosition(snap(p.x),snap(p.y)+hop-taas).setDepth(p.y+(sk?sk.up>=1&&(p.d==='u'||p.d==='d')?-.1:.1:0)).setAngle(a&&a.fall?Math.min(90,a.t*260):st.ubos()&&this.live&&!this.sit&&!sk?Math.round(Math.sin(this.T*2.4)*3):0);
+  this.me.setTexture(this.tex(this.upoan&&this.upoan.k!=='payong'?A.UPO(this.upoan.higa?'higa':'bangko'):this.sit&&!sk?A.SEAT(this.idle>=DIM):A.person(A.WHO.me,look?'dldr'[(this.T*1.2|0)%4]:p.d,sk?0:fr,pose))).setPosition(snap(p.x),snap(p.y)+hop-taas).setDepth(p.y+(this.upoan?.higa?8:this.upoan?.k==='bangko'?6:0)+(sk?sk.up>=1&&(p.d==='u'||p.d==='d')?-.1:.1:0)).setAngle(a&&a.fall?Math.min(90,a.t*260):st.ubos()&&this.live&&!this.sit&&!sk?Math.round(Math.sin(this.T*2.4)*3):0);
   if(a&&a.fall&&a.t>.35)for(let i=0;i<3;i++){const z=this.T*4+i*2.1,X=p.x+24+Math.cos(z)*9,Y=p.y-12+Math.sin(z)*4;R(v,'#ffd257',X-1,Y,3,1);R(v,'#ffd257',X,Y-1,1,3);}
   else if(st.ubos()&&this.live&&!this.nap&&!this.sit)for(let i=0;i<2;i++){const z=(this.T*.9+i*.5)%1;R(v,'#8fdcf2',p.x+(i?8:-9),p.y-28+z*10,2,3);}
   this.held.setVisible(false).setAngle(0).setFlipX(false);

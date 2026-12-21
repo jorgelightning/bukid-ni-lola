@@ -195,7 +195,10 @@ const DUYAN=full=>art('duyan'+(full?WHO.me.code:''),()=>{const c=mk(66,42,g=>{L(
  for(let i=0;i<41;i++){const y=Math.round(21+Math.sin(i/40*Math.PI)*8);R(g,i%6<3?'#e5503f':'#fff1d8',12+i,y,1,7);}});return c;});
 const POST=()=>art('post',()=>mk(10,34,g=>{R(g,'#8a5a35',3,2,4,31);R(g,'#b5763a',3,2,2,31);R(g,'#f4e2c0',2,8,6,2);R(g,'#6e4526',2,30,6,3);}));
 // sitting down to rest
-const SEAT=shut=>art('seat'+shut+WHO.me.code,()=>{const c=document.createElement('canvas');c.width=26;c.height=34;const g=c.getContext('2d'),w=WHO.me,s=SKIN[w.av.skin],pl=w.av.leg===4?'#8d2c3a':CLOTH[w.av.legc];g.drawImage(person(w,'d'),0,0,26,26,0,4,26,26);if(shut)for(const x of[8,14]){R(g,s,x,17,4,4);R(g,'#4a2a18',x,19,4,1);}R(g,'#2b1a12',4,28,18,6);for(const x of[5,14]){R(g,pl,x,28,7,w.av.leg===1?2:4);if(w.av.leg===1)R(g,s,x,30,7,2);R(g,'#4a2d1a',x,31,7,2);}return c;});
+const UPO=k=>art('upo'+k+WHO.me.code,()=>{const w=WHO.me,s=SKIN[w.av.skin],pl=w.av.leg===4?'#8d2c3a':CLOTH[w.av.legc],c=document.createElement('canvas'),P=person(w,'d');c.width=k==='higa'?34:26;c.height=34;const g=c.getContext('2d');
+ if(k==='higa'){g.drawImage(P,0,0,26,19,-3,6,26,19);for(const x of[5,11]){R(g,s,x,19,4,3);R(g,'#4a2a18',x,21,4,1);}R(g,'#f4ead0',13,19,20,9);R(g,'#e5503f',13,19,20,2);for(let x=15;x<33;x+=4)R(g,'#d9c9a0',x,22,1,6);R(g,'#c9b98c',13,27,20,1);return c;}
+ g.drawImage(P,0,0,26,25,0,3,26,25);for(const x of[7,14]){R(g,pl,x,26,5,w.av.leg===1?2:5);if(w.av.leg===1)R(g,s,x,28,5,3);R(g,'#4a2d1a',x-1,31,6,2);}return c;}),
+SEAT=shut=>art('seat'+shut+WHO.me.code,()=>{const c=document.createElement('canvas');c.width=26;c.height=34;const g=c.getContext('2d'),w=WHO.me,s=SKIN[w.av.skin],pl=w.av.leg===4?'#8d2c3a':CLOTH[w.av.legc];g.drawImage(person(w,'d'),0,0,26,26,0,4,26,26);if(shut)for(const x of[8,14]){R(g,s,x,17,4,4);R(g,'#4a2a18',x,19,4,1);}R(g,'#2b1a12',4,28,18,6);for(const x of[5,14]){R(g,pl,x,28,7,w.av.leg===1?2:4);if(w.av.leg===1)R(g,s,x,30,7,2);R(g,'#4a2d1a',x,31,7,2);}return c;});
 // the dinner table. who = guest ids
 const DINE=(who,dish,drink)=>{const c=document.createElement('canvas');c.width=132;c.height=78;const g=c.getContext('2d');
  for(let j=0;j<40;j+=4)for(let i=0;i<132;i+=10)R(g,(i/10+j/4)%2?'#8a6238':'#9c7245',i,j,10,4);R(g,'#6e4526',0,38,132,3);for(let y=41;y<78;y+=6){R(g,y/6%2<1?'#8f6034':'#99683a',0,y,132,6);R(g,'#75492a',0,y+5,132,1);}
@@ -228,4 +231,4 @@ const drawTile=(g,x,y,M,grid,season)=>{const X=x*16,Y=y*16,gnd=M.ground,t=gnd(x,
  if(M.bato?.(x,y))for(const[u,v,a,b]of[[4,4,3,2],[11,6,3,2],[5,11,3,2],[12,13,2,2]]){O(g,'#7d7f86',X+u,Y+v+1,a,b);O(g,'#b3b9c0',X+u,Y+v,a,b);O(g,'#d9dde2',X+u-1,Y+v-1,1,1);}
  if(M.field?.(x,y))for(const[a,b,u,v,w,h]of[[0,-1,0,0,16,3],[0,1,0,13,16,3],[-1,0,0,0,3,16],[1,0,13,0,3,16]])if(!M.field(x+a,y+b)&&gnd(x+a,y+b)!=='w'){R(g,'#7a4c2a',X+u,Y+v,w,h);R(g,'#b98955',X+u+(a?1:0),Y+v+(b?1:0),a?1:w,b?1:h);}};
 const url=c=>c._u||(c._u=c.toDataURL());
-export{kalaro,wear,lookOf,APARADOR,mk,art,R,O,N,L,icon,plate,person,WHO,tree,KUBO,COOP,STALL,OBJ,HEN,KAL,HAYOP,cropArt,ROOM,BED,KALAN,TABLE,FACE,SHADE,BAGAHE,LUSONG,DUYAN,POST,SEAT,DINE,bayo,drawTile,url,GRASS};
+export{kalaro,wear,lookOf,APARADOR,mk,art,R,O,N,L,icon,plate,person,WHO,tree,KUBO,COOP,STALL,OBJ,HEN,KAL,HAYOP,cropArt,ROOM,BED,KALAN,TABLE,FACE,SHADE,BAGAHE,LUSONG,DUYAN,POST,SEAT,UPO,DINE,bayo,drawTile,url,GRASS};

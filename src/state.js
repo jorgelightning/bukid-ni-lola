@@ -52,15 +52,17 @@ export const ayosDaan=()=>{if(!S.daan||typeof S.daan!=='object')S.daan={};itakda
  const F=MAPS.farm;if(!F.dyip)return;const ts=new Set(F.dyip.tiles);
  if(S.palamuti?.some(q=>lapag(...q).some(k=>ts.has(k))))S.palamuti=S.palamuti.filter(q=>{const on=lapag(...q).some(k=>ts.has(k));if(on)S.gamit={...S.gamit,[q[0]]:(S.gamit?.[q[0]]|0)+1};return!on;});
  for(const k of ts){if(S.daan[k]==='b')S.gamit={...S.gamit,batong:(S.gamit?.batong|0)+1};delete S.daan[k];const o=S.grid[k];if(o){if(o.t==='egg')add('itlog');delete S.grid[k];}}};
-export const daanDito=(x,y)=>S.daan?.[x+','+y]||'';
+export const daanDito=(x,y)=>{const q=S.daan?.[x+','+y];return q==='l'||q==='b'?q:'';};
+// a ready-made road still in place. Clearing one leaves 'x' in S.daan; a dirt path laid there brings it back
+export const handaDito=(x,y)=>MAPS.farm.handa(x,y)&&!S.daan?.[x+','+y];
 export const bilis=(x,y)=>MAPS.farm.ground(x,y)==='s'||daanDito(x,y)?1.3:1;
 // where a path can go: open ground, never the field, water, a tree, a building or a decoration
 export const daanPuwede=(x,y)=>{const k=x+','+y,F=MAPS.farm;return x>=0&&y>=3&&x<F.w&&y<F.h&&F.ground(x,y)==='g'&&!F.field(x,y)&&!F.solid.has(k)&&!tindaDito(k)&&!daanDito(x,y)&&!S.grid[k]&&naroon(x,y)<0&&!F.tayo.some((a,i)=>S.gawa<=i&&a.includes(k));};
-export const daanLagay=(x,y,k)=>{if(!daanPuwede(x,y))return'A path goes on open grass.';if(Object.keys(S.daan).length>=DAANMAX)return'That is all the path one farm can hold: '+DAANMAX+' pieces.';
+export const daanLagay=(x,y,k)=>{if(!daanPuwede(x,y))return'A path goes on open grass.';if(Object.values(S.daan).filter(v=>v!=='x').length>=DAANMAX)return'That is all the path one farm can hold: '+DAANMAX+' pieces.';
  if(k==='b'){if((S.gamit?.batong|0)<1)return'No Batong daan left in your bayong. Mang Isko in the bayan makes more.';S.gamit={...S.gamit,batong:S.gamit.batong-1};}else{if(S.en<COST.daan)return'You are too tired. Eat or sleep first.';S.en-=COST.daan;}
  S.daan={...S.daan,[x+','+y]:k};itakdaDaan(S.daan,S.bagong);S.stat.daan=(S.stat.daan||0)+1;return'';};
 // only what you laid comes up. Stones go back in the bayong; the lakas of a dirt path was spent
-export const daanAlis=(x,y)=>{const k=x+','+y,q=S.daan?.[k];if(!q)return'';const{[k]:_,...d}=S.daan;S.daan=d;itakdaDaan(d,S.bagong);if(q==='b')S.gamit={...S.gamit,batong:(S.gamit?.batong|0)+1};return q;};
+export const daanAlis=(x,y)=>{const k=x+','+y,q=daanDito(x,y),h=MAPS.farm.handa(x,y);if(!q&&!handaDito(x,y))return'';const{[k]:_,...d}=S.daan;if(h)d[k]='x';S.daan=d;itakdaDaan(d,S.bagong);if(q==='b')S.gamit={...S.gamit,batong:(S.gamit?.batong|0)+1};return q||'s';};
 // roll another farm. Only before the story begins, so a farm in use never changes
 export const ibangBukid=n=>{if(S.intro||S.dalaw||S.stat.dig||S.stat.pick)return false;const{me,name,suit,asked,walaMusika,walaEpekto,malaki,tanda,maikli,stat}=S;S={...make(n),me,name,suit,asked,walaMusika,walaEpekto,malaki,tanda,maikli,stat};ayosLupa();return true;};
 export const visit=f=>{if(!HOME)HOME=S;S={...make(f.bukid),id:f.id,name:f.name,me:f.me,suit:f.suit,season:f.season,buwan:f.buwan,day:f.day,hens:f.hens,bond:f.bond,grid:{...f.grid},lupa:(f.lupa||[]).length===3?f.lupa.map(q=>({k:q.k,puno:q.puno,araw:-99,m:q.m,isda:q.k===4?{k:'tilapia',n:6,g:1,f:0}:null})):fresh().lupa,gawa:f.gawa||0,pets:f.pets,inv:{},gold:0,min:600,goal:999,intro:true,asked:true,palamuti:f.palamuti||[],daan:f.daan||{},bagong:f.bagong|0,ufo:1,malaki:HOME.malaki,tanda:HOME.tanda,maikli:HOME.maikli,walaMusika:HOME.walaMusika,walaEpekto:HOME.walaEpekto,dalaw:f};ayosLupa();S.lupa.forEach((q,i)=>{if(q.k!==1)return;if(q.m===2)for(const c of sakop(i))S.grid[c.join()]={t:'soil'};else for(const[t,x,y]of ligawLote(i))S.grid[x+','+y]={t};});if(S.gawa>2)kama();};

@@ -153,7 +153,9 @@ const palawak=M=>{
  return Object.assign(M,{h0,h:h0+11,tulay:c,solid0:M.solid,trees0:M.trees,spots0:M.spots,
   // lupaLang = the ground as the farm came, without what the player laid
   lupaLang:(x,y)=>{if(dike(x,y))return's';if(y<h0){const t=g0(x,y),k=x+','+y;if(t==='w')return t;if(BAGONG)return M.ugnay.has(k)?'s':t==='s'?'g':t;return M.dagdag.has(k)?'s':t;}if(dagat&&g0(x,y)==='w')return'w';if(y===h0+1&&x>=4&&x<=27)return BAGONG?'g':'s';const i=saLote(M,x,y);return i>=0&&NGAYON[i][0]===4?'w':'g';},
-  ground:(x,y)=>{const t=M.lupaLang(x,y);return t==='g'&&DAAN[x+','+y]==='l'?'s':t;},
+  ground:(x,y)=>{const t=M.lupaLang(x,y),q=DAAN[x+','+y];return t==='g'&&q==='l'?'s':t==='s'&&q==='x'&&M.handa(x,y)?'g':t;},
+  // a ready-made road you may clear (version 77): never a pond wall or the jeep's stop
+  handa:(x,y)=>{const k=x+','+y;return M.lupaLang(x,y)==='s'&&!dike(x,y)&&!M.paradahan.has(k)&&!(M.dyip?.tiles||[]).includes(k);},
   bato:(x,y)=>DAAN[x+','+y]==='b',
   field:(x,y)=>f0(x,y)||(y>=h0&&NGAYON[saLote(M,x,y)]?.[0]===1)});};
 // say what the three pieces of the farm that is laid down are now
