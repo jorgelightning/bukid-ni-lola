@@ -415,7 +415,7 @@ export const FARE=15,LAST=1080;
 // The jeep is at the farm from 6 am to 6 pm. When Kuya Dong is over for hapunan it waits until he goes home
 export const dyipDito=()=>visiting()||(S.min>=360&&S.min<LAST)||(S.guest.includes('dong')&&S.min>=LAST&&S.min<CLOSE);
 export const person=id=>FOLK[id]||TAO[id];
-export const rideNote=()=>S.map==='farm'&&S.min>=LAST?'The last jeepney to the bayan left at 6 pm. Kuya Dong comes back at 6 in the morning.':'';
+export const rideNote=()=>S.map==='farm'&&S.min>=LAST?dyipDito()?'Kuya Dong is here for hapunan tonight. He drives to the bayan again at 6 in the morning.':'The last jeepney to the bayan left at 6 pm. Kuya Dong comes back at 6 in the morning.':'';
 export const ride=()=>{if(rideNote())return null;const free=S.kwento.dong||S.gold<FARE;if(!free)S.gold-=FARE;pass(30);if(S.map==='farm')count('sakay');return{free:!!free};};
 export const meet=id=>{if(S.met[id])return false;S.met[id]=1;count('kilala');return true;};
 export const marketDay=()=>TIANGGE.includes(S.day);
@@ -472,6 +472,8 @@ export const endLesson=id=>{S.lesson[id]=(S.lesson[id]||0)+1;S.lessonDay[id]=tod
 // the first six come one after the other, because they teach. After that three cards are open, one from each group,
 // and any of them can go to the back. Something you did without seeing its card counts too. Lola counts a few each day, so there is always something left for tomorrow
 const ID=g=>g[1]+g[2],UNA=6,KAILANGAN={bukas:'banga1',salo:'proy3',tabi:'proy1'};
+// In the morning, what you already did before today is paid and crossed off, so no card starts the day full
+export const singil=()=>{const l=[];if(S.dalaw||S.goal<UNA)return l;for(let g;g=Object.keys(GRUPO).flatMap(pila).find(q=>tapat(q)>=q[2]);){S.nagawa[ID(g)]=1;S.goal++;S.gold+=40;l.push(maikli(g));}return l;};
 // ---- balita: news for the bell, newest first. One line a day for each kind, gone after two days
 export const mgaBalita=()=>S.balita.filter(q=>today()-q.d<2);
 export const ibalita=({k,p='',t,s='',g='',x})=>{if(S.dalaw)return;const i=S.balita.findIndex(q=>q.k===k&&q.d===today()),was=i<0?null:S.balita.splice(i,1)[0],unread=was&&i<S.bago,o={k,p,g,d:today(),m:S.min};
@@ -524,7 +526,7 @@ export const nextDay=late=>{
  // a request that could not be done (the crop withered, say) is forgotten, with no harm
  if(S.utos&&today()-S.utosDay>3&&!lolaWaits())S.utos=null;
  if(S.intro&&S.lang>=0&&!S.utos)note.push('Lola has something to ask you.');
- for(const q of ginagawa())if(S.yari?.[q.k]===today())note.unshift('Tapos na! Mang Isko finished the '+q.n+'. Go outside and see.');
+ for(const q of ginagawa())if(S.yari?.[q.k]===today())note.unshift('Tapos na, your '+q.n+' is finished: go outside and see!');
  if(late)note.unshift(late==='hilo'?'You fainted from tiredness. Kuya Dong carried you home, and you woke up still tired.':'You fell asleep outside and woke up tired.');if(isFiesta())note.push('Fiesta today: '+TAMPOK[S.buwan].n+'! Bring a dish to the long table by the road.');
  return note;};
 // ---- no lakas left. You walk slowly, and after HILO minutes on your feet you faint. It costs you time, never money or things

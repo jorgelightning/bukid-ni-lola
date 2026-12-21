@@ -4,7 +4,10 @@
 import{readFileSync,writeFileSync}from'node:fs';
 import{createHash}from'node:crypto';
 import{execSync}from'node:child_process';
-const files=['index.html','style.css','manifest.webmanifest','vendor/phaser.min.js','vendor/jersey-15.woff2','icons/icon-192.png','icons/icon-512.png','icons/apple-180.png',...['main','play','ui','laro','state','maps','data','lang','bayan','art','audio','boses','anyo','salamin','turo','dalaw','kalaro','pangarap','gusali','tahanan','tulong','bersyon','petsa','kusina','bukid','balita','benta','hayop','gubat','ligaw','dagat','surf','sakay','gabay','gising','lupa','kodigo','aralin','paaralan','tulungan','kainan','kainanui'].map(f=>'src/'+f+'.js')];
+const files=['index.html','style.css','manifest.webmanifest','vendor/phaser.min.js','vendor/jersey-15.woff2','icons/icon-192.png','icons/icon-512.png','icons/apple-180.png',...['main','play','ui','laro','state','maps','data','lang','bayan','art','audio','boses','anyo','salamin','turo','dalaw','kalaro','kaibigan','pangarap','gusali','tahanan','tulong','bersyon','petsa','kusina','bukid','balita','benta','hayop','gubat','ligaw','dagat','surf','sakay','gabay','gising','lupa','kodigo','aralin','paaralan','tulungan','kainan','kainanui'].map(f=>'src/'+f+'.js')];
+// Every file the game loads must be in the list above, or the game stays blank without internet.
+const kulang=[...new Set(files.filter(f=>f.startsWith('src/')).flatMap(f=>[...readFileSync(f,'utf8').matchAll(/(?:from|import)\s*\(?\s*['"]\.\/([\w-]+\.js)['"]/g)].map(m=>'src/'+m[1])))].filter(f=>!files.includes(f));
+if(kulang.length){console.error('Missing from the offline list: '+kulang.join(', '));process.exit(1);}
 const h=createHash('sha256');for(const f of files)h.update(f).update(readFileSync(f));const v=h.digest('hex').slice(0,10);
 // The number players see. A changed game must never go out under a number that is already published.
 const n=+readFileSync('src/bersyon.js','utf8').match(/N=(\d+)/)[1];let old='';try{old=execSync('git show HEAD:sw.js',{stdio:['ignore','pipe','ignore']}).toString();}catch(e){}

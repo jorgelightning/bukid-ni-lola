@@ -202,7 +202,7 @@ export class Play extends Phaser.Scene{
    q.img.setPosition(q.x,q.y+1).setDepth(q.y).setTexture(this.tex(A.person(A.WHO[q.who],q.y<=141&&Math.abs(q.x-50)>1?(q.x<50?'r':'l'):'u',[1,0,3,2][Math.floor(P.t*8+i)%4])));});
   if(!left){this.martsa=st.today();this.pila=null;}}
  go(map,x,y,d,then){if(this.fade)return;this.stop();sfx('door');this.fade={t:0,mid:()=>{const r=then&&then(),q=this.fade.at;this.enter(map,...(q||[x,y]),d);this.save();return r;}};}
- sleep(late){let note;const una=st.S.goal<6;this.go('house',52,74,'d',()=>{note=st.nextDay(late);});this.fade.end=()=>{sfx('morning');this.goal();const t=ui.umaga(note,paikliin);ui.hud();ui.say(t||'A new morning on the farm.','',una&&st.S.goal>5?()=>ui.listahan():null);};}
+ sleep(late){let note;const una=st.S.goal<6;this.go('house',52,74,'d',()=>{note=st.nextDay(late);});this.fade.end=()=>{sfx('morning');if(una)this.goal();const l=st.singil();if(l.length){ui.kuha('piso',40*l.length);ui.ibalita({k:'singil',p:'flag',t:'Lola saw what you already did',s:l.map(q=>'• '+q).join('\n')+'\n+₱'+40*l.length},true);}const t=ui.umaga(note,paikliin);ui.hud();ui.say(t||'A new morning on the farm.','',una&&st.S.goal>5?()=>ui.listahan():null);};}
  save(){if(st.visiting())return;const S=st.S;S.x=Math.round(this.p.x);S.y=Math.round(this.p.y);if(!st.save())ui.warnSave();}
  stop(){this.q=[];this.cur=null;this.sw=null;}
  // ---- resting
@@ -225,7 +225,7 @@ export class Play extends Phaser.Scene{
  // ---- taps
  spotAt(x,y){if(this.map==='farm'&&st.S.tinda?.b>1&&st.tindaTiles().includes(x+','+y)){const T=st.tindaAt();return{id:'tinda',at:T.at,hit:[T.x,T.y,T.x+1,T.y+1]};}return this.M.spots.find(s=>s.hit&&(!s.fiesta||st.isFiesta())&&(!s.gawa||st.S.gawa>=s.gawa)&&(!s.proy||st.tapos(s.proy))&&(!s.kain||st.S.kain?.b>1)&&x>=s.hit[0]&&y>=s.hit[1]&&x<=s.hit[2]&&y<=s.hit[3]);}
  // in the bayan: the person closest to the finger, then the building under it
- spotFor(t){if(this.M.town){let b=null,bd=19;for(const s of this.M.spots){if(!s.x||Math.abs(s.x-t.wx)>17||t.wy>s.y+7||t.wy<s.y-40)continue;const d=Math.abs(s.x-t.wx)+Math.max(0,s.y-34-t.wy);if(d<bd){bd=d;b=s;}}if(b)return b;}return this.spotAt(t.x,t.y);}
+ spotFor(t){if(this.M.town){let b=null,bd=19;for(const s of this.M.spots){const L=s.lapad&&st.maySama()?s.lapad-17:0,dx=Math.max(0,Math.abs(s.x-t.wx)-L);if(!s.x||dx>17||t.wy>s.y+7||t.wy<s.y-(L?30:40))continue;const d=dx+Math.max(0,s.y-34-t.wy);if(d<bd){bd=d;b=s;}}if(b)return b;}return this.spotAt(t.x,t.y);}
  kind(x,y){return this.M.grid?st.can(x,y):null;}
  aim(e){const c=this.cameras.main,wx=e.x/view.z+c.scrollX,wy=e.y/view.z+c.scrollY,x=Math.floor(wx/16);let y=Math.floor(wy/16);
   if(this.M.grid&&ui.tool()[0]!=='asarol'&&!st.S.grid[x+','+y]){const n=st.S.grid[x+','+(y+1)];if(n&&n.k&&st.stage(n)>1&&wy-y*16>5)y++;}return{x,y,wx,wy};}
