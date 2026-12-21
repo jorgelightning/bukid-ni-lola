@@ -141,7 +141,7 @@ export const kailan=(t,now=Date.now())=>{if(!t)return'';if(now-t<6e4)return'just
 
 // ---------- the screens ----------
 let ts=null;const robot=()=>{const d=h0('div','kd-robot');if(!TURNSTILE)return null;const draw=()=>{try{d.dataset.w=globalThis.turnstile.render(d,{sitekey:lokal()?TS_TEST:TURNSTILE});}catch(e){}};
- if(globalThis.turnstile)setTimeout(draw,0);else{ts=ts||new Promise(ok=>{const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.onload=ok;document.head.append(sc);});ts.then(draw);}return d;};
+ if(globalThis.turnstile)setTimeout(draw,0);else{ts=ts||new Promise(ok=>{const sc=document.createElement('script');sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.onload=ok;sc.onerror=()=>{ts=null;sc.remove();d.textContent='Cannot reach the check. Look at your internet, then close this and try again.';};document.head.append(sc);});ts.then(draw);}return d;};
 const robotToken=d=>{try{return d?globalThis.turnstile.getResponse(d.dataset.w)||'':'';}catch(e){return'';}};
 const h0=(t,c)=>{const e=document.createElement(t);e.className=c;return e;};
 const BACKUP='That is a backup code (it starts with BNL1), not a save code. Paste the whole backup code here, or load it with “Save my farm offline”, on the first screen or in Settings.';
@@ -208,7 +208,7 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
   const bk=()=>{said='New code ready. The old one does not work anymore.';this.kodigoBalik();},m=h('p.note',{role:'status',style:'text-align:center'},'');
   panel('Your new save code',[malaki(c),h('p.kd-keep',{},'Write this down or take a photo. Anyone with this code can open your farm. Lola cannot find it for you. The old code no longer works.'),m],{small:true,onclose:bk,foot:menu(
    btn('I wrote it down',bk,'big'),
-   btn('Copy',async()=>{try{await navigator.clipboard.writeText(pangkat(c).join('-'));}catch(e){}m.textContent='Copied. Paste it in a safe place, like a note to your parent.';},'plain'))});},
+   btn('Copy',async()=>{try{await navigator.clipboard.writeText(pangkat(c).join('-'));m.textContent='Copied. Paste it in a safe place, like a note to your parent.';}catch(e){m.textContent='Could not copy on this phone. Write the code down on paper instead.';}},'plain'))});},
  kodigoBago(){
   const bk=()=>this.kodigoBalik();
   const acc=naka()?.acc,[p,e]=this.kdPw('current-password','Your password'),m=h('div',{});
@@ -263,7 +263,7 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
  kodigoIpakita2(c,name){
   const m=h('p.note',{role:'status',style:'text-align:center'},''),done=()=>this.kodigoAkawnt(name);
   panel('Your save code',[lola('“One more thing, apo. Keep this code too.”'),h('p',{},'If you ever forget your password, this save code opens your farm and lets you make a new one.'),malaki(c),h('p.kd-keep',{},'Write this down or take a photo, with your account name: '+name+'. Lola cannot find it for you.'),m],{small:true,onclose:done,foot:menu(btn('I wrote it down',done,'big'),
-   btn('Copy',async()=>{try{await navigator.clipboard.writeText(name+' '+pangkat(c).join('-'));}catch(e){}m.textContent='Copied. Paste it in a safe place, like a note to your parent.';},'plain'))});},
+   btn('Copy',async()=>{try{await navigator.clipboard.writeText(name+' '+pangkat(c).join('-'));m.textContent='Copied. Paste it in a safe place, like a note to your parent.';}catch(e){m.textContent='Could not copy on this phone. Write the code down on paper instead.';}},'plain'))});},
  kodigoAkawnt(name){said='Salamat po! Your farm now has a copy online. It saves by itself when there is internet.';
   panel('Saved online',[lola('“Ayos na, apo! Salamat po.”'),note('Your farm is saved online under '+name+'. On another phone or computer, tap “Sign in” on the first screen.')],{small:true,onclose:()=>this.kodigoBalik(),foot:menu(btn('OK',()=>this.kodigoBalik(),'big'))});},
  kodigoPalit(){

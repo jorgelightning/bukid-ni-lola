@@ -126,7 +126,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
     return h('li',{},pic(A.FACE(id),2,'face'),h('div.what',{},h('strong',{},p.n),h('span',{},'Loves: '+[...k.map(d=>DISH[d].n),...Array(m).fill('?')].join(', ')),m?h('span',{},HINT[id]||p.wish):null,this.heartRow(S.hearts[id]||0)));}))]:[];
   panel('Tindahan',[h('div.hagdan',{},['Tindahan sa bahay','Suki at espesyal','Kainan sa bayan'].map((x,i)=>h('div'+(i<at||i===2&&k.b>2?'.done':i===at?'.on':''),{},h('b',{},String(i+1)),' '+x,h('small',{},i<at||i===2&&k.b>2?'done ✓':i===at?'next':'later')))),
    ...rows,h('div.handa',{},pic(A.FACE('isko'),2,'face'),h('p',{},h('strong',{},'Next: '),next)),
-   t.b>1?h('p.note',{},'Buyers today: '+Math.min(came,H.length)+' of '+H.length+'. Sarap is the stars of your last 20 sold. 2.5 or more: 1 more buyer. 2.8: 2 more'+(t.lv?'. 2.9: 3 more':'')+'. It never takes buyers away.'):null,at===2?h('div.dalawahan',{},btn('Mga order ('+S.bilin.length+')',()=>this.bilin(()=>this.tindaUsad(back)),'plain'),btn('Hinahanap',()=>this.hinahanap(()=>this.tindaUsad(back)),'plain')):null,...suki],
+   t.b>1?h('p.note',{},'Buyers today: '+Math.min(came,H.length)+' of '+H.length+'. Sarap is the average stars of your last 20 dishes sold. 2.5 or more: 1 more buyer. 2.8: 2 more'+(t.lv?'. 2.9: 3 more':'')+'. It never takes buyers away.'):null,at===2?h('div.dalawahan',{},btn('Mga order ('+S.bilin.length+')',()=>this.bilin(()=>this.tindaUsad(back)),'plain'),btn('Hinahanap',()=>this.hinahanap(()=>this.tindaUsad(back)),'plain')):null,...suki],
    {onclose:back===false?close:back||(()=>this.menu())});
  },
  // ---- balik-sigla: bring the town back to life

@@ -35,6 +35,6 @@ export const tulungan=({h,pic,btn,panel,close,after})=>{
  pasaBtn(id,back,small){if(!st.pasaKaya(id))return null;const fn=()=>{close();this.pasalubong(id,back);};return small?h('button.btn.plain',{type:'button',onclick:()=>{sfx('tap');fn();}},PASA.alay[0]):go(PASA.alay[0],'give something you brought home',fn);},
  pasalubong(id,back){
   const l=st.pasaList(),balik=()=>{after();if(back)back();};if(!st.pasaKaya(id))return balik();
-  panel('Pasalubong for '+ngalan(id),[h('p',{},'What did you bring? One thing a day for each neighbor.'),h('div.menu',{},l.map(k=>go(st.info(k).name,'you have '+st.S.inv[k],()=>{const r=st.pasalubong(id,k);if(!r)return;sfx('goal');this.scene.save();after();close();
+  panel('Pasalubong for '+ngalan(id),[h('p',{},h('strong',{},'“Para po sa inyo.” '),'This is for you. What did you bring? One thing a day for each neighbor.'),h('div.menu',{},l.map(k=>go(st.info(k).name,'you have '+st.S.inv[k],()=>{const r=st.pasalubong(id,k);if(!r)return;sfx('goal');this.scene.save();after();close();
    const s=PASA[k]||(st.today()%2?PASA.iba:PASA.naalala);this.speak({who:id,text:'['+s[0]+']',en:s[1],note:r.gain?h('p.new',{},'+1 heart with '+ngalan(id)+'.'):null,reps:[{t:PASA.anuman[0],en:PASA.anuman[1],go:balik}]});})))],{small:true,onclose:balik,foot:btn('Not now',()=>{close();balik();},'plain')});
  }};};

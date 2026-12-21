@@ -55,7 +55,7 @@ export const ayosDaan=()=>{if(!S.daan||typeof S.daan!=='object')S.daan={};itakda
 export const daanDito=(x,y)=>S.daan?.[x+','+y]||'';
 export const bilis=(x,y)=>MAPS.farm.ground(x,y)==='s'||daanDito(x,y)?1.3:1;
 // where a path can go: open ground, never the field, water, a tree, a building or a decoration
-export const daanPuwede=(x,y)=>{const k=x+','+y,F=MAPS.farm;return x>=0&&y>=3&&x<F.w&&y<F.h&&F.ground(x,y)==='g'&&!F.field(x,y)&&!F.solid.has(k)&&!tindaDito(k)&&!daanDito(x,y)&&!S.grid[k]&&naroon(x,y)<0;};
+export const daanPuwede=(x,y)=>{const k=x+','+y,F=MAPS.farm;return x>=0&&y>=3&&x<F.w&&y<F.h&&F.ground(x,y)==='g'&&!F.field(x,y)&&!F.solid.has(k)&&!tindaDito(k)&&!daanDito(x,y)&&!S.grid[k]&&naroon(x,y)<0&&!F.tayo.some((a,i)=>S.gawa<=i&&a.includes(k));};
 export const daanLagay=(x,y,k)=>{if(!daanPuwede(x,y))return'A path goes on open grass.';if(Object.keys(S.daan).length>=DAANMAX)return'That is all the path one farm can hold: '+DAANMAX+' pieces.';
  if(k==='b'){if((S.gamit?.batong|0)<1)return'No Batong daan left in your bayong. Mang Isko in the bayan makes more.';S.gamit={...S.gamit,batong:S.gamit.batong-1};}else{if(S.en<COST.daan)return'You are too tired. Eat or sleep first.';S.en-=COST.daan;}
  S.daan={...S.daan,[x+','+y]:k};itakdaDaan(S.daan,S.bagong);S.stat.daan=(S.stat.daan||0)+1;return'';};
@@ -664,7 +664,7 @@ export const tindaLayunin=()=>{const t=S.tinda;if(!t||t.b<2||t.lv||t.up||S.dalaw
 // what a suki is known to love: found out by selling it to them
 export const sukiAlam=id=>S.tinda?.alam?.[id]||[];
 // Lola is the tindera: while there is food on the shelf, 7 am to 6 pm, she sits at the window. Company at the house calls her in
-export const lolaTinda=()=>{const t=S.tinda;return!!t&&t.b>1&&!visiting()&&S.min>=420&&S.min<1080&&!guestsHere()&&t.slot.some(Boolean);};
+export const lolaTinda=()=>{const t=S.tinda;return!!t&&t.b>1&&!visiting()&&S.min>=420&&S.min<1080&&!guestsHere()&&t.slot.some(Boolean)&&!lolaWaits();};
 // ---- Balik-sigla. What you carry of one thing, what is asked, and giving it
 export const tapos=id=>(S.proy[id]||[]).length>2;
 const dishKeys=id=>Object.keys(S.inv).filter(k=>k.startsWith('d_'+id+'_'));

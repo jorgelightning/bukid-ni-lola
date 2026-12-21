@@ -69,9 +69,9 @@ export const kainanUI=({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,g
   const t=PABILI(c.dish),n=st.person(c.id).n,hain=d=>{const r=K.ihain(d);if(!r)return;if(!r.ok){sfx('no');return keepScroll(()=>this.tanghalian());}
     sfx(r.wala?'tap':'coin');after();this.scene.save();this.toast(r.wala?n+': “Sige po, sa susunod na lang.”':n+': “Salamat po! Ang sarap!” +'+peso(r.p+r.tip)+(r.tip?' with a tip':''));
     if(k.pila.length)return this.tanghalian();this.kainan();};
-  panel('Tanghalian: lunch',[h('div.handa',{},pic(A.FACE(c.id),3,'face'),h('div',{},h('strong',{},n),h('p',{'aria-live':'polite'},'“'+t+'” ',hearBtn(t)),k.mali?h('p.note',{},'Please, may I have '+maliit(c.dish)+'? Try again.'):null)),
+  panel('Tanghalian: lunch',[h('div.handa',{},pic(A.FACE(c.id),3,'face'),h('div',{},h('strong',{},n),h('p',{'aria-live':'polite'},'“'+t+'” ',hearBtn(t)),st.S.lang<2&&!k.mali?h('p.note',{},'Pabili po ng … = may I buy …, please.'):null,k.mali?h('p.note',{},'Please, may I have '+maliit(c.dish)+'? Try again.'):null)),
    h('p.note',{},k.pila.length+(k.pila.length>1?' people':' person')+' waiting. Give them what they ask for.'),
    h('div.laman.benta.tinda',{},k.menu.map(q=>{if(!q)return null;const f=st.info(q[0]);return h('button.cell',{type:'button','aria-label':'Serve '+f.name+', '+q[1]+' left',onclick:()=>hain(f.dish)},h('b',{},String(q[1])),item(q[0]),h('span',{},f.name),stars(f.stars));}))],
-   {side:gold(),onclose:close,foot:[btn(['Wala na po, pasensiya na.',h('small',{style:'display:block'},'sorry, there is none')],()=>hain(''),'plain'),btn('Later',close,'plain')]});
+   {side:gold(),onclose:close,foot:[btn(['Wala na po, pasensya na.',h('small',{style:'display:block'},'sorry, there is none')],()=>hain(''),'plain'),btn('Later',close,'plain')]});
  }
 };};

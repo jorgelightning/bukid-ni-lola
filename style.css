@@ -2,7 +2,7 @@
 /* every letter size in one place. Big letters (a setting) makes the small ones grow the most */
 :root{--f16:16px;--f17:17px;--f18:18px;--f19:19px;--f20:20px;--f21:21px;--f22:22px;--f24:24px;--f25:25px;--f26:26px;--f27:27px;--f28:28px;--f34:34px}
 .malaki{--f16:21px;--f17:22px;--f18:23px;--f19:23px;--f20:24px;--f21:25px;--f22:26px;--f24:28px;--f25:29px;--f26:30px;--f27:31px;--f28:32px;--f34:36px}
-:root{--ink:#40230f;--soft:#7a4c2a;--paper:#fdf0d0;--paper2:#f5dfb0;--edge:#7a4c2a;--gold:#ffd257;--red:#b8392c;--leaf:#2f7d36;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+:root{--ink:#40230f;--soft:#7a4c2a;--paper:#fdf0d0;--paper2:#f5dfb0;--edge:#7a4c2a;--gold:#ffd257;--red:#a8321f;--leaf:#2f7d36;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#1c120c;color:var(--ink);font:var(--f20)/1.25 "Jersey 15",ui-monospace,monospace;-webkit-text-size-adjust:100%;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 body{position:fixed;inset:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
@@ -261,4 +261,7 @@ ul.ngayon li{display:flex;gap:8px;align-items:center;padding:6px 9px 7px 7px;bor
 ul.ngayon .what{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}ul.ngayon .what>span{font-size:var(--f16);color:#7a4a2a}
 ul.ngayon small{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:var(--f16);text-align:right;max-width:38%}
 ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background:#e7d7ae;color:#4a2c17}ul.ngayon li.ngayon{background:#ffe9ae}ul.ngayon li.ngayon small b{background:#2e7d46;color:#fff}ul.ngayon li.tapos{opacity:.62}
+/* version 75: Lola's list on small phones, and dishes not learned yet */
+@media(max-width:374px){.kard .kardo>.kuha{display:none}.kard .pili .btn{width:58px}.kard .kardo{padding-left:9px}}
+.dish.locked{position:relative}.dish.locked::after{content:'🔒';position:absolute;top:3px;right:5px;font-size:15px}.dish.locked span{color:#7a4a2a}
 
