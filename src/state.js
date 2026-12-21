@@ -472,6 +472,24 @@ export const endLesson=id=>{S.lesson[id]=(S.lesson[id]||0)+1;S.lessonDay[id]=tod
 // the first six come one after the other, because they teach. After that three cards are open, one from each group,
 // and any of them can go to the back. Something you did without seeing its card counts too. Lola counts a few each day, so there is always something left for tomorrow
 const ID=g=>g[1]+g[2],UNA=6,KAILANGAN={bukas:'banga1',salo:'proy3',tabi:'proy1'};
+// ---- today at a glance (version 74), for the bell: who is where and when. on: ngayon (now), mamaya (later), tapos (over), araw (all day)
+export const ngayon=()=>{const l=[],m=S.min,d=today(),T=(a,b)=>m<a?'mamaya':m<b?'ngayon':'tapos',o=(k,p,t,oras,on,s='')=>l.push({k,p,t,oras,on,s});if(!S.intro||S.dalaw)return l;
+ if(S.sakit)o('sakit','mukha:lola','You have '+SAKIT[S.sakit].n,'','ngayon','Talk to Lola at home: she has a remedy.');
+ {const q=tulongNgayon();if(q)o('tulong','mukha:'+TULONG[q.k].who,FOLK[TULONG[q.k].who].n+' asked for your help','before 2 pm',m>840?'tapos':'ngayon');}
+ o('dyip','mukha:dong','Jeepney to the bayan','6 am to 6 pm',T(360,LAST),S.guest.includes('dong')&&m>=LAST&&m<CLOSE?'Kuya Dong stays for hapunan.':'Kuya Dong brings you home at any hour.');
+ {const t=S.tinda;if(t?.b>1){const n=t.slot.reduce((a,q)=>a+(q?q[1]:0),0);o('tinda','mukha:lola','Lola minds your tindahan','7 am to 6 pm',T(420,1080),n?n+(n>1?' dishes':' dish')+' on the shelf.':'The shelf is empty.');}}
+ {const k=S.kain;if(k?.b>2)o('kain','kanin','Lunch at your '+(k.pangalan||'kainan'),'11 am to 2 pm',k.tanghali===d&&!k.pila.length?'tapos':T(660,840),k.tanghali===d&&!k.pila.length?'Lunch is done for today.':m>=840?'Lunch is over. Come tomorrow.':'Be there to take the orders.');}
+ if(S.guest.length)o('hapunan','mukha:'+S.guest[0],'Hapunan with '+sinoBisita(),'5 pm to 10 pm',S.served?'tapos':T(OPEN,CLOSE),S.served?'Served ✓':unaPa()?'Lola is cooking. Just be home.':'Serve an ulam at home.');
+ if(naipasa(23))o('sine','flag','Movie night at the plaza','from 5 pm',S.sine===d?'tapos':T(SINE_ORAS,1440),S.sine===d?'Watched ✓':'');
+ if(isFiesta())o('fiesta','araw','Fiesta: '+TAMPOK[S.buwan].n,'all day','araw','Bring a dish to the long table by the road.');
+ if(marketDay())o('tiangge','piso','Market day in the bayan','all day','araw','Buyers there pay more today.');
+ if(likhaOn())o('likha','mukha:joy',likhaOn().t,'all day','araw','With Teacher Joy in the bayan.');
+ if(ligaNow())o('liga','flag','Liga at the court','all day','araw');
+ {const b=kaarawan();if(b)o('kaarawan','mukha:'+b,(b==='lola'?'Lola':person(b).n)+'’s birthday','all day','araw','Bring a dish you cooked.');}
+ for(const id in S.buwanan){const n=natitiraBuwan(id);if(n)o('katulong'+id,'mukha:'+id,KATULONG[id].n+' '+KATULONG[id].g+' for you','all day','araw',n+(n>1?' days':' day')+' left.');}
+ for(const q of ginagawa())if(q.d)o('gawa'+q.k,'mukha:isko','Mang Isko is building the '+q.n,'','araw','Ready '+kailan(q.d)+'.');
+ if(S.rain)o('ulan','tubig','Rain today','all day','araw','Your crops are watered.');
+ const R={ngayon:0,araw:1,mamaya:2,tapos:3};return l.map((q,i)=>[R[q.on],i,q]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(q=>q[2]);};
 // In the morning, what you already did before today is paid and crossed off, so no card starts the day full
 export const singil=()=>{const l=[];if(S.dalaw||S.goal<UNA)return l;for(let g;g=Object.keys(GRUPO).flatMap(pila).find(q=>tapat(q)>=q[2]);){S.nagawa[ID(g)]=1;S.goal++;S.gold+=40;l.push(maikli(g));}return l;};
 // ---- balita: news for the bell, newest first. One line a day for each kind, gone after two days

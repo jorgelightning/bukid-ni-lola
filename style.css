@@ -255,3 +255,10 @@ input{width:100%;min-height:48px;font:inherit;font-size:var(--f24);text-align:ce
 .kardo.ngayon,.kardo.detalye{flex:none}
 .tanong{display:flex;gap:8px;align-items:center;font-size:var(--f27);line-height:1.1}.tanong strong{flex:1;font-weight:400;color:inherit}
 .btn.pili-aral.tama{background:#d8f0c4;border-color:#2f7d36}.btn.pili-aral.mali{background:#ffdcc8;border-color:#b8452f}.aral-res:empty{display:none}
+/* version 74: today at a glance, in the bell */
+h3.ngayon{margin:14px 2px 6px;font-size:var(--f18)}ul.ngayon{list-style:none;margin:0 0 4px;padding:0;border:3px solid #d9bf8c;border-radius:12px;background:#fff8e6;overflow:hidden}
+ul.ngayon li{display:flex;gap:8px;align-items:center;padding:6px 9px 7px 7px;border-top:2px solid #ecdcb4}ul.ngayon li:first-child{border-top:0}ul.ngayon li>canvas,ul.ngayon li>img{flex:none}
+ul.ngayon .what{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}ul.ngayon .what>span{font-size:var(--f16);color:#7a4a2a}
+ul.ngayon small{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:var(--f16);text-align:right;max-width:38%}
+ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background:#e7d7ae;color:#4a2c17}ul.ngayon li.ngayon{background:#ffe9ae}ul.ngayon li.ngayon small b{background:#2e7d46;color:#fff}ul.ngayon li.tapos{opacity:.62}
+
