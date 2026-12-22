@@ -614,7 +614,8 @@ export const ginagawa=()=>['gawa','tinda','laki'].filter(binayaran).map(k=>({k,i
 export const itayo=()=>{const u=susunod();if(!u||!yariNa('gawa'))return null;S.ipatayo=0;delete S.yari?.gawa;S.gawa++;count('gawa');if(S.gawa===3)kama();return u;};
 // ---- the tindahan (version 52): a window store on the side of Lola's house. b: 0 none, 1 paid (Mang Isko builds it when you are home), 2 open.
 // Neighbors buy at set hours, 7 am to 6 pm, at the dish's star price every time (no 20% drop like the crate). sold, st and ds are kept for later steps
-export const TINDA={p:300,kahoy:10,luto:5,ilan:2,lugar:3,max:3,oras:[480,630,780,960],bili:['Kuya Dong','Mang Ben','Ate Liza','Aling Nena','Lolo Andres']};
+// version 83, abot: the most a neighbor at the window pays for one portion. Dearer dishes are for guests, orders, the liga and the kainan
+export const TINDA={abot:250,p:300,kahoy:10,luto:5,ilan:2,lugar:3,max:3,oras:[480,630,780,960],bili:['Kuya Dong','Mang Ben','Ate Liza','Aling Nena','Lolo Andres']};
 const tt=()=>S.tinda||(S.tinda=fresh().tinda),peso=n=>'₱'+n.toLocaleString('en');
 // where it stands: 2x2 tiles by the right wall of the house (tiles 9-10, 4-5 of the house block), or the nearest open grass to it on a farm where a tree grows there
 const TCAND=[];for(let y=1;y<10;y++)for(let x=-3;x<15;x++)TCAND.push([x,y]);TCAND.sort((a,b)=>Math.hypot(a[0]-9,(a[1]-4)*1.5)-Math.hypot(b[0]-9,(b[1]-4)*1.5));
@@ -676,7 +677,7 @@ export const tindaBenta=(all=false)=>{const t=tt();if(t.b<2||visiting())return[]
  return out;};
 // ---- the tindahan, step 2 (version 54): suki at espesyal. All numbers are starting guesses.
 // sarap: the average stars of the last 20 sold (shown after 5). It only ever adds buyers. lv 1: 5 places, 6 buyers, up to 9. up 1: paid, Mang Isko makes it bigger when you are home
-export const TINDA2={p:1500,kahoy:20,sold:40,sarap:2.5,lugar:5,bili:6,dagdag:1.1};
+export const TINDA2={abot:350,p:1500,kahoy:20,sold:40,sarap:2.5,lugar:5,bili:6,dagdag:1.1};
 // the buyer hours, in the order they are added: step 1's four first, so a step 1 day is the same as before
 export const ORAS=[480,630,780,960,540,870,720,1000,690],SUKI=['dong','ben','liza','nena','andres'];
 export const sarap=()=>{const l=S.tinda?.st||[];return l.length<5?0:Math.round(l.reduce((a,b)=>a+b,0)/l.length*10)/10;};
@@ -684,7 +685,9 @@ export const tindaLugar=()=>S.tinda?.lv?TINDA2.lugar:TINDA.lugar;
 export const tindaBilang=()=>{const t=tt(),s=sarap();return(t.lv?TINDA2.bili:TINDA.oras.length)+(s>=2.5?1:0)+(s>=2.8?1:0)+(t.lv&&s>=2.9?1:0);};
 // today's hours: how many buyers is fixed when the day starts, so a good sale never sends someone at once
 export const tindaOras=()=>{const t=tt();return ORAS.slice(0,t.k||tindaBilang()).sort((a,b)=>a-b);};
-export const tindaPresyo=k=>Math.round(info(k).p*(S.tinda?.lv&&S.tinda.esp===k?TINDA2.dagdag:1));
+export const tindaAbot=()=>S.tinda?.lv?TINDA2.abot:TINDA.abot;
+export const tindaSobra=k=>info(k).p>tindaAbot();
+export const tindaPresyo=k=>Math.round(Math.min(info(k).p,tindaAbot())*(S.tinda?.lv&&S.tinda.esp===k?TINDA2.dagdag:1));
 // the dish of the day: one dish on the shelf, 10% more. It stays until it sells out or you take it back. Tap it again to stop
 export const tindaEsp=i=>{const t=tt(),q=t.slot[i];if(!t.lv||!q)return 0;t.esp=t.esp===q[0]?null:q[0];return t.esp?1:-1;};
 export const tindaLaki=()=>{const t=S.tinda;return!!t&&t.b>1&&!t.lv&&t.sold>=TINDA2.sold&&sarap()>=TINDA2.sarap;};
