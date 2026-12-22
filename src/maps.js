@@ -101,7 +101,7 @@ const tarangkahan=M=>{
 // Only the jeep, its sign and the two spots move. The way into the gubat was chosen before, so it stays
 const hintuan=M=>{
  const wet=x=>{let n=0;for(let y=3;y<M.h;y++)if(M.ground(x,y)==='w')n++;return n;},a=wet(0),b=wet(M.w-1),side=M.water==='ilog'?'':a>b?'R':b>a?'L':'';
- M.J=x=>x+M.o.J[0]*16;M.dagdag=new Set();M.dyip=null;M.paradahan=new Set(move(block(20,23,24,24),M.o.J)); // the ground under the jeep and Kuya Dong
+ M.J=x=>x+M.o.J[0]*16;M.dagdag=new Set();M.lane=new Set();M.dyip=null;M.paradahan=new Set(move(block(20,23,24,24),M.o.J)); // the ground under the jeep and Kuya Dong
 if(!side)return M;
  const[ox,oy]=M.o.J,luma=new Set(move(SOLID.J,M.o.J)),iba=new Set([...M.solid].filter(k=>!luma.has(k))),G=M.gate;
  const tiles=[[25,22],...rect(20,23,24,24)],hit=[...rect(20,21,24,23),...rect(25,21,25,22)];
@@ -116,7 +116,7 @@ if(!side)return M;
   if(!ayos(N,G?[G.x+','+G.y]:[]))continue;
   M.solid=solid;M.spots=spots;M.J=side==='L'?x=>(A+1)*16-x-ox*16:x=>x+dx*16;M.dyip={flip:side==='L',tiles:sol.map(c=>c.join()),dati:[...luma]};M.paradahan=new Set(sol.slice(1).map(c=>c.join()));
   for(const c of[...rect(19,21,22,25)])M.bukas.add(tx(c[0])+','+(c[1]+oy));
-  const xs=sol.map(c=>c[0]),lo=side==='L'?0:Math.min(...xs),hi=side==='L'?Math.max(...xs):M.w-1;for(let x=lo;x<=hi;x++)for(const y of[23,24])if(M.ground(x,y+oy)==='g'&&!M.field(x,y+oy))M.dagdag.add(x+','+(y+oy));
+  const xs=sol.map(c=>c[0]),lo=side==='L'?0:Math.min(...xs),hi=side==='L'?Math.max(...xs):M.w-1;for(let x=lo;x<=hi;x++)for(const y of[23,24]){if(M.ground(x,y+oy)==='g'&&!M.field(x,y+oy))M.dagdag.add(x+','+(y+oy));if(M.ground(x,y+oy)!=='w'&&!M.field(x,y+oy)&&!iba.has(x+','+(y+oy)))M.lane.add(x+','+(y+oy));}
   return M;
  }
  return M;};
@@ -152,7 +152,7 @@ const palawak=M=>{
  const dike=(x,y)=>c>=0&&(x===c||x===c+1)&&y>=h0-4&&y<=h0;
  return Object.assign(M,{h0,h:h0+11,tulay:c,solid0:M.solid,trees0:M.trees,spots0:M.spots,
   // lupaLang = the ground as the farm came, without what the player laid
-  lupaLang:(x,y)=>{if(dike(x,y))return's';if(y<h0){const t=g0(x,y),k=x+','+y;if(t==='w')return t;if(BAGONG)return M.ugnay.has(k)?'s':t==='s'?'g':t;return M.dagdag.has(k)?'s':t;}if(dagat&&g0(x,y)==='w')return'w';if(y===h0+1&&x>=4&&x<=27)return BAGONG?'g':'s';const i=saLote(M,x,y);return i>=0&&NGAYON[i][0]===4?'w':'g';},
+  lupaLang:(x,y)=>{if(dike(x,y))return's';if(y<h0){const t=g0(x,y),k=x+','+y;if(t==='w')return t;if(BAGONG)return M.ugnay.has(k)||M.lane.has(k)||M.paradahan.has(k)||M.dyip?.tiles.includes(k)?'s':t==='s'?'g':t;return M.dagdag.has(k)?'s':t;}if(dagat&&g0(x,y)==='w')return'w';if(y===h0+1&&x>=4&&x<=27)return BAGONG?'g':'s';const i=saLote(M,x,y);return i>=0&&NGAYON[i][0]===4?'w':'g';},
   ground:(x,y)=>{const t=M.lupaLang(x,y),q=DAAN[x+','+y];return t==='g'&&q==='l'?'s':t==='s'&&q==='x'&&M.handa(x,y)?'g':t;},
   // a ready-made road you may clear (version 77): never a pond wall or the jeep's stop
   handa:(x,y)=>{const k=x+','+y;return M.lupaLang(x,y)==='s'&&!dike(x,y)&&!M.paradahan.has(k)&&!(M.dyip?.tiles||[]).includes(k);},
