@@ -225,7 +225,13 @@ const drawTile=(g,x,y,M,grid,season)=>{const X=x*16,Y=y*16,gnd=M.ground,t=gnd(x,
  R(g,g0,X,Y,16,16);for(let i=0;i<5;i++){const a=X+N(x+i,y)*13,b=Y+2+N(y,x+i*5)*11;R(g,g1,a,b,1,2);R(g,g1,a+2,b,1,2);R(g,g2,a+1,b-1,1,2);}
  if(N(x*5,y*3)>.93&&t==='g'){R(g,'#fff',X+6,Y+7,3,1);R(g,'#fff',X+7,Y+6,1,3);R(g,'#ffd257',X+7,Y+7,1,1);}
  if(t==='s'){R(g,'#efd196',X,Y,16,16);for(let i=0;i<4;i++)R(g,i%2?'#d9b573':'#fbe6b8',X+N(x+i,y)*14,Y+N(y+i,x)*14,2,1);for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]])if(gnd(x+a,y+b)==='g')for(let i=0;i<16;i+=2){const h=1+(N(x*16+i,y+a*3+b)*3|0);if(b)R(g,g1,X+i,b<0?Y:Y+16-h,2,h);else R(g,g1,a<0?X:X+16-h,Y+i,h,2);}}
- if(t==='w'&&M.lawa?.(x,y))R(g,'#4fb0dc',X,Y,16,16);
+ if(t==='w'&&M.lawa?.(x,y)){ // version 94: a pond has a soft shore: wet grass, a pale rim, rounded corners, and a few plants
+  const W=(a,b)=>gnd(x+a,y+b)==='w',l=!W(-1,0),r=!W(1,0),u=!W(0,-1),d=!W(0,1),sh='#5f9d3c',rim='#bfe9f5',dp='#3f9ccb';R(g,'#4fb0dc',X,Y,16,16);
+  if(l){R(g,sh,X,Y,2,16);R(g,rim,X+2,Y,1,16);}if(r){R(g,sh,X+14,Y,2,16);R(g,rim,X+13,Y,1,16);}if(u){R(g,sh,X,Y,16,2);R(g,rim,X,Y+2,16,1);}if(d){R(g,sh,X,Y+14,16,2);R(g,rim,X,Y+13,16,1);}
+  for(const[c,e,cx,cy,sx,sy]of[[l,u,0,0,1,1],[r,u,15,0,-1,1],[l,d,0,15,1,-1],[r,d,15,15,-1,-1]])if(c&&e){const P=(i,j,k)=>R(g,k,X+cx+sx*i,Y+cy+sy*j,1,1);for(let i=0;i<5;i++)for(let j=0;j<5-i;j++)P(i,j,i+j<2?g0:sh);for(let i=0;i<6;i++)P(i,5-i,rim);}
+  if(!l&&!r&&!u&&!d&&N(x*7,y*3)>.5){R(g,dp,X+4,Y+8,5,1);R(g,dp,X+10,Y+4,3,1);}
+  if(u&&!l&&!r&&N(x,y*9)>.4){R(g,'#3d7a2c',X+5,Y-3,1,6);R(g,'#3d7a2c',X+8,Y-5,1,8);R(g,'#8a5a35',X+8,Y-6,1,3);R(g,'#3d7a2c',X+11,Y-2,1,5);}
+  if(d&&!l&&!r&&N(x*5,y)>.55){O(g,'#3d8f3a',X+8,Y+7,3,2);R(g,'#4fb0dc',X+8,Y+5,1,2);R(g,'#f4a6c8',X+9,Y+7,1,1);}}
  else if(t==='w'){R(g,'#4fb0dc',X,Y,16,16);if(gnd(x-1,y)!=='w'){R(g,'#b98955',X,Y,3,16);R(g,'#8a5a35',X+3,Y,2,16);R(g,'#d6f3fb',X+5,Y,2,16);}if(y&&gnd(x,y-1)!=='w'){R(g,'#b98955',X,Y,16,4);R(g,'#8a5a35',X,Y+4,16,2);R(g,'#d6f3fb',X,Y+6,16,1);}if(gnd(x+1,y)!=='w'){R(g,'#b98955',X+13,Y,3,16);R(g,'#8a5a35',X+11,Y,2,16);R(g,'#d6f3fb',X+9,Y,2,16);}if(gnd(x,y+1)!=='w'){R(g,'#b98955',X,Y+13,16,3);R(g,'#8a5a35',X,Y+12,16,1);}}
  if(S(x,y)){const w=grid[x+','+y].wet,[a,b,c]=w?['#85583a','#6b432a','#98694a']:['#c08a58','#a06d40','#d9a873'];R(g,a,X,Y,16,16);for(let j=2;j<16;j+=5){R(g,b,X+1,Y+j+2,14,1);R(g,c,X+1,Y+j,14,1);}const e='#7a4c2a';if(!S(x,y-1))R(g,e,X,Y,16,1);if(!S(x,y+1))R(g,e,X,Y+15,16,1);if(!S(x-1,y))R(g,e,X,Y,1,16);if(!S(x+1,y))R(g,e,X+15,Y,1,16);}
  // stepping stones. Version 93: no bank round the field; the Asarol shows where you can dig

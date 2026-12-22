@@ -32,6 +32,7 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
  lote(i){
   if(st.visiting())return;const S=st.S,q=S.lupa[i],n=st.dumi(i),out=()=>{close();after();},go=(a,b,fn,ok=true)=>h('button.btn.dalawa'+(ok?'':'.plain.dim'),{type:'button',onclick:()=>{sfx('tap');fn();}},h('strong',{},a),h('small',{},b));
   const mali=m=>{sfx('no');this.toast(m);},bukid=()=>{const m=st.gawingLupa(i,1);if(m)return mali(m);sfx('good');close();this.lupaBago();this.toast('It is a field again.');};
+  if(!q.k){sfx('tap');return this.toast('Wild land of the barangay. Kapitan Rey at the plaza can sell it to you.');}
   if(!q.k)return panel('Bagong lupa: new land',[h('div.handa',{},pic(A.person(A.WHO.rey,'d'),2),h('p',{},'Wild land. It belongs to the barangay, and nobody farms it.')),h('p',{},'Talk to Kapitan Rey about it. He is at the plaza in the bayan. Say: Tungkol po sa lupa.'),h('p.note',{},'Friends of the town pay less: every heart with Kapitan Rey takes 2% off.')],{small:true,onclose:out,foot:btn('Got it',out)});
   if(q.k===1&&n){const m=st.bayanihanKulang(i);
    return panel('Your new land',[h('p',{},'It is yours! But there '+(n>1?'are '+n+' things':'is 1 thing')+' to clear: tall grass, stumps and rocks.'),h('div.menu',{},
@@ -69,15 +70,14 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
    b=(on,a,s,fn)=>h('button.btn.plain',{type:'button','aria-pressed':String(on),onclick:()=>{sfx('tap');fn();}},h('span',{},a),s?h('small',{},s):null);
   panel('Land for sale',h('div.lupapil',{},h('div.lupapic',{},pic(larawanBukid(i,look),1,''),h('span.piraso',{style:piraso(i)})),
     libre.length>1?h('div.tatlo',{},libre.map(j=>b(j===i,GILID[j][0].toUpperCase()+GILID[j].slice(1),'',()=>this.lupaLarawan(j,look)))):null,
-    h('p',{role:'status'},SABI[look]),h('p.note',{},'It comes wild: tall grass, stumps and rocks. The neighbors help you clear it.')),
+    h('p',{role:'status'},SABI[look]),h('p.note',{},'It comes clear and ready to dig.')),
    {small:true,onclose:back,foot:[btn('Not now',back,'plain'),btn('Buy it · '+peso(p),()=>this.biliLote(i),'big')]});},
  // buying: not enough money gives a goal to save for; bought land shines in the picture
  biliLote(i){const S=st.S,p=st.presyoLupa(),m=st.biliLupa(i);
-  if(m){sfx('no');S.lupaKulang=i;after();
-   return this.speak({who:'rey',text:'The '+GILID[i]+' land is '+peso(p)+'. You have '+peso(S.gold)+', so '+peso(p-S.gold)+' more. I will keep it for you.',note:h('p.note',{},'The line at the top counts it down as you sell.'),reps:[{t:'Sige po, babalik ako.',en:'okay, I will come back',go:after}]});}
+  if(m){sfx('no');after();
+   return this.speak({who:'rey',text:'The '+GILID[i]+' land is '+peso(p)+'. You have '+peso(S.gold)+', so '+peso(p-S.gold)+' more. I will keep it for you.',reps:[{t:'Sige po, babalik ako.',en:'okay, I will come back',go:after}]});}
   sfx('fanfare');this.scene.save();after();
-  panel('Your new land',[h('div.lupapic.kinang',{},pic(larawanBukid(i,0),1,''),h('span.piraso',{style:piraso(i)},h('span.bagong',{},'Your new land'))),h('p',{},'It is yours, and wild for now. At home, tap it to call the neighbors.')],
-   {small:true,locked:true,foot:btn('OK',()=>this.speak({who:'rey',text:'Then it is yours! I will write your name in the barangay book. When you want help, tap your land and call us. Bayanihan!',note:h('p.new',{},'The land is yours. Go home and look below your farm.'),reps:[{t:'Salamat po, Kapitan!',en:'thank you, Captain',go:after}]}),'big')});},
+  this.speak({who:'rey',text:'Then it is yours! I will write your name in the barangay book.',note:h('p.new',{},'The land is yours, clear and ready to dig.'),reps:[{t:'Salamat po, Kapitan!',en:'thank you, Captain',go:after}]});},
  // ---- the stall button for Mang Ben and Aling Puring, once you have land
  lupaBtn(id){if(st.visiting()||!['ben','puring'].includes(id)||!st.ilanLupa())return null;const b=id==='ben';return h('div.vrow',{},h('button.btn.plain.dalawa',{type:'button',onclick:()=>{sfx('tap');this.usapKapit(id);}},h('span',{},b?'Tungkol po sa palaisdaan.':'Mga punla po para sa lupa ko.'),h('small',{},b?'about a fish pond on my land':'seedlings for my land')),hearBtn(b?'Tungkol po sa palaisdaan.':'Mga punla po para sa lupa ko.'));},
  // version 93: Aling Puring sells tree seedlings, and Mang Ben digs a small pond where you choose

@@ -156,7 +156,7 @@ const sakop=i=>{const[a,b,c,d]=loteRect(MAPS.farm,i),o=[];for(let y=b;y<=d;y++)f
 // what grows wild on a piece: always the same for the same farm
 export const ligawLote=i=>sakop(i).map(([x,y])=>{const r=N(x*3+7+i,y*5+MAPS.farm.n%89);return r<.2?['weed',x,y]:r<.31?['rock',x,y]:r<.42?['stump',x,y]:null;}).filter(Boolean);
 export const dumi=i=>sakop(i).filter(c=>DUMI.test(S.grid[c.join()]?.t)).length;
-export const biliLupa=i=>{const q=S.lupa[i],p=presyoLupa();if(!q||q.k)return'This land is already yours.';if(S.gold<p)return'This land costs ₱'+p.toLocaleString('en')+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p;S.lupa[i]={k:1};S.lupaKulang=-1;for(const[t,x,y]of ligawLote(i))S.grid[x+','+y]={t};count('lupa');ayosLupa();return'';};
+export const biliLupa=i=>{const q=S.lupa[i],p=presyoLupa();if(!q||q.k)return'This land is already yours.';if(S.gold<p)return'This land costs ₱'+p.toLocaleString('en')+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p;S.lupa[i]={k:1};S.lupaKulang=-1;count('lupa');ayosLupa();return'';};
 // the goal line while you save for a piece of land: how much more, or that you have enough
 export const lupaLayunin=()=>{const i=S.lupaKulang;if(!(i>=0)||!S.lupa?.[i]||S.lupa[i].k)return'';const m=presyoLupa()-S.gold,n=['left','middle','right'][i];return m>0?'Goal: ₱'+m.toLocaleString('en')+' more for the '+n+' land':'You have enough for the '+n+' land. See Kapitan Rey';};
 // bayanihan: the neighbors clear it in three hours, for rice and two ulam
@@ -235,7 +235,8 @@ export const putol=(x,y)=>{const m=putolNote(x,y);if(m)return m;const k=x+','+y,
 const kalLugar=()=>{const[px,py]=MAPS.farm.o.P,o=[];for(let y=5+py;y<=9+py;y++)for(let x=18+px;x<=24+px;x++)o.push(x+','+y);return o;};
 // where a pond could go: clear ground LW by LH, a place to stand below it, and nothing cut off. Up to six spots, far from each other
 export const lawaMga=()=>{const F=MAPS.farm,no=new Set([...F.mesa,...F.paradahan,...(F.dyip?.tiles||[]),...F.ugnay,F.pinto.join(),...F.spots.map(s=>s.at.join()),...kalLugar()]),g=(x,y)=>bakanteLupa(x,y)&&!no.has(x+','+y),base=lakad(harang()),l=[];
- for(let y=4;y<F.h-LH-1;y++)for(let x=1;x<F.w-LW;x++){const ts=[];for(let j=0;j<LH;j++)for(let i=0;i<LW;i++)if(g(x+i,y+j))ts.push((x+i)+','+(y+j));if(ts.length<LW*LH)continue;
+ for(let y=4;y<F.h-LH-1;y++)for(let x=1;x<F.w-LW;x++){const ts=[];for(let j=0;j<LH;j++)for(let i=0;i<LW;i++)if(g(x+i,y+j))ts.push((x+i)+','+(y+j));if(ts.length<LW*LH||F.trees.some(t=>t[1]>=x-1&&t[1]<=x+LW&&t[2]>=y+LH&&t[2]<=y+LH+2))continue; // never behind a tree
+  
   const a=[1,2].find(a=>base.has((x+a)+','+(y+LH))&&!ts.includes((x+a)+','+(y+LH)));if(!a||!abot(ts))continue;l.push([x,y,a]);}
  const d=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*1.2),[px,py]=F.spots[0].at,out=[];l.sort((a,b)=>d(a,[px,py])-d(b,[px,py]));if(l.length)out.push(l[0]);
  while(out.length&&out.length<6){let best=null,bd=0;for(const c of l){const m=Math.min(...out.map(o=>d(o,c)));if(m>bd){bd=m;best=c;}}if(!best||bd<5)break;out.push(best);}return out;};
