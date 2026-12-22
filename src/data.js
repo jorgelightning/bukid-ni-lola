@@ -1,6 +1,8 @@
 // Game content. Add crops, dishes and goods here.
 export const SEASONS=['Amihan','Tag-init','Tag-ulan'];
-export const SEASON_NOTE=['cool and dry','hot and dry','the rains'];
+export const SEASON_NOTE=['cool and dry','hot and dry','the rains'],
+// version 84: said in full wherever a season is named
+SEASON_SABI=['the cool, dry months','the hot, dry months','the rainy months'];
 // days to ripen, seed price, seasons it grows in, regrow = days until it fruits again
 export const CROPS={
 kangkong:{d:2,seed:8,in:[0,1,2],re:2},kamatis:{d:4,seed:20,in:[0,1],re:2},talong:{d:5,seed:25,in:[1,2],re:2},sitaw:{d:4,seed:18,in:[0,2],re:2},

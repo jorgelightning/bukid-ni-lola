@@ -24,7 +24,7 @@ import{lupa}from'./lupa.js';
 import{tulungan}from'./tulungan.js';
 import{kodigo}from'./kodigo.js';
 import{HILIG}from'./pangarap.js';
-import{KAARAWAN,BUWAN,BIDA,TAMPOK,TIANGGE,arawNg,petsaText}from'./petsa.js';
+import{KAARAWAN,BUWAN,LINGGO,BIDA,TAMPOK,TIANGGE,arawNg,petsaText}from'./petsa.js';
 import{MAPS,dice}from'./maps.js';
 import{bukid}from'./bukid.js';
 import{benta}from'./benta.js';
@@ -77,7 +77,7 @@ export const ui={scene:null,closeAll:close,
  busy:()=>!!(open||talk||ui.scene?.nap),
  hud(){
   const S=st.S;if(!S)return;this.hitsura();this.kodigoDot?.();const t=Math.floor(S.min/10)*10,H=Math.floor(t/60),m=t%60;
-  $('time').textContent=((H+11)%12+1)+':'+String(m).padStart(2,'0')+(H<12?' am':' pm')+(this.scene?.sit?' · pahinga':S.rain?' · rain':st.isFiesta()?' · fiesta':'');
+  $('time').textContent=(this._en||'')+((H+11)%12+1)+':'+String(m).padStart(2,'0')+(H<12?' am':' pm')+(this.scene?.sit?' · pahinga':S.rain?' · rain':st.isFiesta()?' · fiesta':'');
   this.kasya();const n=Math.round(S.en);$('en').style.width=n/S.max*100+'%';$('en').className=n<20?'low':'';$('lakas').setAttribute('aria-label','Lakas '+n+' of '+S.max);
   const tg=st.lupaLayunin()?'':st.tindaLayunin(),lg=st.lupaLayunin()||tg,g=lg?null:st.goalNow(),have=g?Math.min(g[2],S.stat[g[1]]||0):0;$('goal').hidden=!(g||lg)||!this.scene?.live||(!lg&&S.goal>5&&!['farm','house'].includes(S.map)&&!GRUPO.bayan[2].includes(g[1]));if(lg)$('goal').textContent=lg;else if(g)$('goal').textContent=st.maikli(g)+(g[2]>1?'  '+have+'/'+g[2]:'');
   if(st.malaya()&&!st.guestsHere()&&this.scene?.live){$('goal').hidden=false;$('goal').textContent='Your time now: look around. Hapunan at home, 5 pm';}
@@ -99,7 +99,10 @@ export const ui={scene:null,closeAll:close,
   // small phones: when the top buttons wrap to a second row (☰ drops down), Lola's task and the goal move below them so the ☰ stays tappable
   if(!this._baba){this._baba=new ResizeObserver(()=>{const h=$('hud');$('top').style.top=h.offsetHeight>74?h.offsetTop+h.offsetHeight+6+'px':'';});this._baba.observe($('hud'));}
   const S=st.S,sig=[S.buwan,S.day,S.gold,innerWidth,S.malaki,$('time').textContent.length,this.scene?.live,document.fonts?.status].join();if(sig===this._kasya)return;this._kasya=sig;
+  {const T=$('time');T.textContent=T.textContent.slice((this._en||'').length);this._en='';}
   for(const i of[1,2,3]){$('day').textContent=petsaText(S.buwan,S.day,Math.min(2,i));$('gold').textContent=i>2&&S.gold>9999?'₱'+Math.floor(S.gold/1000)+'k':peso(S.gold);if($('menu').offsetTop<9)break;}
+  // version 84: the date in English beside the time, as much of it as fits, so Lun, Enero 1 reads Mon, Jan 1
+  {const T=$('time'),t=T.textContent.slice((this._en||'').length),w=LINGGO[S.day-1][1].slice(0,3),b=BUWAN[S.buwan][1].slice(0,3);const C=$('clock'),w0=C.offsetWidth,m0=$('menu').offsetTop;for(const e of[w+', '+b+' '+S.day+' · ',w+' · ','']){this._en=e;T.textContent=e+t;if($('menu').offsetTop===m0&&$('bag').offsetTop<9&&C.getBoundingClientRect().right<=$('bag').getBoundingClientRect().left-6)break;}}
  },
  // ---- the tool belt. A tap only does the job of the tool in your hand
  tool:()=>TOOLS[st.visiting()?0:toolI],
@@ -582,7 +585,7 @@ export const ui={scene:null,closeAll:close,
    this.ibaBtn(),this.ofLayn(),this.verBtn())}).classList.add('titleveil');this.kodigoTingin();
  }};
 // with Fewer words: only the two things that matter most today, one sentence each
-export const paikliin=l=>{const R=[/fainted|fell asleep/,/^Tapos na, your/,/coming for hapunan/,/Fiesta|birthday|has begun/,/withered/,/Lola has something/,/raining/],k=t=>{const i=R.findIndex(r=>r.test(t));return i<0?9:i;};return l.map((t,i)=>[k(t),i,t.split(/(?<=[.!?]) /)[0]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,2).map(q=>q[2]);};
+export const paikliin=l=>{const R=[/fainted|fell asleep/,/your first season|Each plant has its seasons/,/^Tapos na, your/,/coming for hapunan/,/Fiesta|birthday|has begun/,/withered/,/Lola has something/,/raining/],k=t=>{const i=R.findIndex(r=>r.test(t));return i<0?9:i;};return l.map((t,i)=>[k(t),i,t.split(/(?<=[.!?]) /)[0]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,2).map(q=>q[2]);};
 Object.assign(ui,kainanUI({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,gold,hearBtn}),paaralan({h,pic,btn,panel,close,after,hearBtn}),lessons({h,pic,btn,panel,close,after}),games({h,pic,btn,stars,panel,close,after}),tulungan({h,pic,btn,panel,close,after}),mirror({h,pic,btn,panel,close,after,words}),kalaro({h,pic,btn,panel}),tahanan({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,peso,at,gold}),tulong({h,pic,btn,panel,close,after,keepScroll,peso,gold,words}),lupa({h,pic,btn,panel,close,after,peso,gold,hearBtn,withHear}),bukid({h,btn,panel,close,after}),ligaw({h,pic,btn,panel,close,after,words,keepScroll}),surf({h,pic,btn,stars,panel,close,after}),gabay({h,pic,btn,panel,close,after}),balita({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScroll,bukas:()=>open}),benta({h,pic,icon:A.icon,item,btn,stars,panel,after,peso,keepScroll,bukas:()=>open}),kodigo({h,pic,btn,panel,close,peso,A,petsaText}));
 addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'&&!open._locked){e.preventDefault();e.stopImmediatePropagation();open._close();}
  else if(e.key==='Tab'){const f=[...open.querySelectorAll('button:not(:disabled),textarea,input')];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}},true);

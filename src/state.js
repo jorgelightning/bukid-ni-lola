@@ -1,5 +1,5 @@
 // Rules and saving. No drawing here, so it can be tested on its own.
-import{CROPS,ITEMS,DISH,SEASONS,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA,HENS,HUSAY,LUTO,PARAMI,DATING,GRUPO,MAIKLI}from'./data.js';
+import{CROPS,ITEMS,DISH,SEASONS,SEASON_SABI,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA,HENS,HUSAY,LUTO,PARAMI,DATING,GRUPO,MAIKLI}from'./data.js';
 import{DAYS,TAON,BUWAN,TAMPOK,TIANGGE,LIGA,GAWAAN,KAARAWAN,BIDA,lumangPetsa}from'./petsa.js';
 import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,ARAW_TINDA,PALMAX,BAKMAX,DAANMAX,bakod,KATULONG,halaga,saan}from'./pangarap.js';
 import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG}from'./lang.js';
@@ -243,7 +243,7 @@ export const act=(kind,x,y)=>{
   else{if(!has('s_'+sd))return{ok:false,msg:seedList().length?'Choose another seed below.':'No seeds left. Aling Nena sells them down the road.',tray:true};
    if(!CROPS[sd].in.includes(S.season)&&!punla(x,y))return{ok:false,msg:ITEMS[sd][0]+' will not grow in '+SEASONS[S.season]+(S.gawa>2?', only in the punlaan.':'.'),tray:true};add('s_'+sd,-1);Object.assign(o,{k:sd,age:0,wet:o.wet||S.rain||sprayed(x,y)});if(antas('binhi')&&rnd()<.2){add('s_'+sd);r.back='s_'+sd;}count('plant');}}
  else if(kind==='water'){o.wet=antas('tubig')>2?2:true;count('water');}
- else if(kind==='pick'){r.item=o.k;r.n=(antas('binhi')>2&&rnd()<.25?2:1)+(o.k==='palay'&&tampok()==='ani'?1:0);add(o.k,r.n);count('pick');const q=CROPS[o.k];if(q.re)o.age=q.d-q.re;else{delete o.k;delete o.age;}}
+ else if(kind==='pick'){r.item=o.k;r.n=(antas('binhi')>2&&rnd()<.25?2:1)+(o.k==='palay'&&tampok()==='ani'?1:0);add(o.k,r.n);count('pick');const q=CROPS[o.k];if(q.re&&!o.huli)o.age=q.d-q.re;else{delete o.k;delete o.age;delete o.huli;}}
  else if(kind==='egg'){delete S.grid[k];add('itlog');count('egg');r.item='itlog';}
  else if(kind==='lift'){S.grid[k]={t:'soil',wet:false};add('patubig');r.item='patubig';}
  S.en-=c;return r;};
@@ -259,7 +259,7 @@ export const presyoBuwan=id=>KATULONG[id].p*(8+ilanLupa()+(S.gawa>2?1:0))/2;
 export const upaBuwan=id=>{const q=KATULONG[id],p=presyoBuwan(id);if(natitiraBuwan(id))return q.n+' is already hired for the month.';if(S.gold<p)return'A month of '+q.n+' costs ₱'+p.toLocaleString('en')+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p;S.buwanan[id]=today()+DAYS;count('upa');return'';};
 export const maySama=()=>S.goal>5&&S.intro&&!visiting();
 export const upa=id=>{const q=KATULONG[id];if(upahan(id))return q.n+' is already helping today.';if(!gawain(id).length)return id==='totoy'?'No plant is dry right now.':'Nothing is ripe right now.';if(S.gold<q.p)return'Not enough money.';S.gold-=q.p;S.upa[id]=today();count('upa');return'';};
-export const tulungan=(id,k)=>{const o=S.grid[k];if(!upahan(id)||!gawain(id).includes(k))return null;if(id==='totoy'){o.wet=true;return'tubig';}const c=o.k,q=CROPS[c];add(c,c==='palay'&&tampok()==='ani'?2:1);count('pick');if(q.re)o.age=q.d-q.re;else{delete o.k;delete o.age;}return c;};
+export const tulungan=(id,k)=>{const o=S.grid[k];if(!upahan(id)||!gawain(id).includes(k))return null;if(id==='totoy'){o.wet=true;return'tubig';}const c=o.k,q=CROPS[c];add(c,c==='palay'&&tampok()==='ani'?2:1);count('pick');if(q.re&&!o.huli)o.age=q.d-q.re;else{delete o.k;delete o.age;delete o.huli;}return c;};
 // when you walk away they finish the rest without you
 export const tapusinNila=()=>{let n=0;for(const id of['nene','totoy'])if(upahan(id))for(const k of gawain(id))if(tulungan(id,k))n++;return n;};
 // ---- the kalabaw. One heart a day for petting, one for kangkong. At TRUST hearts she pulls the araro
@@ -477,7 +477,7 @@ export const endLesson=id=>{S.lesson[id]=(S.lesson[id]||0)+1;S.lessonDay[id]=tod
 // and any of them can go to the back. Something you did without seeing its card counts too. Lola counts a few each day, so there is always something left for tomorrow
 const ID=g=>g[1]+g[2],UNA=6,KAILANGAN={bukas:'banga1',salo:'proy3',tabi:'proy1'};
 // ---- today at a glance (version 74), for the bell: who is where and when. on: ngayon (now), mamaya (later), tapos (over), araw (all day)
-export const ngayon=()=>{const l=[],m=S.min,d=today(),T=(a,b)=>m<a?'mamaya':m<b?'ngayon':'tapos',o=(k,p,t,oras,on,s='')=>l.push({k,p,t,oras,on,s});if(!S.intro||S.dalaw)return l;
+export const ngayon=()=>{const l=[],m=S.min,d=today(),T=(a,b)=>m<a?'mamaya':m<b?'ngayon':'tapos',o=(k,p,t,oras,on,s='')=>l.push({k,p,t,oras,on,s});if(!S.intro||S.dalaw)return l;{const n=panahonNatitira();o('panahon','araw',SEASONS[S.season]+': '+SEASON_SABI[S.season],n+(n>1?' days left':' day left'),'araw','Grows now: '+panahonTanim(S.season)+'.');}
  if(S.sakit)o('sakit','mukha:lola','You have '+SAKIT[S.sakit].n,'','ngayon','Talk to Lola at home: she has a remedy.');
  {const q=tulongNgayon();if(q)o('tulong','mukha:'+TULONG[q.k].who,FOLK[TULONG[q.k].who].n+' asked for your help','before 2 pm',m>840?'tapos':'ngayon');}
  o('dyip','mukha:dong','Jeepney to the bayan','6 am to 6 pm',T(360,LAST),S.guest.includes('dong')&&m>=LAST&&m<CLOSE?'Kuya Dong stays for hapunan.':'Kuya Dong brings you home at any hour.');
@@ -512,12 +512,14 @@ export const goalNow=()=>{if(S.dalaw)return null;if(S.goal<UNA)return GOALS[S.go
 export const mayGoal=()=>!S.dalaw&&ilanTapos()<GOALS.length;
 export const checkGoal=()=>{const g=S.dalaw||pahingaLista()?null:(S.goal<UNA?[GOALS[S.goal]]:[...kard().map(q=>q.g),...Object.keys(GRUPO).flatMap(pila)]).find(q=>tapat(q)>=q[2]);if(g){S.nagawa[ID(g)]=1;S.goal++;S.listahan=[today(),S.listahan[0]===today()?S.listahan[1]+1:1];S.gold+=40;return maikli(g);}return null;};
 export const nextDay=late=>{
- const note=[],dar=bukasGuests();kainanBenta(true);{const b=tindaBenta(true);if(b.length)note.push('Your tindahan sold '+b.length+' more today: '+peso(b.reduce((n,q)=>n+q.p,0))+' is in the tin.'+(b.some(q=>q.puso)?' Your suki '+b.filter(q=>q.puso).map(q=>q.who).join(' and ')+' ♥ +1.':''));if(!S.alam.tinda&&!S.tinda.b&&tindaKaya()){S.alam.tinda=1;note.push('Mang Isko heard about your cooking. He wants to see you at his karpinterya in the bayan.');}if(!S.alam.kahon&&S.stat.cook){S.alam.kahon=1;note.push('Lola: “Apo, ang luto mo ay para sa tao, hindi para sa kahon. Kainin mo, ibigay mo, o ilagay mo sa tindahan.” Your cooking is for people, not for the crate. Eat it, give it, or put it in your tindahan.'+(S.tinda.b?'':tindaKaya()?' Mang Isko in the bayan can build you one.':' Cook '+(TINDA.luto-tindaLuto())+' more times and Mang Isko in the bayan can build you one.'));}if(!S.alam.tinda2&&tindaLaki()&&!S.tinda.up){S.alam.tinda2=1;note.push('People in the bayan talk about your tindahan. Mang Isko wants to make it bigger: go and see him.');}}tapusinNila();count('sleep');const basa=S.rain;const fed=mine().filter(k=>S.pets[k].f===today()&&S.pets[k].b>=TIWALA),twice=k=>S.pets[k].b>=LAMBING?2:1,henFed=S.fed;
+ const note=[],dar=bukasGuests();if(!S.alam.panahon&&S.intro&&today()<DAYS){S.alam.panahon=1;learn([PANAHON_W[S.season]]);const n=panahonNatitira()-1;note.push('Lola: “Each plant has its seasons, apo.” It is '+SEASONS[S.season]+' now, '+SEASON_SABI[S.season]+', for '+n+' more days. Each seed says when it grows, and a plant out of its season withers when the season changes. The bell shows the days left.');}kainanBenta(true);{const b=tindaBenta(true);if(b.length)note.push('Your tindahan sold '+b.length+' more today: '+peso(b.reduce((n,q)=>n+q.p,0))+' is in the tin.'+(b.some(q=>q.puso)?' Your suki '+b.filter(q=>q.puso).map(q=>q.who).join(' and ')+' ♥ +1.':''));if(!S.alam.tinda&&!S.tinda.b&&tindaKaya()){S.alam.tinda=1;note.push('Mang Isko heard about your cooking. He wants to see you at his karpinterya in the bayan.');}if(!S.alam.kahon&&S.stat.cook){S.alam.kahon=1;note.push('Lola: “Apo, ang luto mo ay para sa tao, hindi para sa kahon. Kainin mo, ibigay mo, o ilagay mo sa tindahan.” Your cooking is for people, not for the crate. Eat it, give it, or put it in your tindahan.'+(S.tinda.b?'':tindaKaya()?' Mang Isko in the bayan can build you one.':' Cook '+(TINDA.luto-tindaLuto())+' more times and Mang Isko in the bayan can build you one.'));}if(!S.alam.tinda2&&tindaLaki()&&!S.tinda.up){S.alam.tinda2=1;note.push('People in the bayan talk about your tindahan. Mang Isko wants to make it bigger: go and see him.');}}tapusinNila();count('sleep');const basa=S.rain;const fed=mine().filter(k=>S.pets[k].f===today()&&S.pets[k].b>=TIWALA),twice=k=>S.pets[k].b>=LAMBING?2:1,henFed=S.fed;
  for(const k in S.grid){const o=S.grid[k];if(o.t!=='soil')continue;if(o.k)delete o.z;else if(S.goal>3&&!punla(...k.split(',').map(Number))&&(o.z=(o.z||0)+1)>=BARE){delete S.grid[k];continue;}if(o.k&&o.wet)o.age=Math.min(CROPS[o.k].d,o.age+1);o.wet=o.wet===2;}
  for(const q of S.lupa){const d=q.isda;if(d&&d.g<3){d.g+=d.f===today()?1:.5;if(d.g>=3)note.push('The '+d.k+' in your pond are big. Tap the pond to catch them.');}}
  if(!S.alam.lupa&&S.gold>=PRESYO[0]&&!ilanLupa()){S.alam.lupa=1;note.push('Kapitan Rey says the wild land below your farm needs a farmer. Talk to him at the plaza in the bayan.');}
- S.day++;if(S.day>DAYS){S.day=1;S.buwan=(S.buwan+1)%12;if(!S.buwan)S.year++;S.fiesta=false;const was=S.season;S.season=BUWAN[S.buwan][2];note.push(BUWAN[S.buwan][0]+', '+BUWAN[S.buwan][1]+', has begun.'+(was===S.season?'':' It is '+SEASONS[S.season]+' now.'));
-  let dead=0;for(const k in S.grid){const o=S.grid[k];if(o.k&&!CROPS[o.k].in.includes(S.season)&&!punla(...k.split(',').map(Number))){S.grid[k]={t:'weed'};dead++;}}if(dead)note.push(dead+' plants withered in the new season.');
+ S.day++;if(S.day>DAYS){S.day=1;S.buwan=(S.buwan+1)%12;if(!S.buwan)S.year++;S.fiesta=false;const was=S.season;S.season=BUWAN[S.buwan][2];note.push(BUWAN[S.buwan][0]+', '+BUWAN[S.buwan][1]+', has begun.'+(was===S.season?'':' It is '+SEASONS[S.season]+' now, '+SEASON_SABI[S.season]+'.'));if(was!==S.season)learn([PANAHON_W[S.season]]);
+  // version 84: a new farm's first Amihan is only two weeks. That one time, what is in the ground may finish (huli): it ripens once more and does not grow back
+  let dead=0,huli=0;const una=unangPalit();for(const k in S.grid){const o=S.grid[k];if(!o.k)continue;if(CROPS[o.k].in.includes(S.season)){delete o.huli;continue;}if(punla(...k.split(',').map(Number)))continue;if(una&&was!==S.season){o.huli=1;huli++;}else if(!o.huli||was!==S.season){S.grid[k]={t:'weed'};dead++;}}
+  if(huli)note.push('Amihan, your first season, was short, so the '+huli+(huli>1?' plants':' plant')+' in the ground may finish this once. Keep watering and pick when ripe; they will not grow back. From now on, a plant out of its season withers.');if(dead)note.push(dead+' plants withered in the new season.');
   if(S.kwento.liza){add('itlog',3);add('malunggay',3);note.push('Ate Liza sent 3 itlog and 3 malunggay from your inaanak.');}
   if(S.kwento.joy){add('s_'+BIDA[S.buwan],5);note.push('The children left you 5 '+ITEMS[BIDA[S.buwan]][0].toLowerCase()+' seeds.');}}
  for(const id in S.buwanan)if(!natitiraBuwan(id)){delete S.buwanan[id];note.push(KATULONG[id].n+'\u2019s month of helping is done. You can hire again at the plaza in the bayan.');}
@@ -583,10 +585,17 @@ export const araw=(d,m=S.buwan)=>{
   if(ks.length)a.push([ks[0],'Ani',ks.slice(0,3).map(k=>l[k]+' '+ITEMS[k][0].toLowerCase()).join(', ')+' can be ripe, if you water every day.']);}
  return a;};
 // at bedtime Lola tells you what tomorrow brings: [picture, sentence]
+// the first change of season on a new farm: day 15
+export{SEASON_SABI};
+export const unangPalit=()=>today()<=DAYS*2+1;
+// the season words in the Kwaderno, how many days the season still has (today counted), and what grows in it
+export const PANAHON_W=['amihan','tag-init','tag-ulan'];
+export const panahonNatitira=()=>{let n=DAYS-S.day+1;for(let b=(S.buwan+1)%12;BUWAN[b][2]===S.season&&n<TAON;b=(b+1)%12)n+=DAYS;return n;};
+export const panahonTanim=s=>Object.keys(CROPS).filter(k=>CROPS[k].in.includes(s)).map(k=>ITEMS[k][0].toLowerCase()).join(', ');
 export const bukas=()=>{
  const a=ginagawa().filter(q=>q.d===1).map(q=>['mukha:isko','Mang Isko finishes the '+q.n+' tomorrow.']),g=Object.keys(S.grid).map(k=>[S.grid[k],...k.split(',').map(Number)]).filter(([o])=>o.k),[tb,td]=petsa(today()+1),nx=BUWAN[tb][2],last=nx!==S.season,l={};
- if(last){a.push(['araw','A new season begins: '+SEASONS[nx]+'.']);const d=g.filter(([o,x,y])=>!CROPS[o.k].in.includes(nx)&&!punla(x,y)),r=d.filter(([o])=>ripe(o)).length;if(d.length)a.push(['weed',d.length+(d.length>1?' plants':' plant')+' will wither tonight.'+(r?' Pick the '+r+' ripe first.':'')]);}
- for(const[o,x,y]of g)if(!ripe(o)&&o.wet&&CROPS[o.k].d-o.age===1&&(!last||CROPS[o.k].in.includes(nx)||punla(x,y)))l[o.k]=(l[o.k]||0)+1;
+ if(last){a.push(['araw','A new season begins: '+SEASONS[nx]+'.']);const d=g.filter(([o,x,y])=>!CROPS[o.k].in.includes(nx)&&!punla(x,y)),r=d.filter(([o])=>ripe(o)).length;if(d.length)a.push(today()+1<=DAYS*2+1?['araw',d.length+(d.length>1?' plants are':' plant is')+' out of season tomorrow. This first time they may finish.']:['weed',d.length+(d.length>1?' plants':' plant')+' will wither tonight.'+(r?' Pick the '+r+' ripe first.':'')]);}
+ for(const[o,x,y]of g)if(!ripe(o)&&o.wet&&CROPS[o.k].d-o.age===1&&(!last||CROPS[o.k].in.includes(nx)||punla(x,y)||today()+1<=DAYS*2+1))l[o.k]=(l[o.k]||0)+1;
  const ks=Object.keys(l).sort((x,y)=>l[y]-l[x]);if(ks.length)a.push([ks[0],ks.slice(0,3).map(k=>l[k]+' '+ITEMS[k][0].toLowerCase()).join(', ')+' will be ripe.']);
  const tuyo=g.filter(([o])=>!ripe(o)&&!o.wet).length;if(tuyo)a.push(['tubig',tuyo+(tuyo>1?' plants are':' plant is')+' still dry. No water, no growing tonight.']);
  const gs=bukasGuests();if(gs.length)a.push(['mukha:'+gs[0],gs.map(k=>FOLK[k].n).join(gs.length>2?', ':' and ')+(gs.length>1?' are':' is')+' coming for hapunan.']);

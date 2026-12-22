@@ -35,6 +35,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
    :h('div.araw',{},LINGGO.map((q,i)=>{const e=st.araw(i+1,b)[0],t=ngayon&&i+1===S.day;return h('button'+(ngayon&&i+1<S.day?'.lipas':''),{type:'button','aria-pressed':String(i+1===d),...(t?{'aria-current':'date'}:{}),'aria-label':petsaText(b,i+1)+(t?', today':'')+(e?', '+e[1]:''),onclick:()=>punta(i+1,b)},h('small',{},q[0].slice(0,3)),h('b',{},String(i+1)),e?tanda(e[0],1.5):h('i',{}));})),
    taon?[h('h3',{},M[0]+' is '+M[1]),h('p',{},SEASONS[M[2]]+': '+SEASON_NOTE[M[2]]+'.'+(layo?' '+(layo>1?layo+' months':'1 month')+' from now.':' This is now, year '+S.year+'.')),h('ul.rows',{},row(tanda(TAMPOK[b].p,1.7),TAMPOK[b].n+', '+M[0]+' '+TAMPOK[b].d,wala(TAMPOK[b].n,TAMPOK[b].t)))]
    :[h('h3',{},n===0?'Today, '+petsaText(b,d):n===1?'Bukas (tomorrow), '+petsaText(b,d):petsaText(b,d)+(n>1?', in '+n+' days':', past')),
+   h('p.note.salin',{},LINGGO[d-1][0]+' is '+LINGGO[d-1][1]+'. '+M[0]+' is '+M[1]+'. '+SEASONS[M[2]]+': '+st.SEASON_SABI[M[2]]+(ngayon?', '+st.panahonNatitira()+' days left.':'.')),
    l.length?h('ul.rows',{},l.map(q=>row(tanda(q[0],1.7),q[1],wala(q[1],q[2])))):h('p',{},'Nothing special. A good day for the farm.')],
    h('p.note',{},'Grows in '+M[0]+': '+tubo+'. Buyers pay more for '+ITEMS[BIDA[b]][0].toLowerCase()+'.')],
    {small:true,onclose:out,foot:taon?[btn('See '+M[0],()=>punta(0,b),'plain'),btn('Got it',out)]:btn('Got it',out)});
