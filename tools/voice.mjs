@@ -17,6 +17,7 @@ for(const[f,s]of files){
  for(const m of s.matchAll(/\bopt\('([^'\\]+)'/g))add(1,m[1]);                                    // jeepney and other options
  for(const m of s.matchAll(/Say: ([^'\\]+?)'/g))add(1,m[1]);                                      // "Say: Tungkol po sa lupa."
  for(const m of s.matchAll(/h\('span',\{\},(?:b\?'([^']+)':)?'([^']+)'\)/g))for(const x of[m[1],m[2]])if(x&&/\bpo\b/i.test(x))add(1,x);   // button labels such as Mga punla po para sa lupa ko.
+ for(const m of s.matchAll(/\bt:b\?'([A-Z][^'\\]*)':'([A-Z][^'\\]*)',en:/g)){add(1,m[1]);add(1,m[2]);}   // a reply that differs by person: Mga punla po para sa lupa ko.
 }
 for(const id in L.LESSON)for(const q of L.LESSON[id])for(const r of q.r||[])add(1,r[0]);
 for(const id in L.USAP)for(const u of L.USAP[id])add(1,u.s.map(x=>x[0]).join(' ')+'.');   // the sentence the player builds, word by word

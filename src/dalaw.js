@@ -45,7 +45,7 @@ export const unpack=code=>{try{
  // version 90: the window store, where it stands and what is on its shelf
  const tinda=Array.isArray(o.t)&&o.t.length>=2?o.t.slice(2,6).map(i=>int(i,1,DK.length)?DK[i-1]:''):null;if(tinda){const p=spot(o.t.slice(0,2));if(p)puwesto.tinda=p;}
  // version 93: the trees they planted and cut down, and the ponds they placed. The farm itself drops what does not fit
- const xy=e=>Array.isArray(e)&&int(e[0],0,31)&&int(e[1],3,47),puno=(Array.isArray(o.r)?o.r.slice(0,12):[]).filter(e=>Array.isArray(e)&&int(e[0],0,FR.length-1)&&xy(e.slice(1))).map(e=>[FR[e[0]],e[1],e[2]]),putol=(Array.isArray(o.x)?o.x.slice(0,40):[]).filter(xy).map(e=>e[0]+','+e[1]),lawa=(Array.isArray(o.a)?o.a.slice(0,2):[]).filter(e=>xy(e)&&int(e[2],1,2)).map(e=>[e[0],e[1],e[2]]);
+ const xy=e=>Array.isArray(e)&&int(e[0],0,31)&&int(e[1],3,47),puno=(Array.isArray(o.r)?o.r.slice(0,12):[]).filter(e=>Array.isArray(e)&&int(e[0],0,FR.length-1)&&xy(e.slice(1))).map(e=>[FR[e[0]],e[1],e[2]]),putol=(Array.isArray(o.x)?o.x.slice(0,40):[]).filter(xy).map(e=>e[0]+','+e[1]),lawa=(Array.isArray(o.a)?o.a.slice(0,2):[]).filter(e=>xy(e)&&(int(e[2],1,2)||int(-e[2],1,2))).map(e=>[e[0],e[1],e[2]]);
  return{puno,putol,lawa,tinda,puwesto,daan,bagong:o.f===1?1:0,lupa,id:o.i,name:st.cleanName(o.n)||'Kaibigan',me,suit:typeof o.s==='string'&&own(SUIT,o.s)?o.s:'',season:BUWAN[buwan][2],buwan,day,bukid,hens:o.h,bond:int(o.k,0,10)?o.k:0,gawa:int(o.u,0,4)?o.u:0,dishes:num(o.b?.[0]),ribbons:num(o.b?.[1]),grid,pets,palamuti};});
 }catch(e){return null;}};
 export const link=S=>location.origin+location.pathname+'#dalaw='+pack(S);

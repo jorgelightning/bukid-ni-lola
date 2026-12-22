@@ -250,7 +250,7 @@ export class Play extends Phaser.Scene{
   return best;}
  job(q){this.sw='job';if(q.kind==='plant'&&!ui.seedReady())this.wantSeed(q);else{this.add_(q);sfx('tap');}}
  down(e){
-  if(this.ufo)return this.ufoTapos();if(!this.live||ui.busy()||this.fade||this.nap||this.upoan)return;if(performance.now()-(this.woke||-1e9)<400){this.hold=false;return;}this.sw=null;const t=this.saPana(this.aim(e)),{x,y}=t;this.hold=true;this.last=x+','+y;this.q=this.q.filter(q=>q.kind);if(this.cur&&!this.cur.kind)this.cur=null;
+  if(this.ufo)return this.ufoTapos();if(!this.live||ui.busy()||this.fade||this.nap||this.upoan||this.putolan)return;if(performance.now()-(this.woke||-1e9)<400){this.hold=false;return;}this.sw=null;const t=this.saPana(this.aim(e)),{x,y}=t;this.hold=true;this.last=x+','+y;this.q=this.q.filter(q=>q.kind);if(this.cur&&!this.cur.kind)this.cur=null;
   if(this.mode==='plow'){this.row=this.rowAt(t);return;}
   if(st.visiting())return this.tanaw(t);
   if(this.map==='farm'&&ui.tool()[0]==='palamuti'&&!this.sakayan){this.hold=false;return this.lagay(t);}
@@ -319,6 +319,17 @@ export class Play extends Phaser.Scene{
  sarado(map,x,y){return st.solid(map,x,y)&&!(map==='farm'&&!st.dyipDito()&&MAPS.farm.paradahan?.has(x+','+y));}
  free(x,y){for(const[a,b]of[[-5,-6],[4,-6],[-5,-1],[4,-1]])if(this.sarado(this.map,Math.floor((x+a)/16),Math.floor((y+b)/16)))return false;return true;}
  clearTo(t){const p=this.p,dx=t[0]-p.x,dy=t[1]-p.y,n=Math.ceil(Math.hypot(dx,dy)/3);for(let i=1;i<=n;i++)if(!this.free(p.x+dx*i/n,p.y+dy*i/n))return false;return true;}
+ // version 96: cutting down a tree. You walk beside it, swing the itak three times while the tree shakes, then it falls over and fades
+ putolAnim(x,y,then){const im=this.treeImg[x+','+y];if(!im)return then();const X=x*16+8,p=this.p,l=[[x-1,y],[x+1,y],[x,y+1]].filter(([a,b])=>!st.solid('farm',a,b)).sort((a,b)=>Math.hypot(a[0]*16+8-p.x,a[1]*16+8-p.y)-Math.hypot(b[0]*16+8-p.x,b[1]*16+8-p.y))[0];
+  this.stop();this.hold=false;this.putolan={im,X,Y:y*16+10,ty:y*16+8,t:0,n:0,j:0,wait:l?4:0,then};if(l&&Math.hypot(l[0]*16+8-p.x,l[1]*16+8-p.y)>10)this.walk({x:l[0],y:l[1],wx:l[0]*16+8,wy:l[1]*16+8});else this.putolan.wait=0;}
+ putolStep(dt){const a=this.putolan;if(!a)return;this.keys=[];const im=a.im,p=this.p;
+  if(a.wait>0){a.wait-=dt;if(a.wait>0&&(this.cur||this.q.length))return;a.wait=0;this.stop();this.face(a.X,Math.abs(a.X-p.x)>6?p.y:a.ty);a.dir=p.x<=a.X?1:-1;}
+  if(!a.dir){this.face(a.X,a.ty);a.dir=p.x<=a.X?1:-1;}a.t+=dt;a.j=Math.max(0,a.j-dt);
+  if(a.n<3&&a.t>=a.n*.5){a.n++;sfx('chop');this.act={p:'work',t:0,d:.42,kind:'chop',hit:()=>{a.j=.22;this.shake=.1;for(let j=0;j<7;j++)this.parts.push({x:a.X-a.dir*5,y:a.Y,vx:-a.dir*Math.random()*50+(Math.random()-.5)*30,vy:-Math.random()*45-10,l:.5,c:['#a86f42','#d9a066','#7a4c2a'][j%3]});}};}
+  const f=(a.t-1.5)/.55;
+  if(f<=0)im.setAngle(a.j>0?Math.sin(a.j*55)*3*a.dir:0);else if(f<1)im.setAngle(a.dir*88*f*f);
+  else{if(!a.down){a.down=1;sfx('break');this.shake=.2;for(let j=0;j<16;j++)this.parts.push({x:a.X+a.dir*(14+Math.random()*26),y:a.Y-4,vx:(Math.random()-.5)*70,vy:-Math.random()*50-10,l:.6,c:['#74c653','#3c9440','#b9ee62','#a86f42'][j%4]});}
+   im.setAngle(a.dir*88).setAlpha(Math.max(0,1-(a.t-2.05)/.2));if(a.t>=2.3){this.putolan=null;a.then();}}}
  face(x,y){const dx=x-this.p.x,dy=y-this.p.y;this.p.d=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');}
  plan(q){
   const p=this.p,sx=Math.floor(p.x/16),sy=Math.floor((p.y-4)/16),tx=q.pet?Math.floor(q.pet.x/16):q.x,ty=q.pet?Math.floor((q.pet.y-4)/16):q.y,hot=!q.walk&&!q.pet&&!q.plow,from={[sx+','+sy]:null},Q=[[sx,sy]];let best=null,bd=1e9;
@@ -383,7 +394,7 @@ export class Play extends Phaser.Scene{
  // ---- every frame
  update(t){const dt=Math.min(.05,Math.max(0,(t-(this.t0||t))/1000));this.t0=t;const b=this.bantay||(this.bantay=bantay(this));b('step',()=>this.step(dt));b('paint',()=>this.paint());}
  step(dt){
-  const S=st.S,p=this.p;p.mv=false;this.T+=dt;this.dt=dt;this.shake=Math.max(0,(this.shake||0)-dt);
+  const S=st.S,p=this.p;p.mv=false;this.T+=dt;this.dt=dt;this.shake=Math.max(0,(this.shake||0)-dt);this.putolStep(dt);
   if(this.fade){const f=this.fade;f.t+=dt;if(f.mid&&f.t>.38){const m=f.mid;f.mid=null;m();}if(f.t>.85){this.fade=null;f.end&&f.end();}}
   this.rest(dt);if(this.nap)this.napStep(dt);if(this.upoan)this.upoStep(dt);const busy=ui.busy()||!this.live||!!this.nap||!!this.upoan||!!this.ufo;if(busy)this.keys=[];
   if(this.act&&this.act.plow)this.plowStep(dt);

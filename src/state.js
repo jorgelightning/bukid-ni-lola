@@ -158,7 +158,7 @@ const lipatHanay=()=>{const F=MAPS.farm,dati=[];S.hanay=1;if(!S.lupa.some(q=>q.k
 const lawaTiles=q=>{const o=[];for(let j=0;j<LH;j++)for(let i=0;i<LW;i++)o.push((q.x+i)+','+(q.y+j));return o;};
 const ayosPuno=lote=>{itakda(lote);const F=MAPS.farm,int=Number.isInteger,t0=new Set(F.trees0.map(t=>t[1]+','+t[2])),putol=[...new Set((Array.isArray(S.putol)?S.putol:[]).filter(k=>t0.has(k)))],cut=new Set(putol);
  const ok=(x,y)=>int(x)&&int(y)&&x>=0&&x<F.w&&y>=3&&y<F.h-1&&F.lupaLang(x,y)==='g'&&(!F.solid.has(x+','+y)||cut.has(x+','+y));
- const lawa=(Array.isArray(S.lawa)?S.lawa:[]).filter(q=>q&&typeof q==='object'&&(q.a===1||q.a===2)&&int(q.x)&&int(q.y)&&lawaTiles(q).every(k=>ok(...k.split(',').map(Number)))).slice(0,LAWA.max),basa=new Set(lawa.flatMap(lawaTiles)),seen=new Set();
+ const lawa=(Array.isArray(S.lawa)?S.lawa:[]).filter(q=>q&&typeof q==='object'&&[1,2,-1,-2].includes(q.a)&&int(q.x)&&int(q.y)&&lawaTiles(q).every(k=>ok(...k.split(',').map(Number)))).slice(0,LAWA.max),basa=new Set(lawa.flatMap(lawaTiles)),seen=new Set();
  const puno=(Array.isArray(S.puno)?S.puno:[]).filter(q=>{if(!Array.isArray(q)||!FRUIT[q[0]]||!ok(q[1],q[2]))return false;const k=q[1]+','+q[2];if(basa.has(k)||seen.has(k))return false;seen.add(k);return true;}).slice(0,PUNO.max);
  S.lawa=lawa;S.puno=puno;S.putol=putol;if(!S.punla||typeof S.punla!=='object')S.punla={};
  if(lawa.length||puno.length||putol.length)itakda(lote,{puno:puno.map(q=>[q[0],q[1],q[2]]),putol,lawa:lawa.map(q=>[q.x,q.y,q.a])});};
@@ -252,7 +252,8 @@ const kalLugar=()=>{const[px,py]=MAPS.farm.o.P,o=[];for(let y=5+py;y<=9+py;y++)f
 export const lawaMga=()=>{const F=MAPS.farm,no=new Set([...F.mesa,...F.paradahan,...(F.dyip?.tiles||[]),...F.ugnay,F.pinto.join(),...F.spots.map(s=>s.at.join()),...kalLugar()]),g=(x,y)=>bakanteLupa(x,y)&&!no.has(x+','+y),base=lakad(harang()),l=[];
  for(let y=4;y<F.h-LH-1;y++)for(let x=1;x<F.w-LW;x++){const ts=[];for(let j=0;j<LH;j++)for(let i=0;i<LW;i++)if(g(x+i,y+j))ts.push((x+i)+','+(y+j));if(ts.length<LW*LH||F.trees.some(t=>t[1]>=x-1&&t[1]<=x+LW&&t[2]>=y+LH&&t[2]<=y+LH+2))continue; // never behind a tree
   
-  const a=[1,2].find(a=>base.has((x+a)+','+(y+LH))&&!ts.includes((x+a)+','+(y+LH)));if(!a||!abot(ts))continue;l.push([x,y,a]);}
+  const a=[1,2].find(a=>base.has((x+a)+','+(y+LH)))||-[1,2].find(a=>base.has((x+a)+','+(y-1)))||0; // a place to stand below it, or else above it
+  if(!a||!abot(ts))continue;l.push([x,y,a]);}
  const d=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*1.2),[px,py]=F.spots[0].at,out=[];l.sort((a,b)=>d(a,[px,py])-d(b,[px,py]));if(l.length)out.push(l[0]);
  while(out.length&&out.length<6){let best=null,bd=0;for(const c of l){const m=Math.min(...out.map(o=>d(o,c)));if(m>bd){bd=m;best=c;}}if(!best||bd<5)break;out.push(best);}return out;};
 export const hukayLawa=(x,y)=>{if(S.lawa.length>=LAWA.max)return'Your farm already has '+LAWA.max+' ponds like this.';const c=lawaMga().find(q=>q[0]===x&&q[1]===y);if(!c)return'A pond cannot go there.';

@@ -168,7 +168,7 @@ const palawak=M=>{
 export const itakda=(l,x)=>{const F=MAPS.farm;NGAYON=Array.isArray(l)&&l.length===3?l:WALA();const e={puno:x?.puno||[],putol:x?.putol||[],lawa:x?.lawa||[]},cut=new Set(e.putol);loteNg.set(F.n,[NGAYON,e]);const tr=[],so=[],sp=[],lw=[];LAWA=new Set();HINDI=new Set();
  const una=NGAYON.findIndex(q=>!q[0]);NGAYON.forEach((q,i)=>{const sx=15,sy=F.h0+2+2*(q[0]?i:una);if(!q[0]){const[a,b,c,d]=loteRect(F,i);for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)so.push(x+','+y);}if(q[0]===3)punoNg(F,i).forEach(([x,y],j)=>{tr.push([FRUIT[q[1+j]]?q[1+j]:'mangga',x,y]);so.push(x+','+y);});
   if(q[0]!==1)sp.push({id:'lote'+i,at:[sx,sy],hit:loteRect(F,i),lupa:true});});
- e.lawa.forEach(([px,py,a],n)=>{for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){LAWA.add((px+i)+','+(py+j));HINDI.add((px+i)+','+(py+j));}lw.push({id:'lawa'+n,at:[px+a,py+LH-1],hit:[px,py,px+LW-1,py+LH-1],lupa:true});});
+ e.lawa.forEach(([px,py,a],n)=>{for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){LAWA.add((px+i)+','+(py+j));HINDI.add((px+i)+','+(py+j));}lw.push({id:'lawa'+n,at:a<0?[px-a,py]:[px+a,py+LH-1],hit:[px,py,px+LW-1,py+LH-1],lupa:true});});
  for(const[k,px,py]of e.puno){tr.push([k,px,py]);so.push(px+','+py);HINDI.add(px+','+py);}
  Object.assign(F,{trees:[...F.trees0.filter(t=>!cut.has(t[1]+','+t[2])),...tr],solid:new Set([...[...F.solid0].filter(k=>!cut.has(k)),...so]),spots:[...F.spots0,...lw,...sp],sig:JSON.stringify([NGAYON,e])});};
 // ---- version 85: on some rolled farms the jeep parked right under Aling Nena's stall. There the stall slides along the road
