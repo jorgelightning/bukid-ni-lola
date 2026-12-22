@@ -86,7 +86,7 @@ const bago=n=>{
   const d=dry.map(c=>[wd(c)+r()*.8,c]).sort((a,b)=>a[0]-b[0])[0][1],w=wet.filter(([x,y])=>isW(x-1,y)&&isW(x+1,y)&&x>1&&x<30&&y>5&&y<h-1);if(!w.length)continue;const b=pick(w);q.itik=[d[0]*16+8,d[1]*16+14];q.bangka=[b[0]*16+8,b[1]*16+10];
   // your first plants are in the row closest to the house
   const doorX=6+o.B[0],a=two?(doorX<=fx+11?fx:fx+12):Math.max(fx,Math.min(fx+11,doorX-3));q.simula=[a,order==='FHR'?fy+9:fy];
-  const out=buo(q);if(ayos(out,[(22+o.J[0])+','+(25+ry),(18+o.T[0])+','+(23+ry)]))return out;
+  const out=buo(q);if(ayos(out,[(22+o.J[0])+','+(25+ry),(18+o.T[0])+','+(23+ry)])){out.q=q;return out;}
  }return null;};
 // ---- the way into the gubat: where a road meets the edge of the farm, on the side away from the water.
 // It never moves anything, so farms from before version 22 get one too
@@ -163,8 +163,21 @@ export const itakda=l=>{const F=MAPS.farm;NGAYON=Array.isArray(l)&&l.length===3?
  NGAYON.forEach((q,i)=>{const sx=LX[i]+3,sy=F.h0+2;if(!q[0]){const[a,b,c,d]=loteRect(F,i);for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)so.push(x+','+y);}if(q[0]===3)punoNg(F,i).forEach(([x,y],j)=>{tr.push([FRUIT[q[1+j]]?q[1+j]:'mangga',x,y]);so.push(x+','+y);});
   sp.push({id:'lote'+i,at:[sx,sy],hit:loteRect(F,i),lupa:true});});
  Object.assign(F,{trees:[...F.trees0,...tr],solid:new Set([...F.solid0,...so]),spots:[...F.spots0,...sp],sig:JSON.stringify(NGAYON)});};
+// ---- version 85: on some rolled farms the jeep parked right under Aling Nena's stall. There the stall slides along the road
+// until two tiles lie between them. Nothing else moves: the same jeep stop, the same way into the gubat
+const STALL=block(8,21,11,22),agwat=M=>{const J=(M.dyip?.tiles||[...M.paradahan]).map(k=>k.split(',').map(Number)),T=move(STALL,M.o.S).map(k=>k.split(',').map(Number));let d=99;for(const[x,y]of J)for(const[a,b]of T)d=Math.min(d,Math.max(Math.abs(x-a),Math.abs(y-b)));return d;};
+const hiwalay=M0=>{const q=M0.q,M=hintuan(tarangkahan(M0));M.inilipat=null;M.q=q||null;if(!q||agwat(M)>1)return M;
+ const tanda=m=>JSON.stringify([m.gate,m.dyip&&m.dyip.tiles,[...m.paradahan]]),k0=tanda(M),[sx,sy]=q.o.S,[tx,ty]=q.o.T,path=new Set(q.path),F=new Set(q.cells.map(c=>c.join())),k=q.kama;
+ // the fiesta table may step aside to make room. The jeep's old place stays empty: the map still treats those tiles as the jeep's
+ const iba=new Set([...Object.keys(SOLID).filter(b=>b!=='S'&&b!=='T').flatMap(b=>[...move(SOLID[b],q.o[b]),...(b==='J'&&M.dyip?[]:OPEN[b].flatMap(c=>box(c,q.o[b])))]),...(M.dyip?.tiles||[]),...M.paradahan,...block(k[0]-1,k[1]-1,k[2]+1,k[3]+1),...q.kids.flatMap(([x,y])=>[(x>>4)+','+(y>>4),(x>>4)+','+((y>>4)+1)]),...(M.gate?[M.gate.x+','+M.gate.y]:[])]);
+ const libre=l=>l.every(([x,y])=>{const c=x+','+y;return x>=0&&x<32&&y>=3&&!q.isW(x,y)&&!path.has(c)&&!F.has(c)&&!iba.has(c);}),puno=(a,b,c,d)=>q.trees.some(([,x,y])=>x>=a&&x<=c&&y>=b&&y<=d);
+ const S1=[],T1=[];for(let i=0;i<=14;i++)for(const s of i?[i,-i]:[0]){const X=sx+s,Y=tx+s;if(libre(rect(5+X,21+sy,11+X,22+sy))&&!puno(5+X,20+sy,11+X,25+sy))S1.push(X);if(!s||libre(rect(14+Y,21+ty,18+Y,22+ty))&&!puno(14+Y,21+ty,18+Y,23+ty))T1.push(Y);}
+ let n=0;for(const Y of T1)for(const X of S1){if(X===sx&&Y===tx||X+11>=Y+14&&Y+18>=X+5||++n>400)continue;
+  const o={...q.o,S:[X,sy],T:[Y,ty]},N=hintuan(tarangkahan(buo({...q,o})));if(tanda(N)!==k0||agwat(N)<3||!ayos(N,[...(N.gate?[N.gate.x+','+N.gate.y]:[]),(18+Y)+','+(23+ty)]))continue;
+  N.q=q;N.inilipat=move(SOLID.S,o.S);return N;}
+ return M;};
 const memo=new Map();
-export const bukid=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!memo.has(n)){if(memo.size>60)memo.clear();memo.set(n,palawak(bakod(ugnay(hintuan(tarangkahan(n?bago(n)||DATI():DATI()))))));}return memo.get(n);};
+export const bukid=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!memo.has(n)){if(memo.size>60)memo.clear();memo.set(n,palawak(bakod(ugnay(hiwalay(n?bago(n)||DATI():DATI())))));}return memo.get(n);};
 // ---- the gubat behind each farm. The same number always grows the same forest.
 // From the top: the cave and its rocks, the deep forest, the river with one bridge, the edge of the forest, and the road home
 export const SONA={kweba:[7,12],loob:[13,20],gilid:[23,33]};
@@ -193,5 +206,7 @@ export const gubatNg=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!gmemo.has(n))
 // lay a farm down: from now on MAPS.farm is farm n, and the gubat is the one behind it
 export const ilatag=n=>{Object.assign(MAPS.farm,bukid(n));itakda(loteNg.get(MAPS.farm.n));Object.defineProperty(MAPS,'gubat',{configurable:true,enumerable:true,get:()=>gubatNg(MAPS.farm.n)});return MAPS.farm;};
 export const sa=(n,f)=>{const was=MAPS.farm.n;ilatag(n);try{return f();}finally{ilatag(was);}};
-export const dice=(rnd=Math.random)=>1+Math.floor(rnd()*99999);
+// a new roll never gives a farm where the jeep still parks against Aling Nena's stall (version 85)
+export const dikit=n=>agwat(bukid(n))<2;
+export const dice=(rnd=Math.random)=>{let n=1+Math.floor(rnd()*99999);for(let i=0;i<20&&dikit(n);i++)n=1+Math.floor(rnd()*99999);return n;};
 ilatag(0);

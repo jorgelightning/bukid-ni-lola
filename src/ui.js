@@ -102,7 +102,7 @@ export const ui={scene:null,closeAll:close,
   {const T=$('time');T.textContent=T.textContent.slice((this._en||'').length);this._en='';}
   for(const i of[1,2,3]){$('day').textContent=petsaText(S.buwan,S.day,Math.min(2,i));$('gold').textContent=i>2&&S.gold>9999?'₱'+Math.floor(S.gold/1000)+'k':peso(S.gold);if($('menu').offsetTop<9)break;}
   // version 84: the date in English beside the time, as much of it as fits, so Lun, Enero 1 reads Mon, Jan 1
-  {const T=$('time'),t=T.textContent.slice((this._en||'').length),w=LINGGO[S.day-1][1].slice(0,3),b=BUWAN[S.buwan][1].slice(0,3);const C=$('clock'),w0=C.offsetWidth,m0=$('menu').offsetTop;for(const e of[w+', '+b+' '+S.day+' · ',w+' · ','']){this._en=e;T.textContent=e+t;if($('menu').offsetTop===m0&&$('bag').offsetTop<9&&C.getBoundingClientRect().right<=$('bag').getBoundingClientRect().left-6)break;}}
+  {const T=$('time'),t=T.textContent.slice((this._en||'').length),w=LINGGO[S.day-1][1].slice(0,3),b=BUWAN[S.buwan][1].slice(0,3);const C=$('clock'),w0=C.offsetWidth,m0=$('menu').offsetTop;for(const e of[w+', '+b+' '+S.day+' · ',w+' · ',w+' ','']){this._en=e;T.textContent=e+t;if($('menu').offsetTop===m0&&$('bag').offsetTop<9&&C.getBoundingClientRect().right<=$('bag').getBoundingClientRect().left-4)break;}}
  },
  // ---- the tool belt. A tap only does the job of the tool in your hand
  tool:()=>TOOLS[st.visiting()?0:toolI],
