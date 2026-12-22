@@ -45,7 +45,9 @@ const stars=n=>h('span.stars',{'aria-label':n+' of 3 stars',role:'img'},'★'.re
 const dalawa=([a,b])=>a===b?'2 '+ITEMS[a][0].toLowerCase():ITEMS[a][0].toLowerCase()+' and '+ITEMS[b][0].toLowerCase();
 const at=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
 // the speaker next to a Tagalog line: shows only when its voice file exists and Voice is on
-const hearBtn=text=>{const b=h('button.hear',{type:'button',hidden:true,'aria-label':'Hear it: '+say(text),onclick:async e=>{e.stopPropagation();b.classList.add('on');const r=await hear(text);b.classList.remove('on');if(r==='none')b.hidden=true;}},'🔊');voiceReady().then(()=>{b.hidden=!(voiceOn()&&hasVoice(text));});return b;};
+// version 79: a voice line is fetched the first time it is heard, so with no internet a new line is silent. Say so, once
+let walaNa=false;const walaNet=()=>{if(navigator.onLine!==false)return false;if(!walaNa){walaNa=true;ui.toast('No internet: this voice line is not saved on this phone yet. It will play when you are online.');}return true;};
+const hearBtn=text=>{const b=h('button.hear',{type:'button',hidden:true,'aria-label':'Hear it: '+say(text),onclick:async e=>{e.stopPropagation();b.classList.add('on');const r=await hear(text);b.classList.remove('on');if(r==='none'&&!walaNet())b.hidden=true;}},'🔊');voiceReady().then(()=>{b.hidden=!(voiceOn()&&hasVoice(text));});return b;};
 // the speaker for a line: the whole sentence when it has a voice file, else each [Tagalog] part that has one
 const wholeHear=text=>{const whole=say(text),all=hearBtn(whole),parts=[...text.matchAll(/\[([^\]]*)\]/g)].map(m=>hearBtn(m[1]));voiceReady().then(()=>{if(hasVoice(whole))parts.forEach(b=>b.hidden=true);});return[all,parts];};
 const withHear=(b,text)=>h('div.vrow',{},b,hearBtn(text));
@@ -398,7 +400,7 @@ export const ui={scene:null,closeAll:close,
   // Beginner: the English shows small under it. Higher: English only after a wrong pick. Top (tier 4+): a voice-only request with a repeat tap, when a voice file exists.
   const ask=w=>{const line=ILAGAY(w),mali=!!now.q.mali,listen=tier>=4&&!mali&&voiceOn()&&hasVoice(line),en=lang===0||tier<2||mali,key=w+"|"+(now.q.in||[]).length;
    a.replaceChildren(...(listen?[h('span',{},'Listen to Lola…')]:[h('span',{},'“'+line+'”'),...(en&&!same(w)?[h('small',{},eng(w))]:[])]),hearBtn(line));
-   if(asked!==key){asked=key;voiceReady().then(()=>{if(asked===key&&!off&&voiceOn()&&hasVoice(line))hear(line);});}return listen;};
+   if(asked!==key){asked=key;voiceReady().then(()=>{if(asked===key&&!off&&voiceOn()&&hasVoice(line))hear(line).then(r=>{if(r==='none'&&listen&&asked===key){a.replaceChildren(h('span',{},'“'+line+'”'),hearBtn(line));walaNet();}});});}return listen;};
   const say=t=>{const w=now&&now.tawag,listen=w?ask(w):(a.replaceChildren(steps[n][2],hearBtn(steps[n][2])),false);if(t&&fix&&t===fix.t)b.replaceChildren(t,hearBtn(HINDI(fix.k)));else b.textContent=t||(listen?'Tap the food Lola asks for. Tap 🔊 to hear her again.':steps[n][3]+'. '+PAANO[steps[n][0]]);};
   // each ingredient picked right goes in the Kwaderno like any word learned
   const sagot=(k,tama)=>{if(!tama)return;const f=st.learn([k]);if(f.length)new_.push(k);else ripe.push(...st.use([k]));};
@@ -505,7 +507,8 @@ export const ui={scene:null,closeAll:close,
   panel('Menu',[h('div.kahons',{},t('mukha:lola','How to play','lessons',()=>this.aralan(bk)),t('lutuan','Cookbook','dishes',()=>this.book()),t('petsa','Kalendaryo','calendar',()=>this.kalendaryo(0,bk)),t('laro','Mga laro','mini games',()=>this.mgaLaro()),t('aklat','Kwaderno','my words',()=>this.words()),S.tinda?.b||S.stat.cook?t(TINDAHAN(['pitlog','',''],0),'Tindahan','my store',()=>this.tindaUsad(bk)):null,(k=>{const x=this.kdTile?.();if(x)k.append(x);return k;})(t('ayos','Settings','account, backup',()=>this.ayos()))),
    // three sound switches, each on its own. Music and effects travel with the farm; the voice is kept on this phone
    h('div.dalawahan',{},[['Music','walaMusika'],['Sound effects','walaEpekto']].map(([n,k])=>btn(n+(S[k]?': off':': on'),()=>{S[k]=!S[k];this.scene.save();this.menu();},'plain',{'aria-pressed':String(!S[k])}))),
-   h('div.dalawahan',{},anyVoice()?btn(voiceOn()?'Tagalog voice: on':'Tagalog voice: off',()=>{setVoice(!voiceOn());this.menu();},'plain',{'aria-pressed':String(voiceOn())}):null,btn(this.bagoV?'Get version '+this.bagoV:'Version '+ber.N,()=>this.bersyon(),this.bagoV?'':'plain'))],{small:true});
+   h('div.dalawahan',{},anyVoice()?btn(voiceOn()?'Tagalog voice: on':'Tagalog voice: off',()=>{setVoice(!voiceOn());this.menu();},'plain',{'aria-pressed':String(voiceOn())}):null,btn(this.bagoV?'Get version '+this.bagoV:'Version '+ber.N,()=>this.bersyon(),this.bagoV?'':'plain')),
+   anyVoice()&&voiceOn()?h('p.note',{},'A voice line needs internet the first time you hear it.'):null],{small:true});
  },
  // something went wrong: text to copy and send to a friend who can help
  ulat(){
