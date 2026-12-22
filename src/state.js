@@ -402,7 +402,7 @@ export const castsLeft=()=>S.isda[0]===today()?ilanHagis()-S.isda[1]:ilanHagis()
 export const kagat=()=>Object.keys(ISDA).filter(k=>ISDA[k].on(S.min<720,S.min>=1080,S.rain));
 export const nahuli=()=>Object.keys(ISDA).filter(k=>S.baul[k]).length;
 export const castNote=()=>castsLeft()<1?'The fish have gone quiet. Come back tomorrow.':S.en<CAST?'You are too tired to fish. Eat something first.':'';
-export const cast=()=>{if(castNote())return null;const l=kagat();S.isda=[today(),ilanHagis()-castsLeft()+1];S.en-=CAST;pass(10);let r=rnd()*l.reduce((s,k)=>s+ISDA[k].a,0);const k=l.find(q=>(r-=ISDA[q].a)<0)||l[0];return{k,pull:ISDA[k].pull};};
+export const cast=()=>{if(castNote())return null;const l=kagat();S.isda=[today(),ilanHagis()-castsLeft()+1];S.en-=CAST;pass(10);let r=rnd()*l.reduce((s,k)=>s+ISDA[k].a,0);const k=l.find(q=>(r-=ISDA[q].a)<0)||l[0];return{k};};
 // with Lolo's rod, two fish every cast
 export const land=k=>{const n=nahuli()>7?2:1,bago=!S.baul[k];add(k,n);dinala(k,n);count('isda',n);S.baul[k]=(S.baul[k]||0)+n;if(bago)count('uri');return{n,bago,ilan:nahuli()};};
 export const presoNote=()=>S.presoDay===today()?'You already trained today.':S.en<PRESO?'You are tired, so this one is gentle.':'';

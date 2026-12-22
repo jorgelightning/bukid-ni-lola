@@ -15,7 +15,7 @@ const tabla=(g,b,hot,glow)=>{R(g,'#86cf5a',0,0,132,100);R(g,'#2b1a12',3,4,126,92
  g.imageSmoothingEnabled=false;hole(20,10,92,12,b[15],15);for(let i=0;i<7;i++){hole(9+i*17,29,13,17,b[14-i],14-i);hole(9+i*17,54,13,17,b[i],i,glow?'#ffd257':'');}hole(20,78,92,12,b[7],7,glow?'#ffd257':'');};
 const run=(b0,i)=>{const r=sow(b0,0,i);return(g,t)=>{const k=Math.floor(t/.32)-2;tabla(g,k<0?b0:r.steps[Math.min(k%(r.steps.length+6),r.steps.length-1)][0],k<0?i:r.steps[Math.min(k%(r.steps.length+6),r.steps.length-1)][1]);};};
 const some=o=>{const b=Array(16).fill(0);for(const k in o)b[k]=o[k];return b;};
-const fish=o=>(g,t)=>pond(g,{T:t,mode:'wait',prog:0,tens:0,...(typeof o==='function'?o(t):o)});
+const fish=o=>(g,t)=>pond(g,{T:t,mode:'wait',...(typeof o==='function'?o(t):o)});
 const can=o=>(g,t)=>court(g,{T:t,a:Math.sin(t*1.3)*.72,fly:null,hit:null,cx:66,cheer:false,...(o?o(t):{})});
 export const TURO={
  bayo:{who:'lola',n:'Pagbabayo',e:'pounding rice',q:'[Marunong ka bang magbayo?]',en:'Do you know how to pound rice?',h:84,pages:[
@@ -30,7 +30,7 @@ export const TURO={
   ['What is it?','Catch your dinner from the pier: tilapia, bangus (milkfish), even a river prawn. Other fish come out in the morning, at night and in the rain.',fish({mode:'ready'})],
   ['Cast, then wait','Tap Ihagis to cast the line. The red float sits on the water. Do nothing yet.',fish({mode:'wait'})],
   ['Pull when it goes under','When a fish bites, the float goes under and you see a yellow mark. Now tap Hila!',fish(t=>({mode:t%3<1.2?'wait':'bite'}))],
-  ['Hold, and let go','Hold the button to pull the fish in. The green bar fills up. When the lower bar turns red, let go for a moment, or the line snaps.',fish(t=>{const q=t%2.4,u=q<1.5?q/1.5:1-(q-1.5)/.9;return{mode:'reel',prog:Math.min(.95,(t%9.6)/9.6+u*.04),tens:u*.88};})]]},
+  ['Hold to lift, let go to drop','The fish swims up and down. Hold the button and your green box rises; let go and it sinks. Keep the fish inside the box and the bar on the right fills up. Every fish swims its own way.',fish(t=>{const f=.5+.3*Math.sin(t*1.3),z=Math.min(.6,Math.max(0,f-.16+.12*Math.sin(t*2.2)));return{mode:'reel',q:{z,box:.4,f,m:Math.min(.95,(t%8)/8+.1),in:f>=z&&f<=z+.4}};})]]},
  preso:{who:'totoy',name:'Totoy',n:'Tumbang preso',e:'knock down the can',q:'[Alam mo ba ang tumbang preso?]',en:'Do you know tumbang preso?',kid:true,h:100,pages:[
   ['What is it?','Filipino kids play this in the street with a lata (can) and their own tsinelas (slippers). Knock the can down with your slipper. Here it is just you and your aim.',can()],
   ['Find your aim','White dots show where your slipper will go. They swing side to side by themselves.',can()],

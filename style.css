@@ -276,3 +276,7 @@ ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background
 /* version 85: the smallest phones. The top bar stays on one row, tool words are never under 12 px, and Lola's cards put Swap under the card */
 #belt.anim small{font-size:clamp(12px,3.3vw,var(--f16))}
 @media(max-width:340px){#hud .tag{padding-inline:4px}#hud #ako,#hud #menu,#hud #balita{padding:0}.kard{flex-direction:column;gap:4px}.kard .pili{flex-direction:row}.kard .pili .btn{width:auto;min-height:44px}}
+.kagat{margin-top:4px}.kagat .note{margin:2px 0}.kagat .isda{display:inline-flex;align-items:center;gap:2px;margin-right:8px;white-space:nowrap}.kagat .isda.di img{filter:brightness(0);opacity:.45}
+@media(max-height:620px){.kagat .note+.note{display:none}}
+.alin{margin-top:8px;width:100%}.alin .btn{padding:6px 2px;display:flex;justify-content:center;align-items:center;min-height:84px}.alin img{image-rendering:pixelated;max-width:100%;height:auto}.ligaw canvas[hidden]{display:none}
+.four.gabihan{grid-template-columns:repeat(3,1fr);margin-top:8px}

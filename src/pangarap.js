@@ -52,15 +52,16 @@ maalat:{n:'Itlog na maalat',e:'salted duck egg',from:'itlogitik',nights:3,out:['
 daing:{n:'Daing',e:'dried fish',from:'tilapia',nights:2,out:['daing',1],ok:['gulay','akang','gsitaw'],with:'vegetables'},
 sukaniyog:{n:'Sukang niyog',e:'coconut vinegar',from:'niyog',nights:4,out:['suka',3],ok:[],with:''}};
 // ---- Baul ni Lola, page 1: fish. u = morning (before noon), g = night (from 6 pm). a = chance against the others, pull = how hard it pulls
+// g = how it fights on the line: [way of swimming, speed, how fast the catch bar fills]. l = size of its shadow, 1 to 3
 export const ISDA={
-tilapia:{w:'Any time. The lake is kind.',a:50,pull:.5,on:()=>true},
-hito:{w:'It bites when it rains.',a:40,pull:.62,on:(u,g,r)=>r},
-gurami:{w:'It bites on a sunny morning.',a:30,pull:.55,on:(u,g,r)=>u&&!r},
-bangus:{w:'It bites on a clear night, after 6 pm.',a:40,pull:.75,on:(u,g,r)=>g&&!r},
-biya:{w:'Small, and only in the morning.',a:30,pull:.42,on:u=>u},
-dalag:{w:'It comes up in the rain, in the dark.',a:35,pull:.78,on:(u,g,r)=>g&&r},
-ulang:{w:'A river prawn. Rainy mornings.',a:30,pull:.6,on:(u,g,r)=>u&&r},
-igat:{w:'An eel. Rainy nights, and very rare.',a:12,pull:.82,on:(u,g,r)=>g&&r}};
+tilapia:{w:'Any time. The lake is kind.',a:50,l:2,g:['banayad',.2,.24],on:()=>true},
+hito:{w:'It bites when it rains.',a:40,l:2,g:['lubog',.42,.22],on:(u,g,r)=>r},
+gurami:{w:'It bites on a sunny day, before dark.',a:30,l:2,g:['sugod',.42,.22],on:(u,g,r)=>!g&&!r},
+bangus:{w:'It bites on a clear night, after 6 pm.',a:40,l:3,g:['sugod',.7,.2],on:(u,g,r)=>g&&!r},
+biya:{w:'Small, and only in the morning.',a:30,l:1,g:['banayad',.14,.3],on:u=>u},
+dalag:{w:'It comes up in the rain, in the dark.',a:35,l:3,g:['lubog',.62,.19],on:(u,g,r)=>g&&r},
+ulang:{w:'A river prawn. Rainy mornings.',a:30,l:1,g:['lutang',.45,.22],on:(u,g,r)=>u&&r},
+igat:{w:'An eel. Rainy nights, and very rare.',a:12,l:3,g:['ahas',.6,.16],on:(u,g,r)=>g&&r}};
 // ---- Kuwento: one scene each, at 10 hearts. w = who speaks, o = answers: [text, next step, picture of a dish].
 // An answer that starts with ? only shows when you carry that dish
 export const KUWENTO={

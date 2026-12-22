@@ -4,18 +4,33 @@
 import*as A from'./art.js';
 import*as st from'./state.js';
 import{ITEMS}from'./data.js';
+import{ISDA}from'./pangarap.js';
 import{sfx}from'./audio.js';
 const{R,O,L,N}=A;
+// ---- the fight on the line. The fish swims up and down a tall bar; you hold to lift your green box and let go to drop it.
+// While the fish is inside the box the catch bar fills; outside, it drains. Full: you have it. Empty: it got away.
+export const BOX=.32;
+export const laban=(k,rnd=Math.random)=>{const g=k?ISDA[k].g:['banayad',.16,.3];return{k,way:g[0],sp:g[1],gain:g[2],z:k?.34:.3,v:0,f:.5,tf:.5,tt:.4,m:.3,t:0,box:k?BOX:.4};};
+export const hila=(q,dt,hold,rnd=Math.random)=>{q.t+=dt;q.v+=(hold?3.2:-2.6)*dt;q.v*=1-Math.min(1,1.6*dt);q.z+=q.v*dt;if(q.z<0){q.z=0;q.v=0;}if(q.z>1-q.box){q.z=1-q.box;q.v=0;}
+ q.tt-=dt;if(q.way==='ahas')q.tf=.5+.4*Math.sin(q.t*2.1)+Math.sin(q.t*5.3)*.06;
+ else if(q.tt<0){const r=rnd(),u=rnd();if(q.way==='banayad'){q.tf=.5+(q.f-.5)*.6+(r-.5)*.55;q.tt=.9+u*.9;}else if(q.way==='sugod'){q.tf=r;q.tt=.55+u*1.1;}else if(q.way==='lubog'){q.tf=u<.55?.05+r*.4:.5+r*.45;q.tt=.7+r;}else{q.tf=u<.55?.95-r*.4:.5-r*.45;q.tt=.7+r;}}
+ q.tf=Math.min(.95,Math.max(.05,q.tf));const d=q.tf-q.f,st=q.sp*dt;q.f+=Math.abs(d)<st?d:Math.sign(d)*st;
+ q.in=q.f>=q.z-.02&&q.f<=q.z+q.box+.02;q.m=Math.min(1,Math.max(0,q.m+(q.in?q.gain:-.15)*dt));return q.m>=1?1:q.m<=0?-1:0;};
 // ---- pictures
-export const pond=(g,o)=>{const{T,mode,prog,tens,x=86}=o,reel=mode==='reel',b=mode==='bite';R(g,'#a9def2',0,0,132,30);for(let i=0;i<132;i++)R(g,'#6fa877',i,24-Math.sin(i/13)*4-Math.sin(i/5)*2,1,12);R(g,'#4fb3d6',0,30,132,74);
+const anino=(g,x,y,n,a=.55)=>{const w=[5,9,13][n-1],hh=[2,3,4][n-1];O(g,'rgba(20,60,80,'+a+')',x,y,w,hh);R(g,'rgba(20,60,80,'+a+')',x+w,y-hh,3+n,hh*2);};
+export const pond=(g,o)=>{const{T,mode,q,x=86,laki=2,lapit=0,ic}=o,reel=mode==='reel',b=mode==='bite',prog=reel&&q?q.m:0;R(g,'#a9def2',0,0,132,30);for(let i=0;i<132;i++)R(g,'#6fa877',i,24-Math.sin(i/13)*4-Math.sin(i/5)*2,1,12);R(g,'#4fb3d6',0,30,132,74);
  for(let i=0;i<26;i++)R(g,i%2?'#7fcbe4':'#3fa0c6',(N(i,4)*140+T*3)%140-8,33+N(4,i)*62,6,1);
- const far=reel?1-prog:1,bx=Math.round(x-(x-58)*(1-far)+(reel?Math.sin(T*5)*5:0)),by=Math.round(50+(1-far)*26+(b?3+Math.sin(T*18)*2:Math.sin(T*2)));
- if(reel||b){const fx=bx+(reel?0:3),fy=by+6;O(g,'rgba(20,60,80,.55)',fx,fy,9,3);R(g,'rgba(20,60,80,.55)',fx+9,fy-3,4,6);}
+ const far=reel?1-prog*.8:1,bx=Math.round(x-(x-58)*(1-far)+(reel?Math.sin(T*5)*4:0)),by=Math.round(50+(1-far)*26+(b?3+Math.sin(T*18)*2:Math.sin(T*2)));
+ if(mode==='wait'&&lapit>0)anino(g,bx+4+(1-lapit)*44,by+7+Math.sin(T*3)*2,laki,.2+lapit*.3);
+ if(reel||b)anino(g,bx+(reel?0:3),by+6,laki);
  for(let i=0;i<5;i++){R(g,'#c79a5a',0,84+i*4,46,3);R(g,'#dfb877',0,84+i*4,46,1);}R(g,'#5a3419',6,96,3,6);R(g,'#5a3419',38,96,3,6);
  g.drawImage(A.person(A.WHO.me,'r',0,reel?'lift':'work'),12,58);const tx=reel?50:56,ty=reel?46:52;L(g,'#2b1a12',31,78,tx,ty,3);L(g,'#b98955',31,78,tx,ty,1);
- if(mode!=='ready'){L(g,reel&&tens>.72?'#e5503f':'#fffdf5',tx+1,ty,bx,by,1);if(!reel){O(g,'#2b1a12',bx,by,3,3);O(g,'#e5503f',bx,by,2,2);R(g,'#fff',bx-2,by,5,1);}}
+ if(mode!=='ready'){L(g,reel&&q&&!q.in?'#ffd257':'#fffdf5',tx+1,ty,bx,by,1);if(!reel){O(g,'#2b1a12',bx,by,3,3);O(g,'#e5503f',bx,by,2,2);R(g,'#fff',bx-2,by,5,1);}}
  if(b){R(g,'#2b1a12',bx-3,by-21,7,15);R(g,'#ffd257',bx-2,by-20,5,13);R(g,'#8a3d1c',bx,by-18,1,6);R(g,'#8a3d1c',bx,by-10,1,2);for(let i=0;i<6;i++)R(g,'#fff',bx+(i-3)*4,by-2-Math.abs(Math.sin(T*9+i))*5,2,2);}
- if(reel){R(g,'#2b1a12',8,5,116,9);R(g,'#8d6a42',9,6,114,7);R(g,'#7cc455',9,6,114*prog,7);R(g,'#2b1a12',8,16,116,7);R(g,'#5a3419',9,17,114,5);R(g,tens>.72?'#e5503f':'#ffd257',9,17,114*Math.min(1,tens),5);R(g,'#fff',9+114*.72,16,1,7);}};
+ if(reel&&q){const X=98,Y=6,Hh=92,W=18,yy=v=>Y+Hh-v*Hh;R(g,'#2b1a12',X-1,Y-1,W+2,Hh+2);R(g,'#2f86ab',X,Y,W,Hh);for(let i=0;i<7;i++)R(g,'#3fa0c6',X+2+N(i,2)*12,Y+4+N(2,i)*84,4,1);
+  const zt=Math.round(yy(q.z+q.box)),zb=Math.round(yy(q.z));R(g,q.in?'#8fe05c':'#c9e39a',X,zt,W,zb-zt);R(g,'#2b1a12',X,zt,W,1);R(g,'#2b1a12',X,zb-1,W,1);R(g,'rgba(255,255,255,.45)',X+1,zt+1,2,zb-zt-2);
+  const fy=Math.round(yy(q.f));if(ic)g.drawImage(ic,X+W/2-7,fy-7,14,14);else{O(g,'#12384a',X+W/2-1,fy,[4,5,6][laki-1],[2,3,3][laki-1]);R(g,'#12384a',X+W/2+3,fy-2,3,5);}
+  R(g,'#2b1a12',X+W+3,Y-1,8,Hh+2);R(g,'#8d6a42',X+W+4,Y,6,Hh);const mh=Math.round(Hh*q.m);R(g,q.m>.3?'#7cc455':'#e5503f',X+W+4,Y+Hh-mh,6,mh);}};
 export const court=(g,o)=>{const{a,fly,hit,cx,T,cheer}=o;R(g,'#86cf5a',0,0,132,100);for(let i=0;i<50;i++)R(g,i%2?'#6dbb49':'#a5e374',N(i,3)*130,N(i,7)*20,1,2);R(g,'#e6c88c',4,14,124,86);for(let i=0;i<90;i++)R(g,i%2?'#d1ae6c':'#f3ddaa',6+N(i,5)*118,16+N(5,i)*82,3,1);
  const hop=k=>cheer?-Math.abs(Math.round(Math.sin(T*9+k)*5)):0;g.drawImage(A.person(A.WHO.totoy,'d'),1,10+hop(0));g.drawImage(A.person(A.WHO.nene,'d'),105,10+hop(1));
  for(let i=0;i<36;i++){const t=i/36*6.283;R(g,'#fffdf5',cx+Math.cos(t)*11,32+Math.sin(t)*5,1,1);}
@@ -43,15 +58,19 @@ export const games=({h,pic,btn,stars,panel,close,after})=>{
  isda(p){
   const no=st.castNote();if(no&&p!=='learn'){sfx('no');return this.toast(no);}
   if(!p&&!st.S.alam.isda)return this.alamin('isda',q=>this.isda(q));
-  const[cv,g]=canvas(132,104,'Fishing from the pier'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),go=btn('',()=>{},'big'),out=btn('Enough for now',()=>{if(!slip())quit();},'plain'),more=btn('Paano?',()=>{if(slip())return;quit();this.turo('isda',()=>this.isda('learn'));},'plain');let mode='ready',t=0,fish=null,prog=0,tens=0,hold=false,T=0,drill=p==='learn',held=false,upT=-9e9;const slip=()=>performance.now()-upT<350; // letting go of the line is not a tap on the button that just appeared there
-  const set=(m,a,b,c,hot)=>{mode=m;t=0;step.textContent=a;res.textContent=b;go.textContent=c;go.classList.toggle('plain',!hot);out.hidden=m!=='ready';more.hidden=drill||m!=='ready';};
-  const ready=msg=>{if(drill)return set('ready',msg||'Practice',msg?'No harm done, this is practice. Let go when the lower bar turns red, then hold again.':'This one is free, and the fish waits for you. Tap to cast the line.','Ihagis! (cast)',true);const n=st.castNote();set('ready',msg||'Pangingisda',n||`Cast the line, then wait for a bite. Uses ${st.CAST} lakas. Casts left today: ${st.castsLeft()}.`,n?'Done for today':'Ihagis! (cast)',!n);};
+  const bago=!p&&!st.S.alam.isda2;st.S.alam.isda2=1; // an old save meets the new fishing with one free practice
+  const[cv,g]=canvas(132,104,'Fishing from the pier'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),ngayon=h('div.kagat',{}),go=btn('',()=>{},'big'),out=btn('Enough for now',()=>{if(!slip())quit();},'plain'),more=btn('Paano?',()=>{if(slip())return;quit();this.turo('isda',()=>this.isda('learn'));},'plain');let mode='ready',t=0,fish=null,q=null,hold=false,T=0,drill=p==='learn'||bago,held=false,upT=-9e9,tapos=-9e9;const slip=()=>performance.now()-upT<350; // letting go of the line is not a tap on the button that just appeared there
+  const set=(m,a,b,c,hot)=>{mode=m;t=0;step.textContent=a;res.textContent=b;go.textContent=c;go.classList.toggle('plain',!hot);out.hidden=m!=='ready';more.hidden=drill||m!=='ready';ngayon.hidden=drill||m!=='ready';};
+  // what is out right now. A fish you have not caught is a shadow, with one of Lolo's notes as a hint
+  const lista=()=>{const l=st.kagat(),B=st.S.baul,wala=Object.keys(ISDA).find(k=>!B[k]&&l.includes(k))||Object.keys(ISDA).find(k=>!B[k]);ngayon.replaceChildren(h('p.note',{},h('strong',{},'Biting now: '),l.map(k=>h('span.isda'+(B[k]?'':'.di'),{},pic(A.icon(k),1.25),B[k]?ITEMS[k][0]:'???'))),wala?h('p.note',{},'Lolo’s note on one you have not caught: “'+ISDA[wala].w+'”'):h('p.note',{},'You have caught every kind!'));};
+  const ready=msg=>{if(drill)return set('ready',msg||(bago?'Fishing is new!':'Practice'),msg?'No harm done, this is practice. Hold to lift the green box, let go to drop it.':'This one is free, and the fish waits for you. Tap to cast the line.','Ihagis! (cast)',true);const n=st.castNote();lista();set('ready',msg||'Pangingisda',n||`Cast the line, then wait for a bite. Uses ${st.CAST} lakas. Casts left today: ${st.castsLeft()}.`,n?'Done for today':'Ihagis! (cast)',!n);};
   const quit=()=>{stop();removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('keydown',key,true);removeEventListener('keyup',up);close();after();};
   const wait=m=>set('wait','Sandali lang... (just a moment)',m||'Watch the red float. Wait until it goes under.','Wait...',false);
   const down=()=>{
-   if(mode==='ready'){if(drill)fish={pull:.4};else{if(st.castNote())return quit();fish=st.cast();}this.hud();sfx('water');wait();}
+   if(mode==='ready'){if(performance.now()-tapos<600)return; // a tap meant for the fight never casts the next line
+    if(drill)fish={k:null};else{if(st.castNote())return quit();fish=st.cast();}this.hud();sfx('water');wait();}
    else if(mode==='wait'&&t>.5)wait('Too early, but no harm done. Wait for the float to go under.');
-   else if(mode==='bite'){prog=.12;tens=0;hold=true;sfx('good');set('reel','Hila! (pull!)','Hold the button to pull. Let go when the lower bar turns red.','Hold to pull',true);}
+   else if(mode==='bite'){q=cv.q=laban(fish.k);hold=true;sfx('good');set('reel','Hila! (pull!)','Hold to lift the green box, let go to drop it. Keep the fish inside it.','Hold to lift',true);}
    else if(mode==='reel')hold=true;};
   const up=()=>{hold=false;if(held){held=false;upT=performance.now();}},key=e=>{if(e.key!==' '&&e.key!=='Enter')return;if((document.activeElement===out&&!out.hidden)||document.activeElement===more)return;e.preventDefault();e.stopPropagation();if(!e.repeat)down();};
   go.addEventListener('pointerdown',e=>{e.preventDefault();held=true;down();});go.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('keydown',key,true);addEventListener('keyup',up);
@@ -59,10 +78,10 @@ export const games=({h,pic,btn,stars,panel,close,after})=>{
   const stop=loop((dt,n)=>{T=n;t+=dt;
    if(mode==='wait'&&t>at){at=bite();sfx('pick');set('bite','Hila na! (pull now!)','It is biting!','Hila!',true);}
    if(mode==='bite'&&!drill&&t>2.6)wait('It took the bait and swam off. Another one will come.');
-   if(mode==='reel'){if(hold){prog+=dt*.3;tens+=dt*fish.pull;}else{prog=Math.max(.02,prog-dt*.04);tens=Math.max(0,tens-dt*.9);}
-    if(tens>=1){hold=false;sfx('no');ready('The line snapped!');}else if(prog>=1&&drill){hold=drill=false;st.S.alam.isda=1;sfx('goal');ready('You have it!');}else if(prog>=1){hold=false;const r=st.land(fish.k);sfx('goal');this.hud();ready('+'+r.n+' '+ITEMS[fish.k][0]+'!');step.prepend(pic(A.icon(fish.k),2),' ');if(r.bago)res.textContent='New in Baul ni Lola: '+r.ilan+' of 8 fish. '+(r.ilan===4?'Lola left Lolo’s hat in your aparador!':r.ilan===8?'All of them! Lola gives you Lolo’s rod: two fish every cast.':'')+' '+res.textContent;this.scene.goal();}}
-   pond(g,{T,mode,prog,tens});});
-  panel('Pangingisda: fishing',h('div.cooking.laro',{},cv,h('div',{},step,res)),{small:true,locked:true,foot:[out,more,go]});ready();
+   if(mode==='reel'){let r=hila(q,dt,hold);if(drill&&r<0){q.m=.08;r=0;}
+    if(r)tapos=performance.now();if(r<0){hold=false;sfx('no');ready('It got away!');}else if(r>0&&drill){hold=drill=false;st.S.alam.isda=1;sfx('goal');ready('You have it!');}else if(r>0){hold=false;const r=st.land(fish.k);sfx('goal');this.hud();ready('+'+r.n+' '+ITEMS[fish.k][0]+'!');step.prepend(pic(A.icon(fish.k),2),' ');if(r.bago)res.textContent='New in Baul ni Lola: '+r.ilan+' of 8 fish. '+(r.ilan===4?'Lola left Lolo’s hat in your aparador!':r.ilan===8?'All of them! Lola gives you Lolo’s rod: two fish every cast.':'');}}
+   const k=fish&&fish.k;pond(g,{T,mode,q,laki:k?ISDA[k].l:2,lapit:mode==='wait'?Math.min(1,t/at):0,ic:k&&st.S.baul[k]?A.icon(k):null});});
+  panel('Pangingisda: fishing',h('div.cooking.laro',{},cv,h('div',{},step,res,ngayon)),{small:true,locked:true,foot:[out,more,go]});ready();
  },
  // ---- tumbang preso with the kids at the old court. The first game each day makes you stronger
  preso(p){
