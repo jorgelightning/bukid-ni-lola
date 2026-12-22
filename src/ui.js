@@ -334,6 +334,7 @@ export const ui={scene:null,closeAll:close,
  words(sel){
   const S=st.S,ks=Object.keys(S.words).filter(k=>W[k]),due=st.due();if(!ks.includes(sel))sel=ks[ks.length-1];const w=sel&&W[sel],n=sel&&S.words[sel].n;
   panel('Kwaderno',[btn(S.lang<0?'Tagalog level: not chosen · choose in Settings':'Level: '+LEVEL[S.lang][0]+' · change in Settings',()=>this.tagalogLevel(()=>this.words(sel)),'plain'),
+   btn('Ang, ng, sa: the little words',()=>this.pananda(()=>this.words(sel)),'plain'),
    ks.length?h('div.words',{},ks.map(k=>h('button',{type:'button','aria-pressed':String(k===sel),onclick:()=>{sfx('tap');keepScroll(()=>this.words(k));}},pic(this.plant(k),2.4),h('span',{},W[k][0])))):h('p.empty',{},'No words yet. Talk to Lola at home.')],
    {side:h('span',{},ks.filter(k=>st.isRipe(k)).length+' of '+ks.length+' ripe'),onclose:()=>this.menu(),foot:sel?h('div.detail',{},h('div',{},h('strong',{},w[0]+' = '+w[1]),h('span',{},TEACH[w[2]]+'. '+['New. Use it on 3 more days.','Sprouting. 2 more days.','Almost ripe. 1 more day.','Ripe!'][n])),due.length?btn('Water '+Math.min(5,due.length),()=>this.review(due.slice(0,5))):null):null});
  },

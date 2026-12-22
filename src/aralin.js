@@ -208,3 +208,25 @@ export const SINE=[
 export const SINE_TANONG=['Kumusta ang pelikula?','How was the movie?',[['Nakakatawa po!','It was funny!'],['Maganda po!','It was lovely!']]];
 // the unit words join the Kwaderno. A word the farm already had keeps its first teacher
 for(const u of ARALIN)for(const[id,tl,en]of u.w||[])W[id]||=[tl,en,'celia'];
+
+// ---- version 82: the little marker words, taught through cooking. A card to open any time, never a test.
+// m = the three markers of one card: [word, what it does, a sentence, its English]. q = practice: [sentence with ___, answer, choices, why]
+export const PANANDA={
+ a:{t:'Ang, ng, sa',e:'the three little words',m:[
+  ['ang','the star of the sentence: the one we are talking about','Masarap ang adobo.','The adobo is delicious.'],
+  ['ng','“of”, or the thing you do something to when YOU are the star. Say it “nang”.','Kumain ako ng adobo.','I ate adobo.'],
+  ['sa','where: in, on, at, to','Ilagay ang isda sa kawali.','Put the fish in the pan.']],
+  n:'Compare: “Kumain ako ng isda” is about me: I ate fish. “Kinain ko ang isda” is about the fish: I ate THE fish. When ang moves to the food, ako becomes ko.'},
+ b:{t:'Si, ni, kay',e:'the same three, for a person’s name',m:[
+  ['si','like ang, before a name','Nagluto si Lola.','Lola cooked.'],
+  ['ni','like ng, before a name: “of” that person','Masarap ang luto ni Lola.','Lola’s cooking is delicious.'],
+  ['kay','like sa, before a name: to or for that person','Ibigay mo ang ulam kay Kuya Dong.','Give the dish to Kuya Dong.']],
+  n:'The small words for people change the same way. Like ang: ako, ka, siya. Like ng: ko, mo, niya. Like sa: sa akin, sa iyo, sa kaniya.'},
+ q:[['Hiwain mo ___ sibuyas.','ang',['ang','ng','sa'],'The onion is the star: it is the thing being cut.','Cut the onion.'],
+  ['Kumain ako ___ kanin.','ng',['ang','ng','sa'],'I am the star (ako), so the rice takes ng.','I ate rice.'],
+  ['Ilagay ang isda ___ kawali.','sa',['ang','ng','sa'],'The pan is where it goes.','Put the fish in the pan.'],
+  ['Isang kilo ___ kamatis.','ng',['ang','ng','sa'],'Ng is “of”: a kilo of tomatoes.','One kilo of tomatoes.'],
+  ['Pumunta ako ___ palengke.','sa',['ang','ng','sa'],'The market is where I went.','I went to the market.'],
+  ['Nagluto ___ Lola ng adobo.','si',['si','ni','kay'],'Lola is the star, and Lola is a name.','Lola cooked adobo.'],
+  ['Masarap ang luto ___ Lola.','ni',['si','ni','kay'],'The cooking of Lola: “of” before a name is ni.','Lola’s cooking is delicious.'],
+  ['Ibigay mo ang ulam ___ Kuya Dong.','kay',['si','ni','kay'],'To a person: kay.','Give the dish to Kuya Dong.']]};

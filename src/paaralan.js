@@ -1,7 +1,7 @@
 // The school screens: Ma'am Celia, the report card with all 24 units, a lesson and an exam. The rules are in state.js
 import*as A from'./art.js';
 import*as st from'./state.js';
-import{ARALIN,SAKIT,NARS,SINE,SINE_TANONG}from'./aralin.js';
+import{ARALIN,SAKIT,NARS,SINE,SINE_TANONG,PANANDA}from'./aralin.js';
 import{sfx}from'./audio.js';
 // what Ma'am Celia says at the door
 export const SIMULA=['Magandang araw! Ako si Ma’am Celia. Dahan-dahan lang tayo.','Good day! I am Ma’am Celia. We will take it slowly.'],TULOY=['Magandang araw, @! Tuloy tayo sa susunod na aralin.','Good day, @! Let us go on to the next lesson.'],TAPOS=['Ang husay mo! Natapos mo ang lahat ng aralin.','Well done! You finished all the lessons.'];
@@ -30,10 +30,24 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn})=>{
     may?exam?[btn('Take the exam · '+cost+' lakas',()=>this.pagsusulit(),kulang?'plain.dim.pasulit':'pasulit'),btn('Practice the lesson again · free',()=>this.klase(n,true),'plain')]
      :btn('Start the lesson · '+cost+' lakas',()=>this.klase(n),kulang?'plain.dim.klase':'klase'):null,
     btn('My report card: all 24 units',()=>this.kardAral(n),'plain'),
+    btn('Ang, ng, sa: the little words · free',()=>this.pananda(()=>this.paaralan()),'plain'),
     due.length?btn('Balik-aral: review '+due.length+(due.length>1?' words':' word')+' · free',()=>this.review(due),'plain'):null,
     st.tapos('esk')?null:btn('Help rebuild the school garden',()=>this.sigla('esk'),'plain')),
    may&&exam?h('p.note',{},'The exam costs half your lakas, and never less than '+st.pagsusulitMin()+'. 5 questions, pass with 4. Passing makes your lakas bar 2 bigger.'):may?h('p.note',{},'A class takes 1 hour. Finishing it makes your lakas bar 1 bigger.'):null],
    {onclose:()=>{close();after();}});
+ },
+ // version 82: the ang / ng / sa card. Two cards to read, then eight gentle tries. Free, any time, nothing to pass
+ pananda(back,pg=0,i=0,tama=0,sagot=''){
+  const out=back||close,go=(a,b=0,c=0,d='')=>this.pananda(back,a,b,c,d),Q=PANANDA.q;
+  if(pg<2){const C=pg?PANANDA.b:PANANDA.a;
+   return panel(C.t+': '+C.e,[h('ul.rows.pananda',{},C.m.map(([w,ano,tl,en])=>h('li',{},h('b.marka',{},w),h('div.what',{},h('span',{},ano),h('strong.aral-tl',{},tl),h('em',{},en)),hearBtn(tl)))),h('p.note',{},C.n)],
+    {small:true,onclose:out,foot:[btn(pg?'Back':'Close',pg?()=>go(0):out,'plain'),btn(pg?'Try 8 sentences':'Next: si, ni, kay',()=>go(pg?2:1))]});}
+  if(i>=Q.length)return panel('Ang, ng, sa',[h('p.state.ok',{},tama+' of '+Q.length+' right.'),h('p.note',{},tama===Q.length?'Ang galing! You can open this card again any time, from the Kwaderno or the school.':'These little words take time, even for people who grew up hearing them. Open the card again any time.')],{small:true,onclose:out,foot:[btn('Read the cards again',()=>go(0),'plain'),btn('Done',out)]});
+  const[tl,ok,l,bakit,en]=Q[i],buo=tl.replace('___',ok),tapos=!!sagot;
+  panel('Which little word? '+(i+1)+' of '+Q.length,[h('p.aral-tl.puwang',{},tapos?buo:tl,tapos?hearBtn(buo):null),h('p.help',{},en),
+   h('div.chips.tatlo',{},l.map(w=>btn(w,()=>{if(tapos)return;sfx(w===ok?'good':'no');go(2,i,tama+(w===ok?1:0),w);},'plain.pili-aral'+(tapos&&w===ok?'.tama':tapos&&w===sagot?'.mali':'')))),
+   h('p.aral-res',{role:'status'},tapos?(sagot===ok?'Tama! ':'It is “'+ok+'”. ')+bakit:'')],
+   {small:true,onclose:out,foot:tapos?btn(i+1<Q.length?'Next':'See how I did',()=>go(2,i+1,tama)):btn('Read the cards again',()=>go(0),'plain')});
  },
  kardAral(sel){
   const S=st.S,a=S.aral,now=a.u>a.p?a.u:a.u+1,U=ARALIN[sel-1];
