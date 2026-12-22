@@ -52,14 +52,14 @@ export const kainanUI=({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,g
   const laman=Object.keys(S.inv).filter(q=>q.startsWith('d_')&&S.inv[q]>0&&!k.menu.some(m=>m&&m[0]===q)).sort((a,b)=>st.info(b).p-st.info(a).p);
   const ilagay=(i,q)=>{const n=K.ilagaySaMenu(i,q);if(!n)return;sfx('good');itago(this.scene);this.toast(n+' '+st.info(q).name+' on the menu.');again();};
   const cell=(q,i)=>{if(!q)return h('button.cell.wala',{type:'button','aria-pressed':String(lagay===i),'aria-label':'Menu place '+(i+1)+', tap to fill',onclick:()=>{sfx('tap');again(lagay===i?-1:i);}},h('span',{},'+'),h('span',{},'Empty'),h('em',{},'tap to fill'));
-   const f=st.info(q[0]);return h('button.cell',{type:'button','aria-pressed':String(pili===i),'aria-label':f.name+', '+f.stars+' stars, '+q[1]+' left, '+peso(f.p)+' each',onclick:()=>{sfx('tap');again(-1,pili===i?-1:i);}},h('b',{},String(q[1])),item(q[0]),h('span',{},f.name),stars(f.stars),h('em',{},peso(f.p)));};
+   const f=st.info(q[0]);return h('button.cell',{type:'button','aria-pressed':String(pili===i),'aria-label':f.name+', '+f.stars+' stars, '+q[1]+' left, '+peso(K.presyo(q[0]))+' each',onclick:()=>{sfx('tap');again(-1,pili===i?-1:i);}},h('b',{},String(q[1])),item(q[0]),h('span',{},f.name),stars(f.stars),h('em',{},peso(K.presyo(q[0]))));};
   const q=pili>=0&&k.menu[pili],f=q&&st.info(q[0]),may=K.tanghaliNote();
-  panel(ngalan,[h('p.note',{},'Your menu: 3 dishes, up to '+P.max+' of each. It sells by itself from 10:30 to 5 pm.'+(k.sold?' Sold in all: '+k.sold+'.':'')),
+  panel(ngalan,[h('p.note',{},'Your menu: 3 dishes, up to '+P.max+' of each. It sells by itself from 10:30 to 5 pm, for up to '+peso(P.abot)+' a plate. At lunch, people pay the full price and tip.'+(k.sold?' Sold in all: '+k.sold+'.':'')),
    h('div.laman.benta.tinda',{},k.menu.map(cell)),
-   lagay>=0?[h('h3',{},'Put on the menu'),laman.length?h('div.laman.benta.puno',{},laman.map(x=>{const g=st.info(x);return h('button.cell',{type:'button','aria-label':g.name+', '+g.stars+' stars, you have '+S.inv[x],onclick:()=>ilagay(lagay,x)},h('b',{},String(S.inv[x])),item(x),h('span',{},g.name),stars(g.stars),h('em',{},peso(g.p)));})):h('p.empty',{},'No other cooked dishes in your bayong.')]:null,
+   lagay>=0?[h('h3',{},'Put on the menu'),laman.length?h('div.laman.benta.puno',{},laman.map(x=>{const g=st.info(x);return h('button.cell',{type:'button','aria-label':g.name+', '+g.stars+' stars, you have '+S.inv[x],onclick:()=>ilagay(lagay,x)},h('b',{},String(S.inv[x])),item(x),h('span',{},g.name),stars(g.stars),h('em',{},peso(K.presyo(x))));})):h('p.empty',{},'No other cooked dishes in your bayong.')]:null,
    btn(may||'Tanghalian: serve lunch',()=>{if(may){sfx('no');return this.toast(may);}K.simulan();sfx('good');this.scene.save();this.tanghalian();},may?'plain.dim':'big'),
    btn('Orders and what people asked for',()=>this.bilin(()=>this.kainan()),'plain')],
-   {side:gold(),onclose:close,foot:q?h('div.kahera',{},h('div.detail',{},h('div',{},h('strong',{},f.name,' ',stars(f.stars)),h('span',{},q[1]+' on the menu.'))),
+   {side:gold(),onclose:close,foot:q?h('div.kahera',{},h('div.detail',{},h('div',{},h('strong',{},f.name,' ',stars(f.stars)),h('span',{},q[1]+' on the menu. '+(f.p>P.abot?'Sells by itself for '+peso(P.abot)+'; worth '+peso(f.p)+' at lunch.':peso(f.p)+' each.')))),
      h('div.dalawahan',{},btn('Add more',()=>ilagay(pili,q[0]),S.inv[q[0]]&&q[1]<P.max?'':'plain.dim'),btn('Take back',()=>{K.alisinSaMenu(pili);sfx('tap');itago(this.scene);again();},'plain'))):
     k.kita?btn('Kunin ang kita · '+peso(k.kita),()=>{const g=K.kunin();if(!g)return;sfx('coin');itago(this.scene);this.toast('Kinuha mo ang kita: '+peso(g)+'.');again();}):btn('Close',close,'plain')});
  },

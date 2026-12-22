@@ -124,4 +124,12 @@ const KAINAN=(bukas,ngalan)=>art('kainan'+(bukas?ngalan:''),()=>mk(96,60,g=>{for
  roof(g,0,2,96,18,['#b8452f','#8f3527','#d9654c']);R(g,'#fff6df',22,22,52,9);letters(g,R,'#23407a',ngalan.toUpperCase(),48-(ngalan.length*4-1>>1),24);
  R(g,'#5a3a24',8,32,80,12);R(g,'#c98a4a',4,44,88,4);R(g,'#e8b06a',4,44,88,1);R(g,'#965d2b',6,48,84,10);for(let x=12;x<90;x+=8)R(g,'#7a4a22',x,48,1,10);
  for(const x of[16,40,64]){O(g,'#8a8f98',x+7,42,7,3);O(g,'#c9d1d6',x+7,40,6,2);R(g,'#5a6068',x+6,36,2,2);}}));
-export{KAINAN,KARPINTERYA,KARP_HARAP,JEEP,SIMBAHAN,PANADERYA,ESKWELA,BAKURAN,WATAWAT,KLASE,UPUAN,LAMESA,HEALTH,TABING,MERKADO,MESA,PUWESTO,RIZAL,ILAW,BANGKO,BANGKA,GROUND,TOP,ride};
+// ---- version 91: places the town gains late in the game
+const SILUNGAN=()=>art('silungan',()=>mk(52,38,g=>{for(const x of[5,44])R(g,'#6e4526',x,12,3,25);R(g,'#8a5a35',8,14,36,1);roof(g,0,0,52,13,['#3f8f6a','#2f7355','#5bb089']);R(g,'#f6e6c4',17,15,18,6);letters(g,R,'#23407a','PARA',18,16);R(g,'#c98d52',9,27,34,4);R(g,'#a86f3a',9,31,34,1);for(const x of[11,38])R(g,'#8a5a35',x,32,3,5);R(g,'#b5763a',9,21,34,2);}));
+const SORBETES=()=>art('sorbetes',()=>mk(32,34,g=>{R(g,'#8a5a35',15,6,2,14);for(let i=0;i<6;i++)R(g,['#e85d4a','#ffd257','#4a9ad0','#e85d4a','#ffd257','#4a9ad0'][i],1+i*5,2+(i===0||i===5?2:i===1||i===4?1:0),5,5-(i===0||i===5?2:i===1||i===4?1:0));R(g,'#f6f1e2',1,7,30,1);
+ R(g,'#fff6cf',4,18,24,10);R(g,'#e85d4a',4,18,24,2);R(g,'#4a9ad0',4,26,24,2);R(g,'#ffd257',7,21,5,4);R(g,'#b784d8',14,21,5,4);R(g,'#7a4a2a',21,21,5,4);for(const x of[9,16,23]){R(g,'#c8cdd0',x-1,15,3,3);R(g,'#9aa6ac',x,13,1,2);}
+ for(const x of[8,24]){O(g,'#3a2a22',x,30,3);O(g,'#c8cdd0',x,30,1);}R(g,'#8a5a35',28,22,4,1);}));
+const AKLATAN=()=>art('aklatan',()=>mk(58,56,g=>{R(g,'#f3e2b8',4,20,50,36);R(g,'#d9c08a',4,50,50,6);roof(g,0,2,58,19,['#3b6ea8','#2c5686','#6a9bd0']);R(g,'#fff6cf',13,23,32,8);letters(g,R,'#23407a','AKLATAN',15,24);
+ R(g,'#7a5a3a',24,35,11,21);R(g,'#a86f3a',25,36,9,20);R(g,'#ffd257',32,46,1,2);for(const x of[8,39]){R(g,'#7a5a3a',x,34,12,13);R(g,'#8fd3ee',x+1,35,10,11);for(let j=0;j<3;j++)for(let i=0;i<4;i++)R(g,['#d0392e','#3f8f6a','#ffd257','#b784d8'][(i+j)%4],x+2+i*2,37+j*3,1,2);R(g,'#7a5a3a',x+1,39+0,10,0);}
+ R(g,'#b9b2a4',22,54,15,2);}));
+export{SILUNGAN,SORBETES,AKLATAN,KAINAN,KARPINTERYA,KARP_HARAP,JEEP,SIMBAHAN,PANADERYA,ESKWELA,BAKURAN,WATAWAT,KLASE,UPUAN,LAMESA,HEALTH,TABING,MERKADO,MESA,PUWESTO,RIZAL,ILAW,BANGKO,BANGKA,GROUND,TOP,ride};

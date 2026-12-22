@@ -285,3 +285,6 @@ ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background
 @media(max-height:620px) and (min-height:481px){.tabs.luto{margin-bottom:5px}.tabs.luto small{display:none}.tabs.luto button{padding:8px 0 10px}
 .rice{padding:2px 8px;gap:8px}.rice img{width:30px;height:auto}.rice .haba{display:none}.rice .btn{min-height:44px;padding-block:4px}
 .tabs.luto~.dishes img{width:40px}.tabs.luto~.dishes>*{font-size:15px;padding:3px 2px;gap:1px}.tabs.luto~.dishes small{font-size:14px}}
+
+/* v91: a letter from your iskolar */
+.sulat{background:#fffaf0;border:3px solid #d9bf8c;border-radius:10px;padding:10px 14px}.sulat p{margin:0 0 8px;font-size:var(--f24);line-height:1.15}.sulat p:last-child{margin:8px 0 0;text-align:right}.sulat small{display:block;font-size:var(--f18);color:var(--soft)}.sulat small[hidden]{display:none}
