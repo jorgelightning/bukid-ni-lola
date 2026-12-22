@@ -143,9 +143,10 @@ export const LX=[4,12,20],PRESYO=[4000,9000,16000];const WALA=()=>[[0],[0],[0]];
 let NGAYON=WALA();const loteNg=new Map();
 // version 93: a pond you place is LW by LH tiles. LAWA = its water tiles, HINDI = tiles that are no field any more (a pond, a tree you planted)
 export const LW=4,LH=3;let LAWA=new Set(),HINDI=new Set();
-export const loteRect=(M,i)=>[LX[i],M.h0+3,LX[i]+6,M.h0+8];
-export const saLote=(M,x,y)=>y>=M.h0+3&&y<=M.h0+8?LX.findIndex(a=>x>=a&&x<a+7):-1;
-export const punoNg=(M,i)=>[[1,1],[3,1],[5,1],[1,4],[3,4],[5,4]].map(([a,b])=>[LX[i]+a,M.h0+3+b]);
+// version 95: the land is three rows, each 23 tiles wide and 2 deep, bought from the top down. LX and lumangLote are the square pieces of before, kept to move old saves over
+export const HX=[4,26],loteRect=(M,i)=>[HX[0],M.h0+3+2*i,HX[1],M.h0+4+2*i],lumangLote=(M,i)=>[LX[i],M.h0+3,LX[i]+6,M.h0+8];
+export const saLote=(M,x,y)=>y>=M.h0+3&&y<=M.h0+8&&x>=HX[0]&&x<=HX[1]?(y-M.h0-3)>>1:-1;
+export const punoNg=(M,i)=>[5,9,13,17,21,25].map(x=>[x,M.h0+3+2*i]);
 const palawak=M=>{
  const h0=M.h,g0=M.ground,f0=M.field,dagat=M.water==='kanan'||M.water==='kaliwa';let c=-1;
  // a farm with the river below gets a dike to walk across, two tiles wide
@@ -165,7 +166,7 @@ const palawak=M=>{
 // say what the three pieces of the farm that is laid down are now
 // e (version 93) = {puno: trees the player planted [kind,x,y], putol: 'x,y' of the farm's own trees cut down, lawa: placed ponds [x,y,a]}
 export const itakda=(l,x)=>{const F=MAPS.farm;NGAYON=Array.isArray(l)&&l.length===3?l:WALA();const e={puno:x?.puno||[],putol:x?.putol||[],lawa:x?.lawa||[]},cut=new Set(e.putol);loteNg.set(F.n,[NGAYON,e]);const tr=[],so=[],sp=[],lw=[];LAWA=new Set();HINDI=new Set();
- NGAYON.forEach((q,i)=>{const sx=LX[i]+3,sy=F.h0+2;if(!q[0]){const[a,b,c,d]=loteRect(F,i);for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)so.push(x+','+y);}if(q[0]===3)punoNg(F,i).forEach(([x,y],j)=>{tr.push([FRUIT[q[1+j]]?q[1+j]:'mangga',x,y]);so.push(x+','+y);});
+ const una=NGAYON.findIndex(q=>!q[0]);NGAYON.forEach((q,i)=>{const sx=15,sy=F.h0+2+2*(q[0]?i:una);if(!q[0]){const[a,b,c,d]=loteRect(F,i);for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)so.push(x+','+y);}if(q[0]===3)punoNg(F,i).forEach(([x,y],j)=>{tr.push([FRUIT[q[1+j]]?q[1+j]:'mangga',x,y]);so.push(x+','+y);});
   if(q[0]!==1)sp.push({id:'lote'+i,at:[sx,sy],hit:loteRect(F,i),lupa:true});});
  e.lawa.forEach(([px,py,a],n)=>{for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){LAWA.add((px+i)+','+(py+j));HINDI.add((px+i)+','+(py+j));}lw.push({id:'lawa'+n,at:[px+a,py+LH-1],hit:[px,py,px+LW-1,py+LH-1],lupa:true});});
  for(const[k,px,py]of e.puno){tr.push([k,px,py]);so.push(px+','+py);HINDI.add(px+','+py);}

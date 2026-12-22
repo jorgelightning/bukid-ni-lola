@@ -6,7 +6,7 @@ import*as st from'./state.js';
 import*as kainan from'./kainan.js';
 import{CROPS,FOLK,HUSAY,ANTAS}from'./data.js';
 import{PALAMUTI,KATULONG,halaga,bakod,GAMIT_NG,KATABI}from'./pangarap.js';
-import{MAPS,FRUIT,LX}from'./maps.js';
+import{MAPS,FRUIT,loteRect}from'./maps.js';
 import{ui,paikliin}from'./ui.js';
 import{sfx,hush}from'./audio.js';
 import{SUIT}from'./anyo.js';
@@ -417,8 +417,8 @@ export class Play extends Phaser.Scene{
  }
  paint(){
   this.cam();ui.sunod();const c=this.cameras.main,cx=c.scrollX,cy=c.scrollY,W=Math.ceil(this.scale.width/view.z)+1,H=Math.ceil(this.scale.height/view.z)+1,S=st.S,p=this.p,a=this.act,u=this.under,v=this.over;u.clear();v.clear();this.toolG.clear();this.sky.clear();this.iris.clear();
-  if(this.map==='farm')S.lupa.forEach((q,i)=>{if(q.k!==4)return;const X0=LX[i]*16,Y0=(this.M.h0+3)*16;if(X0>cx+W||X0+112<cx||Y0>cy+H||Y0+96<cy)return;for(const[a,b]of[[14,12],[84,68],[40,82],[70,30]])R(u,'#8fdcf2',X0+a+Math.sin(this.T+a)*3,Y0+b,6,1);
-   const d=q.isda;for(let j=0;j<(d?d.n:0);j++){const a=this.T*(.22+A.N(j,i+3)*.2)+j*1.7,x=X0+56+Math.cos(a)*(40-j*3),y=Y0+48+Math.sin(a*1.3+j)*(32-j*2),s=d.g>=3?2:1,t=Math.sin(a)<0?-1:1;R(u,'#2f6f9a',x-2*s,y,4*s,s+1);R(u,'#2f6f9a',x+t*3*s-(t<0?s:0),y-1,s,s+3);}});
+  if(this.map==='farm')S.lupa.forEach((q,i)=>{if(q.k!==4)return;const[ra,rb]=loteRect(this.M,i),X0=ra*16,Y0=rb*16;if(X0>cx+W||X0+368<cx||Y0>cy+H||Y0+32<cy)return;for(const[a,b]of[[20,8],[120,22],[210,10],[300,20]])R(u,'#8fdcf2',X0+a+Math.sin(this.T+a)*3,Y0+b,6,1);
+   const d=q.isda;for(let j=0;j<(d?d.n:0);j++){const a=this.T*(.22+A.N(j,i+3)*.2)+j*1.7,x=X0+184+Math.cos(a)*(150-j*9),y=Y0+16+Math.sin(a*1.3+j)*(9-j*.6),s=d.g>=3?2:1,t=Math.sin(a)<0?-1:1;R(u,'#2f6f9a',x-2*s,y,4*s,s+1);R(u,'#2f6f9a',x+t*3*s-(t<0?s:0),y-1,s,s+3);}});
   if(this.map==='farm')(st.S.lawa||[]).forEach((q,i)=>{const X0=q.x*16,Y0=q.y*16,u=this.under,d=q.isda;for(const[a,b]of[[10,8],[44,34],[26,22]])R(u,'#8fdcf2',X0+a+Math.sin(this.T+a)*3,Y0+b,6,1);
    for(let j=0;j<(d?d.n:0);j++){const a=this.T*(.22+A.N(j,i+7)*.2)+j*1.7,x=X0+32+Math.cos(a)*(22-j*1.5),y=Y0+24+Math.sin(a*1.3+j)*(15-j),s=d.g>=3?2:1,t=Math.sin(a)<0?-1:1;R(u,'#2f6f9a',x-2*s,y,4*s,s+1);R(u,'#2f6f9a',x+t*3*s-(t<0?s:0),y-1,s,s+3);}});
   if(this.map==='farm')for(const[x,y]of this.M.alon){const X=x*16,Y=y*16;if(X<cx-16||X>cx+W||Y<cy-16||Y>cy+H)continue;R(u,'#8fdcf2',X+A.N(y,x)*9,Y+2+(this.T*7+A.N(x,y)*40)%12,6,1);}
