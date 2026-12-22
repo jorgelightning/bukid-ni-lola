@@ -3,7 +3,7 @@ import{CROPS,ITEMS,DISH,SEASONS,SEASON_SABI,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA
 import{DAYS,TAON,BUWAN,TAMPOK,TIANGGE,LIGA,GAWAAN,KAARAWAN,BIDA,lumangPetsa}from'./petsa.js';
 import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,ARAW_TINDA,PALMAX,BAKMAX,DAANMAX,bakod,KATULONG,halaga,saan}from'./pangarap.js';
 import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG}from'./lang.js';
-import{MAPS,FRUIT,itakdaDaan,ilatag,itakda,loteRect,saLote,PRESYO}from'./maps.js';
+import{MAPS,FRUIT,itakdaDaan,ilatag,itakda,loteRect,saLote,PRESYO,LW,LH}from'./maps.js';
 import{CLASSIC,SUIT,goodLook}from'./anyo.js';
 import{ARALIN,SAKIT}from'./aralin.js';
 import{umaga as umagaKainan,benta as kainanBenta,nagtanong,natupad}from'./kainan.js';
@@ -17,7 +17,7 @@ export const rng={f:Math.random};
 const rnd=()=>rng.f(),N=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s);};
 export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1,daan:2};
 // fields added after the first release; old farms get them when they load
-const fresh=()=>({bilin:[],handaan:0,hingi:[],kain:{b:0,pangalan:'',araw:0,menu:[null,null,null],kita:0,d:-1,n:0,sold:0,pila:[],mali:0,tanghali:0},aral:{u:0,p:0},iskolar:{n:0,m:'',hintay:null,sulat:[],bago:0},pondo:[],sakit:'',suri:-99,sine:0,tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
+const fresh=()=>({bilin:[],handaan:0,hingi:[],kain:{b:0,pangalan:'',araw:0,menu:[null,null,null],kita:0,d:-1,n:0,sold:0,pila:[],mali:0,tanghali:0},aral:{u:0,p:0},iskolar:{n:0,m:'',hintay:null,sulat:[],bago:0},puno:[],putol:[],punla:{},lawa:[],pondo:[],sakit:'',suri:-99,sine:0,tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
  daan:{},bagong:0,ufo:0,iskoBato:0,nagawa:{},laktaw:{},una:'',tabi:{},upa:{},buwanan:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,yari:{},iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},gabiKita:0,gabiN:0,gabiNgayon:{d:-1,lv:0},tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{},tulong:null,dala:{},pasa:{}});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
@@ -65,7 +65,7 @@ export const daanLagay=(x,y,k)=>{if(!daanPuwede(x,y))return'A path goes on open 
 export const daanAlis=(x,y)=>{const k=x+','+y,q=daanDito(x,y),h=MAPS.farm.handa(x,y);if(!q&&!handaDito(x,y))return'';const{[k]:_,...d}=S.daan;if(h)d[k]='x';S.daan=d;itakdaDaan(d,S.bagong);if(q==='b')S.gamit={...S.gamit,batong:(S.gamit?.batong|0)+1};return q||'s';};
 // roll another farm. Only before the story begins, so a farm in use never changes
 export const ibangBukid=n=>{if(S.intro||S.dalaw||S.stat.dig||S.stat.pick)return false;const{me,name,suit,asked,walaMusika,walaEpekto,malaki,tanda,maikli,stat,bagong,ufo}=S;S={...make(n),me,name,suit,asked,walaMusika,walaEpekto,malaki,tanda,maikli,stat,bagong,ufo};ayosLupa();return true;};
-export const visit=f=>{if(!HOME)HOME=S;S={...make(f.bukid),id:f.id,name:f.name,me:f.me,suit:f.suit,season:f.season,buwan:f.buwan,day:f.day,hens:f.hens,bond:f.bond,grid:{...f.grid},lupa:(f.lupa||[]).length===3?f.lupa.map(q=>({k:q.k,puno:q.puno,araw:-99,m:q.m,isda:q.k===4?{k:'tilapia',n:6,g:1,f:0}:null})):fresh().lupa,gawa:f.gawa||0,tinda:{...fresh().tinda,b:Array.isArray(f.tinda)?2:0},puwesto:f.puwesto||null,pets:f.pets,inv:{},gold:0,min:600,goal:999,intro:true,asked:true,palamuti:f.palamuti||[],daan:f.daan||{},bagong:f.bagong|0,ufo:1,malaki:HOME.malaki,tanda:HOME.tanda,maikli:HOME.maikli,walaMusika:HOME.walaMusika,walaEpekto:HOME.walaEpekto,dalaw:f};ayosLupa();S.lupa.forEach((q,i)=>{if(q.k!==1)return;if(q.m===2)for(const c of sakop(i))S.grid[c.join()]={t:'soil'};else for(const[t,x,y]of ligawLote(i))S.grid[x+','+y]={t};});if(S.gawa>2)kama();};
+export const visit=f=>{if(!HOME)HOME=S;S={...make(f.bukid),id:f.id,name:f.name,me:f.me,suit:f.suit,season:f.season,buwan:f.buwan,day:f.day,hens:f.hens,bond:f.bond,grid:{...f.grid},lupa:(f.lupa||[]).length===3?f.lupa.map(q=>({k:q.k,puno:q.puno,araw:-99,m:q.m,isda:q.k===4?{k:'tilapia',n:6,g:1,f:0}:null})):fresh().lupa,gawa:f.gawa||0,tinda:{...fresh().tinda,b:Array.isArray(f.tinda)?2:0},puno:(f.puno||[]).map(q=>[...q,-99]),putol:f.putol||[],lawa:(f.lawa||[]).map(([x,y,a])=>({x,y,a,isda:{k:'tilapia',n:6,g:1,f:0}})),puwesto:f.puwesto||null,pets:f.pets,inv:{},gold:0,min:600,goal:999,intro:true,asked:true,palamuti:f.palamuti||[],daan:f.daan||{},bagong:f.bagong|0,ufo:1,malaki:HOME.malaki,tanda:HOME.tanda,maikli:HOME.maikli,walaMusika:HOME.walaMusika,walaEpekto:HOME.walaEpekto,dalaw:f};ayosLupa();S.lupa.forEach((q,i)=>{if(q.k!==1)return;if(q.m===2){for(const c of sakop(i))if(MAPS.farm.field(...c))S.grid[c.join()]={t:'soil'};}else for(const[t,x,y]of ligawLote(i))S.grid[x+','+y]={t};});if(S.gawa>2)kama();};
 export const uwi=()=>{if(HOME){S=HOME;HOME=null;ilatag(S.bukid);ayosLupa();}};
 export const add=(k,n=1)=>{S.inv[k]=(S.inv[k]||0)+n;if(S.inv[k]<=0)delete S.inv[k];};
 export const has=(k,n=1)=>(S.inv[k]||0)>=n;
@@ -140,7 +140,15 @@ export const ilapag=(k,x,y,me)=>{const p=PALAMUTI[k];if(!p)return'No such thing.
 export const iligpit=i=>{const q=S.palamuti[i];if(!q)return'';S.gamit={...S.gamit,[q[0]]:(S.gamit?.[q[0]]|0)+1};S.palamuti=S.palamuti.filter((_,j)=>j!==i);return q[0];};
 // ---- new land. S.lupa[i] = {k: 0 not bought, 1 a field, 3 fruit trees, 4 a fish pond; puno: the six trees; araw: the day they were planted;
 // isda: {k: which fish, n: how many, g: how grown (3 is big), f: the day they last ate}}
-export const ayosLupa=()=>{if(!Array.isArray(S.lupa)||S.lupa.length!==3||!S.lupa.every(q=>q&&[0,1,3,4].includes(q.k)&&(q.k!==3||Array.isArray(q.puno))))S.lupa=fresh().lupa;itakda(S.lupa.map(q=>[q.k,...(q.k===3?q.puno:[])]));ayosDaan();};
+export const ayosLupa=()=>{if(!Array.isArray(S.lupa)||S.lupa.length!==3||!S.lupa.every(q=>q&&[0,1,3,4].includes(q.k)&&(q.k!==3||Array.isArray(q.puno))))S.lupa=fresh().lupa;ayosPuno(S.lupa.map(q=>[q.k,...(q.k===3?q.puno:[])]));ayosDaan();};
+// version 93: the trees you planted, the trees you cut down and the ponds you placed. Anything that does not fit this farm is dropped
+const lawaTiles=q=>{const o=[];for(let j=0;j<LH;j++)for(let i=0;i<LW;i++)o.push((q.x+i)+','+(q.y+j));return o;};
+const ayosPuno=lote=>{itakda(lote);const F=MAPS.farm,int=Number.isInteger,t0=new Set(F.trees0.map(t=>t[1]+','+t[2])),putol=[...new Set((Array.isArray(S.putol)?S.putol:[]).filter(k=>t0.has(k)))],cut=new Set(putol);
+ const ok=(x,y)=>int(x)&&int(y)&&x>=0&&x<F.w&&y>=3&&y<F.h-1&&F.lupaLang(x,y)==='g'&&(!F.solid.has(x+','+y)||cut.has(x+','+y));
+ const lawa=(Array.isArray(S.lawa)?S.lawa:[]).filter(q=>q&&typeof q==='object'&&(q.a===1||q.a===2)&&int(q.x)&&int(q.y)&&lawaTiles(q).every(k=>ok(...k.split(',').map(Number)))).slice(0,LAWA.max),basa=new Set(lawa.flatMap(lawaTiles)),seen=new Set();
+ const puno=(Array.isArray(S.puno)?S.puno:[]).filter(q=>{if(!Array.isArray(q)||!FRUIT[q[0]]||!ok(q[1],q[2]))return false;const k=q[1]+','+q[2];if(basa.has(k)||seen.has(k))return false;seen.add(k);return true;}).slice(0,PUNO.max);
+ S.lawa=lawa;S.puno=puno;S.putol=putol;if(!S.punla||typeof S.punla!=='object')S.punla={};
+ if(lawa.length||puno.length||putol.length)itakda(lote,{puno:puno.map(q=>[q[0],q[1],q[2]]),putol,lawa:lawa.map(q=>[q.x,q.y,q.a])});};
 export const ilanLupa=()=>S.lupa.filter(q=>q.k).length,buongPresyo=()=>PRESYO[Math.min(2,ilanLupa())],
  // the barangay asks less from a friend of the town: 2% less for every heart with Kapitan Rey
  presyoLupa=()=>Math.round(buongPresyo()*(1-.02*Math.min(10,S.hearts.rey||0))/50)*50;
@@ -184,13 +192,13 @@ export const gawingLupa=(i,k,puno)=>{const q=S.lupa[i],l=sakop(i);if(!q||!q.k)re
  if(k===3&&!(Array.isArray(puno)&&puno.length===6&&puno.every(t=>FRUIT[t])))return'Choose six trees.';
  for(const c of l)delete S.grid[c.join()];S.lupa[i]=k===3?{k:3,puno:puno.slice(),araw:today()}:k===4?{k:4,isda:null}:{k:1};ayosLupa();return'';};
 // a new tree is young for 3 days
-export const bataPa=(x,y)=>{const i=saLote(MAPS.farm,x,y),q=i>=0&&S.lupa?.[i];return!!q&&q.k===3&&today()-q.araw<3;};
+export const bataPa=(x,y)=>{const p=S.puno?.find(q=>q[1]===x&&q[2]===y);if(p)return today()-p[3]<3;const i=saLote(MAPS.farm,x,y),q=i>=0&&S.lupa?.[i];return!!q&&q.k===3&&today()-q.araw<3;};
 export const SEMILYA={tilapia:[8,160],bangus:[6,240]};
 // Mang Ben brings the small fish: 3% less for every heart with him
 export const presyoSemilya=k=>{const s=SEMILYA[k];return s?Math.round(s[1]*(1-.03*Math.min(10,S.hearts.ben||0))/5)*5:0;};
-export const lagyanIsda=(i,k)=>{const q=S.lupa[i],s=SEMILYA[k],p=presyoSemilya(k);if(!q||q.k!==4||!s)return'There is no pond here.';if(q.isda)return'The pond already has fish.';if(S.gold<p)return'They cost ₱'+p+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p;q.isda={k,n:s[0],g:0,f:0};return'';};
-export const pakainIsda=i=>{const d=S.lupa[i]?.isda;if(!d)return'There are no fish to feed.';if(d.f===today())return'They have eaten today.';if(!has('darak'))return'No darak left. Aling Nena sells it down the road.';add('darak',-1);d.f=today();return'';};
-export const hangoIsda=i=>{const q=S.lupa[i],d=q?.isda;if(!d||d.g<3)return null;add(d.k,d.n);count('hango',d.n);q.isda=null;return{item:d.k,n:d.n};};
+export const lagyanIsda=(i,k)=>{const q=lawaNg(i),s=SEMILYA[k],p=presyoSemilya(k);if(!q||!s)return'There is no pond here.';if(q.isda)return'The pond already has fish.';if(S.gold<p)return'They cost ₱'+p+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p;q.isda={k,n:s[0],g:0,f:0};return'';};
+export const pakainIsda=i=>{const d=lawaNg(i)?.isda;if(!d)return'There are no fish to feed.';if(d.f===today())return'They have eaten today.';if(!has('darak'))return'No darak left. Aling Nena sells it down the road.';add('darak',-1);d.f=today();return'';};
+export const hangoIsda=i=>{const q=lawaNg(i),d=q?.isda;if(!d||d.g<3)return null;add(d.k,d.n);count('hango',d.n);q.isda=null;return{item:d.k,n:d.n};};
 // ---- a neighbor helps with the land. Mang Ben digs a pond with you, Aling Puring gives seedlings for the fruit trees
 // the pieces each one can help with: a clear field, or an empty pond (Ben) or trees to change (Puring)
 export const lupaPara=id=>S.lupa.map((q,i)=>i).filter(i=>{const q=S.lupa[i];return q.k===1?!dumi(i):id==='ben'?q.k===4&&!q.isda:id==='puring'&&q.k===3;});
@@ -200,6 +208,40 @@ export const bataAraw=()=>3-Math.floor(Math.min(10,S.hearts.puring||0)/5);
 const salamatPuso=id=>{if(S.tulongLupa[id]===today()||(S.hearts[id]||0)>=10)return 0;S.tulongLupa[id]=today();S.hearts[id]=(S.hearts[id]||0)+1;return 1;};
 export const hukayNiBen=i=>{if(S.lupa[i]?.k!==1)return'Only a clear field can be a pond.';const m=gawingLupa(i,4);if(m)return m;pass(60);count('hukay');return{puso:salamatPuso('ben')};};
 export const punlaNiPuring=(i,puno)=>{const q=S.lupa[i];if(!q||(q.k!==1&&q.k!==3))return'Only a clear field can be planted.';const m=gawingLupa(i,3,puno);if(m)return m;S.lupa[i].araw=today()-(3-bataAraw());return{puso:salamatPuso('puring')};};
+// ---- version 93: trees you plant and cut down yourself, and a small pond you place with Mang Ben
+// a pond is numbered 0 to 2 when it is a whole piece of the new land (the old way), and 10 and up when you placed it
+export const PUNO={lakas:150,itak:2,max:12,kahoy:3,en:10,p:{mangga:300,niyog:250,sampalok:200,papaya:150,kalamansi:150,malunggay:150}},LAWA={max:2,w:LW,h:LH};
+export const lawaNg=i=>i>=10?S.lawa[i-10]||null:S.lupa[i]?.k===4?S.lupa[i]:null;
+export const mgaLawa=()=>[...S.lupa.map((q,i)=>q.k===4?i:-1).filter(i=>i>=0),...S.lawa.map((q,n)=>10+n)];
+// open ground for a tree or a pond: free grass, or a clear tile of your new land that is not dug
+export const bakanteLupa=(x,y)=>{const k=x+','+y,F=MAPS.farm,i=saLote(F,x,y);return y<F.h-1&&(lupa(x,y)||(i>=0&&S.lupa[i]?.k===1&&F.field(x,y)))&&!S.grid[k]&&naroon(x,y)<0&&!solid('farm',x,y);};
+export const punlaList=()=>Object.keys(PUNO.p).filter(k=>(S.punla?.[k]|0)>0);
+export const presyoPunla=k=>Math.round(PUNO.p[k]*(1-.03*Math.min(10,S.hearts.puring||0))/5)*5;
+export const punoNote=()=>S.max<PUNO.lakas?'Planting a tree is heavy work. You need a top lakas of '+PUNO.lakas+'. Yours is '+S.max+'.':'';
+export const biliPunla=k=>{if(!PUNO.p[k])return'No such seedling.';const m=punoNote();if(m)return m;const p=presyoPunla(k);if(S.gold<p)return'You need '+peso(p-S.gold)+' more.';S.gold-=p;S.punla={...S.punla,[k]:(S.punla?.[k]|0)+1};return'';};
+export const punoPuwede=(x,y,me='')=>!bakanteLupa(x,y)?'A tree needs open, clear ground.':x+','+y===me?'You are standing there.':abot([x+','+y])?'':'That would block the way.';
+// a seedling is young for 3 days, less when you are good friends with Aling Puring
+export const tanimPuno=(k,x,y,me)=>{const m=punoNote()||(!(S.punla?.[k]>0)?'No seedling of that kind left. Aling Puring sells them.':S.puno.length>=PUNO.max?'Your farm has '+PUNO.max+' trees of your own. Cut one down first.':punoPuwede(x,y,me));if(m)return m;
+ S.punla={...S.punla,[k]:S.punla[k]-1};S.puno=[...S.puno,[k,x,y,today()-(3-bataAraw())]];delete S.trees[x+','+y];count('tanimPuno');ayosLupa();return'';};
+const punoDito=(x,y)=>MAPS.farm.trees.find(t=>t[1]===x&&t[2]===y);
+// cutting a tree down takes strength and skill with the itak
+export const putolNote=(x,y)=>{const t=punoDito(x,y);if(!t)return'There is no tree here.';const akin=S.puno.some(q=>q[1]===x&&q[2]===y),i=saLote(MAPS.farm,x,y);if(!akin&&i>=0)return'This tree belongs to the punuan. Tap the land to change it.';
+ const kulang=HUSAY.itak.at[PUNO.itak]-practice('itak');if(S.max<PUNO.lakas||kulang>0)return'Cutting down a tree takes strength and skill.'+(S.max<PUNO.lakas?' You need a top lakas of '+PUNO.lakas+'. Yours is '+S.max+'.':'')+(kulang>0?' Clear '+kulang+' more weeds, rocks or stumps with the Itak first.':'');
+ return S.en<PUNO.en?'You are too tired. It takes '+PUNO.en+' lakas.':'';};
+export const putolKahoy=()=>PUNO.kahoy*(antas('itak')>2?2:1);
+export const putol=(x,y)=>{const m=putolNote(x,y);if(m)return m;const k=x+','+y,n=putolKahoy(),t=punoDito(x,y)[0];if(S.puno.some(q=>q[1]===x&&q[2]===y))S.puno=S.puno.filter(q=>q[1]!==x||q[2]!==y);else S.putol=[...S.putol,k];
+ delete S.trees[k];S.en-=PUNO.en;add('kahoy',n);count('putol');pass(30);ayosLupa();return{item:'kahoy',n,puno:t};};
+// the kalabaw's resting place and shade stay free
+const kalLugar=()=>{const[px,py]=MAPS.farm.o.P,o=[];for(let y=5+py;y<=9+py;y++)for(let x=18+px;x<=24+px;x++)o.push(x+','+y);return o;};
+// where a pond could go: clear ground LW by LH, a place to stand below it, and nothing cut off. Up to six spots, far from each other
+export const lawaMga=()=>{const F=MAPS.farm,no=new Set([...F.mesa,...F.paradahan,...(F.dyip?.tiles||[]),...F.ugnay,F.pinto.join(),...F.spots.map(s=>s.at.join()),...kalLugar()]),g=(x,y)=>bakanteLupa(x,y)&&!no.has(x+','+y),base=lakad(harang()),l=[];
+ for(let y=4;y<F.h-LH-1;y++)for(let x=1;x<F.w-LW;x++){const ts=[];for(let j=0;j<LH;j++)for(let i=0;i<LW;i++)if(g(x+i,y+j))ts.push((x+i)+','+(y+j));if(ts.length<LW*LH)continue;
+  const a=[1,2].find(a=>base.has((x+a)+','+(y+LH))&&!ts.includes((x+a)+','+(y+LH)));if(!a||!abot(ts))continue;l.push([x,y,a]);}
+ const d=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*1.2),[px,py]=F.spots[0].at,out=[];l.sort((a,b)=>d(a,[px,py])-d(b,[px,py]));if(l.length)out.push(l[0]);
+ while(out.length&&out.length<6){let best=null,bd=0;for(const c of l){const m=Math.min(...out.map(o=>d(o,c)));if(m>bd){bd=m;best=c;}}if(!best||bd<5)break;out.push(best);}return out;};
+export const hukayLawa=(x,y)=>{if(S.lawa.length>=LAWA.max)return'Your farm already has '+LAWA.max+' ponds like this.';const c=lawaMga().find(q=>q[0]===x&&q[1]===y);if(!c)return'A pond cannot go there.';
+ S.lawa=[...S.lawa,{x,y,a:c[2],isda:null}];count('hukay');pass(60);ayosLupa();return{i:9+S.lawa.length,puso:salamatPuso('ben')};};
+export const tabunan=i=>{const q=i>=10&&S.lawa[i-10];if(!q)return'There is no pond here.';if(q.isda)return'Catch the fish first.';S.lawa=S.lawa.filter(o=>o!==q);ayosLupa();return'';};
 // the patubig waters the 8 tiles around it: at once when you set it up, anything you plant there later, and every morning
 export const around=(x,y)=>[-1,0,1].flatMap(a=>[-1,0,1].map(b=>[x+a,y+b])).filter(([a,b])=>a!==x||b!==y);
 export const sprayed=(x,y)=>around(x,y).some(([a,b])=>S.grid[a+','+b]?.t==='patubig');
@@ -517,7 +559,7 @@ export const nextDay=late=>{
  const note=[],dar=bukasGuests();{const q=S.iskolar;if(q?.hintay&&q.hintay[2]<=today()+1){q.sulat.unshift(q.hintay);if(q.sulat.length>24)q.sulat.length=24;const b=ISKOLAR.bata[q.hintay[0]];q.hintay=null;q.bago=1;note.push('A letter came from '+b+', the child you sent to school. Read it at Teacher Joy’s in the bayan.');}
   if(!S.alam.lago&&pondoBukas()){S.alam.lago=1;note.push('Kapitan Rey has new plans for the town, and Teacher Joy knows children who cannot pay for school. Talk to them in the bayan.');}}if(!S.alam.panahon&&S.intro&&today()<DAYS){S.alam.panahon=1;learn([PANAHON_W[S.season]]);const n=panahonNatitira()-1;note.push('Lola: “Each plant has its seasons, apo.” It is '+SEASONS[S.season]+' now, '+SEASON_SABI[S.season]+', for '+n+' more days. Each seed says when it grows, and a plant out of its season withers when the season changes. The bell shows the days left.');}kainanBenta(true);{const b=tindaBenta(true);if(b.length)note.push('Your tindahan sold '+b.length+' more today: '+peso(b.reduce((n,q)=>n+q.p,0))+' is in the tin.'+(b.some(q=>q.puso)?' Your suki '+b.filter(q=>q.puso).map(q=>q.who).join(' and ')+' ♥ +1.':''));if(!S.alam.tinda&&!S.tinda.b&&tindaKaya()){S.alam.tinda=1;note.push('Mang Isko heard about your cooking. He wants to see you at his karpinterya in the bayan.');}if(!S.alam.kahon&&S.stat.cook){S.alam.kahon=1;note.push('Lola: “Apo, ang luto mo ay para sa tao, hindi para sa kahon. Kainin mo, ibigay mo, o ilagay mo sa tindahan.” Your cooking is for people, not for the crate. Eat it, give it, or put it in your tindahan.'+(S.tinda.b?'':tindaKaya()?' Mang Isko in the bayan can build you one.':' Cook '+(TINDA.luto-tindaLuto())+' more times and Mang Isko in the bayan can build you one.'));}if(!S.alam.tinda2&&tindaLaki()&&!S.tinda.up){S.alam.tinda2=1;note.push('People in the bayan talk about your tindahan. Mang Isko wants to make it bigger: go and see him.');}}tapusinNila();count('sleep');const basa=S.rain;const fed=mine().filter(k=>S.pets[k].f===today()&&S.pets[k].b>=TIWALA),twice=k=>S.pets[k].b>=LAMBING?2:1,henFed=S.fed;
  for(const k in S.grid){const o=S.grid[k];if(o.t!=='soil')continue;if(o.k)delete o.z;else if(S.goal>3&&!punla(...k.split(',').map(Number))&&(o.z=(o.z||0)+1)>=BARE){delete S.grid[k];continue;}if(o.k&&o.wet)o.age=Math.min(CROPS[o.k].d,o.age+1);o.wet=o.wet===2;}
- for(const q of S.lupa){const d=q.isda;if(d&&d.g<3){d.g+=d.f===today()?1:.5;if(d.g>=3)note.push('The '+d.k+' in your pond are big. Tap the pond to catch them.');}}
+ for(const q of[...S.lupa,...(S.lawa||[])]){const d=q.isda;if(d&&d.g<3){d.g+=d.f===today()?1:.5;if(d.g>=3)note.push('The '+d.k+' in your pond are big. Tap the pond to catch them.');}}
  if(!S.alam.lupa&&S.gold>=PRESYO[0]&&!ilanLupa()){S.alam.lupa=1;note.push('Kapitan Rey says the wild land below your farm needs a farmer. Talk to him at the plaza in the bayan.');}
  S.day++;if(S.day>DAYS){S.day=1;S.buwan=(S.buwan+1)%12;if(!S.buwan)S.year++;S.fiesta=false;const was=S.season;S.season=BUWAN[S.buwan][2];note.push(BUWAN[S.buwan][0]+', '+BUWAN[S.buwan][1]+', has begun.'+(was===S.season?'':' It is '+SEASONS[S.season]+' now, '+SEASON_SABI[S.season]+'.'));if(was!==S.season)learn([PANAHON_W[S.season]]);
   // version 84: a new farm's first Amihan is only two weeks. That one time, what is in the ground may finish (huli): it ripens once more and does not grow back

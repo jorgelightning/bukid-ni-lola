@@ -148,6 +148,8 @@ export class Play extends Phaser.Scene{
   {const q=st.daanDito(x,y)||((!k||k==='daang'||k==='batong')&&st.handaDito(x,y)?'s':'');if(q&&this.palAt(t)<0){this.hold=false;st.daanAlis(x,y);sfx('pick');this.tile(x,y);this.after();ui.hud();return ui.toast(q==='b'?'Batong daan is back in your bayong.':q==='s'?'Road cleared. Lay a Daang lupa here if you want it back.':'Path cleared. The lakas was already spent.');}}
   if(k==='daang'||k==='batong'){if(this.palAt(t)>=0){this.hold=false;return this.ligpit(this.palAt(t));}if(MAPS.farm.field(x,y)){sfx('no');this.pula(x,y);return ui.toast('The field is for plants. Try the grass around it.');}if(!st.daanPuwede(x,y))return this.walk(t);const m=st.daanLagay(x,y,k==='batong'?'b':'l');if(m){sfx('no');this.pula(x,y);return ui.toast(m);}
    sfx('dig');this.face(x*16+8,y*16+8);this.tile(x,y);for(let j=0;j<8;j++)this.parts.push({x:x*16+8,y:y*16+8,vx:(Math.random()-.5)*50,vy:-Math.random()*40,l:.45,c:j%2?'#efd196':'#fbe6b8'});if(k==='batong'&&!S.gamit.batong)S.palPili='';if(this.ganda!==k){this.ganda=k;ui.toast(k==='batong'?'Batong daan: stepping stones. You walk faster on a path.':'Daang lupa: a dirt path. Each piece uses 2 lakas. You walk faster on a path. Tap any path or road to clear it.');}this.after();return ui.hud();}
+  if(k.startsWith('punla_')){const puno=k.slice(6),m=st.tanimPuno(puno,x,y,Math.floor(p.x/16)+','+Math.floor((p.y-4)/16));if(m){sfx('no');this.pula(x,y);return ui.toast(m);}
+   sfx('dig');if(!st.S.punla[puno])S.palPili='';this.muli();this.face(x*16+8,y*16+8);for(let j=0;j<10;j++)this.parts.push({x:x*16+8,y:y*16+8,vx:(Math.random()-.5)*50,vy:-Math.random()*40,l:.5,c:j%2?'#7fbf4f':'#efd196'});ui.hud();const d=st.bataAraw();return ui.toast('A young tree! It bears fruit in '+d+(d>1?' days':' day')+'. No watering.');}
   if(!st.lupa(x,y)){if(MAPS.farm.field(x,y)){sfx('no');this.pula(x,y);return ui.toast('The field is for plants. Try the grass around it.');}return this.walk(t);}
   if(!k){sfx('no');return ui.toast(st.gamitList().length?'Pick one in the tray first.':'Nothing to place. Mang Isko in the bayan makes more.');}
   const q=PALAMUTI[k],a=x-(q.w-1>>1),m=st.ilapag(k,a,y,Math.floor(p.x/16)+','+Math.floor((p.y-4)/16));if(m){sfx('no');this.pula(x,y);return ui.toast(m);}
@@ -253,6 +255,7 @@ export class Play extends Phaser.Scene{
   if(st.visiting())return this.tanaw(t);
   if(this.map==='farm'&&ui.tool()[0]==='palamuti'&&!this.sakayan){this.hold=false;return this.lagay(t);}
   const tr=this.M.trees.find(([n,a,b])=>FRUIT[n]&&Math.abs(a*16+8-t.wx)<15&&t.wy<b*16+16&&t.wy>b*16-34),sk=this.sakayan,pet=this.pets.find(q=>!(sk&&q.k==='kal')&&Math.hypot(q.x-t.wx,q.y-(q.k==='kal'?14:7)-t.wy)<(q.k==='kal'?20:q.k==='hen'?12:15)&&!(q.k==='kal'&&tr&&tr[0]!=='puno'&&tr[1]===x&&y<=tr[2])&&!(q.k==='aso'&&this.spotFor(t))),hand=!this.M.grid||ui.tool()[0]==='kamay',k=sk?null:this.fits(x,y),sp=this.spotFor(t),nb=k||sk?null:this.near(t);
+  const putol=!k&&!sk&&this.map==='farm'&&ui.tool()[0]==='itak'?this.M.trees.find(([n,a,b])=>Math.abs(a*16+8-t.wx)<10&&t.wy<b*16+16&&t.wy>b*16-26):null;
   const kid=k?null:this.kids.find(q=>q.on&&Math.abs(q.x-t.wx)<11&&t.wy<q.y+4&&t.wy>q.y-32),pal=hand&&this.map==='farm'?this.palAt(t):-1;
   if(this.M.gubat&&this.tapGubat(t)){}
   else if(this.map==='dagat'&&this.tapDagat(t)){}
@@ -262,9 +265,10 @@ export class Play extends Phaser.Scene{
   else if(kid){this.stop();this.q=[{kid:kid.id,x:Math.floor(kid.x/16),y:Math.floor((kid.y-4)/16)}];}
   else if(this.M.grid&&ui.tool()[0]==='asarol'&&st.fillable(x,y)){if(this.dug!==x+','+y||this.T-this.dugT>1.5)this.job({x,y,kind:'fill'});} // a double tap never undoes the hole you just dug
   else if(pet&&hand){this.stop();pet.vx=pet.vy=0;pet.t=5;this.q=[{pet}];}
-  else if(sp&&!(sp.lupa&&(nb||(tr&&hand)||pal>=0))){this.stop();this.q=[sp.walk?{walk:1,x:sp.walk[0],y:sp.walk[1],px:t.wx,py:t.wy}:{spot:sp.id,who:sp.who,x:sp.at[0],y:sp.at[1]}];}
+  else if(sp&&!(sp.lupa&&(nb||(tr&&hand)||putol||pal>=0))){this.stop();this.q=[sp.walk?{walk:1,x:sp.walk[0],y:sp.walk[1],px:t.wx,py:t.wy}:{spot:sp.id,who:sp.who,x:sp.at[0],y:sp.at[1]}];}
   else if(nb)this.job(nb);
   // pulling out a plant asks once, then works on every plant until you change tools
+  else if(putol){this.hold=false;this.stop();ui.putolPuno(...putol);}
   else if(this.M.grid&&ui.tool()[0]==='itak'&&st.pullable(x,y)){this.hold=false;ui.bunot(x,y);}
   else if(tr&&hand){this.stop();this.q=[{tree:tr[0],x:tr[1],y:tr[2]}];}
   else if(!hand&&[this.cur,...this.q].some(z=>z&&z.kind&&Math.hypot(z.x*16+8-t.wx,z.y*16+8-t.wy)<36))return; // a miss while working does not call the work off
@@ -339,7 +343,7 @@ export class Play extends Phaser.Scene{
   if(!b.length)return;this.tindaAyos();const q=b[b.length-1];sfx('coin');ui.toast('Lola sold '+q.name+' to '+q.who+'. +'+'₱'+q.p+' in the tin.');if(this.map==='farm'){const T=st.tindaAt();this.kislap([T.x*16+16,T.y*16+8]);}this.save();}
  spot(id,who){
   const S=st.S;if(who==='kai'&&!st.gisingSiKai())return ui.toast('Kai went home for the night.');if(who)return st.guestsHere()&&S.guest.includes(who)&&who!=='dong'?ui.toast(FOLK[who].n+' is at your house for hapunan.'):ui.tao(who);if(id==='dagat')return this.saDagat();if(id==='pasukan'){this.martsa=st.today();return this.go('klase',104,134,'u');}if(this.map==='klase')return ui.lugar(id);if(this.map==='bayan')return ui.lugar(id);if(this.map==='dagat')return this.dagatSpot(id);if(id==='sakay')return ui.tao('dong');if(id==='gubat')return this.pasok();if(id==='uwi')return this.uwiBukid();if(id==='kweba')return ui.toast('Madilim. It is dark in there. You hear small wings.');
-  if(id.startsWith('lote'))return ui.lote(+id.slice(4));
+  if(id.startsWith('lote'))return ui.lote(+id.slice(4));if(id.startsWith('lawa'))return ui.palaisdaan(10+ +id.slice(4));
   if(id==='door')return this.go('house',104,126,'u');
   if(id==='tinda')return st.visiting()?ui.toast((S.name||'Your friend')+' sells cooked food from this window. Lola minds the tindahan.'):ui.tindahan();
   if(id==='bed')return ui.tulog(()=>this.sleep(false));
@@ -415,6 +419,8 @@ export class Play extends Phaser.Scene{
   this.cam();ui.sunod();const c=this.cameras.main,cx=c.scrollX,cy=c.scrollY,W=Math.ceil(this.scale.width/view.z)+1,H=Math.ceil(this.scale.height/view.z)+1,S=st.S,p=this.p,a=this.act,u=this.under,v=this.over;u.clear();v.clear();this.toolG.clear();this.sky.clear();this.iris.clear();
   if(this.map==='farm')S.lupa.forEach((q,i)=>{if(q.k!==4)return;const X0=LX[i]*16,Y0=(this.M.h0+3)*16;if(X0>cx+W||X0+112<cx||Y0>cy+H||Y0+96<cy)return;for(const[a,b]of[[14,12],[84,68],[40,82],[70,30]])R(u,'#8fdcf2',X0+a+Math.sin(this.T+a)*3,Y0+b,6,1);
    const d=q.isda;for(let j=0;j<(d?d.n:0);j++){const a=this.T*(.22+A.N(j,i+3)*.2)+j*1.7,x=X0+56+Math.cos(a)*(40-j*3),y=Y0+48+Math.sin(a*1.3+j)*(32-j*2),s=d.g>=3?2:1,t=Math.sin(a)<0?-1:1;R(u,'#2f6f9a',x-2*s,y,4*s,s+1);R(u,'#2f6f9a',x+t*3*s-(t<0?s:0),y-1,s,s+3);}});
+  if(this.map==='farm')(st.S.lawa||[]).forEach((q,i)=>{const X0=q.x*16,Y0=q.y*16,u=this.under,d=q.isda;for(const[a,b]of[[10,8],[44,34],[26,22]])R(u,'#8fdcf2',X0+a+Math.sin(this.T+a)*3,Y0+b,6,1);
+   for(let j=0;j<(d?d.n:0);j++){const a=this.T*(.22+A.N(j,i+7)*.2)+j*1.7,x=X0+32+Math.cos(a)*(22-j*1.5),y=Y0+24+Math.sin(a*1.3+j)*(15-j),s=d.g>=3?2:1,t=Math.sin(a)<0?-1:1;R(u,'#2f6f9a',x-2*s,y,4*s,s+1);R(u,'#2f6f9a',x+t*3*s-(t<0?s:0),y-1,s,s+3);}});
   if(this.map==='farm')for(const[x,y]of this.M.alon){const X=x*16,Y=y*16;if(X<cx-16||X>cx+W||Y<cy-16||Y>cy+H)continue;R(u,'#8fdcf2',X+A.N(y,x)*9,Y+2+(this.T*7+A.N(x,y)*40)%12,6,1);}
   for(const q of this.pets){const kal=q.k==='kal';q.sh.setPosition(snap(q.x),snap(q.y-1));q.img.setTexture(this.tex(kal&&this.sakayan?this.larawan(q):LOOK(q,kal?q.fr||0:q.vx?(this.T*(q.k==='aso'?10:6)|0)%2:0))).setPosition(snap(q.x),snap(q.y)+1).setDepth(q.y);
    if(q.love){const h=q.y-(q.k==='hen'?24:kal?42:32)-(1.3-q.love)*6;R(v,'#e5503f',q.x-3,h,3,3);R(v,'#e5503f',q.x+1,h,3,3);R(v,'#e5503f',q.x-2,h+3,5,1);R(v,'#e5503f',q.x-1,h+4,3,1);}
@@ -437,7 +443,8 @@ export class Play extends Phaser.Scene{
   const bob=Math.round(Math.sin(this.T*7));this.senyas(cx,cy,W,H);
   if(this.map==='farm'){this.bataPaint(v);for(const q of this.gawaan)if(q.pukpok){R(v,'#ffd257',q.x+6,q.y-17,2,2);R(v,'#fffdf5',q.x+9,q.y-20,1,1);R(v,'#fffdf5',q.x-8,q.y-19,1,1);}for(const[k,x,y]of S.palamuti||[])if(k==='bukal')for(let i=0;i<6;i++){const a=(this.T*1.4+i/6)%1;R(v,'#d8f4ff',x*16+16+i*3,y*16-18+a*20,1,2);}}
   // while decorating, a dot marks every tile that is free
-  if(this.map==='farm'&&this.live&&!this.mode&&ui.tool()[0]==='palamuti'&&st.S.palPili)for(let y=Math.max(3,cy/16|0);y<Math.min(this.M.h,(cy+H)/16+1);y++)for(let x=Math.max(0,cx/16|0);x<Math.min(this.M.w,(cx+W)/16+1);x++)if(st.lupa(x,y)&&st.naroon(x,y)<0)R(u,'#fffdf5',x*16+7,y*16+7,2,2);
+  if(this.map==='farm'&&this.live&&!this.mode&&!st.visiting()&&ui.tool()[0]==='asarol')for(let y=Math.max(3,cy/16|0);y<Math.min(this.M.h,(cy+H)/16+1);y++)for(let x=Math.max(0,cx/16|0);x<Math.min(this.M.w,(cx+W)/16+1);x++)if(st.diggable(x,y))R(u,'#fffdf5',x*16+7,y*16+7,2,2);
+  if(this.map==='farm'&&this.live&&!this.mode&&ui.tool()[0]==='palamuti'&&st.S.palPili)for(let y=Math.max(3,cy/16|0);y<Math.min(this.M.h,(cy+H)/16+1);y++)for(let x=Math.max(0,cx/16|0);x<Math.min(this.M.w,(cx+W)/16+1);x++)if(st.S.palPili.startsWith('punla_')?st.bakanteLupa(x,y):st.lupa(x,y)&&st.naroon(x,y)<0)R(u,'#fffdf5',x*16+7,y*16+7,2,2);
   for(const q of[this.cur,...this.q]){if(!q||q.pet)continue;if(q.walk){if(q===this.cur){const r=4+bob;O(v,'rgba(255,255,255,.5)',q.px,q.py,r+1,(r+1)/2|0);O(v,'rgba(255,255,255,.9)',q.px,q.py,2,1);}continue;}if(q.plow){const a=Math.min(...q.plow)*16,b=Math.max(...q.plow)*16+16,y=q.y*16;R(v,'#ffd257',a,y,b-a,1);R(v,'#ffd257',a,y+15,b-a,1);R(v,'#ffd257',a,y,1,16);R(v,'#ffd257',b-1,y,1,16);continue;}if(!q.kind)continue;const X=q.x*16,Y=q.y*16;for(const[m,n]of[[0,0],[1,0],[0,1],[1,1]]){const x=X+m*15,y=Y+n*15;R(v,'#ffffff',m?x-4:x,y,5,1);R(v,'#ffffff',x,n?y-4:y,1,5);}}
   // with water or seeds in hand, corners show where they can go
   if(this.map==='farm'&&this.live&&!this.mode&&/tubig|binhi/.test(ui.tool()[0])){const c=ui.tool()[0]==='tubig'?'#8fdcf2':'#ffe9a8';for(const k in S.grid){const[x,y]=k.split(',').map(Number),X=x*16,Y=y*16;if(X<cx-16||X>cx+W||Y<cy-16||Y>cy+H||!this.fits(x,y))continue;for(const[m,n]of[[0,0],[1,0],[0,1],[1,1]]){const a=X+1+m*13,b=Y+1+n*13;R(u,c,m?a-2:a,b,3,1);R(u,c,a,n?b-2:b,1,3);}}}

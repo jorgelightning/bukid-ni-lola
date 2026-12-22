@@ -63,7 +63,7 @@ export const HUSAY={
 asarol:{n:'Asarol',e:'dig',s:'dig',at:[0,30,90,180],p:['Digging takes time and lakas.','Digging takes half the lakas.','You dig almost twice as fast.','Fast digging, and sometimes you find old coins.']},
 binhi:{n:'Binhi',e:'plant',s:'plant',at:[0,30,80,160],p:['Each seed grows one plant.','Sometimes a seed comes back to you.','You plant almost twice as fast.','Fast planting, and some harvests give 1 extra.']},
 tubig:{n:'Tubig',e:'water',s:'water',at:[0,60,160,320],p:['Water every plant, every day.','Watering takes half the lakas.','You water almost twice as fast.','Fast watering, and the soil stays wet for 2 days.']},
-itak:{n:'Itak',e:'clear',s:'clear',at:[0,25,60,120],p:['Rocks and stumps take 2 hits.','Clearing takes half the lakas.','Rocks and stumps break in 1 hit.','1 hit, and twice the kahoy and bato.']}};
+itak:{n:'Itak',e:'clear',s:'clear',at:[0,25,60,120],p:['Rocks and stumps take 2 hits.','Clearing takes half the lakas.','Rocks and stumps break in 1 hit. With a top lakas of 150 you can cut down trees.','1 hit, and twice the kahoy and bato.']}};
 export const LUTO={at:[0,3,6,10],p:['Follow the steps with Lola.','Easier steps, and half the lakas.','One pot makes 2 servings.','Your own timpla. It sells for more and gives +1 heart.']};
 export const STAR=[0,.8,1,1.25];
 // Lola's list, in order: [text, stat, how many]

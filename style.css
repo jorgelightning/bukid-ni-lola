@@ -296,3 +296,5 @@ ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background
 .tile.wide .reply.pili{flex-direction:row;min-height:58px;gap:10px;justify-content:flex-start;text-align:left;padding-inline:14px}.tile.wide .reply.pili small{margin-left:auto;text-align:right}.tile.wide:has(>.hear:not([hidden])) .reply.pili{padding-right:50px}.tile.wide>.hear{top:calc(50% - 17px);right:8px}
 .tile>.hear{position:absolute;top:5px;right:5px;width:34px;height:34px;min-height:0;min-width:0;padding:0;font-size:14px;border-width:2px}
 .puso{color:var(--red);font-size:var(--f24);white-space:nowrap;margin-left:auto;padding-right:8px}.help:empty{display:none}
+/* version 93: Aling Puring's tree seedlings */
+.punlaan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}.punlaan .btn.punla{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;padding:8px 6px;text-align:center}.punlaan .btn.punla{min-width:0;width:auto;margin:0}.punlaan .btn.punla small{overflow-wrap:anywhere}

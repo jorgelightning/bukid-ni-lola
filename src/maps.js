@@ -141,6 +141,8 @@ export const bagongBukid=()=>BAGONG;
 // what a piece is now: [0] not bought, [1] yours, a field, [3, six trees] fruit trees, [4] a fish pond
 export const LX=[4,12,20],PRESYO=[4000,9000,16000];const WALA=()=>[[0],[0],[0]];
 let NGAYON=WALA();const loteNg=new Map();
+// version 93: a pond you place is LW by LH tiles. LAWA = its water tiles, HINDI = tiles that are no field any more (a pond, a tree you planted)
+export const LW=4,LH=3;let LAWA=new Set(),HINDI=new Set();
 export const loteRect=(M,i)=>[LX[i],M.h0+3,LX[i]+6,M.h0+8];
 export const saLote=(M,x,y)=>y>=M.h0+3&&y<=M.h0+8?LX.findIndex(a=>x>=a&&x<a+7):-1;
 export const punoNg=(M,i)=>[[1,1],[3,1],[5,1],[1,4],[3,4],[5,4]].map(([a,b])=>[LX[i]+a,M.h0+3+b]);
@@ -152,17 +154,22 @@ const palawak=M=>{
  const dike=(x,y)=>c>=0&&(x===c||x===c+1)&&y>=h0-4&&y<=h0;
  return Object.assign(M,{h0,h:h0+11,tulay:c,solid0:M.solid,trees0:M.trees,spots0:M.spots,
   // lupaLang = the ground as the farm came, without what the player laid
-  lupaLang:(x,y)=>{if(dike(x,y))return's';if(y<h0){const t=g0(x,y),k=x+','+y;if(t==='w')return t;if(BAGONG)return M.ugnay.has(k)||M.lane.has(k)||M.paradahan.has(k)||M.dyip?.tiles.includes(k)?'s':t==='s'?'g':t;return M.dagdag.has(k)?'s':t;}if(dagat&&g0(x,y)==='w')return'w';if(y===h0+1&&x>=4&&x<=27)return BAGONG?'g':'s';const i=saLote(M,x,y);return i>=0&&NGAYON[i][0]===4?'w':'g';},
+  lupaLang:(x,y)=>{if(dike(x,y))return's';if(LAWA.has(x+','+y))return'w';if(y<h0){const t=g0(x,y),k=x+','+y;if(t==='w')return t;if(BAGONG)return M.ugnay.has(k)||M.lane.has(k)||M.paradahan.has(k)||M.dyip?.tiles.includes(k)?'s':t==='s'?'g':t;return M.dagdag.has(k)?'s':t;}if(dagat&&g0(x,y)==='w')return'w';if(y===h0+1&&x>=4&&x<=27)return BAGONG?'g':'s';const i=saLote(M,x,y);return i>=0&&NGAYON[i][0]===4?'w':'g';},
   ground:(x,y)=>{const t=M.lupaLang(x,y),q=DAAN[x+','+y];return t==='g'&&q==='l'?'s':t==='s'&&q==='x'&&M.handa(x,y)?'g':t;},
   // a ready-made road you may clear (version 77): never a pond wall or the jeep's stop
+  // a fish pond, a placed one or a whole piece of the new land: drawn without the brown bank
+  lawa:(x,y)=>LAWA.has(x+','+y)||(y>=h0&&NGAYON[saLote(M,x,y)]?.[0]===4),
   handa:(x,y)=>{const k=x+','+y;return M.lupaLang(x,y)==='s'&&!dike(x,y)&&!M.paradahan.has(k)&&!(M.dyip?.tiles||[]).includes(k);},
   bato:(x,y)=>DAAN[x+','+y]==='b',
-  field:(x,y)=>f0(x,y)||(y>=h0&&NGAYON[saLote(M,x,y)]?.[0]===1)});};
+  field:(x,y)=>!HINDI.has(x+','+y)&&(f0(x,y)||(y>=h0&&NGAYON[saLote(M,x,y)]?.[0]===1))});};
 // say what the three pieces of the farm that is laid down are now
-export const itakda=l=>{const F=MAPS.farm;NGAYON=Array.isArray(l)&&l.length===3?l:WALA();loteNg.set(F.n,NGAYON);const tr=[],so=[],sp=[];
+// e (version 93) = {puno: trees the player planted [kind,x,y], putol: 'x,y' of the farm's own trees cut down, lawa: placed ponds [x,y,a]}
+export const itakda=(l,x)=>{const F=MAPS.farm;NGAYON=Array.isArray(l)&&l.length===3?l:WALA();const e={puno:x?.puno||[],putol:x?.putol||[],lawa:x?.lawa||[]},cut=new Set(e.putol);loteNg.set(F.n,[NGAYON,e]);const tr=[],so=[],sp=[],lw=[];LAWA=new Set();HINDI=new Set();
  NGAYON.forEach((q,i)=>{const sx=LX[i]+3,sy=F.h0+2;if(!q[0]){const[a,b,c,d]=loteRect(F,i);for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)so.push(x+','+y);}if(q[0]===3)punoNg(F,i).forEach(([x,y],j)=>{tr.push([FRUIT[q[1+j]]?q[1+j]:'mangga',x,y]);so.push(x+','+y);});
   sp.push({id:'lote'+i,at:[sx,sy],hit:loteRect(F,i),lupa:true});});
- Object.assign(F,{trees:[...F.trees0,...tr],solid:new Set([...F.solid0,...so]),spots:[...F.spots0,...sp],sig:JSON.stringify(NGAYON)});};
+ e.lawa.forEach(([px,py,a],n)=>{for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){LAWA.add((px+i)+','+(py+j));HINDI.add((px+i)+','+(py+j));}lw.push({id:'lawa'+n,at:[px+a,py+LH-1],hit:[px,py,px+LW-1,py+LH-1],lupa:true});});
+ for(const[k,px,py]of e.puno){tr.push([k,px,py]);so.push(px+','+py);HINDI.add(px+','+py);}
+ Object.assign(F,{trees:[...F.trees0.filter(t=>!cut.has(t[1]+','+t[2])),...tr],solid:new Set([...[...F.solid0].filter(k=>!cut.has(k)),...so]),spots:[...F.spots0,...lw,...sp],sig:JSON.stringify([NGAYON,e])});};
 // ---- version 85: on some rolled farms the jeep parked right under Aling Nena's stall. There the stall slides along the road
 // until two tiles lie between them. Nothing else moves: the same jeep stop, the same way into the gubat
 const STALL=block(8,21,11,22),agwat=M=>{const J=(M.dyip?.tiles||[...M.paradahan]).map(k=>k.split(',').map(Number)),T=move(STALL,M.o.S).map(k=>k.split(',').map(Number));let d=99;for(const[x,y]of J)for(const[a,b]of T)d=Math.min(d,Math.max(Math.abs(x-a),Math.abs(y-b)));return d;};
@@ -207,7 +214,7 @@ const tanimGubat=n=>{
 const gmemo=new Map();
 export const gubatNg=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!gmemo.has(n)){if(gmemo.size>20)gmemo.clear();gmemo.set(n,tanimGubat(n));}return gmemo.get(n);};
 // lay a farm down: from now on MAPS.farm is farm n, and the gubat is the one behind it
-export const ilatag=n=>{Object.assign(MAPS.farm,bukid(n));itakda(loteNg.get(MAPS.farm.n));Object.defineProperty(MAPS,'gubat',{configurable:true,enumerable:true,get:()=>gubatNg(MAPS.farm.n)});return MAPS.farm;};
+export const ilatag=n=>{Object.assign(MAPS.farm,bukid(n));{const m=loteNg.get(MAPS.farm.n);itakda(m?.[0],m?.[1]);}Object.defineProperty(MAPS,'gubat',{configurable:true,enumerable:true,get:()=>gubatNg(MAPS.farm.n)});return MAPS.farm;};
 export const sa=(n,f)=>{const was=MAPS.farm.n;ilatag(n);try{return f();}finally{ilatag(was);}};
 // a new roll never gives a farm where the jeep still parks against Aling Nena's stall (version 85)
 export const layo=n=>agwat(bukid(n));export const dikit=n=>layo(n)<2;
