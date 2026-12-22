@@ -20,7 +20,7 @@ export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>
  // ---- Lola's list: three cards, do them in any order
  listahan(back,msg){
   const S=st.S,l=st.kard(),una=l.some(q=>q.k===S.una)?S.una:l[0]?.k,again=m=>keepScroll(()=>this.listahan(back,m)),out=back||close;
-  if(S.goal<6)return panel('Listahan ni Lola',[sabi('lola','First the small things, apo. Then you choose.'),h('p',{},h('strong.red',{},'Now: '),st.maikli(GOALS[S.goal])),h('p.note',{},(6-S.goal)+' more and Lola opens her whole list.')],{small:true,onclose:out,foot:btn('Got it',out)});
+  if(S.goal<6)return panel('Listahan ni Lola',[sabi('lola','First the small things, apo. Then you choose.'),h('p',{},h('strong.red',{},'Now: '),st.malaya()?'Your time. Look around, and be home for hapunan at 5 pm. Then sleep.':st.maikli(GOALS[S.goal])),h('p.note',{},(6-S.goal)+' more and Lola opens her whole list.')],{small:true,onclose:out,foot:btn('Got it',out)});
   panel('Listahan ni Lola',[sabi('lola',msg||(l.length?LISTA.una:'You did everything I wrote down, apo. I have no more paper!')),
    h('div.kards',{},l.map(q=>{const on=q.k===una,n=GRUPO[q.k],go=BUKSAN[q.g[1]],t=st.maikli(q.g);return h('div.kard'+(on?'.on':''),{},
     h('button.kardo',{type:'button','aria-pressed':String(on),'aria-label':n[0]+', '+n[1]+': '+t+', '+q.n+' of '+q.g[2],onclick:()=>{sfx('tap');S.una=q.k;this.hud();this.scene.save();again();}},h('span.kuha',{},fit(IKON[q.g[1]](),44)),h('span.what',{},h('span',{},n[0]+' · '+n[1]),h('strong',{},t),h('span.antas',{},h('i',{style:'width:'+q.n/q.g[2]*100+'%'}))),h('b',{},q.n+'/'+q.g[2])),

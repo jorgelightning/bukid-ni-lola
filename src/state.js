@@ -319,6 +319,8 @@ export const judge=k=>{if(!isFiesta()||S.fiesta||!has(k)||!k.startsWith('d_'))re
 export const OPEN=1020,CLOSE=1320;
 // until you have served one dinner, Lola does the cooking and the guest is always someone she can please
 export const unaPa=()=>!S.stat.dinner;
+// version 81: the first day is not over at 10 am. Until the first hapunan is served (or it is too late for it), the chores are done and the time is yours
+export const malaya=()=>S.goal===5&&S.intro&&!S.dalaw&&unaPa()&&S.guest.includes('dong')&&!S.served&&S.min<CLOSE;
 export const niLola=()=>unaPa()&&S.guest.length?FOLK[S.guest[0]].love.find(d=>DISH[d].ulam)||'':'';
 // whose birthday it is on a day, and who comes to your house to celebrate it
 // a day number as [month, day]
