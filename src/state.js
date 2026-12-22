@@ -540,7 +540,7 @@ const ID=g=>g[1]+g[2],UNA=6,KAILANGAN={bukas:'banga1',salo:'proy3',tabi:'proy1'}
 // ---- today at a glance (version 74), for the bell: who is where and when. on: ngayon (now), mamaya (later), tapos (over), araw (all day)
 export const ngayon=()=>{const l=[],m=S.min,d=today(),T=(a,b)=>m<a?'mamaya':m<b?'ngayon':'tapos',o=(k,p,t,oras,on,s='')=>l.push({k,p,t,oras,on,s});if(!S.intro||S.dalaw)return l;{const n=panahonNatitira();o('panahon','araw',SEASONS[S.season]+': '+SEASON_SABI[S.season],n+(n>1?' days left':' day left'),'araw','Grows now: '+panahonTanim(S.season)+'.');}
  if(S.sakit)o('sakit','mukha:lola','You have '+SAKIT[S.sakit].n,'','ngayon','Talk to Lola at home: she has a remedy.');
- {const q=tulongNgayon();if(q)o('tulong','mukha:'+TULONG[q.k].who,FOLK[TULONG[q.k].who].n+' asked for your help','before 2 pm',m>840?'tapos':'ngayon');}
+ {const q=tulongNgayon();if(q)o('tulong','mukha:'+TULONG[q.k].who,person(TULONG[q.k].who).n+' asked for your help','before 2 pm',m>840?'tapos':'ngayon');}
  o('dyip','mukha:dong','Jeepney to the bayan','6 am to 6 pm',T(360,LAST),S.guest.includes('dong')&&m>=LAST&&m<CLOSE?'Kuya Dong stays for hapunan.':'Kuya Dong brings you home at any hour.');
  {const t=S.tinda;if(t?.b>1){const n=t.slot.reduce((a,q)=>a+(q?q[1]:0),0);o('tinda','mukha:lola','Lola minds your tindahan','7 am to 6 pm',T(420,1080),n?n+(n>1?' dishes':' dish')+' on the shelf.':'The shelf is empty.');}}
  {const k=S.kain;if(k?.b>2)o('kain','kanin','Lunch at your '+(k.pangalan||'kainan'),'11 am to 2 pm',k.tanghali===d&&!k.pila.length?'tapos':T(660,840),k.tanghali===d&&!k.pila.length?'Lunch is done for today.':m>=840?'Lunch is over. Come tomorrow.':'Be there to take the orders.');}
