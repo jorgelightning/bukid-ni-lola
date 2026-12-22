@@ -291,7 +291,7 @@ export const worth=(k,n)=>{let g=0;for(let i=0;i<n;i++)g+=price(k,i);return g;};
 // version 56: cooked food and drinks are for people, so the crate does not take them
 export const PAGKAIN=['kanin','pandesal','atsara','maalat','daing'],pagkain=k=>k.startsWith('d_')||PAGKAIN.includes(k);
 export const sell=(k,n)=>{n=Math.min(n,S.inv[k]||0);if(!n||pagkain(k))return 0;const g=worth(k,n),di=info(k).dish;add(k,-n);if(di)S.soldToday[di]=(S.soldToday[di]||0)+n;S.gold+=g;count('sold',n);count('earned',g);return g;};
-export const eat=k=>{const i=info(k);if(!has(k)||!i.e)return false;add(k,-1);let e=i.e;const rice=!!(i.dish&&DISH[i.dish].ulam&&has('kanin'));if(rice){add('kanin',-1);e+=25;}S.en=Math.min(S.max,S.en+e);return{e,rice};};
+export const eat=k=>{const i=info(k);if(!has(k)||!i.e)return false;add(k,-1);let e=i.e;const rice=!!(i.dish&&DISH[i.dish].ulam&&has('kanin'));if(rice){add('kanin',-1);e+=20;}S.en=Math.min(S.max,S.en+e);return{e,rice};};
 export const stock=()=>({seeds:Object.keys(CROPS).filter(k=>CROPS[k].in.includes(S.season)||S.gawa>2).sort((a,b)=>CROPS[b].in.includes(S.season)-CROPS[a].in.includes(S.season)).map(k=>({k:'s_'+k,p:Math.round(CROPS[k].seed*(S.kwento.nena?.8:1)),only:!CROPS[k].in.includes(S.season),d:CROPS[k].d,re:CROPS[k].re})),
  kitchen:SHELF.filter(s=>s[2]===undefined||s[2]===S.season).map(s=>({k:s[0],p:s[1]})),
  farm:[{k:'darak',p:10},{k:'patubig',p:150,mat:{bato:3,kahoy:2}},...(S.hens<6?[{k:'hen',p:300}]:[])]});

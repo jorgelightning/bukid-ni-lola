@@ -12,7 +12,7 @@ export const ITEMS={
 kabibe:['Kabibe',4,0],kangkong:['Kangkong',18,4],kamatis:['Kamatis',30,6],talong:['Talong',36,5],sitaw:['Sitaw',28,4],labanos:['Labanos',34,4],gabi:['Gabi',72,5],sibuyas:['Sibuyas',36,2],bawang:['Bawang',36,2],luya:['Luya',70,2],palay:['Palay',32,0],
 niyog:['Niyog',28,8],mangga:['Mangga',40,12],sampalok:['Sampalok',22,3],papaya:['Papaya',26,8],malunggay:['Malunggay',16,3],kalamansi:['Kalamansi',14,2],
 itlog:['Itlog',40,8],gatas:['Gatas',60,12],kahoy:['Kahoy',8,0],bato:['Bato',6,0],
-kanin:['Kanin',10,15],bangus:['Bangus',70,0],
+kanin:['Kanin',10,8],bangus:['Bangus',70,0],
 manok:['Manok',50,0],baboy:['Baboy',65,0],toyo:['Toyo',10,0],suka:['Suka',10,0],buntot:['Buntot ng baka',90,0],mani:['Mani',24,4],yelo:['Yelo',8,0],tanglad:['Tanglad',8,0],litson:['Buong baboy',420,0],
 tilapia:['Tilapia',45,0],hito:['Hito',60,0],itlogitik:['Itlog ng itik',55,10],
 pandesal:['Pandesal',12,10],harina:['Harina',8,0],atsara:['Atsara',95,8],maalat:['Itlog na maalat',135,14],daing:['Daing',105,12],
