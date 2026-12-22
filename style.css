@@ -280,3 +280,8 @@ ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background
 @media(max-height:620px){.kagat .note+.note{display:none}}
 .alin{margin-top:8px;width:100%}.alin .btn{padding:6px 2px;display:flex;justify-content:center;align-items:center;min-height:84px}.alin img{image-rendering:pixelated;max-width:100%;height:auto}.ligaw canvas[hidden]{display:none}
 .four.gabihan{grid-template-columns:repeat(3,1fr);margin-top:8px}
+
+/* v90: on short phones the kalan gives its room to the dishes */
+@media(max-height:620px) and (min-height:481px){.tabs.luto{margin-bottom:5px}.tabs.luto small{display:none}.tabs.luto button{padding:8px 0 10px}
+.rice{padding:2px 8px;gap:8px}.rice img{width:30px;height:auto}.rice .haba{display:none}.rice .btn{min-height:44px;padding-block:4px}
+.tabs.luto~.dishes img{width:40px}.tabs.luto~.dishes>*{font-size:15px;padding:3px 2px;gap:1px}.tabs.luto~.dishes small{font-size:14px}}

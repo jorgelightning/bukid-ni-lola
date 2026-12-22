@@ -1,11 +1,11 @@
 // Visiting: a farm packed into a link, and the friends saved on this device. No drawing here.
 // The farm travels inside the link itself, after the #, so it is never sent to a server.
 // A link can come from anyone, so everything in it is checked before it is used.
-import{CROPS,ALAGA}from'./data.js';
+import{CROPS,ALAGA,DISH}from'./data.js';
 import{PALAMUTI,DAANMAX,PALMAX,BAKMAX}from'./pangarap.js';
 import{CLASSIC,PARTS,SUIT,goodLook}from'./anyo.js';
 import{MAPS,sa,FRUIT}from'./maps.js';
-const FR=Object.keys(FRUIT);
+const FR=Object.keys(FRUIT),DK=Object.keys(DISH);
 import{BUWAN,lumangPetsa}from'./petsa.js';
 import*as st from'./state.js';
 const KEY='bukid-ni-lola-friends',MAX=30,CELLS=220;
@@ -19,7 +19,7 @@ export const pack=S=>sa(S.bukid,()=>{
  const c=[],out=[],cell=o=>{if(!o)return'.';if(o.t!=='soil')return T[o.t]||'.';if(!o.k)return o.wet?'o':'d';let i=c.indexOf(o.k);if(i<0)i=c.push(o.k)-1;return String.fromCharCode(65+i)+(st.stage(o)+(o.wet?4:0));};
  for(const c of MAPS.farm.cells){const q=cell(S.grid[c.join()]),l=out[out.length-1];if(q.length===1&&l&&l[0]===q)l[1]++;else out.push([q,1]);}
  const pets={};for(const k in S.pets)if(S.pets[k])pets[k]=[S.pets[k].n||'',S.pets[k].b||0];
- return to64(JSON.stringify({v:S.bukid?2:1,...(S.bukid?{o:S.bukid}:{}),i:S.id,n:S.name||'',l:PARTS.map(k=>(S.me||CLASSIC)[k]),s:S.suit||'',d:[S.season,S.day,S.buwan],h:S.hens,b:[Object.keys(S.best).length,S.ribbons.length],k:S.bond,u:S.gawa||0,...(S.bagong?{f:1}:{}),...(S.puwesto?.balon||S.puwesto?.punla?{y:[S.puwesto.balon||0,S.puwesto.punla||0]}:{}),...(Object.values(S.daan||{}).some(v=>v!=='x')?{z:Object.entries(S.daan).filter(q=>q[1]!=='x').map(([k,v])=>{const[x,y]=k.split(',').map(Number);return(x+32*y)*2+(v==='b'?1:0);})}:{}),...(S.palamuti?.length?{q:S.palamuti.map(([k,x,y])=>[Object.keys(PALAMUTI).indexOf(k),x,y])}:{}),...(S.lupa?.some(q=>q.k)?{w:S.lupa.map((q,i)=>q.k===3?[3,...q.puno.map(k=>FR.indexOf(k))]:[q.k===1&&!st.dumi(i)?2:q.k])}:{}),c,g:out.map(([q,n])=>(n>1?n:'')+q).join(''),e:Object.keys(S.grid).filter(k=>S.grid[k].t==='egg'&&!MAPS.farm.field(...k.split(',').map(Number))).map(k=>k.split(',').map(Number)),p:pets}));});
+ return to64(JSON.stringify({v:S.bukid?2:1,...(S.bukid?{o:S.bukid}:{}),i:S.id,n:S.name||'',l:PARTS.map(k=>(S.me||CLASSIC)[k]),s:S.suit||'',d:[S.season,S.day,S.buwan],h:S.hens,b:[Object.keys(S.best).length,S.ribbons.length],k:S.bond,u:S.gawa||0,...(S.bagong?{f:1}:{}),...(S.puwesto?.balon||S.puwesto?.punla?{y:[S.puwesto.balon||0,S.puwesto.punla||0]}:{}),...(S.tinda?.b>1?{t:[...(Array.isArray(S.puwesto?.tinda)?S.puwesto.tinda:[0,0]),...S.tinda.slot.slice(0,4).map(q=>q?DK.indexOf(st.info(q[0]).dish)+1:0)]}:{}),...(Object.values(S.daan||{}).some(v=>v!=='x')?{z:Object.entries(S.daan).filter(q=>q[1]!=='x').map(([k,v])=>{const[x,y]=k.split(',').map(Number);return(x+32*y)*2+(v==='b'?1:0);})}:{}),...(S.palamuti?.length?{q:S.palamuti.map(([k,x,y])=>[Object.keys(PALAMUTI).indexOf(k),x,y])}:{}),...(S.lupa?.some(q=>q.k)?{w:S.lupa.map((q,i)=>q.k===3?[3,...q.puno.map(k=>FR.indexOf(k))]:[q.k===1&&!st.dumi(i)?2:q.k])}:{}),c,g:out.map(([q,n])=>(n>1?n:'')+q).join(''),e:Object.keys(S.grid).filter(k=>S.grid[k].t==='egg'&&!MAPS.farm.field(...k.split(',').map(Number))).map(k=>k.split(',').map(Number)),p:pets}));});
 // the packed farm as a checked object, or null if anything in it is wrong
 export const unpack=code=>{try{
  if(typeof code!=='string'||code.length>8000)return null;const o=JSON.parse(from64(code));
@@ -42,7 +42,9 @@ export const unpack=code=>{try{
  const daan={};for(const n of Array.isArray(o.z)?o.z.slice(0,DAANMAX):[]){if(!int(n,0,4000))continue;const c=n>>1,x=c%32,y=c>>5;if(y>=3&&!MAPS.farm.field(x,y)&&!MAPS.farm.solid.has(x+','+y))daan[x+','+y]=n%2?'b':'l';}
  // version 85: where they chose to put the well and the punlaan. The farm itself checks that the spot is good
  const spot=e=>Array.isArray(e)&&e.length===2&&int(e[0],0,31)&&int(e[1],3,34)?[e[0],e[1]]:null,puwesto={};if(Array.isArray(o.y)){const b=spot(o.y[0]),u=spot(o.y[1]);if(b)puwesto.balon=b;if(u)puwesto.punla=u;}
- return{puwesto,daan,bagong:o.f===1?1:0,lupa,id:o.i,name:st.cleanName(o.n)||'Kaibigan',me,suit:typeof o.s==='string'&&own(SUIT,o.s)?o.s:'',season:BUWAN[buwan][2],buwan,day,bukid,hens:o.h,bond:int(o.k,0,10)?o.k:0,gawa:int(o.u,0,4)?o.u:0,dishes:num(o.b?.[0]),ribbons:num(o.b?.[1]),grid,pets,palamuti};});
+ // version 90: the window store, where it stands and what is on its shelf
+ const tinda=Array.isArray(o.t)&&o.t.length>=2?o.t.slice(2,6).map(i=>int(i,1,DK.length)?DK[i-1]:''):null;if(tinda){const p=spot(o.t.slice(0,2));if(p)puwesto.tinda=p;}
+ return{tinda,puwesto,daan,bagong:o.f===1?1:0,lupa,id:o.i,name:st.cleanName(o.n)||'Kaibigan',me,suit:typeof o.s==='string'&&own(SUIT,o.s)?o.s:'',season:BUWAN[buwan][2],buwan,day,bukid,hens:o.h,bond:int(o.k,0,10)?o.k:0,gawa:int(o.u,0,4)?o.u:0,dishes:num(o.b?.[0]),ribbons:num(o.b?.[1]),grid,pets,palamuti};});
 }catch(e){return null;}};
 export const link=S=>location.origin+location.pathname+'#dalaw='+pack(S);
 // a whole message can be pasted, the link is found inside it

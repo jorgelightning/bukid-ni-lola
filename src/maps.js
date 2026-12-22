@@ -91,21 +91,21 @@ const bago=n=>{
 // ---- the way into the gubat: where a road meets the edge of the farm, on the side away from the water.
 // It never moves anything, so farms from before version 22 get one too
 const TABI=[[0,1],[1,0],[-1,0],[0,-1]];
-const tarangkahan=M=>{
+const tarangkahan=(M,G)=>{
  const seen=new Set([M.pinto.join()]),Q=[M.pinto];for(const[x,y]of Q)for(const[a,b]of TABI){const X=x+a,Y=y+b,k=X+','+Y;if(seen.has(k)||M.solid.has(k)||X<0||Y<3||X>=M.w||Y>=M.h||M.ground(X,Y)==='w')continue;seen.add(k);Q.push([X,Y]);}
  const l=[];for(const x of[0,M.w-1])for(const y of[23+M.o.S[1],24+M.o.S[1],8+M.o.B[1]])if(seen.has(x+','+y)){const d=x?-1:1;let s=0;
   for(const q of M.spots){const[a,b,c,e]=q.hit;if(x>=a-2&&x<=c+2&&y>=b-1&&y<=e+2)s+=9;}for(let i=0;i<4;i++)for(const j of[-2,-1,0,1])if(M.solid.has((x+d*i)+','+(y+j)))s+=j?1:3;for(const t of M.trees){if(Math.abs(t[1]-x)<3&&t[2]>y&&t[2]<y+4)s+=4;if(Math.abs(t[1]-x)<2&&t[2]===y-1)s+=2;}
   if(M.ground(x,y)!=='s'&&M.ground(x+d*2,y)!=='s')s+=6;if(y===8+M.o.B[1])s+=1;l.push([s,x,y]);}
- l.sort((a,b)=>a[0]-b[0]);if(!l.length)return M;const[,x,y]=l[0];M.gate={x,y,kanan:x>0};M.bukas.add(x+','+y);M.spots.push({id:'gubat',at:[x,y],hit:[x,y-1,x,y]});return M;};
+ l.sort((a,b)=>a[0]-b[0]);if(G){if(!seen.has(G.x+','+G.y))return M;l.unshift([0,G.x,G.y]);}if(!l.length)return M;const[,x,y]=l[0];M.gate={x,y,kanan:x>0};M.bukas.add(x+','+y);M.spots.push({id:'gubat',at:[x,y],hit:[x,y-1,x,y]});return M;};
 // ---- version 64: the jeep stops at the end of the road away from the water, facing out toward the town.
 // Only the jeep, its sign and the two spots move. The way into the gubat was chosen before, so it stays
-const hintuan=M=>{
+const hintuan=(M,pin)=>{
  const wet=x=>{let n=0;for(let y=3;y<M.h;y++)if(M.ground(x,y)==='w')n++;return n;},a=wet(0),b=wet(M.w-1),side=M.water==='ilog'?'':a>b?'R':b>a?'L':'';
  M.J=x=>x+M.o.J[0]*16;M.dagdag=new Set();M.lane=new Set();M.dyip=null;M.paradahan=new Set(move(block(20,23,24,24),M.o.J)); // the ground under the jeep and Kuya Dong
 if(!side)return M;
  const[ox,oy]=M.o.J,luma=new Set(move(SOLID.J,M.o.J)),iba=new Set([...M.solid].filter(k=>!luma.has(k))),G=M.gate;
  const tiles=[[25,22],...rect(20,23,24,24)],hit=[...rect(20,21,24,23),...rect(25,21,25,22)];
- for(let i=0;i<8;i++){
+ for(let i=pin??0;i<(pin==null?8:pin+1);i++){
   const A=side==='L'?25+i:0,dx=side==='R'?6-i:0,tx=x=>side==='L'?A-x:x+dx,y1=y=>y+oy;
   const sol=tiles.map(([x,y])=>[tx(x),y1(y)]),all=[...sol,...hit.map(([x,y])=>[tx(x),y1(y)])];
   if(!all.every(([x,y])=>x>=0&&x<M.w&&M.ground(x,y)!=='w'))continue;
@@ -114,7 +114,7 @@ if(!side)return M;
   const solid=new Set([...iba,...sol.map(c=>c.join())]),N={...M,solid,spots};
   if(spots.some(q=>q.id!=='sakay'&&q.id!=='sign'&&q.id!=='gubat'&&!iba.has(q.at.join())&&sol.some(([x,y])=>x===q.at[0]&&y===q.at[1])))continue;
   if(!ayos(N,G?[G.x+','+G.y]:[]))continue;
-  M.solid=solid;M.spots=spots;M.J=side==='L'?x=>(A+1)*16-x-ox*16:x=>x+dx*16;M.dyip={flip:side==='L',tiles:sol.map(c=>c.join()),dati:[...luma]};M.paradahan=new Set(sol.slice(1).map(c=>c.join()));
+  M.solid=solid;M.spots=spots;M.J=side==='L'?x=>(A+1)*16-x-ox*16:x=>x+dx*16;M.dyip={flip:side==='L',tiles:sol.map(c=>c.join()),dati:[...luma]};M.hinto=i;M.paradahan=new Set(sol.slice(1).map(c=>c.join()));
   for(const c of[...rect(19,21,22,25)])M.bukas.add(tx(c[0])+','+(c[1]+oy));
   const xs=sol.map(c=>c[0]),lo=side==='L'?0:Math.min(...xs),hi=side==='L'?Math.max(...xs):M.w-1;for(let x=lo;x<=hi;x++)for(const y of[23,24]){if(M.ground(x,y+oy)==='g'&&!M.field(x,y+oy))M.dagdag.add(x+','+(y+oy));if(M.ground(x,y+oy)!=='w'&&!M.field(x,y+oy)&&!iba.has(x+','+(y+oy)))M.lane.add(x+','+(y+oy));}
   return M;
@@ -171,10 +171,13 @@ const hiwalay=M0=>{const q=M0.q,M=hintuan(tarangkahan(M0));M.inilipat=null;M.q=q
  // the fiesta table may step aside to make room. The jeep's old place stays empty: the map still treats those tiles as the jeep's
  const iba=new Set([...Object.keys(SOLID).filter(b=>b!=='S'&&b!=='T').flatMap(b=>[...move(SOLID[b],q.o[b]),...(b==='J'&&M.dyip?[]:OPEN[b].flatMap(c=>box(c,q.o[b])))]),...(M.dyip?.tiles||[]),...M.paradahan,...block(k[0]-1,k[1]-1,k[2]+1,k[3]+1),...q.kids.flatMap(([x,y])=>[(x>>4)+','+(y>>4),(x>>4)+','+((y>>4)+1)]),...(M.gate?[M.gate.x+','+M.gate.y]:[])]);
  const libre=l=>l.every(([x,y])=>{const c=x+','+y;return x>=0&&x<32&&y>=3&&!q.isW(x,y)&&!path.has(c)&&!F.has(c)&&!iba.has(c);}),puno=(a,b,c,d)=>q.trees.some(([,x,y])=>x>=a&&x<=c&&y>=b&&y<=d);
- const S1=[],T1=[];for(let i=0;i<=14;i++)for(const s of i?[i,-i]:[0]){const X=sx+s,Y=tx+s;if(libre(rect(5+X,21+sy,11+X,22+sy))&&!puno(5+X,20+sy,11+X,25+sy))S1.push(X);if(!s||libre(rect(14+Y,21+ty,18+Y,22+ty))&&!puno(14+Y,21+ty,18+Y,23+ty))T1.push(Y);}
- let n=0;for(const Y of T1)for(const X of S1){if(X===sx&&Y===tx||X+11>=Y+14&&Y+18>=X+5||++n>400)continue;
-  const o={...q.o,S:[X,sy],T:[Y,ty]},N=hintuan(tarangkahan(buo({...q,o})));if(tanda(N)!==k0||agwat(N)<3||!ayos(N,[...(N.gate?[N.gate.x+','+N.gate.y]:[]),(18+Y)+','+(23+ty)]))continue;
-  N.q=q;N.inilipat=move(SOLID.S,o.S);return N;}
+ // version 90: on some farms the jeep followed the stall wherever it slid. There the jeep is held at its stop while the stall moves.
+ // The first pass is the old search, so farms that were put right before stay as they were
+ for(const[pin,dy]of M.hinto==null?[[null,0]]:[[null,0],[M.hinto,0],[M.hinto,-1],[M.hinto,1],[M.hinto,-2],[M.hinto,2],[M.hinto,-3]]){const sY=sy+dy;if(21+sY<4)continue;
+  const S1=[],T1=[];for(let i=0;i<=14;i++)for(const s of i?[i,-i]:[0]){const X=sx+s,Y=tx+s;if(libre(rect(5+X,21+sY,11+X,22+sY))&&!puno(5+X,20+sY,11+X,25+sY))S1.push(X);if(!s||libre(rect(14+Y,21+ty,18+Y,22+ty))&&!puno(14+Y,21+ty,18+Y,23+ty))T1.push(Y);}
+  let n=0;for(const Y of T1)for(const X of S1){if(X===sx&&Y===tx&&!dy||(dy>-3&&dy<3&&X+11>=Y+14&&Y+18>=X+5)||++n>(pin==null?400:120))continue;
+   const o={...q.o,S:[X,sY],T:[Y,ty]},N=hintuan(tarangkahan(buo({...q,o}),pin==null?null:M.gate),pin);if(tanda(N)!==k0||agwat(N)<3||!ayos(N,[...(N.gate?[N.gate.x+','+N.gate.y]:[]),(18+Y)+','+(23+ty)]))continue;
+   N.q=q;N.inilipat=move(SOLID.S,o.S);return N;}}
  return M;};
 const memo=new Map();
 export const bukid=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!memo.has(n)){if(memo.size>60)memo.clear();memo.set(n,palawak(bakod(ugnay(hiwalay(n?bago(n)||DATI():DATI())))));}return memo.get(n);};
@@ -207,6 +210,6 @@ export const gubatNg=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!gmemo.has(n))
 export const ilatag=n=>{Object.assign(MAPS.farm,bukid(n));itakda(loteNg.get(MAPS.farm.n));Object.defineProperty(MAPS,'gubat',{configurable:true,enumerable:true,get:()=>gubatNg(MAPS.farm.n)});return MAPS.farm;};
 export const sa=(n,f)=>{const was=MAPS.farm.n;ilatag(n);try{return f();}finally{ilatag(was);}};
 // a new roll never gives a farm where the jeep still parks against Aling Nena's stall (version 85)
-export const dikit=n=>agwat(bukid(n))<2;
+export const layo=n=>agwat(bukid(n));export const dikit=n=>layo(n)<2;
 export const dice=(rnd=Math.random)=>{let n=1+Math.floor(rnd()*99999);for(let i=0;i<20&&dikit(n);i++)n=1+Math.floor(rnd()*99999);return n;};
 ilatag(0);

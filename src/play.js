@@ -331,7 +331,7 @@ export class Play extends Phaser.Scene{
   this.work(q);
  }
  // the tindahan: its picture shows what is on the shelf and the tin. Buyers come at their hours, wherever you are
- tindaPic(){const t=st.S.tinda;return G.TINDAHAN(t.slot.map(q=>q?st.info(q[0]).dish:''),t.tin>0,st.lolaTinda());}
+ tindaPic(){const t=st.S.tinda;if(st.visiting())return G.TINDAHAN(st.S.dalaw.tinda||[],false,false);return G.TINDAHAN(t.slot.map(q=>q?st.info(q[0]).dish:''),t.tin>0,st.lolaTinda());}
  tindaAyos(){if(this.tnd&&this.map==='farm'&&st.S.tinda?.b>1)this.tnd.setTexture(this.tex(this.tindaPic()));}
  tindaTick(){const b=st.tindaBenta();kainan.benta();
   // Lola goes out to the window and comes back in: the picture at the window and in the house follow her
@@ -341,7 +341,7 @@ export class Play extends Phaser.Scene{
   const S=st.S;if(who==='kai'&&!st.gisingSiKai())return ui.toast('Kai went home for the night.');if(who)return st.guestsHere()&&S.guest.includes(who)&&who!=='dong'?ui.toast(FOLK[who].n+' is at your house for hapunan.'):ui.tao(who);if(id==='dagat')return this.saDagat();if(id==='pasukan'){this.martsa=st.today();return this.go('klase',104,134,'u');}if(this.map==='klase')return ui.lugar(id);if(this.map==='bayan')return ui.lugar(id);if(this.map==='dagat')return this.dagatSpot(id);if(id==='sakay')return ui.tao('dong');if(id==='gubat')return this.pasok();if(id==='uwi')return this.uwiBukid();if(id==='kweba')return ui.toast('Madilim. It is dark in there. You hear small wings.');
   if(id.startsWith('lote'))return ui.lote(+id.slice(4));
   if(id==='door')return this.go('house',104,126,'u');
-  if(id==='tinda')return ui.tindahan();
+  if(id==='tinda')return st.visiting()?ui.toast((S.name||'Your friend')+' sells cooked food from this window. Lola minds the tindahan.'):ui.tindahan();
   if(id==='bed')return ui.tulog(()=>this.sleep(false));
   if(id==='kalendaryo')return ui.kalendaryo();if(id==='baul')return ui.baul();if(id==='larawan')return ui.baul('','larawan');if(id==='kusina')return ui.kitchen();if(id==='banga')return ui.mgaBanga();
   if(id==='balon'){sfx('water');return ui.toast('Cold, clean water. Watering plants takes no lakas now.');}
