@@ -220,8 +220,8 @@ const hugis=(g,k,x,y,s,c)=>{x=Math.round(x);y=Math.round(y);for(let j=-s;j<=s;j+
 // o.list = [{d: seconds until it fits, k: shape}], o.flash = [how good, how long ago, shape]
 const bayuhan=(g,a,b,hit,o={})=>{g.save();g.translate(0,BT);bayo(g,a,b,null,hit);g.restore();const l=o.list||[],y=13,tk='#4a2e1a';
  R(g,'#2b1a12',0,0,132,BT);R(g,tk,0,1,132,BT-3);R(g,'#6e4526',0,1,132,1);for(let x=4;x<132;x+=12)R(g,'#5a3820',x,y,6,1);
- const k0=l.length?l[0].k:o.flash?o.flash[2]:0,fit=l.length&&Math.abs(l[0].d)<.17;hugis(g,k0,BX,y,10,fit?'#4fd35f':'#fffdf5');hugis(g,k0,BX,y+(k0===2?1:0),k0===2?7:8,tk);
- for(let i=l.length-1;i>=0;i--){const{d,k}=l[i],x=BX+d*BV;if(x>142||x<-10)continue;hugis(g,k,x,y,8,'#2b1a12');hugis(g,k,x,y,6,!i&&Math.abs(d)<.17?'#4fd35f':HK[k]);}
+ const una=l.find(q=>!q.x),k0=una?una.k:o.flash?o.flash[2]:0,fit=una&&Math.abs(una.d)<.17;hugis(g,k0,BX,y,10,fit?'#4fd35f':'#fffdf5');hugis(g,k0,BX,y+(k0===2?1:0),k0===2?7:8,tk);
+ for(let i=l.length-1;i>=0;i--){const{d,k}=l[i],x=BX+d*BV;if(x>142||x<-10)continue;hugis(g,k,x,y,8,'#2b1a12');hugis(g,k,x,y,6,l[i]===una&&Math.abs(d)<.17?'#4fd35f':HK[k]);}
  if(o.flash&&o.flash[1]<.4){const[q,t,k]=o.flash,s=Math.round(9+t*(q?22:6)),c=q>1?'#4fd35f':q?'#ffd257':'#e5503f';for(let j=0;j<10;j++){const z=j/10*6.2832;R(g,c,BX+Math.cos(z)*s-1,y+Math.sin(z)*s*.8-1,2,2);}}};
 const SHADE=(a,b)=>art('sh'+a+'_'+b,()=>mk(a*2+3,b*2+3,g=>O(g,'rgba(40,60,30,.29)',a+1,b+1,a,b),null));
 // change what you wear everywhere at once
