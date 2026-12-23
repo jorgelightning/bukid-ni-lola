@@ -298,3 +298,8 @@ ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background
 /* version 110: the bayong button shows a woven bag, so it reads as a bag */
 #bag{display:flex;align-items:center;gap:6px}#bag .supot{flex:none}#bag .laman{display:block;min-width:0}
 @media(max-width:360px){#bag .supot{width:20px;height:20px}#bag{gap:4px}}
+
+/* version 110: the save mark is its own small label under the day card, with words. It no longer sits on the avatar, so the whole avatar can be tapped */
+#sd{position:relative;align-self:flex-start;pointer-events:auto;right:auto;bottom:auto;font-family:inherit;width:max-content;height:auto;min-height:28px;display:flex;align-items:center;gap:6px;padding:3px 10px 4px 5px;background:var(--paper);border:2px solid var(--edge);border-radius:999px;font-size:var(--f17);line-height:1;color:var(--ink);white-space:nowrap;z-index:2}
+#sd::after{content:"";position:absolute;inset:-9px -6px}#sd .sdi{margin:0}#sd.red{background:#fbe1dc}#sd.yellow{background:#fff3cf}#sdtip{top:calc(100% + 40px)}
+@media(max-height:480px){#sd{align-self:center}}@media(max-height:480px) and (max-width:700px){#sd #sdw{display:none}#sd{padding:3px 5px 4px}}
