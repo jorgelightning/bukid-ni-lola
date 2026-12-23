@@ -19,9 +19,9 @@ export const dalawa=()=>{const l=[1,2,3,4],a=l.splice(Math.random()*4|0,1)[0];re
 export const kumpas=(f,el)=>{let k=null;const HABA=26,dati=document.documentElement.style.touchAction,
  baba=e=>{if(el&&!el.isConnected)return alis();if(e.target.closest?.('button'))return;k={id:e.pointerId,y:e.clientY,na:0};f('diin');},
  galaw=e=>{if(!k||e.pointerId!==k.id)return;if(e.clientY>k.y){k.y=e.clientY;return;}if(!k.na&&k.y-e.clientY>=HABA){k.na=1;f('taas');}},
- taas=e=>{if(k&&e.pointerId===k.id){k=null;f('bitaw');}};
- addEventListener('pointerdown',baba,true);addEventListener('pointermove',galaw,true);addEventListener('pointerup',taas,true);addEventListener('pointercancel',taas,true);document.documentElement.style.touchAction='none';
- const alis=()=>{removeEventListener('pointerdown',baba,true);removeEventListener('pointermove',galaw,true);removeEventListener('pointerup',taas,true);removeEventListener('pointercancel',taas,true);document.documentElement.style.touchAction=dati;};return alis;};
+ taas=e=>{if(k&&e.pointerId===k.id){k=null;f('bitaw');}},pigil=e=>{if(el&&!el.isConnected)return alis();if(e.cancelable)e.preventDefault();};
+ addEventListener('pointerdown',baba,true);addEventListener('pointermove',galaw,true);addEventListener('pointerup',taas,true);addEventListener('pointercancel',taas,true);addEventListener('touchmove',pigil,{capture:true,passive:false});document.documentElement.style.touchAction='none';
+ const alis=()=>{removeEventListener('pointerdown',baba,true);removeEventListener('pointermove',galaw,true);removeEventListener('pointerup',taas,true);removeEventListener('pointercancel',taas,true);removeEventListener('touchmove',pigil,{capture:true});document.documentElement.style.touchAction=dati;};return alis;};
 export const laban=(k,rnd=Math.random)=>{const g=k?ISDA[k].g:['banayad',.16,.3];return{k,way:g[0],sp:g[1],gain:g[2],z:k?.34:.3,v:0,f:.5,tf:.5,tt:.4,m:.3,t:0,box:k?BOX:.4};};
 export const hila=(q,dt,hold,rnd=Math.random)=>{q.t+=dt;q.v+=(hold?3.2:-2.6)*dt;q.v*=1-Math.min(1,1.6*dt);q.z+=q.v*dt;if(q.z<0){q.z=0;q.v=0;}if(q.z>1-q.box){q.z=1-q.box;q.v=0;}
  q.tt-=dt;if(q.way==='ahas')q.tf=.5+.4*Math.sin(q.t*2.1)+Math.sin(q.t*5.3)*.06;

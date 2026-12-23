@@ -66,17 +66,18 @@ export const surf=({h,pic,btn,stars,panel,close,after})=>({
   const gitnaNa=()=>{x=tx=78;y=ty=128;dako=1;vx=vy=0;bakas=[];};
   const handa=f=>{mode='ready';rows=[];call=null;gitnaNa();if(f)S.alam.surf=1;step.textContent=f?'You have it!':'Sunod kay Kai: follow Kai';say(f?'Now the real wave: twelve calls, and shells on the way.':note||'First ride today: '+(S.kwento.kai?'no lakas on the traveler’s board, and you get stronger':'-'+st.SURF+' lakas, but you get stronger')+' and find kabibe (seashells). '+(laki>1?'Big waves: +10 kabibe.':laki?'Good waves: +5 kabibe.':'The waves are small and slow.'));go.textContent='Tara!';ayos();more.hidden=!!f||more.hidden;};
   const una=(m,k)=>{liko=[];dy=ikot=0;dati=128;mode=m;l=k;i=0;rows=[];fx=[];call=null;wait=1.2;tama=kab=tapos=0;alam=[];gitnaNa();wob=-9;curl=0;ayos();};
-  const learn=()=>{una('learn',[0,2,1,3,4]);step.textContent='Practice';say('Keep your finger on the wave and slide to where Kai calls. Nothing counts yet.');};
+  const learn=()=>{una('learn',[0,2,1,3,4]);step.textContent='Practice';say('Rest your thumb anywhere, also under the picture, and slide: the board moves the way your thumb moves. Nothing counts yet.');};
   const simula=()=>{sfx('water');una('go',tawagan());step.textContent='Kabibe: 0';say('Here we go! Listen to Kai.');};
   // which part of the wave the finger is in: a new part makes a small sound
   const saan=()=>taasan(ty)+(tx<56?10:tx>100?20:0),lipat=f=>{const was=saan();f();if(saan()!==was)sfx('tap');};
   const tapik=k=>{if(mode!=='learn'&&mode!=='go')return;lipat(()=>{if(k<3)ty=PUWESTO[k][1];else tx=PUWESTO[k][0];});};
   // keep your finger on the wave and slide: the board follows the finger anywhere on the face
-  const dito=e=>{const r=cv.getBoundingClientRect();lipat(()=>{tx=Math.max(14,Math.min(SW-14,(e.clientX-r.left)/r.width*SW));ty=Math.max(80,Math.min(176,(e.clientY-r.top)/r.height*SH));});};
+  // version 113: the thumb can rest anywhere, also under the picture. The board moves the way the thumb moves (a little further), so the thumb never covers the surfer
+  const HILA=1.4,dito=e=>{const r=cv.getBoundingClientRect(),k=SW/r.width*HILA;lipat(()=>{tx=Math.max(14,Math.min(SW-14,hawak.tx+(e.clientX-hawak.x)*k));ty=Math.max(80,Math.min(176,hawak.ty+(e.clientY-hawak.y)*k));});if(tx<=14||tx>=SW-14){hawak.x=e.clientX;hawak.tx=tx;}if(ty<=80||ty>=176){hawak.y=e.clientY;hawak.ty=ty;}};
   const key=e=>{const k={ArrowUp:0,' ':1,ArrowDown:2,ArrowLeft:3,ArrowRight:4}[e.key];if(k==null||mode==='ready'||mode==='end')return;if(e.key===' '&&document.activeElement?.tagName==='BUTTON'&&document.activeElement!==go)return;e.preventDefault();e.stopPropagation();if(!e.repeat)tapik(k);};
-  cv.style.touchAction='none';cv.addEventListener('pointerdown',e=>{e.preventDefault();if(mode!=='learn'&&mode!=='go')return;try{cv.setPointerCapture(e.pointerId);}catch{}hawak={id:e.pointerId};dito(e);});
-  cv.addEventListener('pointermove',e=>{if(!hawak||e.pointerId!==hawak.id||(mode!=='learn'&&mode!=='go'))return;dito(e);});
-  for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(hawak&&e.pointerId===hawak.id)hawak=null;});
+  const lugar=h('div.cooking.laro.surf',{},h('div.dagatan',{},cv,tawag),h('div',{},step,res));lugar.style.touchAction='none';lugar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();if(mode!=='learn'&&mode!=='go')return;try{lugar.setPointerCapture(e.pointerId);}catch{}hawak={id:e.pointerId,x:e.clientX,y:e.clientY,tx,ty};});
+  lugar.addEventListener('pointermove',e=>{if(!hawak||e.pointerId!==hawak.id||(mode!=='learn'&&mode!=='go'))return;dito(e);});
+  for(const n of['pointerup','pointercancel'])lugar.addEventListener(n,e=>{if(hawak&&e.pointerId===hawak.id)hawak=null;});
   const tingnan=r=>{r.done=1;call=null;wait=mode==='learn'?.5:.2+Math.random()*.6;const[w,e]=TAWAG[r.k],ok=r.ok=tamaBa(r.k,x,y),lik=ok&&r.k===0&&ikot>0?'Bottom turn! ':ok&&r.k===2&&ikot<0?'Top turn! ':'';ikot=0;
    if(ok){tama++;kab+=r.k>2?2:1;fx.push([x,y-18,T]);sfx('good');if(!alam.includes(w))alam.push(w);say(mode==='learn'?'Tama! Right! '+w+' means '+e+'.':r.k===3?'Nice cutback! +2 kabibe.':r.k===4?'You outran the curl! +2 kabibe.':lik+'Tama! Right! +1 kabibe.');}
    else{wob=T;sfx('no');say('Wobble! '+w+' means '+e+'. You are still up.');if(mode==='learn')l.splice(i,0,r.k);}
@@ -89,10 +90,10 @@ export const surf=({h,pic,btn,stars,panel,close,after})=>({
   const galaw=n=>{raf=requestAnimationFrame(galaw);const dt=Math.min(.05,Math.max(0,(n-last)/1000)),on=mode==='go'||mode==='learn',K=hawak?110:70,C=hawak?15:12;last=n;T+=dt;vx+=((tx-x)*K-vx*C)*dt;vy+=((ty-y)*K-vy*C)*dt;x=Math.max(10,Math.min(SW-10,x+vx*dt));y=Math.max(76,Math.min(180,y+vy*dt));if(on&&(bT+=dt)>.035){bT=0;bakas.push([x,y,T]);if(bakas.length>44)bakas.shift();}
    if(on&&dt){const v=(y-dati)/dt;if(dy>40&&v<-40&&y>140){liko.push([x,y,T,1]);ikot=1;sfx('water');}else if(dy<-40&&v>40&&y<116){liko.push([x,y,T,-1]);ikot=-1;sfx('water');}if(Math.abs(v)>40)dy=v;}dati=y;liko=liko.filter(q=>T-q[2]<.6);sc+=dt*(on?70:26);
    if(on){if(!call&&i<l.length&&(wait-=dt)<0){const k=l[i];call={k,p:0,s:i++,nr:i,v:tulin(bilis,i)};rows.push(call);sigaw(k);}
-    for(const r of rows){r.p+=(mode==='learn'?34:r.v)*dt/126;if(!r.done&&r.p>=1)tingnan(r);}rows=rows.filter(r=>r.p<1.8);
+    for(const r of rows){r.p+=(mode==='learn'?34:r.v)*dt/126;if(r.done)continue;const[pa,pb]=PUWESTO[r.k],sx=170-(170-pa)*r.p;if(r.p>=1||(r.p>.35&&sx-x<16&&Math.abs(pb-y)<22&&tamaBa(r.k,x,y)))tingnan(r);}rows=rows.filter(r=>r.p<1.8);
     if(!call&&i>=l.length&&(tapos+=dt)>1.5){if(mode==='learn'){if(l.length)handa(true);}else return end();}}
    // the curl closes in while Kai calls Kanan, and falls back after
    const c=call?call.k:null;curl+=((c===4?Math.min(1,call.p*1.15):0)-curl)*Math.min(1,dt*5);
    fx=fx.filter(q=>T-q[2]<.8);alonan(g,{T,x,y,tx,ty,rows,call:c,wob:T-wob<.9,sc,fx,ilaw:on,curl,liko,vy,bakas});
    const t=call?TAWAG[c][0]+'!':'';if(tawag.textContent!==t){tawag.textContent=t;tawag.hidden=!t;tawag.classList.toggle('talon',c>2);}};
-  raf=requestAnimationFrame(galaw);salin();panel('Surf kasama si Kai',h('div.cooking.laro.surf',{},h('div.dagatan',{},cv,tawag),h('div',{},step,res)),{small:true,locked:true,foot:[out,more,ing,go]});addEventListener('keydown',key,true);p==='learn'?learn():handa();}});
+  raf=requestAnimationFrame(galaw);salin();panel('Surf kasama si Kai',lugar,{small:true,locked:true,foot:[out,more,ing,go]});addEventListener('keydown',key,true);p==='learn'?learn():handa();}});
