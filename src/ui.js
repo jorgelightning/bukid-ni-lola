@@ -72,6 +72,9 @@ const gold=()=>h('span.gold',{},peso(st.S.gold));
 const norm=w=>w.toLowerCase().replace(/[^a-zñ-]/g,'');
 const words=(text,help)=>text.split(/(\[[^\]]*\])/).flatMap(s=>{const tl=s[0]==='[';return(tl?s.slice(1,-1):s).split(' ').filter(Boolean).map(x=>{const[w,m='']=x.split('|'),tail=m.replace(/[a-z ]/gi,''),en=tl&&(m.replace(/[^a-z ]/gi,'')||D[norm(w)]);return en?h('button.w',{type:'button',onclick:e=>{const b=e.currentTarget;sfx('tap');for(const q of b.parentNode.querySelectorAll('.on'))q.classList.remove('on');b.classList.add('on');help.textContent=norm(w)+' = '+en;help.hidden=false;}},w+tail):h('span',{},w+tail);});});
 const after=()=>ui.scene.after();
+// the picture on a reply tile, from its words
+const IKON=[[/mamaya|later|not now|not yet|hindi po|huwag|paalam|goodbye|wala po/i,'👋'],[/salamat|thank/i,'🙏'],[/turuan|teach|aral|lesson|learn|paano/i,'📖'],[/bili|buy|isa nga|magkano|bayad|pay|₱|piso|benta|sell/i,'🪙'],[/kain|eat|luto|cook|ulam/i,'🍲'],[/gawa|build|tayo ng|make|ayos|fix/i,'🔨'],[/tulong|help|trabaho|work|hire|upa/i,'🤝'],[/lupa|land|bukid|farm/i,'🌾'],[/laro|play|game/i,'🎲'],[/gamot|medicine|sakit|check/i,'💊'],[/opo|^oo|yes|sige|i understand|a little/i,'👍']];
+const ikon=r=>{const s=r.t+' '+(r.en||'');for(const[q,i]of IKON)if(q.test(s))return i;return'💬';};
 
 export const ui={scene:null,closeAll:close,
  busy:()=>!!(open||talk||ui.scene?.nap),
@@ -223,6 +226,9 @@ export const ui={scene:null,closeAll:close,
  ask(q,yes,fn,no='Not yet',safe){const out=this.scene.live?close:()=>this.title();panel(q,null,{small:true,onclose:out,foot:[btn(no,out,safe?'':'plain'),btn(yes,()=>{close();fn();},safe?'plain':'')]});},
  // ---- Tagalog. One line of speech whose words can be tapped, with replies to choose from
  speak({who,name,text,en,reps,body,note,top,tiles,sara,side}){
+  // version 109: every talk with replies to choose from looks the same: picture tiles. A reply with no picture gets one from its words, and a long list shows two, "Iba pa po" and the last one (most often "later")
+  const buo=arguments[0];tiles=tiles??true;
+  if(tiles){reps=reps.map(r=>r.i?r:{...r,i:ikon(r)});if(reps.length>4){const iba=reps.slice(2,-1);reps=[reps[0],reps[1],{i:'⋯',t:'Iba pa po.',en:'something else',go:()=>this.speak({who,name,text:'Yes? What else is on your mind?',tiles:true,sara,side,reps:[...iba,{i:'↩️',t:'Bumalik po.',en:'go back',go:()=>this.speak(buo)}]})},reps[reps.length-1]];}}
   const S=st.S,show=S.lang<1,help=h('p.help',{role:'status'},show&&en?en:'Tap a word to see what it means.');if(!text.includes('['))help.hidden=true;else if(tiles&&!(show&&en))help.textContent='';
   const foot=h(tiles?'div.pilian':'div.menu',{},reps.map((r,j)=>{const hid=S.lang>1||(r.w&&r.w.length&&r.w.every(k=>st.isRipe(k)));
     // version 92: the people menus are picture tiles, two in a row, with the English under the Tagalog

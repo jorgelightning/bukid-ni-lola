@@ -11,6 +11,10 @@ const{R,O,L,N}=A;
 // While the fish is inside the box the catch bar fills; outside, it drains. Full: you have it. Empty: it got away.
 export const BOX=.32;
 // version 108: every mini game is played with the hand, not a button. A swipe up is a throw, a cast or a pull. The swipe is measured from the lowest point, so moving down first is fine. One swipe for each touch
+// version 109: in every mini game somebody calls the move in Tagalog, like Lola (Hintay, Bayo!) and Kai. sigaw(h) gives the line and a way to set it
+export const sigaw=h=>{const el=h('p.res',{style:'font-size:1.35em;font-weight:700;margin:.1em 0;min-height:1.5em'},'');let was=null;return[el,(t,hot)=>{if(t!==was){was=t;el.textContent=t;}el.style.color=hot?'#b3471d':'';el.style.transform=hot?'scale(1.12)':'';}];};
+// and every game has a trick now and then, like the wrong shapes in the pounding game. dalawa() picks the two throws of five that get one (never the first)
+export const dalawa=()=>{const l=[1,2,3,4],a=l.splice(Math.random()*4|0,1)[0];return new Set([a,l[Math.random()*3|0]]);};
 // el = the picture of the game: once it is gone from the screen the listening stops by itself
 export const kumpas=(f,el)=>{let k=null;const HABA=26,dati=document.documentElement.style.touchAction,
  baba=e=>{if(el&&!el.isConnected)return alis();if(e.target.closest?.('button'))return;k={id:e.pointerId,y:e.clientY,na:0};f('diin');},
@@ -28,7 +32,7 @@ export const hila=(q,dt,hold,rnd=Math.random)=>{q.t+=dt;q.v+=(hold?3.2:-2.6)*dt;
 const anino=(g,x,y,n,a=.55)=>{const w=[5,9,13][n-1],hh=[2,3,4][n-1];O(g,'rgba(20,60,80,'+a+')',x,y,w,hh);R(g,'rgba(20,60,80,'+a+')',x+w,y-hh,3+n,hh*2);};
 export const pond=(g,o)=>{const{T,mode,q,x=86,laki=2,lapit=0,ic}=o,reel=mode==='reel',b=mode==='bite',prog=reel&&q?q.m:0;R(g,'#a9def2',0,0,132,30);for(let i=0;i<132;i++)R(g,'#6fa877',i,24-Math.sin(i/13)*4-Math.sin(i/5)*2,1,12);R(g,'#4fb3d6',0,30,132,74);
  for(let i=0;i<26;i++)R(g,i%2?'#7fcbe4':'#3fa0c6',(N(i,4)*140+T*3)%140-8,33+N(4,i)*62,6,1);
- const far=reel?1-prog*.8:1,bx=Math.round(x-(x-58)*(1-far)+(reel?Math.sin(T*5)*4:0)),by=Math.round(50+(1-far)*26+(b?3+Math.sin(T*18)*2:Math.sin(T*2)));
+ const far=reel?1-prog*.8:1,bx=Math.round(x-(x-58)*(1-far)+(reel?Math.sin(T*5)*4:0)),by=Math.round(50+(1-far)*26+(b?3+Math.sin(T*18)*2:Math.sin(T*2))+(o.kibot?Math.sin(T*26)*1.6:0));
  if(mode==='wait'&&lapit>0)anino(g,bx+4+(1-lapit)*44,by+7+Math.sin(T*3)*2,laki,.2+lapit*.3);
  if(reel||b)anino(g,bx+(reel?0:3),by+6,laki);
  for(let i=0;i<5;i++){R(g,'#c79a5a',0,84+i*4,46,3);R(g,'#dfb877',0,84+i*4,46,1);}R(g,'#5a3419',6,96,3,6);R(g,'#5a3419',38,96,3,6);
@@ -68,15 +72,17 @@ export const games=({h,pic,btn,stars,panel,close,after})=>{
   if(!p&&!st.S.alam.isda)return this.alamin('isda',q=>this.isda(q));
   const bago=!p&&!st.S.alam.isda2;st.S.alam.isda2=1; // an old save meets the new fishing with one free practice
   const[cv,g]=canvas(132,104,'Fishing from the pier'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),ngayon=h('div.kagat',{}),go=btn('',()=>{},'big'),out=btn('Enough for now',()=>{if(!slip())quit();},'plain'),more=btn('Paano?',()=>{if(slip())return;quit();this.turo('isda',()=>this.isda('learn'));},'plain');let mode='ready',t=0,fish=null,q=null,hold=false,T=0,drill=p==='learn'||bago,held=false,upT=-9e9,tapos=-9e9;const slip=()=>performance.now()-upT<350; // letting go of the line is not a tap on the button that just appeared there
-  const set=(m,a,b,c,hot)=>{mode=m;t=0;step.textContent=a;res.textContent=b;go.textContent=c;go.classList.toggle('plain',!hot);go.hidden=true;out.hidden=m!=='ready';more.hidden=drill||m!=='ready';ngayon.hidden=drill||m!=='ready';};
+  const NG=st.person('dong').n;let kT=0,kib=false;
+  const set=(m,a,b,c,hot)=>{mode=m;t=0;step.textContent=m==='ready'?a:NG+': '+a;step.style.color=m==='bite'?'#b3471d':'';res.textContent=b;go.textContent=c;go.classList.toggle('plain',!hot);go.hidden=true;out.hidden=m!=='ready';more.hidden=drill||m!=='ready';ngayon.hidden=drill||m!=='ready';};
   // what is out right now. A fish you have not caught is a shadow, with one of Lolo's notes as a hint
   const lista=()=>{const l=st.kagat(),B=st.S.baul,wala=Object.keys(ISDA).find(k=>!B[k]&&l.includes(k))||Object.keys(ISDA).find(k=>!B[k]);ngayon.replaceChildren(h('p.note',{},h('strong',{},'Biting now: '),l.map(k=>h('span.isda'+(B[k]?'':'.di'),{},pic(A.icon(k),1.25),B[k]?ITEMS[k][0]:'???'))),wala?h('p.note',{},'Lolo’s note on one you have not caught: “'+ISDA[wala].w+'”'):h('p.note',{},'You have caught every kind!'));};
   const ready=msg=>{if(drill)return set('ready',msg||(bago?'Fishing is new!':'Practice'),msg?'No harm done, this is practice. Keep your finger down to lift the green box, lift it off to drop it.':'This one is free, and the fish waits for you. Swipe up anywhere to cast the line.','Ihagis! (cast)',true);const n=st.castNote();lista();set('ready',msg||'Pangingisda',n||`Swipe up anywhere to cast the line, then wait for a bite. Uses ${st.CAST} lakas. Casts left today: ${st.castsLeft()}.`,n?'Done for today':'Ihagis! (cast)',!n);};
   const quit=()=>{stop();alis();removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('keydown',key,true);removeEventListener('keyup',up);close();after();};
-  const wait=m=>set('wait','Sandali lang... (just a moment)',m||'Watch the red float. Wait until it goes under.','Wait...',false);
+  const wait=m=>{kib=false;kT=!drill&&at>2.3&&Math.random()<.6?.7+Math.random()*(at-2):0;set('wait','Sandali lang... (just a moment)',m||'Watch the red float. Wait until it goes under.','Wait...',false);};
   const down=()=>{
    if(mode==='ready'){if(performance.now()-tapos<600)return; // a tap meant for the fight never casts the next line
     if(drill)fish={k:null};else{if(st.castNote())return quit();fish=st.cast();}this.hud();sfx('water');wait();}
+   else if(mode==='wait'&&kib)wait('Naku! Only a nibble (kagat-kagat lang). Wait until the float goes all the way under.');
    else if(mode==='wait'&&t>.5)wait('Too early, but no harm done. Wait for the float to go under.');
    else if(mode==='bite'){q=cv.q=laban(fish.k);hold=true;sfx('good');set('reel','Hila! (pull!)','Keep your finger down to lift the green box, lift it off to drop it. Keep the fish inside it.','Hold to lift',true);}
    else if(mode==='reel')hold=true;};
@@ -85,29 +91,31 @@ export const games=({h,pic,btn,stars,panel,close,after})=>{
   const alis=kumpas(k=>{if(k==='taas'){if(mode==='ready'&&!drill&&st.castNote())return;if(mode!=='reel')down();}else if(k==='diin'){if(mode==='reel')hold=true;}else hold=false;},cv);
   const bite=()=>1.6+Math.random()*2.6;let at=bite();
   const stop=loop((dt,n)=>{T=n;t+=dt;
-   if(mode==='wait'&&t>at){at=bite();sfx('pick');set('bite','Hila na! (pull now!)','It is biting! Swipe up!','Hila!',true);}
+   if(mode==='wait'){const k=!!kT&&t>kT&&t<kT+.8&&t<at-.3;if(k!==kib){kib=k;step.textContent=NG+': '+(k?'Hindi pa... (not yet)':'Sandali lang... (just a moment)');if(k)sfx('tap');}}
+   if(mode==='wait'&&t>at){kib=false;at=bite();sfx('pick');set('bite','Hila na! (pull now!)','It is biting! Swipe up!','Hila!',true);}
    if(mode==='bite'&&!drill&&t>2.6)wait('It took the bait and swam off. Another one will come.');
    if(mode==='reel'){let r=hila(q,dt,hold);if(drill&&r<0){q.m=.08;r=0;}
     if(r)tapos=performance.now();if(r<0){hold=false;sfx('no');ready('It got away!');}else if(r>0&&drill){hold=drill=false;st.S.alam.isda=1;sfx('goal');ready('You have it!');}else if(r>0){hold=false;const r=st.land(fish.k);sfx('goal');this.hud();ready('+'+r.n+' '+ITEMS[fish.k][0]+'!');step.prepend(pic(A.icon(fish.k),2),' ');if(r.bago)res.textContent='New in Baul ni Lola: '+r.ilan+' of 8 fish. '+(r.ilan===4?'Lola left Lolo’s hat in your aparador!':r.ilan===8?'All of them! Lola gives you Lolo’s rod: two fish every cast.':'');}}
-   const k=fish&&fish.k;pond(g,{T,mode,q,laki:k?ISDA[k].l:2,lapit:mode==='wait'?Math.min(1,t/at):0,ic:k&&st.S.baul[k]?A.icon(k):null});});
+   const k=fish&&fish.k;pond(g,{T,mode,q,laki:k?ISDA[k].l:2,lapit:mode==='wait'?Math.min(1,t/at):0,kibot:mode==='wait'&&kib,ic:k&&st.S.baul[k]?A.icon(k):null});});
   panel('Pangingisda: fishing',h('div.cooking.laro',{},cv,h('div',{},step,res,ngayon)),{small:true,locked:true,foot:[out,more,go]});ready();
  },
  // ---- tumbang preso with the kids at the old court. The first game each day makes you stronger
  preso(p){
   if(!p&&!st.S.alam.preso)return this.alamin('preso',q=>this.preso(q));
-  const[cv,g]=canvas(132,100,'Throwing a slipper at a can'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),go=btn('',()=>tap(),'big'),out=btn('Not now',()=>quit(),'plain'),more=btn('Paano?',()=>{quit();this.turo('preso',()=>this.preso('learn'));},'plain'),counts=!st.presoNote();let mode='learn',a=0,n=0,hits=0,fly=null,hit=null,cx=66,T=0,ph=0,good=false,rest=0;
+  const[cv,g]=canvas(132,100,'Throwing a slipper at a can'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),go=btn('',()=>tap(),'big'),out=btn('Not now',()=>quit(),'plain'),more=btn('Paano?',()=>{quit();this.turo('preso',()=>this.preso('learn'));},'plain'),counts=!st.presoNote(),[sabi,sabihin]=sigaw(h);let mode='learn',a=0,n=0,hits=0,fly=null,hit=null,cx=66,T=0,ph=0,good=false,rest=0,dir=1,daya=new Set(),lipat=0,tagal=0;
   const alis=kumpas(k=>{if(k==='taas'&&(mode==='learn'||mode==='go'))tap();},cv);
   const quit=()=>{stop();alis();removeEventListener('keydown',key,true);close();after();},key=e=>{if((e.key===' '||e.key==='Enter')&&document.activeElement!==out&&document.activeElement!==more){e.preventDefault();e.stopPropagation();if(!e.repeat)tap();}};
   const learn=()=>{mode='learn';more.hidden=go.hidden=true;step.textContent='Practice';res.textContent='The dots swing side to side. Swipe up anywhere to throw when they point at the lata (can).';go.textContent='Throw';};
   const ready=f=>{mode='ready';if(f)st.S.alam.preso=1;more.hidden=!!f;cx=66;fly=hit=null;step.textContent=f?'You have it!':'Tumbang preso';res.textContent='Five throws of your tsinelas. '+(counts?`The first game today uses ${st.PRESO} lakas and makes you stronger.`:st.presoNote()+' Play just for fun.')+' Swipe up to throw.';go.textContent='Start';go.hidden=false;out.hidden=false;};
-  const tap=()=>{if(mode==='ready'){mode='go';n=hits=0;out.hidden=more.hidden=go.hidden=true;next();return;}if(fly!=null||mode==='end')return;fly=0;rest=0;sfx('cut');const d=66+Math.tan(a)*42-cx;good=Math.abs(d)<9;res.textContent=good?(Math.abs(d)<3?'Sapul! Right in the middle.':'Tumba! The can is down.'):'Missed, a little to the '+(d<0?'left.':'right.');};
-  const next=()=>{fly=hit=null;cx=40+Math.round(Math.random()*52);step.textContent=`Throw ${n+1} of 5`;go.textContent='Throw';};
+  const tap=()=>{if(mode==='ready'){mode='go';n=hits=0;daya=dalawa();out.hidden=more.hidden=go.hidden=true;next();return;}if(fly!=null||mode==='end')return;fly=0;rest=0;sfx('cut');const d=66+Math.tan(a)*42-cx;good=Math.abs(d)<9;res.textContent=good?(Math.abs(d)<3?'Sapul! Right in the middle.':'Tumba! The can is down.'):'Missed, a little to the '+(d<0?'left.':'right.');};
+  const next=()=>{dir=1;tagal=0;lipat=daya.has(n)?.5+Math.random()*1.1:0;fly=hit=null;cx=40+Math.round(Math.random()*52);step.textContent=`Throw ${n+1} of 5`;go.textContent='Throw';};
   const end=()=>{mode='end';stop();alis();removeEventListener('keydown',key,true);const s=hits>=5?3:hits>=3?2:1,r=st.preso(s);sfx('goal');this.scene.goal();panel('Tumbang preso',h('div.served',{},h('div.parade',{},pic(A.person(A.WHO.totoy,'d'),3),pic(A.person(A.WHO.nene,'d'),3)),stars(s),h('p',{},hits+' of 5. '+['','“One more game! One more!”','“Ang galing mo! Again tomorrow?”','“Nobody ever got all five!”'][s]),r?h('p.new',{},r.gain?`Stronger for good: your lakas bar now holds ${r.max} (+${r.gain})`:'You are as strong as a kalabaw already.'):null,r?h('p',{},`Tired for today: -${st.PRESO} lakas`):null),{small:true,foot:[btn('Play again',()=>{after();this.preso();},'plain'),btn('Paalam!',()=>{close();after();})]});after();};
-  const stop=loop((dt,t)=>{T=t;if(fly==null){ph+=dt*(mode==='learn'?1.1:1.5+n*.14);a=Math.sin(ph)*.72;}
+  const stop=loop((dt,t)=>{T=t;if(fly==null){ph+=dir*dt*(mode==='learn'?1.1:1.5+n*.14);a=Math.sin(ph)*.72;if(mode==='go'&&lipat&&(tagal+=dt)>lipat){lipat=0;dir=-1;sfx('tap');res.textContent='Hangin! (wind!) The dots turned back.';}}
    else{const was=fly;fly=Math.min(1,fly+dt*2.4);if(was<1&&fly>=1){if(good){hit=0;sfx('break');}else sfx('no');}
     if(fly>=1){if(good)hit+=dt;rest+=dt;if(rest>1.1){rest=0;if(mode==='learn'){if(good)ready(true);else fly=hit=null;}else if(mode==='go'){hits+=good?1:0;n++;n<5?next():end();}}}}
+   const on=mode==='learn'||mode==='go',tama=on&&fly==null&&Math.abs(66+Math.tan(a)*42-cx)<9;sabihin(!on||fly!=null?'':'Totoy: '+(tama?'Bato! (throw, swipe up!)':'Hintay... (wait)'),tama);
    if(mode!=='end')court(g,{a,fly,hit,cx,T,cheer:hit!=null});});
-  panel('Tumbang preso',h('div.cooking.laro',{},cv,h('div',{},step,res)),{small:true,locked:true,foot:[out,more,go]});addEventListener('keydown',key,true);p==='learn'?learn():ready();
+  panel('Tumbang preso',h('div.cooking.laro',{},cv,h('div',{},sabi,step,res)),{small:true,locked:true,foot:[out,more,go]});addEventListener('keydown',key,true);p==='learn'?learn():ready();
  },
  // ---- sungka with Lolo Andres. No clock at all
  sungka(p){
