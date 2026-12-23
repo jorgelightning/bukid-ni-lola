@@ -292,3 +292,9 @@ ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background
 .puso{color:var(--red);font-size:var(--f24);white-space:nowrap;margin-left:auto;padding-right:8px}.help:empty{display:none}
 /* version 93: Aling Puring's tree seedlings */
 .punlaan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}.punlaan .btn.punla{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;padding:8px 6px;text-align:center}.punlaan .btn.punla{min-width:0;width:auto;margin:0}.punlaan .btn.punla small{overflow-wrap:anywhere}
+
+/* version 110: on a phone a mini game fills the whole screen; a wide screen keeps the small box */
+@media(max-width:700px){.veil:has(.laro,.bayo,.kamay,.sungka){padding:0;background:var(--paper)}.veil:has(.laro,.bayo,.kamay,.sungka)>.panel,.veil:has(.laro,.bayo,.kamay,.sungka)>.panel.small{width:100%;height:100%;max-height:none;border:0;border-radius:0}.veil:has(.laro,.bayo,.kamay,.sungka) header{padding-top:calc(10px + var(--t))}.veil:has(.laro,.bayo,.kamay,.sungka) footer{padding-bottom:calc(12px + var(--b))}.veil:has(.laro,.bayo,.kamay,.sungka) .body{flex:1;display:flex;flex-direction:column;justify-content:center}}
+/* version 110: the bayong button shows a woven bag, so it reads as a bag */
+#bag{display:flex;align-items:center;gap:6px}#bag .supot{flex:none}#bag .laman{display:block;min-width:0}
+@media(max-width:360px){#bag .supot{width:20px;height:20px}#bag{gap:4px}}

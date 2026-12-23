@@ -81,10 +81,15 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
  punlaan(){
   const S=st.S,back=()=>this.tinda('puring'),m=st.punoNote(),hp=Math.min(10,S.hearts.puring||0),y=st.bataAraw();
   if(m)return this.speak({who:'puring',text:'Tree seedlings? I have them, anak. But planting a tree is heavy work: a deep hole, and water carried from the poso. Come back when you are stronger.',note:h('p.note',{},'You need a top lakas of '+st.PUNO.lakas+'. Yours is '+S.max+'. Pounding rice with Lola makes you stronger.'),reps:[{t:'Sige po, babalik ako.',en:'okay, I will come back',go:back}]});
-  const row=k=>h('button.btn.plain.dalawa.punla',{type:'button','aria-label':ITEMS[FRUIT[k]][0]+' seedling, '+peso(st.presyoPunla(k))+'. You have '+(S.punla[k]|0),onclick:()=>{const e=st.biliPunla(k);if(e){sfx('no');return this.toast(e);}sfx('coin');this.scene.save();after();this.punlaan();}},pic(A.tree(k,true),.6),h('strong',{},ITEMS[FRUIT[k]][0]),h('small',{},peso(st.presyoPunla(k))+((S.punla[k]|0)?' · you have '+S.punla[k]:'')));
-  panel('Mga punla: tree seedlings',[h('div.handa',{},pic(A.person(A.WHO.puring,'d'),2),h('p',{},'“I grow them behind the stall. Plant one on any open ground. No watering, and fruit after '+y+(y>1?' days.”':' day.”'))),h('div.punlaan',{},Object.keys(st.PUNO.p).map(row)),
-    h('p.note',{},'To plant: on your farm, tap Palamuti, pick the seedling, then tap open ground. You can have '+st.PUNO.max+' trees of your own. Now: '+S.puno.length+'.'),h('p.note',{},'Mangga has fruit only in Marso, Abril and Mayo. '+(hp<10?'Every heart with Aling Puring takes 3% off. You have '+hp+' of 10.':'You have all 10 hearts with Aling Puring: 30% off.'))],
-   {small:true,side:gold(),onclose:back,foot:btn('Tapos na po',back)});
+  // version 110: seedlings are bought like everything else: pick one, Ilan?, minus and plus, one button
+  const its=Object.keys(st.PUNO.p).map(k=>({k:'punla_'+k,p:st.presyoPunla(k),nm:ITEMS[FRUIT[k]][0],img:pic(A.tree(k,true),.6),meron:S.punla[k]|0,sub:'A '+ITEMS[FRUIT[k]][0].toLowerCase()+' tree seedling. Fruit after '+y+(y>1?' days.':' day.'),bili:n=>{for(let j=0;j<n;j++){const e=st.biliPunla(k);if(e)return j?'':e;}this.scene.save();return'';}})),p=this.bilihin({saan:'punla',its,again:()=>this.punlaan()});
+  panel('Mga punla: tree seedlings',[h('div.handa',{},pic(A.person(A.WHO.puring,'d'),2),h('p',{},'“I grow them behind the stall. Plant one on any open ground. No watering, and fruit after '+y+(y>1?' days.”':' day.”'))),p.grid,
+    h('p.note',{},'To plant: on your farm, tap Binhi, pick the young tree, then tap open grass. You dig a hole and it goes in. You can have '+st.PUNO.max+' trees of your own. Now: '+S.puno.length+'.'),h('p.note',{},'Mangga has fruit only in Marso, Abril and Mayo. '+(hp<10?'Every heart with Aling Puring takes 3% off. You have '+hp+' of 10.':'You have all 10 hearts with Aling Puring: 30% off.'))],
+   {side:gold(),onclose:back,foot:p.foot});
+ },
+ // the itak on a round bush: it is cleared for good
+ tabasSiit(x,y){
+  this.ask('Clear this bush? It will not grow back. It uses '+st.TABAS+' lakas.','Clear it',()=>{const m=st.tabas(x,y);if(m){sfx('no');return this.toast(m);}sfx('dig');this.scene.muli();this.toast('The bush is cleared.');});
  },
  // the itak on a tree: cut it down for kahoy, and the ground is open again
  putolPuno(k,x,y){

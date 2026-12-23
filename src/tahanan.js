@@ -79,11 +79,14 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  gumawa(back,pili,n=1){
   const S=st.S,here=S.map==='bayan',ayos=['bakod','pinto',...Object.keys(PALAMUTI).filter(k=>!bakod(k)&&!PALAMUTI[k].regalo)],cost=(q,m)=>q.mat?Object.keys(q.mat).map(k=>q.mat[k]*m+' '+k).join(', '):peso(q.p*m);
   const can=(k,m)=>{const q=PALAMUTI[k];return S.gold>=q.p*m&&Object.keys(q.mat||{}).every(x=>st.has(x,q.mat[x]*m));},again=(k,m)=>keepScroll(()=>this.gumawa(back,k,m));
-  const q=pili&&PALAMUTI[pili],nums=q?(bakod(pili)?[1,2,3,5,10]:[1,2,3]).filter(m=>m===1||can(pili,m)):[];if(q&&!nums.includes(n))n=1;
+  // version 110: how many is asked the way the shops ask it: Ilan? with a minus and a plus, as many as you can pay for (10 of a fence or a stepping stone, 5 of anything else)
+  const q=pili&&PALAMUTI[pili];let top=1;if(q)for(let m=2;m<=(bakod(pili)||pili==='batong'?10:5)&&can(pili,m);m++)top=m;if(n>top||n<1)n=1;
+  const isa=(t,l,off,m)=>h('button.btn.plain.isa'+(off?'.dim':''),{type:'button','aria-label':l,'aria-disabled':String(off),onclick:()=>{if(off)return;sfx('tap');again(pili,m);}},t);
   panel('Karpinterya ni Mang Isko',[...this.isko('make',back),h('p.note',{},'Pick one. What he makes goes into your bayong. Place it on your farm with the Palamuti tool.'),
    h('div.four.pal',{},ayos.map(k=>{const p=PALAMUTI[k],c=G.PALA(k);return h('button'+(can(k,1)?'':'.kulang'),{type:'button','aria-pressed':String(k===pili),'aria-label':p.n+', '+p.e+', '+cost(p,1)+(S.gamit[k]?', '+S.gamit[k]+' in your bayong':''),onclick:()=>{sfx('tap');again(k,1);}},S.gamit[k]?h('b',{},'×'+S.gamit[k]):null,pic(c,Math.min(2,36/c.height)),h('span',{},p.n),h('small',{},cost(p,1)));})),
-   nums.length>1?h('div.chips',{},nums.map(m=>h('button.btn.plain',{type:'button','aria-pressed':String(m===n),onclick:()=>again(pili,m)},String(m)))):null],
-   {side:gold(),onclose:back||close,foot:!here?btn('Got it',back||close):btn(q?'Make '+n+' '+q.n+' · '+cost(q,n):'Pick one to make',()=>{if(!q)return;const m=st.gawin(pili,n);if(m){sfx('no');return this.toast(m);}sfx('coin');after();this.scene.save();this.toast('Gawa na! '+n+' '+q.n+' in your bayong.');again(pili,n);},q&&can(pili,n)?'big':'plain.dim')});
+   ],
+   {side:gold(),onclose:back||close,foot:!here?btn('Got it',back||close):!q?btn('Pick one to make',()=>{},'plain.dim'):h('div.kahera',{},h('div.detail',{},h('div',{},h('strong',{},q.n+' ('+q.e+')'),[q.d,'Ilan? (how many?)',can(pili,1)?'':'You do not have enough for this yet.'].filter(Boolean).map((t,j,l)=>h('span'+(!can(pili,1)&&j===l.length-1?'.red':''),{},t)))),
+    h('div.bilangan',{},isa('−','One less',n<2,n-1),h('output',{'aria-label':'How many'},String(n)),isa('+','One more',n>=top,n+1),btn([h('span',{},'Make '+n),' ',h('span',{},'for '+cost(q,n))],()=>{const m=st.gawin(pili,n);if(m){sfx('no');return this.toast(m);}sfx('coin');after();this.scene.save();this.toast('Gawa na! '+n+' '+q.n+' in your bayong.');again(pili,n);},'bayad'+(can(pili,n)?'':'.dim'))))});
  },
  itayo(){
   const u=st.itayo(),sc=this.scene;if(!u)return;const i=st.S.gawa-1,F=MAPS.farm,W=st.balonAt(),at=([x,y])=>i===2?[x+(st.kamaAt()[0]-10)*16,y+(st.kamaAt()[1]-25)*16]:i===1?[x+(W[0]-3)*16,y+(W[1]-9)*16]:[x+F.o.B[0]*16,y+F.o.B[1]*16],[x,y]=at([[30,128],[72,170],[192,396],[104,130]][i]),end=()=>{after();sc.pista(at([[24,96],[56,145],[192,412],[104,96]][i]));sfx('goal');this.say(u.w+' '+u.s,'lola',()=>this.toast(u.b+'. '+u.how));};

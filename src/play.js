@@ -80,7 +80,7 @@ export class Play extends Phaser.Scene{
    if(!S.intro){sa('B',A.BAGAHE(),72,132,18);sa('B',A.person(A.WHO.lola,'l'),126,127,7);}
    if(st.isFiesta()){sa('T',A.OBJ('table'),272,367,28);sa('T',A.person(A.WHO.dong,'d'),250,350,7);sa('T',A.person(A.WHO.liza,'d'),272,348,7);sa('T',A.person(A.WHO.ben,'d'),295,350,7);}
    if(!st.visiting())this.tayuan(put,dito);
-   this.itaas(put);for(const[x,y]of M.halaman)if(!S.grid[x+','+y]&&st.naroon(x,y)<0&&!st.daanDito(x,y))put(G.HALAMANG(),x*16+8,y*16+15);for(const k in S.grid)this.sprite(k);this.ayusin();this.bata();this.tarangka(put);if(st.visiting())put(A.person(A.WHO.kalaro,'d'),...kaibigan(),7);
+   this.itaas(put);for(const[x,y]of M.halaman)if(st.maySiit(x,y))put(G.HALAMANG(),x*16+8,y*16+15);for(const k in S.grid)this.sprite(k);this.ayusin();this.bata();this.tarangka(put);if(st.visiting())put(A.person(A.WHO.kalaro,'d'),...kaibigan(),7);
    const HX=[[200,119],[232,114],[256,121],[214,123],[244,119],[268,113]];
    for(let i=0;i<S.hens;i++){const[x,y]=dito('K',...HX[i]);this.pets.push({k:'hen',id:'h'+i,x,y});}for(const k of['kal',...st.mine()]){const[x,y]=bahayNg(k);this.pets.push({k,id:k,x,y});}
    for(const q of this.pets)Object.assign(q,{x0:q.x,y0:q.y,f:false,t:Math.random()*2,vx:0,vy:0,love:0,img:put(LOOK(q,0),q.x,q.y),sh:this.add.image(q.x,q.y,this.tex(q.k==='hen'?A.SHADE(5,1):q.k==='kal'?A.SHADE(16,4):A.SHADE(q.k==='kambing'?11:8,2))).setDepth(1)});for(const q of this.pets)this.still.push(q.sh);
@@ -144,9 +144,11 @@ export class Play extends Phaser.Scene{
  palAt(t){const l=st.S.palamuti;let i=st.naroon(t.x,t.y);if(i<0)i=l.findIndex(([k,a,b])=>{const c=G.PALA(k),X=a*16+PALAMUTI[k].w*8,Y=b*16+16;return c.height>20&&Math.abs(t.wx-X)<c.width/2&&t.wy<Y&&t.wy>Y-c.height;});return i;}
  // the Palamuti tool: like planting, pick one in the tray, then tap the grass. It never takes anything away
  // ---- version 103: drag a decoration. A see-through copy follows the finger, green where it fits and red where it does not; letting go places it
- multoPuwede(k){return!!PALAMUTI[k]&&k!=='batong'&&(st.S.gamit[k]|0)>0;}
- multoSimula(k){this.multoAlis();const c=bakod(k)?G.BAKOD(k==='pinto',0):G.PALA(k);this.multo={k,t:null,ok:false,img:this.add.image(0,0,this.tex(c)).setOrigin(.5,1).setAlpha(.78).setDepth(9e5).setVisible(false),kahon:this.add.rectangle(0,0,PALAMUTI[k].w*16,PALAMUTI[k].h*16,0x3fbf4f,.45).setOrigin(0).setDepth(9e5-1).setStrokeStyle(1,0xfffdf5,.9).setVisible(false)};}
- multoGalaw(t){const m=this.multo;if(!m)return;const q=PALAMUTI[m.k],a=t.x-(q.w-1>>1),p=this.p,msg=st.bakante(m.k,a,t.y,Math.floor(p.x/16)+','+Math.floor((p.y-4)/16));m.t=t;m.ok=!msg;m.msg=msg;m.img.setVisible(true).setPosition(a*16+q.w*8,t.y*16+16).setTint(msg?0xff8a7a:0xffffff);m.kahon.setVisible(true).setPosition(a*16,(t.y-q.h+1)*16).setFillStyle(msg?0xe5503f:0x3fbf4f,.45);}
+ multoPuwede(k){return k?.startsWith('punla_')?(st.S.punla?.[k.slice(6)]|0)>0:!!PALAMUTI[k]&&k!=='batong'&&(st.S.gamit[k]|0)>0;}
+ // version 110: a tree seedling is dragged into place like a decoration
+ multoSukat(k){return k.startsWith('punla_')?{w:1,h:1}:PALAMUTI[k];}
+ multoSimula(k){this.multoAlis();const pu=k.startsWith('punla_'),c=pu?A.tree(k.slice(6),true):bakod(k)?G.BAKOD(k==='pinto',0):G.PALA(k),Q=this.multoSukat(k);this.multo={k,t:null,ok:false,img:this.add.image(0,0,this.tex(c)).setOrigin(.5,1).setAlpha(.78).setDepth(9e5).setVisible(false),kahon:this.add.rectangle(0,0,Q.w*16,Q.h*16,0x3fbf4f,.45).setOrigin(0).setDepth(9e5-1).setStrokeStyle(1,0xfffdf5,.9).setVisible(false)};}
+ multoGalaw(t){const m=this.multo;if(!m)return;const q=this.multoSukat(m.k),a=t.x-(q.w-1>>1),p=this.p,me=Math.floor(p.x/16)+','+Math.floor((p.y-4)/16),msg=m.k.startsWith('punla_')?st.tanimNote(m.k.slice(6),t.x,t.y,me):st.bakante(m.k,a,t.y,me);m.t=t;m.ok=!msg;m.msg=msg;m.img.setVisible(true).setPosition(a*16+q.w*8,t.y*16+16).setTint(msg?0xff8a7a:0xffffff);m.kahon.setVisible(true).setPosition(a*16,(t.y-q.h+1)*16).setFillStyle(msg?0xe5503f:0x3fbf4f,.45);}
  multoAlis(){const m=this.multo;if(!m)return;this.multo=null;m.img.destroy();m.kahon.destroy();}
  multoBitaw(lapag=true){const m=this.multo;if(!m)return;this.multoAlis();if(!lapag||!m.t)return;if(!m.ok){sfx('no');this.pula(m.t.x,m.t.y);return ui.toast(m.msg);}st.S.palPili=m.k;this.lagay(m.t,true);}
  // where a point of the browser window is on the farm (for a drag that starts on the tray)
@@ -212,7 +214,7 @@ export class Play extends Phaser.Scene{
     if(e.isDown&&this.hold&&!this.mode&&ui.tool()[0]!=='kamay'){const ex=e.x/z,ey=e.y/z,m=Math.max(26,W*.15),ax=ex<m?-1:ex>W-m?1:0,ay=ey<top+m*.7?-1:ey>H-low-m*.7?1:0;
      if(ax||ay){this.panT=(this.panT||0)+dt;if(this.panT>.3){this.pan=true;fx+=ax*72*dt;fy+=ay*72*dt;this.drag(e);}}else this.panT=0;}
     else{this.pan=false;this.panT=0;}
-    if(!this.pan){const g=Math.max(1,260*dt),kx=keep(fx,p.x,30,W-30),ky=keep(fy,p.y,top+24,H-low);fx+=Math.max(-g,Math.min(g,kx-fx));fy+=Math.max(-g,Math.min(g,ky-fy));}
+    if(!this.pan){const g=Math.max(1,260*dt),mx=Math.max(30,Math.min(96,W*.22)),my=H-low-top-24>200?Math.min(64,H*.12):0,kx=keep(fx,p.x,mx,W-mx),ky=keep(fy,p.y,top+24+my,H-low-my);/* version 110: on a wide screen the view moves sooner, so there is always ground ahead of the farmer */fx+=Math.max(-g,Math.min(g,kx-fx));fy+=Math.max(-g,Math.min(g,ky-fy));}
     x=this.pan?Math.max(Math.min(0,tx),fx):snap(Math.max(Math.min(0,tx),fx));y=this.pan?fy:snap(fy);if(W<w)x=Math.min(x,w-W);if(H<h)y=Math.max(-TAAS_,Math.min(y,h+this.baba(d)-H));this.off={x:x-tx,y:y-ty};}
    else{const k=Math.exp(-(this.dt||0)*5),o=this.off;o.x*=k;o.y*=k;if(Math.abs(o.x)<.6)o.x=0;if(Math.abs(o.y)<.6)o.y=0;x=snap(tx+o.x);y=snap(ty+o.y);}
   }else this.off={x:0,y:0};
@@ -270,6 +272,7 @@ export class Play extends Phaser.Scene{
   if(this.ufo)return this.ufoTapos();if(!this.live||ui.busy()||this.fade||this.nap||this.upoan||this.putolan)return;if(performance.now()-(this.woke||-1e9)<400){this.hold=false;return;}this.sw=null;const t=this.saPana(this.aim(e)),{x,y}=t;this.hold=true;this.last=x+','+y;this.q=this.q.filter(q=>q.kind);if(this.cur&&!this.cur.kind)this.cur=null;
   if(this.mode==='plow'){this.row=this.rowAt(t);return;}
   if(st.visiting())return this.tanaw(t);
+  if(this.map==='farm'&&ui.punlaPili()&&!this.sakayan){this.hold=false;const k='punla_'+ui.punlaPili();st.S.palPili=k;if(this.multoPuwede(k)){this.multoSimula(k);this.multoGalaw(t);return;}return this.lagay(t,true);}
   if(this.map==='farm'&&ui.tool()[0]==='palamuti'&&!this.sakayan){this.hold=false;const k=st.S.palPili;if(this.multoPuwede(k)&&this.palAt(t)<0&&!st.daanDito(x,y)&&(st.lupa(x,y)||MAPS.farm.field(x,y))){this.multoSimula(k);this.multoGalaw(t);return;}return this.lagay(t);}
   const tr=this.M.trees.find(([n,a,b])=>FRUIT[n]&&Math.abs(a*16+8-t.wx)<15&&t.wy<b*16+16&&t.wy>b*16-34),sk=this.sakayan,pet=this.pets.find(q=>!(sk&&q.k==='kal')&&Math.hypot(q.x-t.wx,q.y-(q.k==='kal'?14:7)-t.wy)<(q.k==='kal'?20:q.k==='hen'?12:15)&&!(q.k==='kal'&&tr&&tr[0]!=='puno'&&tr[1]===x&&y<=tr[2])&&!(q.k==='aso'&&this.spotFor(t))),hand=!this.M.grid||ui.tool()[0]==='kamay',k=sk?null:this.fits(x,y),sp=this.spotFor(t),nb=k||sk?null:this.near(t);
   const putol=!k&&!sk&&this.map==='farm'&&ui.tool()[0]==='itak'?this.M.trees.find(([n,a,b])=>Math.abs(a*16+8-t.wx)<10&&t.wy<b*16+16&&t.wy>b*16-26):null;
@@ -286,6 +289,7 @@ export class Play extends Phaser.Scene{
   else if(nb)this.job(nb);
   // pulling out a plant asks once, then works on every plant until you change tools
   else if(putol){this.hold=false;this.stop();ui.putolPuno(...putol);}
+  else if(!k&&this.map==='farm'&&!st.visiting()&&ui.tool()[0]==='itak'&&st.maySiit(x,y)){this.hold=false;this.stop();ui.tabasSiit(x,y);}
   else if(this.M.grid&&ui.tool()[0]==='itak'&&st.pullable(x,y)){this.hold=false;ui.bunot(x,y);}
   else if(tr&&hand){this.stop();this.q=[{tree:tr[0],x:tr[1],y:tr[2]}];}
   else if(!hand&&[this.cur,...this.q].some(z=>z&&z.kind&&Math.hypot(z.x*16+8-t.wx,z.y*16+8-t.wy)<36))return; // a miss while working does not call the work off

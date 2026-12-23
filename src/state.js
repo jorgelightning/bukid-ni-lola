@@ -239,7 +239,8 @@ export const punoNote=()=>S.max<PUNO.lakas?'Planting a tree is heavy work. You n
 export const biliPunla=k=>{if(!PUNO.p[k])return'No such seedling.';const m=punoNote();if(m)return m;const p=presyoPunla(k);if(S.gold<p)return'You need '+peso(p-S.gold)+' more.';S.gold-=p;S.punla={...S.punla,[k]:(S.punla?.[k]|0)+1};return'';};
 export const punoPuwede=(x,y,me='')=>!bakanteLupa(x,y)?'A tree needs open, clear ground.':x+','+y===me?'You are standing there.':abot([x+','+y])?'':'That would block the way.';
 // a seedling is young for 3 days, less when you are good friends with Aling Puring
-export const tanimPuno=(k,x,y,me)=>{const m=(!(S.punla?.[k]>0)?punoNote()||'No seedling of that kind left. Aling Puring sells them.':S.puno.length>=PUNO.max?'Your farm has '+PUNO.max+' trees of your own. Cut one down first.':punoPuwede(x,y,me));if(m)return m;
+export const tanimNote=(k,x,y,me)=>(!(S.punla?.[k]>0)?punoNote()||'No seedling of that kind left. Aling Puring sells them.':S.puno.length>=PUNO.max?'Your farm has '+PUNO.max+' trees of your own. Cut one down first.':punoPuwede(x,y,me));
+export const tanimPuno=(k,x,y,me)=>{const m=tanimNote(k,x,y,me);if(m)return m;
  S.punla={...S.punla,[k]:S.punla[k]-1};S.puno=[...S.puno,[k,x,y,today()-(3-bataAraw())]];delete S.trees[x+','+y];count('tanimPuno');ayosLupa();return'';};
 const punoDito=(x,y)=>MAPS.farm.trees.find(t=>t[1]===x&&t[2]===y);
 // cutting a tree down takes strength and skill with the itak
@@ -247,6 +248,10 @@ export const putolNote=(x,y)=>{const t=punoDito(x,y);if(!t)return'There is no tr
  const kulang=HUSAY.itak.at[PUNO.itak]-practice('itak');if(S.max<PUNO.lakas||kulang>0)return'Cutting down a tree takes strength and skill.'+(S.max<PUNO.lakas?' You need a top lakas of '+PUNO.lakas+'. Yours is '+S.max+'.':'')+(kulang>0?' Clear '+kulang+' more weeds, rocks or stumps with the Itak first.':'');
  return S.en<PUNO.en?'You are too tired. It takes '+PUNO.en+' lakas.':'';};
 export const putolKahoy=()=>PUNO.kahoy*(antas('itak')>2?2:1);
+// version 110: the round bushes by the coop and the kalabaw can be cleared with the itak. They do not grow back
+export const TABAS=2;
+export const maySiit=(x,y)=>MAPS.farm.halaman.some(q=>q[0]===x&&q[1]===y)&&!(S.tabas||[]).includes(x+','+y)&&!S.grid[x+','+y]&&naroon(x,y)<0&&!daanDito(x,y);
+export const tabas=(x,y)=>{if(!maySiit(x,y))return'There is no bush here.';if(S.en<TABAS)return'You are too tired. Eat or rest first.';S.tabas=[...(S.tabas||[]),x+','+y];S.en-=TABAS;count('tabas');pass(10);return'';};
 export const putol=(x,y)=>{const m=putolNote(x,y);if(m)return m;const k=x+','+y,n=putolKahoy(),t=punoDito(x,y)[0];if(S.puno.some(q=>q[1]===x&&q[2]===y))S.puno=S.puno.filter(q=>q[1]!==x||q[2]!==y);else S.putol=[...S.putol,k];
  delete S.trees[k];S.en-=PUNO.en;add('kahoy',n);count('putol');pass(30);ayosLupa();return{item:'kahoy',n,puno:t};};
 // the kalabaw's resting place and shade stay free

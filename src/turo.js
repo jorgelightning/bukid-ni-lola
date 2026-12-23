@@ -5,7 +5,7 @@ import*as st from'./state.js';
 import{demo,HAKBANG,KW,KH}from'./kusina.js';
 import{hagis}from'./gusali.js';
 import{pond,court,board,sow}from'./laro.js';
-import{alonan,X}from'./surf.js';
+import{alonan,PUWESTO}from'./surf.js';
 import{ARAL}from'./gabay.js';
 const{R,O,N}=A;
 const tri=(t,d)=>{const q=t/d%2;return q<1?q:2-q;};
@@ -39,10 +39,10 @@ export const TURO={
   ['What is it?','Every barangay has a court, and every court has a liga. You get five free throws for your team.',(g,t)=>hagis(g,{e:104,fly:null,good:false,T:t})],
   ['Watch the dots','White dots show where the ball will go. They reach out and come back by themselves.',(g,t)=>hagis(g,{e:93+Math.sin(t*1.2)*31,fly:null,good:false,T:t})],
   ['Shoot','Swipe your finger up, anywhere on the screen, when the last dot, the gold one, is in the ring, like a real shot. A miss costs nothing. The Kapitan calls Tira! (shoot!) when it lines up. Now and then the wind turns the dots back: stay awake.',(g,t)=>{const q=t%3.4;hagis(g,q<1.2?{e:104-(1.2-q)*30,fly:null,good:false,T:t}:{e:104,fly:(q-1.2)*1.5,good:true,T:t});}]]},
- surf:{who:'kai',n:'Surf',e:'ride the waves',q:'[Marunong ka bang mag-surf?]',en:'Do you know how to surf?',kid:true,w:156,h:204,tawag:(i,t)=>i===1?['Kaliwa!','Gitna!','Kanan!'][(t/1.6|0)%3]:i===2?'Talon!':'',pages:[
-  ['What is it?','The wave carries you to the beach. You paddle out, stand up and keep your balance, and Kai shouts from the sand which way is clear.',(g,t)=>alonan(g,{T:t,x:78+Math.sin(t)*6})],
-  ['Listen to Kai','“Kaliwa!” is left, “Gitna!” is middle, “Kanan!” is right. Keep your finger on the water and slide it there. The board follows your finger.',(g,t)=>{const k=(t/1.6|0)%3,q=Math.min(1,t%1.6*3),was=X[(k+2)%3];alonan(g,{T:t,call:k,to:k,ilaw:true,x:was+(X[k]-was)*q});}],
-  ['“Talon!” is jump','When a long log floats in, flick your finger up, or tap, to jump over it. If you bump into something, you only wobble.',(g,t)=>{const q=t%2.6,y=92+q*36,a=(q-1.35)/.85;alonan(g,{T:t,call:3,rows:[{k:3,y,s:0}],air:a>0&&a<1?Math.sin(a*3.14)*22:0});}]]},
+ surf:{who:'kai',n:'Surf',e:'ride the waves',q:'[Marunong ka bang mag-surf?]',en:'Do you know how to surf?',kid:true,w:156,h:204,tawag:(i,t)=>i===1?['Taas!','Gitna!','Baba!'][(t/1.6|0)%3]:i===2?(t%4<2?'Kaliwa!':'Kanan!'):'',pages:[
+  ['What is it?','You ride the face of a wave while it curls behind you. Up near the lip, down at the foot, and Kai shouts from the sandbar where to go.',(g,t)=>alonan(g,{T:t,y:128+Math.sin(t*1.4)*30,ty:128+Math.sin(t*1.4+.5)*30})],
+  ['Listen to Kai','“Taas!” is up, “Gitna!” is middle, “Baba!” is down. Keep your finger on the wave and slide it there. The board follows your finger, and a shell waits where Kai calls. Drop to the foot and swing back up: that is a bottom turn. Snap off the lip and come back down: that is a top turn.',(g,t)=>{const k=(t/1.6|0)%3,q=Math.min(1,t%1.6*3),was=PUWESTO[(k+2)%3][1],y=was+(PUWESTO[k][1]-was)*q;alonan(g,{T:t,call:k,ilaw:true,y,ty:PUWESTO[k][1],rows:[{k,p:Math.min(1,t%1.6/1.5),s:0}]});}],
+  ['“Kaliwa!” and “Kanan!”','“Kaliwa!” is left: a cutback. You turn back toward the curl to slow down. “Kanan!” is right: the curl is closing in, so race ahead of it. If you miss, you only wobble.',(g,t)=>{const q=t%4,k=q<2?3:4,p=Math.min(1,q%2/1.6),was=PUWESTO[7-k][0],x=was+(PUWESTO[k][0]-was)*Math.min(1,q%2*1.2);alonan(g,{T:t,call:k,x,tx:PUWESTO[k][0],curl:k===4?p:0,rows:[{k,p,s:0}]});}]]},
  sungka:{who:'andres',n:'Sungka',e:'the shell game',q:'[Marunong ka bang magsungka?]',en:'Do you know how to play sungka?',h:100,last:'Play with help',pages:[
   ['What is it?','An old Filipino board game for two, played with shells. Whoever collects more shells wins. There is no clock, so take your time.',g=>tabla(g,board(),-1)],
   ['Your side','The seven small houses in the lower row are yours. The long one at the bottom is your bahay, your home. Every shell in it is one point.',g=>tabla(g,board(),-1,true)],

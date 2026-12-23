@@ -67,13 +67,13 @@ export const benta=({h,pic,icon,item,btn,stars,panel,after,peso,keepScroll,bukas
   const S=st.S,it=its.find(i=>i.k===pili),nm=i=>i.nm||st.info(i.k).name,mats=Object.entries(it?.mat||{}),kaya=Math.floor(S.gold/(it?.p||1)),
    top=it?.one?1:Math.max(1,Math.min(99,kaya,...mats.map(([m,n])=>Math.floor((S.inv[m]||0)/n))));ilan=Math.min(Math.max(1,ilan),top);
   const go=f=>{f();keepScroll(again);},num=n=>go(()=>{sfx('tap');ilan=n;}),
-   grid=h('div.laman.benta'+(its.length>4?'.puno':''),{},its.map(i=>h('button.cell'+(S.gold<i.p?'.mahal':''),{type:'button','aria-pressed':String(i===it),'aria-label':nm(i)+', '+peso(i.p)+(S.gold<i.p?', not enough money yet':'')+(S.inv[i.k]?', you have '+S.inv[i.k]:''),onclick:()=>go(()=>{sfx('tap');if(pili!==i.k)ilan=1;pili=i.k;})},S.inv[i.k]?h('b',{},String(S.inv[i.k])):null,i.img||item(i.k),h('span',{},(i.star?'★ ':'')+nm(i)),h('em',{},peso(i.p)))));
+   grid=h('div.laman.benta'+(its.length>4?'.puno':''),{},its.map(i=>h('button.cell'+(S.gold<i.p?'.mahal':''),{type:'button','aria-pressed':String(i===it),'aria-label':nm(i)+', '+peso(i.p)+(S.gold<i.p?', not enough money yet':'')+(S.inv[i.k]?', you have '+S.inv[i.k]:''),onclick:()=>go(()=>{sfx('tap');if(pili!==i.k)ilan=1;pili=i.k;})},(i.meron??S.inv[i.k])?h('b',{},String(i.meron??S.inv[i.k])):null,i.img||item(i.k),h('span',{},(i.star?'★ ':'')+nm(i)),h('em',{},peso(i.p)))));
   if(!it)return{grid,foot:null};
   const wala=mats.filter(([m,n])=>(S.inv[m]||0)<n),kulang=S.gold<it.p?'You need '+peso(it.p-S.gold)+' more. Sell something first.':wala.length?'Clear '+wala.map(([m])=>m==='bato'?'rocks':'stumps').join(' and ')+' with the itak to get more.':'',lola=S.utos?.k==='bring'&&S.utos.item===it.k?'Lola asked you for '+S.utos.n+' of these.':'';
   return{grid,foot:h('div.kahera',{},h('div.detail',{},h('div',{},h('strong',{},nm(it)),[it.sub,mats.length?'Also needs '+mats.map(([m,n])=>n+' '+ITEMS[m][0].toLowerCase()+' (you have '+(S.inv[m]||0)+')').join(' and ')+'.':'',lola,kulang].filter(Boolean).map((t,j,l)=>h('span'+(kulang&&j===l.length-1?'.red':''),{},t)))),
    it.act?h('div.bilangan',{},btn([h('span',{},it.act[0]),' ',h('span',{},'for '+peso(it.p))],it.act[1],'bayad'+(kulang?'.dim':''))):
    this.bilang({top,num,quick:!it.one&&top>1?btn('+5',()=>num(Math.min(top,ilan===1?5:ilan+5)),ilan===top?'plain.dim':'plain',{'aria-label':'Five'}):null,
-    act:btn([h('span',{},'Buy '+ilan),' ',h('span',{},'for '+peso(it.p*ilan))],()=>{const n=ilan,e=st.buy(it,n);if(e){sfx('no');return this.toast(e);}sfx('coin');dagdag=-it.p*n;ilan=1;after();bought?.(it);keepScroll(again);},'bayad'+(kulang?'.dim':''))}))};
+    act:btn([h('span',{},'Buy '+ilan),' ',h('span',{},'for '+peso(it.p*ilan))],()=>{const n=ilan,e=it.bili?it.bili(n):st.buy(it,n);if(e){sfx('no');return this.toast(e);}sfx('coin');dagdag=-it.p*n;ilan=1;after();bought?.(it);keepScroll(again);},'bayad'+(kulang?'.dim':''))}))};
  },
  // ---- Aling Nena's store
  store(tab='seeds'){
