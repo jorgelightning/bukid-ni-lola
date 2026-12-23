@@ -8,8 +8,10 @@ const{R,O,N,mk,art,tree,person,WHO}=A;
 export const SW=156,SH=204,X=[34,78,122],TINGIN=146,HULI=12; // where a call is checked, and how many calls in one ride
 const LIGTAS=.95,DAAN=20; // how long a jump clears the log, how close to the middle of a lane is close enough
 export const lane=x=>x<56?0:x<100?1:2;
-// the calls of one ride: every fourth is a jump, and the same side never comes twice in a row
-export const tawagan=(n=HULI,r=Math.random)=>{const l=[];let last=1;for(let i=0;i<n;i++){if(i%4===3){l.push(3);continue;}last=(last+1+(r()>.5?1:0))%3;l.push(last);}return l;};
+// the calls of one ride: three jumps at moments nobody can guess (never one of the first two calls, never two in a row), and the same side never comes twice in a row
+export const tawagan=(n=HULI,r=Math.random)=>{const j=new Set();for(let k=0;j.size<3&&k<200;k++){const i=2+(r()*(n-2)|0);if(!j.has(i)&&!j.has(i-1)&&!j.has(i+1))j.add(i);}const l=[];let last=1;for(let i=0;i<n;i++){if(j.has(i)){l.push(3);continue;}last=(last+1+(r()>.5?1:0))%3;l.push(last);}return l;};
+// how fast one call comes in: the ride gets faster toward the end, and every call has its own pace
+export const tulin=([a,b],nr,r=Math.random)=>(a+(b+12-a)*(nr-1)/(HULI-1))*(.9+r()*.3);
 export const bituin=n=>n>10?3:n>6?2:1;
 export const tamaBa=(k,x,talon)=>k===3?talon<LIGTAS:Math.abs(x-X[k])<DAAN;
 // ---- pictures. KULAY = the colors of the three boards
@@ -58,7 +60,7 @@ export const surf=({h,pic,btn,stars,panel,close,after})=>({
   cv.style.touchAction='none';cv.addEventListener('pointerdown',e=>{e.preventDefault();if(mode!=='learn'&&mode!=='go')return;try{cv.setPointerCapture(e.pointerId);}catch{}hawak={id:e.pointerId,y:e.clientY};if(call&&call.k===3)talon();else dito(e);});
   cv.addEventListener('pointermove',e=>{if(!hawak||e.pointerId!==hawak.id||(mode!=='learn'&&mode!=='go'))return;dito(e);if(e.clientY>hawak.y)hawak.y=e.clientY;else if(hawak.y-e.clientY>22){hawak.y=e.clientY;if(call&&call.k===3)talon();}});
   for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(hawak&&e.pointerId===hawak.id)hawak=null;});
-  const tingnan=r=>{r.done=1;call=null;wait=.5;const[w,e]=TAWAG[r.k],ok=tamaBa(r.k,x,T-jump);
+  const tingnan=r=>{r.done=1;call=null;wait=mode==='learn'?.5:.2+Math.random()*.6;const[w,e]=TAWAG[r.k],ok=tamaBa(r.k,x,T-jump);
    if(ok){tama++;kab+=r.k===3?2:1;fx.push([x,140,T]);sfx('good');if(!alam.includes(w))alam.push(w);say(mode==='learn'?'Tama! Right! '+w+' means '+e+'.':r.k===3?'What a jump! +2 kabibe.':'Tama! Right! +1 kabibe.');}
    else{wob=T;sfx('no');say((r.k===3?'Bump! Talon means jump: flick up or tap when the log is close.':'Wobble! '+w+' means '+e+'.')+' You are still up.');if(mode==='learn')l.splice(i,0,r.k);}
    if(mode==='go')step.textContent='Kabibe: '+kab;};
@@ -68,8 +70,8 @@ export const surf=({h,pic,btn,stars,panel,close,after})=>({
     {small:true,foot:[btn('Isa pa! (One more!)',()=>{after();this.sakayAlon('ready');},'plain'),btn('Paalam!',()=>{close();after();})]});after();if(r&&r.n)this.kuha('kabibe',r.n);};
   let t0=performance.now(),last=t0,raf=0;const stop=()=>cancelAnimationFrame(raf);
   const galaw=n=>{raf=requestAnimationFrame(galaw);const dt=Math.min(.05,Math.max(0,(n-last)/1000)),on=mode==='go'||mode==='learn';last=n;T+=dt;x+=(tx-x)*Math.min(1,dt*(hawak?16:9));sc+=dt*(on?55:18);
-   if(on){if(!call&&i<l.length&&(wait-=dt)<0){const k=l[i];call={k,y:20,s:i++,nr:i};rows.push(call);sigaw(k);}
-    for(const r of rows){r.y+=(mode==='learn'?34:r.nr<5?bilis[0]:bilis[1])*dt;if(!r.done&&r.y>TINGIN)tingnan(r);}rows=rows.filter(r=>r.y<230);
+   if(on){if(!call&&i<l.length&&(wait-=dt)<0){const k=l[i];call={k,y:20,s:i++,nr:i,v:tulin(bilis,i)};rows.push(call);sigaw(k);}
+    for(const r of rows){r.y+=(mode==='learn'?34:r.v)*dt;if(!r.done&&r.y>TINGIN)tingnan(r);}rows=rows.filter(r=>r.y<230);
     if(!call&&i>=l.length&&(tapos+=dt)>1.5){if(mode==='learn'){if(l.length)handa(true);}else return end();}}
    fx=fx.filter(q=>T-q[2]<.8);const a=(T-jump)/.85,c=call?call.k:null;alonan(g,{T,x,to,tx,rows,call:c,air:a<1?Math.sin(a*3.14)*22:0,wob:T-wob<.9,sc,fx,ilaw:on});
    const t=call?TAWAG[c][0]+'!':'';if(tawag.textContent!==t){tawag.textContent=t;tawag.hidden=!t;tawag.classList.toggle('talon',c===3);}};

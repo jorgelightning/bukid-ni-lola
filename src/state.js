@@ -24,8 +24,8 @@ const fresh=()=>({bilin:[],handaan:0,hingi:[],kain:{b:0,pangalan:'',araw:0,menu:
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
-export const REGALO100=125;
-const upgrade=s=>{const o={...fresh(),intro:s.intro===undefined,...s,hanay:s.hanay?1:0,v100:1,...(s.v100||BERSYON>=REGALO100?{}:{gamit:{...s.gamit,ginto:(s.gamit?.ginto|0)+1},v100msg:1})}, // version 100: a farm from before gets the golden carabao once, until version 125
+export const REGALO100=150;
+const upgrade=s=>{const o={...fresh(),intro:s.intro===undefined,...s,hanay:s.hanay?1:0,v100:1,...(s.v100||BERSYON>=REGALO100?{}:{gamit:{...s.gamit,ginto:(s.gamit?.ginto|0)+1},v100msg:1})}, // version 100: a farm from before gets the golden carabao once, until version 150
  b=Object.keys(o.best||(o.best={}));
  // before version 65 one switch (mute) turned off music and sound effects together
  if(o.mute)o.walaMusika=o.walaEpekto=true;delete o.mute;
