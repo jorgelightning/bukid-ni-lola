@@ -492,9 +492,11 @@ export const ui={scene:null,closeAll:close,
   const baba=e=>{if((mode!=='go'&&mode!=='learn')||go.contains(e.target)||out.contains(e.target)||more.contains(e.target))return;hila={y:e.clientY,t:performance.now(),id:e.pointerId};},
    galaw=e=>{if(!hila||e.pointerId!==hila.id)return;const d=e.clientY-hila.y;if(d<0){hila.y=e.clientY;hila.t=performance.now();return;}if(d>=HABA){malakas=d/Math.max(1,performance.now()-hila.t)>.9;hila=null;tap();malakas=false;}},
    taas=()=>{hila=null;},alisHila=()=>{removeEventListener('pointerdown',baba,true);removeEventListener('pointermove',galaw,true);removeEventListener('pointerup',taas,true);removeEventListener('pointercancel',taas,true);document.documentElement.style.touchAction=dati;};
-  const look=(t,hot)=>{if(go.textContent!==t)go.textContent=t;go.classList.toggle('plain',!hot);};
-  const learn=()=>{mode='learn';n=0;t1=now()+.4;more.hidden=true;out.hidden=false;step.textContent='Practice';res.textContent='Watch the gold ring shrink. Swipe down anywhere when it touches the lusong.';};
-  const ready=first=>{mode='ready';if(first)st.S.alam.bayo=1;more.hidden=first;out.hidden=false;step.textContent=first?'You have it!':'Pound rice with Lola';res.textContent=first?'Now '+BEATS+' in a row. Listen: the beat changes. Lola counts for you.':'Swipe down anywhere each time the gold ring touches the lusong. The beat changes! Uses '+st.TRAIN+' lakas.';};
+  // version 103: while you pound there is no button. Lola calls it: Hintay (wait), then Bayo! (pound!)
+  const SABI={'Wait...':['Hintay...','wait'],'Swipe down!':['Bayo!','pound, swipe down!'],'Salamat!':['Salamat, apo!','thank you']},sabi=h('p.res',{style:'font-size:1.35em;font-weight:700;margin:.1em 0;min-height:1.5em'},'');
+  const look=(t,hot)=>{if(go.textContent!==t)go.textContent=t;go.classList.toggle('plain',!hot);const q=SABI[t],x=q?'Lola: '+q[0]+' ('+q[1]+')':'';go.hidden=!!q;sabi.hidden=!q;if(sabi.textContent!==x)sabi.textContent=x;sabi.style.color=hot?'#b3471d':'';sabi.style.transform=hot?'scale(1.12)':'';};
+  const learn=()=>{mode='learn';n=0;t1=now()+.4;more.hidden=true;out.hidden=false;step.textContent='Practice';res.textContent='Watch the gold ring shrink. Swipe down anywhere when Lola says Bayo!';};
+  const ready=first=>{mode='ready';look('Start',true);if(first)st.S.alam.bayo=1;more.hidden=first;out.hidden=false;step.textContent=first?'You have it!':'Pound rice with Lola';res.textContent=first?'Now '+BEATS+' in a row. Listen: the beat changes. Lola counts for you.':'Swipe down anywhere each time Lola says Bayo! The beat changes. Uses '+st.TRAIN+' lakas.';};
   const begin=()=>{mode='go';n=0;score=0;lola=-1;more.hidden=out.hidden=true;res.textContent='Wait for the ring...';at=[];sunod=haba=0;ipa.length=0;agwat=AWIT[Math.random()*AWIT.length|0];let t=now()+4.4;for(let i=0;i<BEATS;i++){t+=agwat[i];at.push(t);}};
   const judge=q=>{score+=q;n++;sunod=q?sunod+1:0;haba=Math.max(haba,sunod);const k=n<BEATS?uri(agwat[n]):'',dati=n>1?uri(agwat[n-1]):'',susunod=k&&k!==dati?(k==='bilis'?' Bilis! Quick ones now.':' Hinga... a long breath.'):'';
    if(q&&(sunod>2||malakas))for(let j=0;j<Math.min(14,sunod*2)+(malakas?8:0);j++)ipa.push({x:66+(Math.random()-.5)*10,y:56,vx:(Math.random()-.5)*46,vy:-28-Math.random()*34,l:.7});
@@ -515,7 +517,7 @@ export const ui={scene:null,closeAll:close,
   const key=e=>{if(e.key===' '||e.key==='Enter'){if(document.activeElement===out||document.activeElement===more)return;e.preventDefault();e.stopPropagation();if(!e.repeat)tap();}};
   // answer on touch-down, not on release, so the beat feels right
   go.addEventListener('pointerdown',tap);
-  panel('Pagbabayo',h('div.cooking.bayo',{},cv,h('div',{},step,res)),{small:true,locked:true,foot:[out,more,go]});addEventListener('keydown',key,true);addEventListener('pointerdown',baba,true);addEventListener('pointermove',galaw,true);addEventListener('pointerup',taas,true);addEventListener('pointercancel',taas,true);document.documentElement.style.touchAction='none';p==='learn'?learn():ready(false);draw();
+  panel('Pagbabayo',h('div.cooking.bayo',{},cv,h('div',{},sabi,step,res)),{small:true,locked:true,foot:[out,more,go]});addEventListener('keydown',key,true);addEventListener('pointerdown',baba,true);addEventListener('pointermove',galaw,true);addEventListener('pointerup',taas,true);addEventListener('pointercancel',taas,true);document.documentElement.style.touchAction='none';p==='learn'?learn():ready(false);draw();
  },
  // ---- menu, saves
  // you: tap your face
