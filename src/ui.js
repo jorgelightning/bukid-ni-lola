@@ -55,7 +55,7 @@ const peso=n=>'₱'+n.toLocaleString('en');
 const btn=(label,fn,cls='',o={})=>h('button.btn'+(cls?'.'+cls:''),{type:'button',...o,onclick:()=>{sfx('tap');fn();}},label);
 const TREEFRUIT=['niyog','mangga','sampalok','papaya','malunggay','kalamansi'];
 const where=k=>k==='kabibe'?'dagat':k==='harina'?'panaderya':['kawayan','kabute','pulot'].includes(k)?'gubat':k==='bangus'?'Mang Ben':k==='kanin'?'cook rice':CROPS[k]?'grow':TREEFRUIT.includes(k)?'tree':k==='itlog'?'hens':k==='gatas'?'kalabaw':['tilapia','hito'].includes(k)?'bayan':'store';
-let open=null,talk=null,toastT=0,toolI=0,chosen=false,punla='',wide=true,tips=3,warned=false,back=null;
+let open=null,talk=null,toastT=0,toolI=0,chosen=false,punla='',bukasB=false,wide=true,tips=3,warned=false,back=null;
 const close=()=>{ui.mula=false;if(!open)return;open.remove();open=null;ui.habol();ui.hud();if(back){back.focus?.();back=null;}};
 const panel=(title,body,o={})=>{
  if(ui.mula&&o.onclose)o={...o,onclose:close}; // opened from the bell: ✕ goes back to the farm, not to the menu
@@ -105,13 +105,18 @@ export const ui={scene:null,closeAll:close,
   {const T=$('time');T.textContent=T.textContent.slice((this._en||'').length);this._en='';}
   for(const i of[1,2,3]){$('day').textContent=petsaText(S.buwan,S.day,Math.min(2,i));$('gold').textContent=i>2&&S.gold>9999?'₱'+Math.floor(S.gold/1000)+'k':peso(S.gold);if($('menu').offsetTop<9)break;}
   // version 84: the date in English beside the time, as much of it as fits, so Lun, Enero 1 reads Mon, Jan 1
-  {const T=$('time'),t=T.textContent.slice((this._en||'').length),w=LINGGO[S.day-1][1].slice(0,3),b=BUWAN[S.buwan][1].slice(0,3);const C=$('clock'),w0=C.offsetWidth,m0=$('menu').offsetTop;for(const e of[w+', '+b+' '+S.day+' · ',w+' · ',w+' ','']){this._en=e;T.textContent=e+t;if($('menu').offsetTop===m0&&$('bag').offsetTop<9&&C.getBoundingClientRect().right<=$('bag').getBoundingClientRect().left-4)break;}}
+  {const T=$('time'),t=T.textContent.slice((this._en||'').length),w=LINGGO[S.day-1][1].slice(0,3),b=BUWAN[S.buwan][1].slice(0,3);const C=$('clock'),w0=C.offsetWidth,m0=$('menu').offsetTop;for(const e of[w+', '+b+' '+S.day+' · ',w+' · ',w+' ','']){this._en=e;T.textContent=e+t;const K=$('right').firstElementChild;if($('menu').offsetTop===m0&&K.offsetTop<9&&C.getBoundingClientRect().right<=K.getBoundingClientRect().left-4)break;}}
  },
  // ---- the tool belt. A tap only does the job of the tool in your hand
  tool:()=>TOOLS[st.visiting()?0:toolI],
  belt(){
-  const S=st.S,el=$('belt');if(S.map==='gubat'&&this.scene?.live)return this.gubatBelt(el);if(this.scene?.live&&this.scene.sakayan&&S.map==='farm')return this.kalBelt(el);const show=!!this.scene?.live&&S.map==='farm'&&!st.visiting();el.hidden=!show;if(!show)return;const may=st.mayPalamuti();if(!may&&TOOLS[toolI][0]==='palamuti')toolI=0;const sig=toolI+'|'+S.lang+S.seed+chosen+may;if(el._sig===sig)return;el._sig=sig;el.classList.toggle('anim',may);
-  el.replaceChildren(...TOOLS.map((t,i)=>t[0]==='palamuti'&&!may?null:h('button',{type:'button','data-i':String(i),'aria-pressed':String(i===toolI),'aria-label':t[1]+', '+t[2],onclick:()=>this.pickTool(i)},t[0]==='palamuti'?pic(PALA('parol'),1):pic(A.icon(t[0]==='tubig'?'regadera':t[0]),1.8),h('span',{},t[1]),S.lang>1?null:h('small',{},t[2]))).filter(Boolean));
+  // version 114: on a phone the belt is one button, what is in your hand. Tap it and all the tools open; pick one and they fold away
+  const S=st.S,el=$('belt'),makitid=matchMedia('(max-width:700px)').matches;el.classList.remove('tiklop','buka');
+  // the bag sits beside what is in your hand on a phone, and stays on top on a wide screen. The money is in the top strip on both
+  {const bag=$('bag'),sa=makitid?$('hilera'):$('right');if(bag.parentNode!==sa){if(makitid)sa.append(bag);else sa.prepend(bag);this._kasya='';}}
+  if(!el._labas){el._labas=1;document.addEventListener('pointerdown',e=>{if(bukasB&&!el.contains(e.target)){bukasB=false;el._sig='';this.belt();}},true);}
+  if(S.map==='gubat'&&this.scene?.live)return this.gubatBelt(el);if(this.scene?.live&&this.scene.sakayan&&S.map==='farm')return this.kalBelt(el);const show=!!this.scene?.live&&S.map==='farm'&&!st.visiting();el.hidden=!show;if(!show)return;const may=st.mayPalamuti();if(!may&&TOOLS[toolI][0]==='palamuti')toolI=0;if(!makitid)bukasB=false;el.classList.toggle('tiklop',makitid&&!bukasB);el.classList.toggle('buka',makitid&&bukasB);const sig=toolI+'|'+S.lang+S.seed+chosen+may+bukasB;if(el._sig===sig)return;el._sig=sig;el.classList.toggle('anim',may);
+  el.replaceChildren(...TOOLS.map((t,i)=>t[0]==='palamuti'&&!may?null:h('button',{type:'button','data-i':String(i),'aria-pressed':String(i===toolI),'aria-label':t[1]+', '+t[2]+(makitid&&!bukasB&&i===toolI?'. In your hand. Tap to change':''),'aria-expanded':makitid&&i===toolI?String(bukasB):null,onclick:()=>{if(makitid&&!bukasB&&i===toolI){sfx('tap');bukasB=true;return this.belt();}const was=bukasB;bukasB=false;if(was&&i===toolI){sfx('tap');return this.belt();}this.pickTool(i);this.belt();}},t[0]==='palamuti'?pic(PALA('parol'),1):pic(A.icon(t[0]==='tubig'?'regadera':t[0]),1.8),h('span',{},t[1]),S.lang>1?null:h('small',{},t[2]))).filter(Boolean));
  },
  // the buttons while you ride
  kalBelt(el){const sc=this.scene,on=sc.mode==='plow'||sc.act?.plow?1:0,n=st.rowsLeft(),sig='kal'+on+n+st.S.lang;el.hidden=false;if(el._sig===sig)return;el._sig=sig;el.replaceChildren(...[[A.KAL(0,true),'Sakay','ride',1],[SAKAY.araro(),'Araro',n>0?'plow, '+n+' left':'she is tired',1.8],[SAKAY.baba(),'Baba','get off',1.8]].map(([c,t,e,z],i)=>h('button'+(i===1&&n<1?'.malabo':''),{type:'button','aria-pressed':String(i===on),'aria-label':t+', '+e,onclick:()=>this.kalPili(i)},pic(c,z),h('span',{},t),h('small',{},e))));},

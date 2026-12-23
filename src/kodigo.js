@@ -180,7 +180,7 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
  kodigoOn:()=>!!saan(),
  kdBtn(d){return d.btn&&DOTBTN[d.btn]?btn(DOTBTN[d.btn],()=>dotGo(this,d.btn)):null;},
  kodigoDot(force){const e=document.getElementById('sd');if(!e)return;const now=Date.now();if(!force&&now-dotAt<4e3)return;dotAt=now;
-  const d=this.scene?.live&&!st.visiting()?dotState(now):null;e.hidden=!d;
+  const d=this.scene?.live&&!st.visiting()?dotState(now):null,av=document.getElementById('avw');e.hidden=!d||d.c==='green';if(av){if(d)av.dataset.net=d.c;else delete av.dataset.net;}
   if(!d){this.kodigoTip(false);return;}
   if(e._c!==d.c){e._c=d.c;e.firstChild.className='sdi '+d.c;e.lastChild.textContent={green:'Saved online',yellow:'Not sent yet',red:'Offline',grey:'Not signed in'}[d.c];e.className=d.c;e.setAttribute('aria-label',{green:'Saved online',yellow:'Waiting to be sent',red:'Could not save online',grey:'Not signed in'}[d.c]+'. Tap to read.');}
   if(d.c==='red'&&!lolaTold()&&!this.busy()&&!this.scene.fade){lolaTold(1);this.say('Don’t worry, apo. Your farm is still safe on this phone. I will send it when the internet is back.','lola');}

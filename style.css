@@ -313,3 +313,27 @@ ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background
 @keyframes kw-uga{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
 @media(max-height:480px){.bayo .kuwadro{width:56%}.bayo .kuwadro canvas{width:100%}}@media(prefers-reduced-motion:reduce){.kuwadro.mintis{animation:none}}
 @media(max-width:700px){.veil:has(.laro,.bayo,.kamay,.sungka) .body{overflow:hidden;overscroll-behavior:none;touch-action:none}}
+
+/* version 114: a cleaner phone screen */
+@media(max-width:700px){
+ #belt.tiklop{width:auto;align-self:flex-start}#belt.tiklop button{display:none}#belt.tiklop button[aria-pressed=true]{display:flex;flex:none;width:96px;min-height:76px}
+ #belt.tiklop button[aria-pressed=true]::before{content:"Hawak · in hand ▴";font-size:var(--f17);color:var(--soft);line-height:1;margin-bottom:3px;white-space:nowrap}
+ #belt.buka{display:grid;grid-template-columns:repeat(3,1fr);width:min(100%,330px);align-self:flex-start;padding:6px;background:var(--paper2);border:3px solid var(--edge);border-radius:14px}
+ #left{gap:0}#hud #ako{align-self:stretch;height:auto;border-right-width:0;border-radius:10px 0 0 10px}#clock{border-radius:0 10px 10px 0}
+}
+#avw[data-net]::after{content:"";position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;box-sizing:border-box;border:2px solid var(--ink);border-radius:50%;pointer-events:none;z-index:2;background:#2f7d36}
+#avw[data-net=yellow]::after{background:#ffd257;animation:net-tibok 1s ease-in-out infinite}#avw[data-net=red]::after{background:#b8392c}#avw[data-net=grey]::after{background:#9b8f80}
+#avw[data-net=yellow] #ako>*{animation:net-hintay 1s ease-in-out infinite}#avw[data-net=red] #ako>*{filter:grayscale(.85);animation:net-lungkot 2.6s ease-in-out infinite}#avw[data-net=red] #ako{background:#cfc9c0}
+@keyframes net-tibok{50%{transform:scale(1.35)}}@keyframes net-hintay{50%{transform:translateY(-3px)}}@keyframes net-lungkot{0%,100%{transform:rotate(-4deg) translateY(2px)}50%{transform:rotate(4deg) translateY(2px)}}
+@media(prefers-reduced-motion:reduce){#avw[data-net] #ako>*,#avw[data-net]::after{animation:none}}
+@media(max-width:700px){#avw{display:flex}#avw[data-net]::after{right:auto;left:30px;bottom:-5px}}
+@media(max-width:700px){#avw{align-self:stretch}#hud #ako{height:100%}}
+@media(max-width:700px){#belt.tiklop button[aria-pressed=true]{width:auto;min-width:104px;padding-inline:10px}#belt.tiklop button[aria-pressed=true]::before{content:"Hawak · in hand"}}
+
+/* version 114: the money is in the top strip beside the day; the bag is its own button, down beside what is in your hand on a phone */
+#clock #gold{float:right;margin-left:10px;font-size:var(--f17);line-height:1.25;font-variant-numeric:tabular-nums;color:#8a5a12}#clock #lakas{clear:both}
+#bag .laman span{display:block}#hilera{display:contents}
+@media(max-width:700px){#hilera{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;width:100%;pointer-events:none}#hilera>*{pointer-events:auto}
+ #hilera #belt:not(.tiklop):not(.buka){flex:1;min-width:0;width:auto}#hilera #bag{flex:none;min-height:76px;flex-direction:column;justify-content:center;gap:2px;padding:6px 12px;text-align:center}#hilera #bag .supot{width:30px;height:30px}
+ #hilera:has(#belt.buka) #bag{display:none}}
+#clock{display:grid;grid-template-columns:auto auto;column-gap:10px;align-items:baseline}#clock #gold{float:none;margin:0;grid-column:2;grid-row:1;justify-self:end;white-space:nowrap}#clock #day{grid-column:1;grid-row:1}#clock #time,#clock #lakas{grid-column:1/-1}
