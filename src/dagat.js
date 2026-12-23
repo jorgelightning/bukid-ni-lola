@@ -50,6 +50,6 @@ export const dagat={
  dagatPaint(v,cx,cy,W,Hh){
   const T=this.T,up=st.gisingSiKai();this.alonI.forEach((m,i)=>{const q=(T*.07+i/4)%1;m.setY(Math.round((430-q*186)*4)/4).setAlpha(Math.min(1,q*5,(1-q)*5));});this.bulaI.setY(238+Math.round(Math.sin(T*1.1)*3*2)/2);
   for(const i of this.kaiI)i.setVisible(up);
-  if(up&&(!st.S.alam.surf||st.lessonFor('kai'))){const y=144+Math.round(Math.sin(T*4));R(v,'#2b1a12',210,y-1,7,13);R(v,'#ffd257',211,y,5,11);R(v,'#8a3d1c',213,y+2,1,4);R(v,'#8a3d1c',213,y+8,1,1);}
+  if(up&&(!st.S.alam.surf||st.lessonFor('kai')||st.kuwento('kai'))){const y=144+Math.round(Math.sin(T*4));R(v,'#2b1a12',210,y-1,7,13);R(v,'#ffd257',211,y,5,11);R(v,'#8a3d1c',213,y+2,1,4);R(v,'#8a3d1c',213,y+8,1,1);}
   R(v,'#2b1a12',69+st.S.alon.kulay*16,100+Math.round(Math.sin(T*4)),6,6);R(v,'#fffdf5',70+st.S.alon.kulay*16,101+Math.round(Math.sin(T*4)),4,4);
   for(let i=0;i<2;i++){const x=(T*11+i*170)%370-20,y=90+i*22+Math.sin(T+i)*3,f=Math.sin(T*6+i)>0?1:0;L(v,'#fffdf5',x,y-f*2,x+4,y);L(v,'#fffdf5',x+4,y,x+8,y-f*2);}}};

@@ -560,4 +560,5 @@ t('v98: a friend sees what you dug and planted on your rows; an old link without
  const o=JSON.parse(Buffer.from(code,'base64url').toString());delete o.z;const g=D.unpack(Buffer.from(JSON.stringify(o)).toString('base64url'));assert(g&&!g.hanay);st.visit(g);assert.equal(S().grid[(x+1)+','+y].t,'soil');st.uwi();
  o.z='999d';assert(!D.unpack(Buffer.from(JSON.stringify(o)).toString('base64url'))?.hanay,'a bad row list is ignored or refused');});
 t('v98: the task hint for tree fruit says tomorrow, not a few days',()=>{assert(!/punuan/.test(st.putolNote.toString()));});
+t('v99: Kai has a story too, and after it the first ride of the day uses no lakas',()=>{st.newGame(0);const s=S();assert(KUWENTO.kai&&KUWENTO.kai.steps.length===6);s.intro=true;s.min=600;s.en=40;const a=s.en;assert(st.umalon(12,3));assert.equal(s.en,a-st.SURF);st.nextDay();s.min=600;s.hearts.kai=10;s.told.kai=3;assert(st.kuwento('kai'));assert(st.tapusin('kai'));s.en=5;assert.equal(st.alonNote(),'');assert(st.umalon(12,3));assert.equal(s.en,5);});
 console.log(ran+' passed');

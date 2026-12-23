@@ -111,4 +111,11 @@ joy:{bg:'plaza',n:'Forty drawings',photo:'A drawing of you, flying, with a water
 {w:'joy',t:'I told the class to draw their hero. I expected a lot of capes.',o:[['And?',1]]},
 {w:'joy',t:'Forty drawings. Thirty-one are of you, with a watering can. In some of them you can fly.',o:[['Can I keep one?',2]]},
 {w:'joy',t:'Take this one. It is from the boy who walks an hour. He does not talk much.',o:[['What did he say?',3]]},
-{w:'joy',t:'He said: tell them I am planting now, too.',o:[['Keep it safe',9]]}]}};
+{w:'joy',t:'He said: tell them I am planting now, too.',o:[['Keep it safe',9]]}]},
+kai:{bg:'dagat',n:'The first student',photo:'The sign on the beach, with your name at the top',prize:'Kai gave you the traveler’s board, his first real one. Riding the waves no longer uses your lakas.',steps:[
+ {w:'kai',t:'You stood up on every wave today. Come, sit. I want to show you something before the tide comes in.',o:[['Sit on the sand',1]]},
+ {w:'kai',t:'I painted it last night. Paaralan ng Alon: the school of the waves. It is only a sign and one old board. But a school needs a first student.',o:[['Who is the first student?',2],['?Share your buko juice',3,'bukojuice']]},
+ {w:'kai',t:'You. Who else paddled out every morning when the water was still cold? I wrote your name at the top.',o:[['Read the sign',4]]},
+ {w:'kai',t:'He drinks half and hands it back. “See? The school has a canteen already.” He laughs, then points at the sign. “Read the top line.”',raw:1,o:[['Read the sign',4]]},
+ {w:'kai',t:'When the kids here grow up, they will not have to leave to find work. They can teach. And they will ask me who was first.',o:[['I will tell them myself',5],['Say nothing for a while',5]]},
+ {w:'kai',t:'Take this. The traveler’s board. It taught me to stand, and it brought me home from the city. Now it is yours.',o:[['Carry it to the water',9]]}]}};

@@ -468,9 +468,9 @@ export const presoNote=()=>S.presoDay===today()?'You already trained today.':S.e
 export const preso=stars=>{count('preso');pass(15);if(presoNote())return null;S.presoDay=today();S.en-=PRESO;const was=S.max;S.max=Math.min(top(),S.max+stars);return{gain:S.max-was,max:S.max};};
 // ---- the dagat: how big the waves are changes every day, 0 small to 2 big. Kai is on the beach until 6 pm
 export const SURF=15,gisingSiKai=()=>S.min>=330&&S.min<1080,alonNgayon=()=>Math.floor(N(today()*3,5)*3);
-export const alonNote=()=>S.alon.araw===today()?'You already brought home shells today, so this ride is just for fun.':S.en<SURF?'You are tired, so this ride is just for fun.':'';
+export const alonNote=()=>S.alon.araw===today()?'You already brought home shells today, so this ride is just for fun.':!S.kwento.kai&&S.en<SURF?'You are tired, so this ride is just for fun.':'';
 // the first ride of the day counts: shells, a heart, and a little stronger for good
-export const umalon=(tama,kab)=>{count('alon');if(tama>11)count('sunod');const m=alonNote();pass(20);if(m)return null;S.alon.araw=today();S.en-=SURF;const was=S.max,h=S.hearts.kai||0,dagdag=kab?[0,5,10][alonNgayon()]:0,n=kab+dagdag;S.max=Math.min(top(),S.max+1);S.hearts.kai=Math.min(10,h+1);if(n)add('kabibe',n);return{n,dagdag,puso:S.hearts.kai-h,gain:S.max-was,max:S.max};};
+export const umalon=(tama,kab)=>{count('alon');if(tama>11)count('sunod');const m=alonNote();pass(20);if(m)return null;S.alon.araw=today();S.en-=S.kwento.kai?0:SURF;const was=S.max,h=S.hearts.kai||0,dagdag=kab?[0,5,10][alonNgayon()]:0,n=kab+dagdag;S.max=Math.min(top(),S.max+1);S.hearts.kai=Math.min(10,h+1);if(n)add('kabibe',n);return{n,dagdag,puso:S.hearts.kai-h,gain:S.max-was,max:S.max};};
 // seashells on the sand. New ones wash up after three nights
 export const mayKabibe=i=>(S.dagat[i]||0)<=today();
 export const pulutin=i=>{if(!MAPS.dagat.kabibe[i]||!mayKabibe(i))return false;S.dagat[i]=today()+3;add('kabibe');dinala('kabibe');return true;};

@@ -81,10 +81,11 @@ daan:g=>{langit(g,'#8fcdf0','#b5e2f5','#dff2e8');for(let i=0;i<156;i++)R(g,'#7fb
 lawa:g=>{langit(g,'#f6c27a','#ffe0a0','#ffeec8');for(let i=0;i<156;i++)R(g,'#7a9f86',i,46-Math.sin(i/16)*7,1,18);R(g,'#5fb0d0',0,58,156,30);for(let i=0;i<24;i++)R(g,i%2?'#8fd0e6':'#4f9fc2',N(i,4)*150,60+N(4,i)*26,7,1);R(g,'#6e4526',0,90,156,22);for(let x=0;x<156;x+=9)R(g,x/9%2?'#c79a5a':'#d8ad6e',x,86,8,24);},
 bahay:g=>{g.imageSmoothingEnabled=false;g.drawImage(A.ROOM(),16,4,156,108,0,0,156,108);R(g,'#c98d52',0,104,156,8);},
 tindahan:g=>{R(g,'#1d2450',0,0,156,70);for(let i=0;i<20;i++)R(g,'#cfd8ff',N(i,1)*154,N(1,i)*40,1,1);R(g,'#5a4636',0,70,156,42);R(g,'#8a5a35',12,16,104,58);for(let i=0;i<13;i++)R(g,i%2?'#fff1d8':'#e5503f',12+i*8,14,8,9);R(g,'#ffe9a8',20,28,88,32);for(let i=0;i<11;i++)R(g,['#e5503f','#3f8fd0','#5cb83f','#ffd257'][i%4],22+i*8,32+(i%3),5,8);R(g,'#2b1a12',124,34,24,38);R(g,'#3f8fd0',127,38,18,13);R(g,'#ffd257',130,41,12,2);R(g,'#fffdf5',130,45,8,2);O(g,'#8a8f98',136,61,6);},
+dagat:g=>{langit(g,'#f29a5a','#f6c27a','#ffe0a0');O(g,'#fff6cf',112,54,9);R(g,'#3f8fc0',0,58,156,22);for(let i=0;i<22;i++)R(g,i%2?'#8fd0e6':'#2f7fb0',N(i,7)*150,60+N(7,i)*18,8,1);R(g,'#f4f8f8',0,79,156,2);R(g,'#efd9a0',0,81,156,31);for(let i=0;i<44;i++)R(g,i%2?'#dcc184':'#fbeabb',N(i,8)*152,84+N(8,i)*26,3,1);R(g,'#6e4526',140,30,3,54);for(let k=0;k<5;k++){R(g,'#3c9440',128+k*5,24+Math.abs(k-2)*3,12,3);R(g,'#2f7f38',130+k*4,28+Math.abs(k-2)*2,8,2);}},
 palengke:g=>{R(g,'#4c3322',0,0,156,64);for(let i=0;i<156;i+=8)R(g,'#5a3e2a',i,12,1,52);for(let i=0;i<16;i++)R(g,['#e5503f','#ffd257','#3f8fd0','#5cb83f'][i%4],i*10,8,7,5);R(g,'#8f9aa1',20,0,4,72);R(g,'#8f9aa1',132,0,4,72);R(g,'#b9a98c',0,64,156,48);for(let i=0;i<40;i++)R(g,'#ab9b7e',N(i,6)*150,66+N(6,i)*44,4,1);put(g,B.MESA('gulay'),34,78);put(g,B.MESA('karne'),122,78);}};
 const bata=(g,x,y)=>{R(g,'#2b1a12',x-5,y-4,12,9);R(g,'#f7efd8',x-4,y-3,10,7);O(g,'#e0a878',x-1,y-1,2);R(g,'#2a1a16',x-2,y-3,3,1);};
 export const eksena=(g,id,step,T)=>{
- const bg={andres:'plaza',dong:'daan',ben:'lawa',liza:'bahay',nena:'tindahan',puring:'palengke',tonyo:'palengke',rey:'plaza',joy:'plaza'}[id];g.clearRect(0,0,156,112);LIKOD[bg](g);
+ const bg={andres:'plaza',dong:'daan',ben:'lawa',liza:'bahay',nena:'tindahan',puring:'palengke',tonyo:'palengke',rey:'plaza',joy:'plaza',kai:'dagat'}[id];g.clearRect(0,0,156,112);LIKOD[bg](g);
  const sway=k=>Math.floor(T*1.4+k)%5?0:1,tao=(w,x,y,d='d',p='')=>{O(g,'rgba(40,30,20,.28)',x,y-1,8,2);put(g,person(WHO[w],d,0,p),x,y+1);};
  if(id==='andres'){const lo=step>4;put(g,person(WHO.andres,'d',0),lo?60:66,102+sway(0));if(lo){put(g,person(WHO.lola,'d',0),82,102);for(let k=0;k<3;k++){const q=(T*.3+k/3)%1;heart(g,64+k*8+Math.sin(T+k)*3,64-q*22);}}put(g,person(WHO.me,'d',0),lo?106:96,102);if(step===4){put(g,A.plate('ising'),66,110);usok(g,66,92,T);}}
  else if(id==='ben'){tao('ben',60,98);tao('me',92,98,'l');const q=Math.sin(T*2);if(step>1)put(g,person(WHO.totoy,'d',0),126,100+Math.round(q));}
@@ -93,6 +94,12 @@ export const eksena=(g,id,step,T)=>{
  else if(id==='puring'){tao('puring',66,100);tao('me',92,100,step>2?'d':'l');R(g,'#8f9aa1',34,44,1,12);O(g,'#c9d1d6',34,62,9,2);O(g,'#f4f8f8',34,54,6);R(g,'#e5503f',34,50,1,4);}
  else if(id==='tonyo'){tao('tonyo',74,100,'d',step===1?'work':'');tao('me',48,100,'r');for(let i=0;i<3;i++)O(g,i%2?'#d9c49a':'#e6d4ae',118+i*11,104,9,5);g.save();g.translate(128,98);g.rotate(-1.5708);g.drawImage(person(WHO.v1,'d',0),-4,-12);g.restore();for(let k=0;k<3;k++){const q=(T*.4+k/3)%1;R(g,'#fffdf5',112+k*5,78-q*14,3,1);R(g,'#fffdf5',113+k*5,79-q*14,1,1);R(g,'#fffdf5',112+k*5,80-q*14,3,1);}}
  else if(id==='rey'){tao('rey',74,102);tao('me',100,102,'l');R(g,'#8d877a',16,66,22,38);R(g,'#b9b2a4',17,65,20,37);for(let i=0;i<7;i++)R(g,'#6e675a',20,69+i*4,11+N(i,2)*4,1);if(step>1&&Math.floor(T*2)%2)R(g,'#e5503f',20,97,12,1);}
+ else if(id==='kai'){const huli=step>4; // the sign from the second line on, the old board standing in the sand, and at the end the board is in your hands
+  if(step>0){R(g,'#6e4526',27,74,2,30);R(g,'#2b1a12',12,56,34,22);R(g,'#fbeabb',13,57,32,20);R(g,'#e5503f',16,60,step>1?18:0,2);for(let i=0;i<3;i++)R(g,'#3f8fc0',16,65+i*4,24-i*5,1);}
+  tao('kai',66,102,step>0?'l':'d');tao('me',94,102,'l',huli?'lift':'');
+  if(huli){O(g,'#2b1a12',94,74,13,4);O(g,'#f4f8f8',94,74,12,3);R(g,'#e5503f',84,74,20,1);for(let k=0;k<3;k++){const q=(T*.3+k/3)%1;heart(g,72+k*9+Math.sin(T+k)*3,62-q*20);}}
+  else{O(g,'#2b1a12',122,84,4,19);O(g,'#f4f8f8',122,84,3,18);R(g,'#e5503f',122,68,1,32);}
+  if(step===3){put(g,A.plate('bukojuice'),80,108);}}
  else if(id==='joy'){tao('joy',70,102);tao('me',98,102,'l');if(step>1){R(g,'#2b1a12',76,80,15,12);R(g,'#fffdf5',77,81,13,10);R(g,'#3f8fd0',80,83,3,5);R(g,'#ffd257',85,82,3,3);}tao('nene',126,100+sway(1),'l');tao('totoy',44,100+sway(2),'r');}
  else if(id==='dong'){tao('dong',52,104,'r');tao('me',step>2?84:28,106,step>2?'u':'r');if(step>1){for(let i=0;i<5;i++)R(g,['#e5503f','#3f8fd0','#5cb83f','#f08ab0','#ffd257'][i],96+i*4,50,3,14);if(Math.floor(T*2)%2)R(g,'#fffdf5',112,48,3,1);}}};
 // ---- photos, 72 by 60 with a white border
