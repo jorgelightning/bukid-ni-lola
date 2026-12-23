@@ -213,6 +213,16 @@ const bayo=(g,a,b,ring,hit)=>{R(g,'#86cf5a',0,0,132,84);for(let i=0;i<60;i++){co
  R(g,'#2b1a12',53,57,26,14);R(g,'#8a5a35',54,57,24,13);R(g,'#6e4526',58,68,16,6);R(g,'#8a5a35',55,72,22,3);O(g,'#2b1a12',66,57,14,4);O(g,'#b5763a',66,57,13,3);O(g,'#5a3820',66,57,10,2);O(g,'#f4e6c0',66,57,8,1);R(g,'#b5763a',53,59,26,2);
  if(hit>0)for(let i=0;i<9;i++)R(g,i%2?'#fff6d8':'#f2c83f',66+(i-4)*3*(1.6-hit),52-Math.sin(i/8*Math.PI)*16*(1-hit)-2,2,2);
  if(ring!=null){for(let i=0;i<40;i++){const t=i/40*Math.PI*2;R(g,'#fff6d8',66+Math.cos(t)*15,57+Math.sin(t)*8,1,1);}const r=15+ring*26;for(let i=0;i<48;i++){const t=i/48*Math.PI*2;R(g,Math.abs(ring)<.2?'#ffffff':'#ffd257',66+Math.cos(t)*r-1,57+Math.sin(t)*r*.55-1,2,2);}}};
+// version 106: pounding is a match-the-shape rhythm game. Shapes slide along a track on top toward an outline of the same shape. BH = how tall the picture is with the track, BX = where the outline is, BV = how fast a shape slides (dots per second)
+const BH=110,BT=26,BX=22,BV=58,HK=['#ffd257','#6fc3e8','#f08a78'];
+// k: 0 bilog (circle), 1 parisukat (square), 2 tatsulok (triangle)
+const hugis=(g,k,x,y,s,c)=>{x=Math.round(x);y=Math.round(y);for(let j=-s;j<=s;j++){const w=k===0?Math.round(Math.sqrt(s*s-j*j)):k===1?s:Math.round((j+s)/2);R(g,c,x-w,y+j,w*2+1,1);}};
+// o.list = [{d: seconds until it fits, k: shape}], o.flash = [how good, how long ago, shape]
+const bayuhan=(g,a,b,hit,o={})=>{g.save();g.translate(0,BT);bayo(g,a,b,null,hit);g.restore();const l=o.list||[],y=13,tk='#4a2e1a';
+ R(g,'#2b1a12',0,0,132,BT);R(g,tk,0,1,132,BT-3);R(g,'#6e4526',0,1,132,1);for(let x=4;x<132;x+=12)R(g,'#5a3820',x,y,6,1);
+ const k0=l.length?l[0].k:o.flash?o.flash[2]:0,fit=l.length&&Math.abs(l[0].d)<.17;hugis(g,k0,BX,y,10,fit?'#4fd35f':'#fffdf5');hugis(g,k0,BX,y+(k0===2?1:0),k0===2?7:8,tk);
+ for(let i=l.length-1;i>=0;i--){const{d,k}=l[i],x=BX+d*BV;if(x>142||x<-10)continue;hugis(g,k,x,y,8,'#2b1a12');hugis(g,k,x,y,6,!i&&Math.abs(d)<.17?'#4fd35f':HK[k]);}
+ if(o.flash&&o.flash[1]<.4){const[q,t,k]=o.flash,s=Math.round(9+t*(q?22:6)),c=q>1?'#4fd35f':q?'#ffd257':'#e5503f';for(let j=0;j<10;j++){const z=j/10*6.2832;R(g,c,BX+Math.cos(z)*s-1,y+Math.sin(z)*s*.8-1,2,2);}}};
 const SHADE=(a,b)=>art('sh'+a+'_'+b,()=>mk(a*2+3,b*2+3,g=>O(g,'rgba(40,60,30,.29)',a+1,b+1,a,b),null));
 // change what you wear everywhere at once
 const wear=(l,name)=>{Object.assign(WHO.me,lookOf(l),{sign:signText(name)});};
@@ -238,4 +248,4 @@ const drawTile=(g,x,y,M,grid,season)=>{const X=x*16,Y=y*16,gnd=M.ground,t=gnd(x,
  if(M.bato?.(x,y))for(const[u,v,a,b]of[[4,4,3,2],[11,6,3,2],[5,11,3,2],[12,13,2,2]]){O(g,'#7d7f86',X+u,Y+v+1,a,b);O(g,'#b3b9c0',X+u,Y+v,a,b);O(g,'#d9dde2',X+u-1,Y+v-1,1,1);}
 };
 const url=c=>c._u||(c._u=c.toDataURL());
-export{kalaro,wear,lookOf,APARADOR,mk,art,R,O,N,L,icon,plate,person,WHO,tree,KUBO,COOP,STALL,OBJ,HEN,KAL,HAYOP,cropArt,ROOM,BED,KALAN,TABLE,FACE,SHADE,BAGAHE,LUSONG,DUYAN,POST,SEAT,UPO,DINE,bayo,drawTile,url,GRASS};
+export{kalaro,wear,lookOf,APARADOR,mk,art,R,O,N,L,icon,plate,person,WHO,tree,KUBO,COOP,STALL,OBJ,HEN,KAL,HAYOP,cropArt,ROOM,BED,KALAN,TABLE,FACE,SHADE,BAGAHE,LUSONG,DUYAN,POST,SEAT,UPO,DINE,bayo,bayuhan,BH,drawTile,url,GRASS};
