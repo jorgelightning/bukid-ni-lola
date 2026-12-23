@@ -11,6 +11,7 @@ import{MAPS}from'./maps.js';
 import{PAGANDA,PROYEKTO,BANGA,ISDA,KUWENTO,KULAY,PALAMUTI,bakod}from'./pangarap.js';
 import{sfx}from'./audio.js';
 import{larawan}from'./bukid.js';
+import{kumpas}from'./laro.js';
 // goals you can tap, and the screen each one opens
 export const BUKSAN={ligaw:'libro',kalendaryo:'kalendaryo',gawa:'pagandahin',palamuti:'gumawa',uri:'baul',likha:'kalendaryo',ambag:'sigla',proy:'sigla',salo:'sigla',banga:'mgaBanga',bukas:'mgaBanga',kwento:'kaibigan'};
 // the name of the day is already in bold, so the line under it does not say it again
@@ -181,12 +182,13 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  bola(p){
   if(!p&&!st.S.alam.bola)return this.alamin('bola',q=>this.bola(q));
   const cv=h('canvas',{width:132,height:100,role:'img','aria-label':'Throwing a ball at the ring'}),g=cv.getContext('2d'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),go=btn('',()=>tap(),'big'),out=btn('Not now',()=>quit(),'plain'),more=btn('Paano?',()=>{quit();this.turo('bola',()=>this.bola('learn'));},'plain'),pay=st.ligaPays();let mode='learn',e=70,ph=0,n=0,hits=0,fly=null,good=false,last=0;
-  const quit=()=>{stop();removeEventListener('keydown',key,true);close();after();},key=q=>{if((q.key===' '||q.key==='Enter')&&document.activeElement!==out&&document.activeElement!==more){q.preventDefault();q.stopPropagation();if(!q.repeat)tap();}};
-  const learn=()=>{mode='learn';more.hidden=true;step.textContent='Practice';res.textContent='The dots reach out and come back. Tap when the last dot is in the ring.';go.textContent='Shoot';};
-  const ready=f=>{mode='ready';if(f)st.S.alam.bola=1;more.hidden=!!f;fly=null;step.textContent=f?'You have it!':'Free throws';res.textContent='Five shots. '+(pay?'Your team gives you ₱30 for each one that goes in. Uses '+st.SHOOT+' lakas.':'Just for fun right now.');go.textContent='Start';out.hidden=false;};
+  const alis=kumpas(k=>{if(k==='taas'&&(mode==='learn'||mode==='go'))tap();},cv);
+  const quit=()=>{stop();alis();removeEventListener('keydown',key,true);close();after();},key=q=>{if((q.key===' '||q.key==='Enter')&&document.activeElement!==out&&document.activeElement!==more){q.preventDefault();q.stopPropagation();if(!q.repeat)tap();}};
+  const learn=()=>{mode='learn';more.hidden=go.hidden=true;step.textContent='Practice';res.textContent='The dots reach out and come back. Swipe up anywhere to shoot when the last dot is in the ring.';go.textContent='Shoot';};
+  const ready=f=>{mode='ready';if(f)st.S.alam.bola=1;more.hidden=!!f;fly=null;step.textContent=f?'You have it!':'Free throws';res.textContent='Five shots. '+(pay?'Your team gives you ₱30 for each one that goes in. Uses '+st.SHOOT+' lakas.':'Just for fun right now.')+' Swipe up to shoot.';go.textContent='Start';go.hidden=false;out.hidden=false;};
   const next=()=>{fly=null;step.textContent=`Shot ${n+1} of 5`;go.textContent='Shoot';res.textContent='';};
-  const tap=()=>{if(mode==='ready'){mode='go';n=hits=0;out.hidden=more.hidden=true;return next();}if(fly!=null||mode==='end')return;fly=0;good=Math.abs(e-104)<8.5;sfx('cut');};
-  const end=()=>{mode='end';stop();removeEventListener('keydown',key,true);const g2=st.larongLiga(hits);sfx('goal');panel('Free throws',h('div.served',{},pic(G.RING(),3),h('p',{},hits+' of 5. '+(hits>4?'“Import! Import!” They think you are a professional.':hits>2?'“Ang galing!” The whole bench is standing.':'“Next time, next time!” They clap anyway.')),g2?h('p.new',{},'+'+peso(g2)+' from your team'):null),{small:true,foot:[btn('Play again',()=>this.bola('ready'),'plain'),btn('Salamat!',()=>{close();after();})]});after();};
+  const tap=()=>{if(mode==='ready'){mode='go';n=hits=0;out.hidden=more.hidden=go.hidden=true;return next();}if(fly!=null||mode==='end')return;fly=0;good=Math.abs(e-104)<8.5;sfx('cut');};
+  const end=()=>{mode='end';stop();alis();removeEventListener('keydown',key,true);const g2=st.larongLiga(hits);sfx('goal');panel('Free throws',h('div.served',{},pic(G.RING(),3),h('p',{},hits+' of 5. '+(hits>4?'“Import! Import!” They think you are a professional.':hits>2?'“Ang galing!” The whole bench is standing.':'“Next time, next time!” They clap anyway.')),g2?h('p.new',{},'+'+peso(g2)+' from your team'):null),{small:true,foot:[btn('Play again',()=>this.bola('ready'),'plain'),btn('Salamat!',()=>{close();after();})]});after();};
   const stop=loop(T=>{const dt=Math.min(.05,T-last);last=T;if(fly==null){if(mode!=='ready')ph+=dt*(mode==='learn'?.9:1.15+n*.13);e=93+Math.sin(ph-1.5)*31;}
    else{const was=fly;fly+=dt*1.5;if(was<1&&fly>=1){sfx(good?'good':'no');res.textContent=good?(Math.abs(e-104)<3?'Swak! Nothing but net.':'Pasok! It is in.'):e<104?'Too short.':'Too far.';}
     if(fly>=2.1){fly=null;if(mode==='learn'){if(good)return ready(true);res.textContent+=' Try again, this is practice.';}else{hits+=good?1:0;n++;if(n>4)return end();next();}}}
