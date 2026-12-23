@@ -485,33 +485,37 @@ export const ui={scene:null,closeAll:close,
   const BEATS=12,LEAD=1.3,BILANG=['Isa','Dalawa','Tatlo','Apat','Lima','Anim','Pito','Walo','Siyam','Sampu','Labing-isa','Labindalawa'],AWIT=[[0,1.8,1.05,1.05,2.3,1.6,1.05,1.05,1.05,2.3,1.4,1.4],[0,1.05,1.05,1.8,2.4,1.05,1.05,1.6,1.6,1.05,1.05,1.05],[0,1.8,1.8,1.05,1.05,1.05,2.4,1.5,1.05,1.5,1.05,1.05]],uri=d=>d<1.2?'bilis':d>2.1?'hinga':'',ipa=[];let sunod=0,haba=0,agwat=AWIT[0];
   const cv=h('canvas',{width:132,height:84,role:'img','aria-label':'You and Lola pounding rice'}),g=cv.getContext('2d'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),go=btn('',()=>{},'big'),out=btn('Not now',()=>stop(),'plain'),more=btn('Paano?',()=>{stop();this.turo('bayo',()=>this.train('learn'));},'plain');
   let mode='',n=0,score=0,hitT=-9,raf=0,t1=0,at=[],lola=-1;const t0=performance.now(),now=()=>(performance.now()-t0)/1000;
-  const stop=()=>{cancelAnimationFrame(raf);removeEventListener('keydown',key,true);removeEventListener('pointerdown',kahit,true);close();};
-  // while you pound, a tap anywhere on the screen counts, not only on the button
-  const kahit=e=>{if((mode!=='go'&&mode!=='learn')||go.contains(e.target)||cv.contains(e.target)||out.contains(e.target)||more.contains(e.target))return;tap();};
+  const stop=()=>{cancelAnimationFrame(raf);removeEventListener('keydown',key,true);alisHila();close();};
+  // version 102: you pound with a swipe down, anywhere on the screen, like bringing the pestle down. A fast one is a strong one (malakas).
+  // Moving up first is fine: the swipe is measured from the highest point. The big button still works with a tap, and so do Space and Enter
+  let hila=null,malakas=false;const HABA=26,dati=document.documentElement.style.touchAction;
+  const baba=e=>{if((mode!=='go'&&mode!=='learn')||go.contains(e.target)||out.contains(e.target)||more.contains(e.target))return;hila={y:e.clientY,t:performance.now(),id:e.pointerId};},
+   galaw=e=>{if(!hila||e.pointerId!==hila.id)return;const d=e.clientY-hila.y;if(d<0){hila.y=e.clientY;hila.t=performance.now();return;}if(d>=HABA){malakas=d/Math.max(1,performance.now()-hila.t)>.9;hila=null;tap();malakas=false;}},
+   taas=()=>{hila=null;},alisHila=()=>{removeEventListener('pointerdown',baba,true);removeEventListener('pointermove',galaw,true);removeEventListener('pointerup',taas,true);removeEventListener('pointercancel',taas,true);document.documentElement.style.touchAction=dati;};
   const look=(t,hot)=>{if(go.textContent!==t)go.textContent=t;go.classList.toggle('plain',!hot);};
-  const learn=()=>{mode='learn';n=0;t1=now()+.4;more.hidden=true;out.hidden=false;step.textContent='Practice';res.textContent='Watch the gold ring shrink. Tap anywhere when it touches the lusong.';};
-  const ready=first=>{mode='ready';if(first)st.S.alam.bayo=1;more.hidden=first;out.hidden=false;step.textContent=first?'You have it!':'Pound rice with Lola';res.textContent=first?'Now '+BEATS+' in a row. Listen: the beat changes. Lola counts for you.':'Tap anywhere each time the gold ring touches the lusong. The beat changes! Uses '+st.TRAIN+' lakas.';};
+  const learn=()=>{mode='learn';n=0;t1=now()+.4;more.hidden=true;out.hidden=false;step.textContent='Practice';res.textContent='Watch the gold ring shrink. Swipe down anywhere when it touches the lusong.';};
+  const ready=first=>{mode='ready';if(first)st.S.alam.bayo=1;more.hidden=first;out.hidden=false;step.textContent=first?'You have it!':'Pound rice with Lola';res.textContent=first?'Now '+BEATS+' in a row. Listen: the beat changes. Lola counts for you.':'Swipe down anywhere each time the gold ring touches the lusong. The beat changes! Uses '+st.TRAIN+' lakas.';};
   const begin=()=>{mode='go';n=0;score=0;lola=-1;more.hidden=out.hidden=true;res.textContent='Wait for the ring...';at=[];sunod=haba=0;ipa.length=0;agwat=AWIT[Math.random()*AWIT.length|0];let t=now()+4.4;for(let i=0;i<BEATS;i++){t+=agwat[i];at.push(t);}};
   const judge=q=>{score+=q;n++;sunod=q?sunod+1:0;haba=Math.max(haba,sunod);const k=n<BEATS?uri(agwat[n]):'',dati=n>1?uri(agwat[n-1]):'',susunod=k&&k!==dati?(k==='bilis'?' Bilis! Quick ones now.':' Hinga... a long breath.'):'';
-   if(q&&sunod>2)for(let j=0;j<Math.min(14,sunod*2);j++)ipa.push({x:66+(Math.random()-.5)*10,y:56,vx:(Math.random()-.5)*46,vy:-28-Math.random()*34,l:.7});
-   res.textContent=(q===2?'Sakto!':q?'Good.':'Missed.')+(sunod>2?' '+sunod+' sunod-sunod (in a row)!':'')+susunod;};
+   if(q&&(sunod>2||malakas))for(let j=0;j<Math.min(14,sunod*2)+(malakas?8:0);j++)ipa.push({x:66+(Math.random()-.5)*10,y:56,vx:(Math.random()-.5)*46,vy:-28-Math.random()*34,l:.7});
+   res.textContent=(q===2?'Sakto!':q?'Good.':'Missed.')+(q&&malakas?' Malakas (strong)!':'')+(sunod>2?' '+sunod+' sunod-sunod (in a row)!':'')+susunod;};
   const tap=()=>{const T=now();
    if(mode==='ready'){sfx('tap');return begin();}
    if(mode==='learn'){if(T<t1+2){if(T>t1+.3)res.textContent='A little early. Wait until it touches.';return;}hitT=T;sfx('bayo');n++;t1=T+.8;if(n>=3)return ready(true);res.textContent='That is it! '+(3-n)+' more to practice.';return;}
    if(mode!=='go'||n>=BEATS||T<at[n]-.7)return;const d=Math.abs(T-at[n]);hitT=T;sfx(d<.4?'bayo':'no');judge(d<.17?2:d<.4?1:0);};
-  const end=()=>{mode='end';cancelAnimationFrame(raf);removeEventListener('keydown',key,true);removeEventListener('pointerdown',kahit,true);const s=score>=BEATS*1.6?3:score>=BEATS?2:1,r=st.train(s);sfx('goal');panel('Pagbabayo',h('div.served',{},pic(A.LUSONG(),4),stars(s),h('p',{},['','It takes practice, apo. Come back tomorrow.','Good rhythm! We will have rice for days.','Sakto every time! Look at those arms.'][s]),haba>2?h('p',{},'Longest run: '+haba+' sunod-sunod (in a row).'):null,h('p.new',{},r&&r.gain?`Stronger for good: your lakas bar now holds ${r.max} (+${r.gain})`:'You are as strong as a kalabaw already.'),h('p',{},`Tired for today: -${st.TRAIN} lakas`),h('p.note',{},'+1 darak, the bran left over. The hens will be happy.')),{small:true,foot:btn('Salamat, Lola',()=>{close();after();})});after();};
+  const end=()=>{mode='end';cancelAnimationFrame(raf);removeEventListener('keydown',key,true);alisHila();const s=score>=BEATS*1.6?3:score>=BEATS?2:1,r=st.train(s);sfx('goal');panel('Pagbabayo',h('div.served',{},pic(A.LUSONG(),4),stars(s),h('p',{},['','It takes practice, apo. Come back tomorrow.','Good rhythm! We will have rice for days.','Sakto every time! Look at those arms.'][s]),haba>2?h('p',{},'Longest run: '+haba+' sunod-sunod (in a row).'):null,h('p.new',{},r&&r.gain?`Stronger for good: your lakas bar now holds ${r.max} (+${r.gain})`:'You are as strong as a kalabaw already.'),h('p',{},`Tired for today: -${st.TRAIN} lakas`),h('p.note',{},'+1 darak, the bran left over. The hens will be happy.')),{small:true,foot:btn('Salamat, Lola',()=>{close();after();})});after();};
   const draw=()=>{const T=now(),a=T-hitT<.16?0:Math.min(1,(T-hitT-.16)*3),hit=Math.max(0,1-(T-hitT)*3);raf=requestAnimationFrame(draw);
-   if(mode==='learn'){const r=Math.max(0,1-(T-t1)/2);look(r?'Wait...':'Tap now!',!r);return A.bayo(g,a,1,T<t1?null:r*LEAD,hit);}
+   if(mode==='learn'){const r=Math.max(0,1-(T-t1)/2);look(r?'Wait...':'Swipe down!',!r);return A.bayo(g,a,1,T<t1?null:r*LEAD,hit);}
    if(mode==='ready'){look('Start',true);return A.bayo(g,a,1,null,hit);}
    if(n<BEATS&&T>at[n]+.4)judge(0);if(n>=BEATS){look('Salamat!',false);A.bayo(g,a,1,null,hit);if(T>hitT+.9&&T>at[BEATS-1]+.5)end();return;}
    const left=at[n]-T,first=n===0&&left>LEAD;step.textContent=first?(left>3.4?'Handa...':left>2.4?'Ready...':'Bayo!'):BILANG[n]+' · '+(n+1)+' of '+BEATS;
    const mid=n&&agwat[n]>=1.4?(at[n-1]+at[n])/2-.15:-9;if(mid>0&&T>mid&&lola<n){lola=n;sfx('bayo2');}
-   look(Math.abs(left)<.3?'Tap now!':'Wait...',Math.abs(left)<.3);A.bayo(g,a,Math.min(1,Math.abs(T-mid)*3.2),left>LEAD?null:Math.max(0,left),hit);
+   look(Math.abs(left)<.3?'Swipe down!':'Wait...',Math.abs(left)<.3);A.bayo(g,a,Math.min(1,Math.abs(T-mid)*3.2),left>LEAD?null:Math.max(0,left),hit);
    const dt=Math.min(.05,T-(draw.t||T));draw.t=T;for(let j=ipa.length-1;j>=0;j--){const p=ipa[j];p.l-=dt;if(p.l<=0){ipa.splice(j,1);continue;}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;g.fillStyle=j%2?'#fff6df':'#f2d98a';g.fillRect(Math.round(p.x),Math.round(p.y),2,1);}};
   const key=e=>{if(e.key===' '||e.key==='Enter'){if(document.activeElement===out||document.activeElement===more)return;e.preventDefault();e.stopPropagation();if(!e.repeat)tap();}};
   // answer on touch-down, not on release, so the beat feels right
-  go.addEventListener('pointerdown',tap);cv.addEventListener('pointerdown',()=>{if(mode!=='ready')tap();});
-  panel('Pagbabayo',h('div.cooking.bayo',{},cv,h('div',{},step,res)),{small:true,locked:true,foot:[out,more,go]});addEventListener('keydown',key,true);addEventListener('pointerdown',kahit,true);p==='learn'?learn():ready(false);draw();
+  go.addEventListener('pointerdown',tap);
+  panel('Pagbabayo',h('div.cooking.bayo',{},cv,h('div',{},step,res)),{small:true,locked:true,foot:[out,more,go]});addEventListener('keydown',key,true);addEventListener('pointerdown',baba,true);addEventListener('pointermove',galaw,true);addEventListener('pointerup',taas,true);addEventListener('pointercancel',taas,true);document.documentElement.style.touchAction='none';p==='learn'?learn():ready(false);draw();
  },
  // ---- menu, saves
  // you: tap your face
