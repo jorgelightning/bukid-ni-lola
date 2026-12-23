@@ -104,6 +104,7 @@ export class Play extends Phaser.Scene{
   if(map==='farm'&&!st.S.ufo&&!st.visiting()){const go=()=>{if(st.S.ufo||this.map!=='farm'||st.visiting())return;if(this.fade||ui.busy()||!this.live)return setTimeout(go,500);this.dyipGabi();};setTimeout(go,600);}
   if(map==='farm'&&st.yariNa('laki')&&!st.visiting()){const go=()=>{if(!st.yariNa('laki')||this.map!=='farm'||st.visiting())return;if(this.fade||ui.busy()||!this.live||st.yariNa('gawa'))return setTimeout(go,500);ui.tindaLaki();};setTimeout(go,900);}
   if(map==='farm'&&st.yariNa('tinda')&&!st.visiting()){const go=()=>{if(!st.yariNa('tinda')||this.map!=='farm'||st.visiting())return;if(this.fade||ui.busy()||!this.live||st.yariNa('gawa'))return setTimeout(go,500);ui.tindaItayo();};setTimeout(go,900);}
+  if(map==='farm'&&st.S.v100msg&&st.S.intro&&!st.visiting()){const go=()=>{if(!st.S.v100msg||this.map!=='farm'||st.visiting())return;if(this.fade||ui.busy()||!this.live||st.S.gabay)return setTimeout(go,500);ui.ika100();};setTimeout(go,1200);}
   if(map==='farm'&&st.yariNa('gawa')&&!st.visiting()){const go=()=>{if(!st.yariNa('gawa')||this.map!=='farm'||st.visiting())return;if(this.fade||ui.busy()||!this.live)return setTimeout(go,500);ui.itayo();};setTimeout(go,800);}
  }
  // ---- building takes days: scaffolding, lumber and a sign where it will stand, and helpers at work
@@ -196,10 +197,18 @@ export class Play extends Phaser.Scene{
   const job=z=>z&&z.kind,still=this.M.grid&&this.live&&!this.keys.length&&!(this.act&&this.act.plow)&&(job(this.cur)||this.q.some(job)||(this.hold&&this.sw)||(ui.tool()[0]!=='kamay'&&!(this.cur&&!this.cur.kind)));
   if(this.camW!==W+this.map){this.camW=W+this.map;this.off=null;}let x=tx,y=ty;
   if(this.off){
-   if(still){const keep=(v,a,lo,hi)=>a-v<lo?a-lo:a-v>hi?a-hi:v,top=Math.min(90*d,H*.3),low=Math.min(175*d,H*.5);x=snap(Math.max(Math.min(0,tx),keep(this.at.x,p.x,30,W-30)));y=snap(keep(this.at.y,p.y,top+24,H-low));if(W<w)x=Math.min(x,w-W);if(H<h)y=Math.max(-TAAS_,Math.min(y,h+this.baba(d)-H));this.off={x:x-tx,y:y-ty};}
+   if(still){const keep=(v,a,lo,hi)=>a-v<lo?a-lo:a-v>hi?a-hi:v,top=Math.min(90*d,H*.3),low=Math.min(175*d,H*.5);
+    // version 100: hold a tool near the edge of the screen and the view slides that way, so you can keep working past what you saw.
+    // While it slides the farmer may be off the screen; when you let go the view glides back to the farmer
+    const e=this.input.activePointer,dt=this.dt||0;let fx=this.at.x,fy=this.at.y;
+    if(e.isDown&&this.hold&&!this.mode&&ui.tool()[0]!=='kamay'){const ex=e.x/z,ey=e.y/z,m=Math.max(26,W*.15),ax=ex<m?-1:ex>W-m?1:0,ay=ey<top+m*.7?-1:ey>H-low-m*.7?1:0;
+     if(ax||ay){this.panT=(this.panT||0)+dt;if(this.panT>.3){this.pan=true;fx+=ax*72*dt;fy+=ay*72*dt;this.drag(e);}}else this.panT=0;}
+    else{this.pan=false;this.panT=0;}
+    if(!this.pan){const g=Math.max(1,260*dt),kx=keep(fx,p.x,30,W-30),ky=keep(fy,p.y,top+24,H-low);fx+=Math.max(-g,Math.min(g,kx-fx));fy+=Math.max(-g,Math.min(g,ky-fy));}
+    x=this.pan?Math.max(Math.min(0,tx),fx):snap(Math.max(Math.min(0,tx),fx));y=this.pan?fy:snap(fy);if(W<w)x=Math.min(x,w-W);if(H<h)y=Math.max(-TAAS_,Math.min(y,h+this.baba(d)-H));this.off={x:x-tx,y:y-ty};}
    else{const k=Math.exp(-(this.dt||0)*5),o=this.off;o.x*=k;o.y*=k;if(Math.abs(o.x)<.6)o.x=0;if(Math.abs(o.y)<.6)o.y=0;x=snap(tx+o.x);y=snap(ty+o.y);}
   }else this.off={x:0,y:0};
-  this.at={x,y};c.setScroll(x+(this.shake>0?Math.round(Math.random()*2-1):0),y);}
+  this.at={x,y};c.setScroll(snap(x)+(this.shake>0?Math.round(Math.random()*2-1):0),snap(y));}
  // ---- version 64: two rows of grass and trees above the farm, so the roof clears the buttons
  itaas(put){const M=this.M,c=document.createElement('canvas'),g=c.getContext('2d');c.width=M.w*16;c.height=32;g.translate(0,32);const P={ground:(x,y)=>M.ground(x,0)==='w'?'w':'g'};for(let y=-2;y<0;y++)for(let x=0;x<M.w;x++)A.drawTile(g,x,y,P,{},st.S.season);
   if(this.textures.exists('itaas'))this.textures.remove('itaas');this.textures.addCanvas('itaas',c);this.still.push(this.add.image(0,-32,'itaas').setOrigin(0).setDepth(0));
@@ -392,7 +401,8 @@ export class Play extends Phaser.Scene{
  goal(){const g=st.checkGoal();if(g){sfx('goal');ui.kuha('piso',40);ui.ibalita({k:'tapos:'+g,p:'flag',t:'Done: '+g,s:'+₱40'+(st.goalNow()||!st.mayGoal()?'':'. More from Lola tomorrow.')},true);ui.toast('Done! '+g);return;}if(this.live&&st.S.asked){const k=st.newSuit();if(k){sfx('goal');ui.ibalita({k:'damit'+k,p:'mukha:me',t:'New clothes: '+SUIT[k].n,s:'Go home and tap the aparador to wear them.'});}}}
  after(){this.goal();ui.hud();this.saveT=.8;if(!this.up)this.up=st.newLevel();}
  // ---- every frame
- update(t){const dt=Math.min(.05,Math.max(0,(t-(this.t0||t))/1000));this.t0=t;const b=this.bantay||(this.bantay=bantay(this));b('step',()=>this.step(dt));b('paint',()=>this.paint());}
+ update(t){const dt=Math.min(.05,Math.max(0,(t-(this.t0||t))/1000));this.t0=t;const b=this.bantay||(this.bantay=bantay(this));b('step',()=>this.step(dt));b('paint',()=>this.paint());b('tago',()=>this.tago());}
+ tago(){const v=this.cameras.main.worldView,a=v.x-56,b=v.y-72,c=v.right+56,d=v.bottom+72;for(const o of this.children.list){if(o.type!=='Image'||o.scrollFactorX!==1)continue;const w=o.displayWidth,h=o.displayHeight,x=o.x-w*o.originX,y=o.y-h*o.originY;if(x+w<a||x>c||y+h<b||y>d)o.renderFlags|=16;else o.renderFlags&=-17;}}
  step(dt){
   const S=st.S,p=this.p;p.mv=false;this.T+=dt;this.dt=dt;this.shake=Math.max(0,(this.shake||0)-dt);this.putolStep(dt);
   if(this.fade){const f=this.fade;f.t+=dt;if(f.mid&&f.t>.38){const m=f.mid;f.mid=null;m();}if(f.t>.85){this.fade=null;f.end&&f.end();}}

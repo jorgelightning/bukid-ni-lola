@@ -76,7 +76,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
     if(u.id==='balon'||u.id==='punlaan'){const k=u.id==='balon'?'balon':'punla';return this.puwesto(k,(x,y)=>{st.puwestoPili(k,x,y);this.pagandahin(back);bayad();},{back:()=>this.pagandahin(back)});}bayad();},ok?'':'plain.dim'):btn('Got it',back||close)});
  },
  gumawa(back,pili,n=1){
-  const S=st.S,here=S.map==='bayan',ayos=['bakod','pinto',...Object.keys(PALAMUTI).filter(k=>!bakod(k))],cost=(q,m)=>q.mat?Object.keys(q.mat).map(k=>q.mat[k]*m+' '+k).join(', '):peso(q.p*m);
+  const S=st.S,here=S.map==='bayan',ayos=['bakod','pinto',...Object.keys(PALAMUTI).filter(k=>!bakod(k)&&!PALAMUTI[k].regalo)],cost=(q,m)=>q.mat?Object.keys(q.mat).map(k=>q.mat[k]*m+' '+k).join(', '):peso(q.p*m);
   const can=(k,m)=>{const q=PALAMUTI[k];return S.gold>=q.p*m&&Object.keys(q.mat||{}).every(x=>st.has(x,q.mat[x]*m));},again=(k,m)=>keepScroll(()=>this.gumawa(back,k,m));
   const q=pili&&PALAMUTI[pili],nums=q?(bakod(pili)?[1,2,3,5,10]:[1,2,3]).filter(m=>m===1||can(pili,m)):[];if(q&&!nums.includes(n))n=1;
   panel('Karpinterya ni Mang Isko',[...this.isko('make',back),h('p.note',{},'Pick one. What he makes goes into your bayong. Place it on your farm with the Palamuti tool.'),
