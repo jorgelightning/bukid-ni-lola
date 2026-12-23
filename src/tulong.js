@@ -5,7 +5,7 @@ import*as G from'./gusali.js';
 import*as st from'./state.js';
 import{BUWAN,DAYS}from'./petsa.js';
 import{ITEMS,DISH,CROPS,GRUPO,GOALS}from'./data.js';
-import{PALAMUTI,PALMAX,KATULONG,PROYEKTO,halaga,saan,bakod}from'./pangarap.js';
+import{KATULONG,PROYEKTO}from'./pangarap.js';
 import{TULONG,LISTA}from'./lang.js';
 import{BUKSAN}from'./tahanan.js';
 import{sfx}from'./audio.js';

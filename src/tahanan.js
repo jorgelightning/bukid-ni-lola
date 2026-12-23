@@ -8,7 +8,7 @@ import*as K from'./kainan.js';
 import{ITEMS,DISH,SEASONS,SEASON_NOTE,CROPS}from'./data.js';
 import{DAYS,BUWAN,LINGGO,TAMPOK,BIDA,LIGA,arawNg,petsaText}from'./petsa.js';
 import{MAPS}from'./maps.js';
-import{PAGANDA,PROYEKTO,BANGA,ISDA,KUWENTO,LIKHA,KULAY,PALAMUTI,bakod,saan}from'./pangarap.js';
+import{PAGANDA,PROYEKTO,BANGA,ISDA,KUWENTO,KULAY,PALAMUTI,bakod}from'./pangarap.js';
 import{sfx}from'./audio.js';
 import{larawan}from'./bukid.js';
 // goals you can tap, and the screen each one opens

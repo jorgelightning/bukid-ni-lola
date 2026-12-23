@@ -5,7 +5,7 @@ import*as G from'./gusali.js';
 import*as st from'./state.js';
 import*as kainan from'./kainan.js';
 import{CROPS,FOLK,HUSAY,ANTAS}from'./data.js';
-import{PALAMUTI,KATULONG,halaga,bakod,GAMIT_NG,KATABI}from'./pangarap.js';
+import{PALAMUTI,KATULONG,bakod,GAMIT_NG,KATABI}from'./pangarap.js';
 import{MAPS,FRUIT,loteRect}from'./maps.js';
 import{ui,paikliin}from'./ui.js';
 import{sfx,hush}from'./audio.js';

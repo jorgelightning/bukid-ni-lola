@@ -5,7 +5,7 @@ import*as B from'./bayan.js';
 import*as H from'./hayop.js';
 import*as st from'./state.js';
 import{KULAY,KABIBE}from'./surf.js';
-import{MAPS}from'./maps.js';
+
 import{TABLA,ALON}from'./lang.js';
 import{ui}from'./ui.js';
 import{sfx}from'./audio.js';

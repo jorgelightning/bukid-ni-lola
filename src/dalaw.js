@@ -4,7 +4,7 @@
 import{CROPS,ALAGA,DISH}from'./data.js';
 import{PALAMUTI,DAANMAX,PALMAX,BAKMAX}from'./pangarap.js';
 import{CLASSIC,PARTS,SUIT,goodLook}from'./anyo.js';
-import{MAPS,sa,FRUIT}from'./maps.js';
+import{MAPS,sa,FRUIT,loteRect}from'./maps.js';
 const FR=Object.keys(FRUIT),DK=Object.keys(DISH);
 import{BUWAN,lumangPetsa}from'./petsa.js';
 import*as st from'./state.js';
@@ -18,8 +18,10 @@ const from64=s=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(ato
 export const pack=S=>sa(S.bukid,()=>{
  const c=[],out=[],cell=o=>{if(!o)return'.';if(o.t!=='soil')return T[o.t]||'.';if(!o.k)return o.wet?'o':'d';let i=c.indexOf(o.k);if(i<0)i=c.push(o.k)-1;return String.fromCharCode(65+i)+(st.stage(o)+(o.wet?4:0));};
  for(const c of MAPS.farm.cells){const q=cell(S.grid[c.join()]),l=out[out.length-1];if(q.length===1&&l&&l[0]===q)l[1]++;else out.push([q,1]);}
+ // version 98: the rows of land you own, tile by tile, so a friend sees what grows there
+ const hz=[];S.lupa.forEach((q,i)=>{if(q.k!==1)return;const[a,b,e,d]=loteRect(MAPS.farm,i);for(let y=b;y<=d;y++)for(let x=a;x<=e;x++){const v=cell(S.grid[x+','+y]),l=hz[hz.length-1];if(v.length===1&&l&&l[0]===v)l[1]++;else hz.push([v,1]);}});
  const pets={};for(const k in S.pets)if(S.pets[k])pets[k]=[S.pets[k].n||'',S.pets[k].b||0];
- return to64(JSON.stringify({v:S.bukid?2:1,...(S.bukid?{o:S.bukid}:{}),i:S.id,n:S.name||'',l:PARTS.map(k=>(S.me||CLASSIC)[k]),s:S.suit||'',d:[S.season,S.day,S.buwan],h:S.hens,b:[Object.keys(S.best).length,S.ribbons.length],k:S.bond,u:S.gawa||0,...(S.bagong?{f:1}:{}),...(S.puwesto?.balon||S.puwesto?.punla?{y:[S.puwesto.balon||0,S.puwesto.punla||0]}:{}),...(S.tinda?.b>1?{t:[...(Array.isArray(S.puwesto?.tinda)?S.puwesto.tinda:[0,0]),...S.tinda.slot.slice(0,4).map(q=>q?DK.indexOf(st.info(q[0]).dish)+1:0)]}:{}),...(Object.values(S.daan||{}).some(v=>v!=='x')?{z:Object.entries(S.daan).filter(q=>q[1]!=='x').map(([k,v])=>{const[x,y]=k.split(',').map(Number);return(x+32*y)*2+(v==='b'?1:0);})}:{}),...(S.palamuti?.length?{q:S.palamuti.map(([k,x,y])=>[Object.keys(PALAMUTI).indexOf(k),x,y])}:{}),...(S.lupa?.some(q=>q.k)?{w:S.lupa.map((q,i)=>q.k===3?[3,...q.puno.map(k=>FR.indexOf(k))]:[q.k===1&&!st.dumi(i)?2:q.k])}:{}),...(S.puno?.length?{r:S.puno.map(q=>[FR.indexOf(q[0]),q[1],q[2]])}:{}),...(S.putol?.length?{x:S.putol.map(k=>k.split(',').map(Number))}:{}),...(S.lawa?.length?{a:S.lawa.map(q=>[q.x,q.y,q.a])}:{}),c,g:out.map(([q,n])=>(n>1?n:'')+q).join(''),e:Object.keys(S.grid).filter(k=>S.grid[k].t==='egg'&&!MAPS.farm.field(...k.split(',').map(Number))).map(k=>k.split(',').map(Number)),p:pets}));});
+ return to64(JSON.stringify({v:S.bukid?2:1,...(S.bukid?{o:S.bukid}:{}),i:S.id,n:S.name||'',l:PARTS.map(k=>(S.me||CLASSIC)[k]),s:S.suit||'',d:[S.season,S.day,S.buwan],h:S.hens,b:[Object.keys(S.best).length,S.ribbons.length],k:S.bond,u:S.gawa||0,...(S.bagong?{f:1}:{}),...(S.puwesto?.balon||S.puwesto?.punla?{y:[S.puwesto.balon||0,S.puwesto.punla||0]}:{}),...(S.tinda?.b>1?{t:[...(Array.isArray(S.puwesto?.tinda)?S.puwesto.tinda:[0,0]),...S.tinda.slot.slice(0,4).map(q=>q?DK.indexOf(st.info(q[0]).dish)+1:0)]}:{}),...(Object.values(S.daan||{}).some(v=>v!=='x')?{z:Object.entries(S.daan).filter(q=>q[1]!=='x').map(([k,v])=>{const[x,y]=k.split(',').map(Number);return(x+32*y)*2+(v==='b'?1:0);})}:{}),...(S.palamuti?.length?{q:S.palamuti.map(([k,x,y])=>[Object.keys(PALAMUTI).indexOf(k),x,y])}:{}),...(S.lupa?.some(q=>q.k)?{w:S.lupa.map((q,i)=>q.k===3?[3,...q.puno.map(k=>FR.indexOf(k))]:[q.k===1&&!st.dumi(i)?2:q.k])}:{}),...(S.puno?.length?{r:S.puno.map(q=>[FR.indexOf(q[0]),q[1],q[2]])}:{}),...(S.putol?.length?{x:S.putol.map(k=>k.split(',').map(Number))}:{}),...(S.lawa?.length?{a:S.lawa.map(q=>[q.x,q.y,q.a])}:{}),c,g:out.map(([q,n])=>(n>1?n:'')+q).join(''),...(hz.length?{z:hz.map(([q,n])=>(n>1?n:'')+q).join('')}:{}),e:Object.keys(S.grid).filter(k=>S.grid[k].t==='egg'&&!MAPS.farm.field(...k.split(',').map(Number))).map(k=>k.split(',').map(Number)),p:pets}));});
 // the packed farm as a checked object, or null if anything in it is wrong
 export const unpack=code=>{try{
  if(typeof code!=='string'||code.length>8000)return null;const o=JSON.parse(from64(code));
@@ -46,7 +48,11 @@ export const unpack=code=>{try{
  const tinda=Array.isArray(o.t)&&o.t.length>=2?o.t.slice(2,6).map(i=>int(i,1,DK.length)?DK[i-1]:''):null;if(tinda){const p=spot(o.t.slice(0,2));if(p)puwesto.tinda=p;}
  // version 93: the trees they planted and cut down, and the ponds they placed. The farm itself drops what does not fit
  const xy=e=>Array.isArray(e)&&int(e[0],0,31)&&int(e[1],3,47),puno=(Array.isArray(o.r)?o.r.slice(0,12):[]).filter(e=>Array.isArray(e)&&int(e[0],0,FR.length-1)&&xy(e.slice(1))).map(e=>[FR[e[0]],e[1],e[2]]),putol=(Array.isArray(o.x)?o.x.slice(0,40):[]).filter(xy).map(e=>e[0]+','+e[1]),lawa=(Array.isArray(o.a)?o.a.slice(0,2):[]).filter(e=>xy(e)&&(int(e[2],1,2)||int(-e[2],1,2))).map(e=>[e[0],e[1],e[2]]);
- return{puno,putol,lawa,tinda,puwesto,daan,bagong:o.f===1?1:0,lupa,id:o.i,name:st.cleanName(o.n)||'Kaibigan',me,suit:typeof o.s==='string'&&own(SUIT,o.s)?o.s:'',season:BUWAN[buwan][2],buwan,day,bukid,hens:o.h,bond:int(o.k,0,10)?o.k:0,gawa:int(o.u,0,4)?o.u:0,dishes:num(o.b?.[0]),ribbons:num(o.b?.[1]),grid,pets,palamuti};});
+ let hanay=null;if(typeof o.z==='string'&&o.z.length<=600)try{const ts=[];lupa.forEach((q,i)=>{if(q.k!==1)return;const[a,b,e,d]=loteRect(MAPS.farm,i);for(let y=b;y<=d;y++)for(let x=a;x<=e;x++)ts.push(x+','+y);});let m=0;const h={};
+  const rest=o.z.replace(/([A-Z])([0-7])|(\d{0,3})([.wrspedo])/g,(_,c,s,r,t)=>{const many=c?1:+(r||1);if(m+many>ts.length)throw 0;for(let i=0;i<many;i++,m++){const k=ts[m];
+   if(c){const id=o.c[c.charCodeAt(0)-65];if(!id)throw 0;const d=CROPS[id].d,g=s%4;h[k]={t:'soil',k:id,age:[0,1,Math.ceil(d/2),d][g],...(s>3?{wet:1}:{})};}else if(t==='d'||t==='o')h[k]={t:'soil',...(t==='o'?{wet:1}:{})};else if(/[wrs]/.test(t))h[k]={t:BACK[t]};}return'';});
+  if(!rest&&m===ts.length)hanay=h;}catch(e){}
+ return{hanay,puno,putol,lawa,tinda,puwesto,daan,bagong:o.f===1?1:0,lupa,id:o.i,name:st.cleanName(o.n)||'Kaibigan',me,suit:typeof o.s==='string'&&own(SUIT,o.s)?o.s:'',season:BUWAN[buwan][2],buwan,day,bukid,hens:o.h,bond:int(o.k,0,10)?o.k:0,gawa:int(o.u,0,4)?o.u:0,dishes:num(o.b?.[0]),ribbons:num(o.b?.[1]),grid,pets,palamuti};});
 }catch(e){return null;}};
 export const link=S=>location.origin+location.pathname+'#dalaw='+pack(S);
 // a whole message can be pasted, the link is found inside it

@@ -18,7 +18,7 @@ export const ARALIN=[
   q:[['Kumusta po kayo?','How are you?',['Mabuti naman po.','Paalam po.','Ako po si @.'],['I am fine.','Goodbye.','I am @.']],
    ['Umaga na. Ano ang sasabihin mo?','It is morning. What will you say?',['Magandang umaga po.','Magandang gabi po.','Paalam po.'],['Good morning.','Good evening.','Goodbye.']],
    ['Ito si Mang Isko.','This is Mang Isko.',['Ikinagagalak ko po kayong makilala.','Mabuti naman po.','Magandang gabi po.'],['I am glad to meet you.','I am fine.','Good evening.']]],
-  gift:'₱100 and +1 heart with Kapitan Rey and Mang Isko.',pera:100,puso:['rey','isko']}),
+  gift:'₱100 and +1 heart with Kapitan Rey.',pera:100,puso:['rey']}),
  U('Gusto at Ayaw','Likes and dislikes','Say what you like and do not like.',{
   w:[['gusto','Gusto','want, like'],['ayaw','Ayaw','do not like'],['paborito','Paborito','favorite'],['masarap','Masarap','delicious'],['matamis','Matamis','sweet'],['mapait','Mapait','bitter']],
   gr:'“Gusto ko ng…” is “I like…”, “Ayaw ko ng…” is “I do not like…”. “Ko” is my or by me, “mo” is your or by you.',
@@ -82,7 +82,7 @@ export const ARALIN=[
   q:[['Nasaan ang pusa?','Where is the cat?',['Nasa ilalim po ng mesa.','Mura lang po.','Opo, may pusa.'],['Under the table.','It is cheap.','Yes, there is a cat.']],
    ['Saan ka natutulog?','Where do you sleep?',['Sa kuwarto po.','Sa umaga po.','Bente pesos po.'],['In the bedroom.','In the morning.','Twenty pesos.']],
    ['Pakisara ang pinto.','Please close the door.',['Opo, isasara ko po.','Nasa sala po si Lola.','Malaki po ang bahay.'],['Yes, I will close it.','Lola is in the living room.','The house is big.']]],
-  gift:'₱200 and +1 heart with Mang Isko.',pera:200,puso:['isko']}),
+  gift:'₱250 from Mang Isko.',pera:250,puso:[]}),
  U('Paborito Kong Lugar','My favorite place','Say your favorite place and why.',{
   w:[['lugar','Lugar','place'],['maganda','Maganda','beautiful'],['tahimik','Tahimik','quiet'],['presko','Presko','fresh and cool'],['dagat','Dagat','sea'],['kasi','Kasi','because']],
   gr:'Give a reason with “kasi” (everyday) or “dahil” (a little formal): “Gusto ko sa dagat kasi presko.”',

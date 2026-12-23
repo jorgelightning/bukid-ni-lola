@@ -31,7 +31,6 @@ export const tulungan=({h,pic,btn,panel,close,after})=>{
   panel(PAMAGAT[k],[pic(larawan(k),1.9,'buo'),h('p',{},GAWA[k]),h('p.new',{},'+1 heart with '+J.may.map(ngalan).join(', ')+'.'),h('p.note',{},J.oras+' hours went by.')],{small:true,locked:true,foot:btn('OK',()=>this.speak({who:J.who,text:'['+S_T.salamat[0]+']',en:S_T.salamat[1],reps:[{t:PASA.anuman[0],en:PASA.anuman[1],go:after}]}))});
  },
  // on the screen of the one who asked
- tulongBtn(id){const q=st.tulongNgayon();return q&&st.TULONG[q.k].who===id?go(S_T.oo[0],'help with the work today',()=>{close();this.tawagTulong(true);}):null;},
  pasaBtn(id,back,small){if(!st.pasaKaya(id))return null;const fn=()=>{close();this.pasalubong(id,back);};return small?h('button.btn.plain',{type:'button',onclick:()=>{sfx('tap');fn();}},PASA.alay[0]):go(PASA.alay[0],'give something you brought home',fn);},
  pasalubong(id,back){
   const l=st.pasaList(),balik=()=>{after();if(back)back();};if(!st.pasaKaya(id))return balik();

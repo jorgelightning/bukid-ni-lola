@@ -166,7 +166,6 @@ input{width:100%;min-height:48px;font:inherit;font-size:var(--f24);text-align:ce
 .hagdan{display:flex;gap:6px;margin:4px 0 8px}.hagdan>div{flex:1;min-width:0;border:2px solid var(--edge);border-radius:10px;padding:4px 6px;font-size:.8em;line-height:1.15;opacity:.55}.hagdan>.on{background:var(--gold);opacity:1}.hagdan>.done{opacity:.85}.hagdan small{display:block}
 .pera em{display:inline-block;margin-right:8px;padding:0 6px 1px;border-radius:8px;background:#3f7d3a;color:#fff;font-style:normal;animation:dagdag .25s ease-out}.pera .gastos{background:#7a4724}@keyframes dagdag{from{transform:translateY(8px);opacity:0}}
 .panel footer:has(.kahera){flex-wrap:wrap}.panel .kahera{flex:1 1 100%;display:flex;flex-direction:column;gap:8px;min-width:0}.kahera .detail{min-height:44px}.bilangan{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}.panel .bilangan .isa{flex:0 0 48px;padding:0;font-size:var(--f25)}.bilangan .btn{min-height:48px;padding-inline:8px;min-width:46px;white-space:nowrap}.bilangan output{min-width:30px;display:grid;place-items:center;font-size:var(--f25)}.panel .bilangan .bayad{flex:1 1 104px;min-width:min-content;padding-block:3px 5px}.bayad span{display:inline-block}.bayad span{white-space:nowrap}
-.usapan{display:flex;gap:8px;align-items:stretch}.usapan .tabs{flex:2}.usapan .btn{flex:1;padding-inline:6px}
 .hanap{padding:7px 10px 8px;border:3px solid #d9bf8c;border-radius:10px;background:#fff8e6}.hanap>strong{display:block;color:var(--red);margin-bottom:3px}.hanap>div{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:space-between}.hanap span{display:flex;align-items:center;gap:5px;min-width:0}.hanap .wala{opacity:.5}
 @media(max-height:480px){.panel .paki{display:none}.panel .kahera{flex-direction:row;align-items:center}.panel .kahera .detail{flex:1;min-width:0}.bilangan{flex:none;flex-wrap:nowrap}.laman.benta .cell{min-height:92px}}
 @media(prefers-reduced-motion:reduce){.pera em{animation:none}}
@@ -190,7 +189,6 @@ input{width:100%;min-height:48px;font:inherit;font-size:var(--f24);text-align:ce
 /* something is moving while a new version is saved */.usad{display:block;height:12px;margin-top:8px;border:3px solid var(--edge);border-radius:8px;overflow:hidden;background:#fff8e6}.usad i{display:block;width:35%;height:100%;background:var(--gold);animation:usad 1.3s ease-in-out infinite alternate}@keyframes usad{to{transform:translateX(186%)}}
 /* a newer version is waiting */#menu{position:relative}#menu.may::after{content:'';position:absolute;right:-5px;top:-5px;width:15px;height:15px;border-radius:50%;background:#b3271b;border:2px solid #fff8e6}
 /* the new land */.btn.dalawa{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:1px;padding:7px 12px 9px}.btn.dalawa strong{font-weight:400}.btn.dalawa small{font-size:var(--f19,19px);color:#7a3416}.buo{display:block;max-width:100%;height:auto;margin:0 auto 6px;border:3px solid var(--edge);border-radius:10px;image-rendering:pixelated}.punuan{display:flex;justify-content:center;gap:2px;flex-wrap:wrap}.punuan img{image-rendering:pixelated}.four.puno{grid-template-columns:repeat(3,1fr);gap:9px}.four.puno button{padding:9px 2px 8px;gap:4px}.puno .kuha{width:auto}@media(max-height:480px){.four.puno{grid-template-columns:repeat(6,1fr);gap:7px}.four.puno button{padding:5px 2px}}
-.four.pal .liit{font-size:var(--f16);letter-spacing:-.3px}
 /* online save (kodigo.js) */
 .kd-lola{display:flex;gap:10px;align-items:center}.kd-lola img{flex:none;width:64px;height:auto}.kd-say{flex:1;background:#fff8e6;border:3px solid #d9bf8c;border-radius:12px;padding:6px 12px 8px;font-size:var(--f22);line-height:1.15}
 .kd-code{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.kd-code span{background:#fffdf5;border:3px solid var(--edge);border-radius:10px;padding:2px 8px 6px;font-size:var(--f34);line-height:1;letter-spacing:3px;user-select:text;-webkit-user-select:text}
@@ -202,7 +200,6 @@ input{width:100%;min-height:48px;font:inherit;font-size:var(--f24);text-align:ce
 .kd-robot{min-height:65px}
 .kd-boxes{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .kd-box,.kd-one{width:68px;min-height:50px;padding:4px 0 6px;font-size:var(--f26);letter-spacing:0;text-transform:uppercase;background:#fffdf5}.kd-box.full{background:#e7f3d9}
-.kd-tail{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:var(--f26);letter-spacing:1px}
 .kd-kind{background:#fff4d6;border:3px solid #d9bf8c;border-radius:10px;padding:6px 12px 8px;font-size:var(--f20);line-height:1.15}
 .kd-farm{display:flex;gap:10px;align-items:center;background:#fff8e6;border:3px solid #d9bf8c;border-radius:10px;padding:8px}
 .kd-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -239,12 +236,9 @@ input{width:100%;min-height:48px;font:inherit;font-size:var(--f24);text-align:ce
 /* round 58: the land picture before buying, and the new land that shines */
 .lupapic{position:relative;margin:0 0 8px}.lupapic img{display:block;width:100%;height:auto;image-rendering:pixelated;border:3px solid #7a4724;border-radius:10px;box-sizing:border-box}
 .lupapic .piraso{position:absolute;box-sizing:border-box;border:3px solid #ffd257;border-radius:6px;pointer-events:none}
-.lupapic.kinang .piraso{box-shadow:0 0 0 3px rgba(255,210,87,.5),inset 0 0 18px rgba(255,230,140,.85);animation:kinang 1s ease-in-out 3}
-@keyframes kinang{50%{box-shadow:0 0 0 7px rgba(255,210,87,.25),inset 0 0 30px rgba(255,240,170,1)}}
 .lupapic .bagong{position:absolute;left:50%;top:0;transform:translate(-50%,-60%);white-space:nowrap;background:#ffd257;border:2px solid #7a4724;border-radius:8px;padding:0 6px 2px;font-size:.85em;line-height:1.1}
 .lupapil .tatlo{margin-bottom:8px}.lupapil .tatlo .btn{padding:4px 2px 6px;text-align:center;line-height:1.05;min-width:0}.lupapil .tatlo .btn span,.lupapil .tatlo .btn small{display:block}
 @media (max-width:360px){.lupapil .tatlo .btn{font-size:.86em}}.lupapil .btn[aria-pressed=true]{background:#ffd257}
-@media (prefers-reduced-motion:reduce){.lupapic.kinang .piraso{animation:none}}
 /* spoken Tagalog: a speaker beside a line, shown only when its voice file exists */
 .hear{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;font-size:22px;line-height:1;border:2px solid var(--soft);border-radius:12px;background:transparent;color:inherit;cursor:pointer}.hear[hidden]{display:none}.hear.on{background:var(--soft);color:#fff}
 .vrow{display:flex;gap:6px;align-items:stretch;width:100%}.vrow>.btn{flex:1 1 auto;min-width:0;width:auto}.vrow>.hear{min-height:50px;height:auto}

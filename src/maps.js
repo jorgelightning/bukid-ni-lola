@@ -136,7 +136,6 @@ const bakod=M=>{
 // paths the player laid (by tile: 'l' dirt, 'b' stones), and whether this farm began after version 64
 let DAAN={},BAGONG=false;
 export const itakdaDaan=(daan,bagong)=>{DAAN=daan||{};BAGONG=!!bagong;};
-export const bagongBukid=()=>BAGONG;
 // ---- new land below every farm: a strip with three signs, a road, and three pieces of 7 by 6 tiles. Nothing above it moves.
 // what a piece is now: [0] not bought, [1] yours, a field, [3, six trees] fruit trees, [4] a fish pond
 export const LX=[4,12,20],PRESYO=[4000,9000,16000];const WALA=()=>[[0],[0],[0]];

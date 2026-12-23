@@ -1,7 +1,7 @@
 // Screens for the new land below the farm: buying a piece, clearing it, and what it becomes. The rules are in state.js
 import*as A from'./art.js';
 import*as st from'./state.js';
-import{FRUIT,PRESYO,MAPS,loteRect,saLote,punoNg}from'./maps.js';
+import{FRUIT,MAPS,loteRect,saLote,punoNg}from'./maps.js';
 import{ITEMS}from'./data.js';
 import{sfx}from'./audio.js';
 import{larawan as buongBukid}from'./bukid.js';
@@ -55,7 +55,7 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
  // buying: not enough money gives a goal to save for; bought land shines in the picture
  biliLote(i){const S=st.S,p=st.presyoLupa(),m=st.biliLupa(i);
   if(m){sfx('no');after();
-   return this.speak({who:'rey',text:'The '+GILID[i]+' row is '+peso(p)+'. You have '+peso(S.gold)+', so '+peso(p-S.gold)+' more. I will keep it for you.',reps:[{t:'Sige po, babalik ako.',en:'okay, I will come back',go:after}]});}
+   return this.speak({who:'rey',text:'The '+GILID[i]+' row is '+peso(p)+'. You have '+peso(S.gold)+', so '+peso(p-S.gold)+' more. Come back when you have it.',reps:[{t:'Sige po, babalik ako.',en:'okay, I will come back',go:after}]});}
   sfx('fanfare');this.scene.save();after();
   this.speak({who:'rey',text:'Then it is yours! I will write your name in the barangay book.',note:h('p.new',{},'The land is yours, clear and ready to dig.'),reps:[{t:'Salamat po, Kapitan!',en:'thank you, Captain',go:after}]});},
  // version 93: Aling Puring sells tree seedlings, and Mang Ben digs a small pond where you choose
@@ -83,7 +83,7 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
   if(m)return this.speak({who:'puring',text:'Tree seedlings? I have them, anak. But planting a tree is heavy work: a deep hole, and water carried from the poso. Come back when you are stronger.',note:h('p.note',{},'You need a top lakas of '+st.PUNO.lakas+'. Yours is '+S.max+'. Pounding rice with Lola makes you stronger.'),reps:[{t:'Sige po, babalik ako.',en:'okay, I will come back',go:back}]});
   const row=k=>h('button.btn.plain.dalawa.punla',{type:'button','aria-label':ITEMS[FRUIT[k]][0]+' seedling, '+peso(st.presyoPunla(k))+'. You have '+(S.punla[k]|0),onclick:()=>{const e=st.biliPunla(k);if(e){sfx('no');return this.toast(e);}sfx('coin');this.scene.save();after();this.punlaan();}},pic(A.tree(k,true),.6),h('strong',{},ITEMS[FRUIT[k]][0]),h('small',{},peso(st.presyoPunla(k))+((S.punla[k]|0)?' · you have '+S.punla[k]:'')));
   panel('Mga punla: tree seedlings',[h('div.handa',{},pic(A.person(A.WHO.puring,'d'),2),h('p',{},'“I grow them behind the stall. Plant one on any open ground. No watering, and fruit after '+y+(y>1?' days.”':' day.”'))),h('div.punlaan',{},Object.keys(st.PUNO.p).map(row)),
-    h('p.note',{},'To plant: at home, tap Palamuti, pick the seedling, then tap open ground. You can have '+st.PUNO.max+' trees of your own. Now: '+S.puno.length+'.'),h('p.note',{},'Mangga has fruit only in Marso, Abril and Mayo. '+(hp<10?'Every heart with Aling Puring takes 3% off. You have '+hp+' of 10.':'You have all 10 hearts with Aling Puring: 30% off.'))],
+    h('p.note',{},'To plant: on your farm, tap Palamuti, pick the seedling, then tap open ground. You can have '+st.PUNO.max+' trees of your own. Now: '+S.puno.length+'.'),h('p.note',{},'Mangga has fruit only in Marso, Abril and Mayo. '+(hp<10?'Every heart with Aling Puring takes 3% off. You have '+hp+' of 10.':'You have all 10 hearts with Aling Puring: 30% off.'))],
    {small:true,side:gold(),onclose:back,foot:btn('Tapos na po',back)});
  },
  // the itak on a tree: cut it down for kahoy, and the ground is open again

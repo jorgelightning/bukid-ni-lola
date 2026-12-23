@@ -4,7 +4,7 @@ import*as A from'./art.js';
 import*as st from'./state.js';
 import*as H from'./hayop.js';
 import{ITEMS}from'./data.js';
-import{LIGAW,NILALANG,GABI_HINT,W}from'./lang.js';
+import{LIGAW,NILALANG,GABI_HINT}from'./lang.js';
 import{sfx}from'./audio.js';
 const nil=k=>k==='ramo'?H.RAMO(0):k==='duw'?H.DUW(0,1):H.KAPRE(0);
 const{R,O,N,mk}=A,IDS=Object.keys(LIGAW),GABI=['tarsier','kuwago','paniki'],CW=156,CH=132;
@@ -22,7 +22,7 @@ export const ligaw=({h,pic,btn,panel,close,after,words,keepScroll})=>{
  unangGubat(then){panel('Ang gubat: the forest',h('ul.plain.gubat',{},
    h('li',{},laki(A.icon('kahoy'),36),h('span',{},h('strong',{},'Tap something to pick it up.'),' Wood, stone, bamboo, mushrooms and honey. They all grow back in a few nights.')),
    h('li',{},laki(H.HAY.unggoy(0),40),h('span',{},h('strong',{},'Tap a wild animal'),' to walk up to it softly and learn its name.')),
-   h('li',{},laki(H.DUW(0),40),h('span',{},h('strong',{},'After 6 pm'),' night creatures come out. You choose how many, or none. They never come to your farm.'))),
+   h('li',{},laki(H.DUW(0),40),h('span',{},h('strong',{},'After 6 pm'),' night creatures come out. Some nights are quiet and some are wild. They never come to your farm.'))),
   {small:true,onclose:()=>{close();then();},foot:btn('Tara! (Let’s go!)',()=>{close();then();})});},
  // ---- close to an animal. The first time: walk softly, then say what it is. Later: what does the sentence mean?
  ligawan(id,z){
