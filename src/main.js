@@ -11,6 +11,8 @@ const start=()=>{
  // a friend's farm arrives after the # in the link. It is taken out of the address once it is saved
  const link=()=>{const t=location.hash;if(!t.startsWith('#dalaw='))return;history.replaceState(null,'',location.pathname+location.search);ui.linkIn(t);};addEventListener('hashchange',link);link();
  const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:v.w,height:v.h,zoom:v.z,backgroundColor:'#1c120c',pixelArt:true,roundPixels:false,powerPreference:'high-performance',banner:false,audio:{noAudio:true},scale:{mode:Phaser.Scale.NONE},input:{activePointers:1},scene:[Play]});
+ // version 105, a safety net: when a new finger comes down, a finger the canvas still thinks is down but that is not on the glass any more is let go
+ addEventListener('touchstart',e=>{const m=game.input?.manager,on=[...e.touches].map(t=>t.identifier);for(const p of m?.pointers||[])if(p.id>0&&p.active&&!on.includes(p.identifier)){p.active=false;p.isDown=false;p.buttons=0;}},true);
  const fit=()=>{const n=size();game.scale.setZoom(n.z);game.scale.resize(n.w,n.h);};addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));
  const keep=()=>{if(ui.scene?.live)ui.scene.save();};document.addEventListener('visibilitychange',()=>{if(document.hidden)keep();else if(ui.scene?.live&&!st.visiting()){ui.kodigoBumalik(st.away());setTimeout(()=>ui.kodigoSuri?.('focus'),1500);}});addEventListener('pagehide',keep);
  // is there a newer version? Asked at the start, when the player comes back, and now and then

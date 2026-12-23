@@ -62,7 +62,7 @@ const panel=(title,body,o={})=>{
  if(open)open.remove();else back=document.activeElement;
  const box=h('div.panel'+(o.small?'.small':''),{role:'dialog','aria-modal':'true','aria-label':title,tabindex:'-1'},
   h('header',{},h('h2',{},title),o.side||null,o.locked&&!o.x?null:h('button.x',{type:'button','aria-label':'Close',onclick:()=>{sfx('tap');(o.onclose||close)();}},'✕')),h('div.body',{},body),o.foot?h('footer',{},o.foot):null);
- open=h('div.veil',{},box);open._locked=o.locked;open._close=o.onclose||close;
+ open=h('div.veil',{},box);open.addEventListener('touchstart',e=>e.stopPropagation());open._locked=o.locked;open._close=o.onclose||close;
  open.addEventListener('pointerdown',e=>{if(e.target===open&&!o.locked)open._close();});
  $('ui').append(open);$('tray').hidden=true;box.focus({preventScroll:true});return open;};
 const keepScroll=f=>{const y=open?.querySelector('.body')?.scrollTop||0;f();const b=open?.querySelector('.body');if(b)b.scrollTop=y;};
