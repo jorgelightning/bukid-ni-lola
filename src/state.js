@@ -508,7 +508,15 @@ export const give=(id,k)=>{const f=person(id);if(!f||S.gave[id]||!has(k)||!k.sta
 // ---- words. Each is a plant: it grows one step a day when used, and is ripe after three
 export const today=()=>(S.year-1)*TAON+S.buwan*DAYS+S.day+(S.lipat||0);
 export const learn=l=>l.filter(k=>{if(!W[k]||S.words[k])return false;S.words[k]={n:0,d:today()};return true;});
-export const use=l=>{const ripe=[];for(const k of l){const w=S.words[k];if(!w){learn([k]);continue;}if(w.n>2||w.d>=today())continue;w.n=Math.min(3,w.n+(tampok()==='wika'?2:1));w.d=today();if(w.n===3){count('ripe');ripe.push(k);}}return ripe;};
+export const use=l=>{const ripe=[];for(const k of l){const w=S.words[k];if(!w){learn([k]);continue;}if(w.n>2||w.d>=today())continue;w.n=Math.min(3,w.n+(tampok()==='wika'?2:1));w.d=today();if(w.n===3){count('ripe');ripe.push(k);w.r=tunayNaAraw();w.b=0;}}return ripe;};
+// version 115: a ripe word comes back after real days, not game days: 3, then 7, 21, 60. It stays ripe; it only asks for water
+export const BALIK=[3,7,21,60];
+export const tunayNaAraw=()=>{const d=new Date();return Math.floor((Date.now()-d.getTimezoneOffset()*6e4)/864e5);};
+// a farm from before version 115 has ripe words with no real date: their wait starts the first time we look
+export const uhawBa=k=>{const w=S.words[k];if(!W[k]||!w||w.n!==3)return false;const t=tunayNaAraw();if(!(w.r<=t)){w.r=t;w.b=w.b||0;return false;}return t-w.r>=BALIK[Math.min(BALIK.length-1,w.b||0)];};
+export const uhaw=()=>Object.keys(S.words).filter(uhawBa).sort((a,b)=>S.words[a].r-S.words[b].r);
+// remembered: the next wait is longer. Forgotten: it comes back in 3 days. Either way it stays ripe
+export const dilig=(k,ok)=>{const w=S.words[k];if(!w||w.n!==3)return;w.b=ok?Math.min(BALIK.length-1,(w.b||0)+1):0;w.r=tunayNaAraw();return BALIK[w.b];};
 export const isRipe=k=>S.words[k]?.n===3;
 export const due=()=>Object.keys(S.words).filter(k=>W[k]&&S.words[k].n<3&&S.words[k].d<today()).sort((a,b)=>S.words[a].d-S.words[b].d);
 // ---- what Lola asks, once a day. Only things you can get now

@@ -364,17 +364,17 @@ export const ui={scene:null,closeAll:close,
  // ---- kwaderno: your words, growing
  plant(k){const l=Object.keys(CROPS);let c=0;for(const x of k)c+=x.charCodeAt(0);return A.cropArt(l[c%l.length],st.S.words[k].n);},
  words(sel){
-  const S=st.S,ks=Object.keys(S.words).filter(k=>W[k]),due=st.due();if(!ks.includes(sel))sel=ks[ks.length-1];const w=sel&&W[sel],n=sel&&S.words[sel].n;
+  const S=st.S,ks=Object.keys(S.words).filter(k=>W[k]),uh=st.uhaw(),due=[...st.due(),...uh];if(!ks.includes(sel))sel=ks[ks.length-1];const w=sel&&W[sel],n=sel&&S.words[sel].n;
   panel('Kwaderno',[btn(S.lang<0?'Tagalog level: not chosen · choose in Settings':'Level: '+LEVEL[S.lang][0]+' · change in Settings',()=>this.tagalogLevel(()=>this.words(sel)),'plain'),
    btn('Ang, ng, sa: the little words',()=>this.pananda(()=>this.words(sel)),'plain'),
-   ks.length?h('div.words',{},ks.map(k=>h('button',{type:'button','aria-pressed':String(k===sel),onclick:()=>{sfx('tap');keepScroll(()=>this.words(k));}},pic(this.plant(k),2.4),h('span',{},W[k][0])))):h('p.empty',{},'No words yet. Talk to Lola at home.')],
-   {side:h('span',{},ks.filter(k=>st.isRipe(k)).length+' of '+ks.length+' ripe'),onclose:()=>this.menu(),foot:sel?h('div.detail',{},h('div',{},h('strong',{},w[0]+' = '+w[1]),h('span',{},TEACH[w[2]]+'. '+['New. Use it on 3 more days.','Sprouting. 2 more days.','Almost ripe. 1 more day.','Ripe!'][n])),due.length?btn('Water '+Math.min(5,due.length),()=>this.review(due.slice(0,5))):null):null});
+   ks.length?h('div.words',{},ks.map(k=>h('button',{type:'button','aria-pressed':String(k===sel),class:uh.includes(k)?'uhaw':null,'aria-label':uh.includes(k)?W[k][0]+', ripe, needs water':null,onclick:()=>{sfx('tap');keepScroll(()=>this.words(k));}},pic(this.plant(k),2.4),h('span',{},W[k][0])))):h('p.empty',{},'No words yet. Talk to Lola at home.')],
+   {side:h('span',{},ks.filter(k=>st.isRipe(k)).length+' of '+ks.length+' ripe'),onclose:()=>this.menu(),foot:sel?h('div.detail',{},h('div',{},h('strong',{},w[0]+' = '+w[1]),h('span',{},TEACH[w[2]]+'. '+['New. Use it on 3 more days.','Sprouting. 2 more days.','Almost ripe. 1 more day.',uh.includes(sel)?'Ripe, and thirsty. Water it to keep it fresh.':'Ripe!'][n])),due.length?btn('Water '+Math.min(5,due.length),()=>this.review(due.slice(0,5))):null):null});
  },
  // remember a word and it grows. Forget it, and you just see it again tomorrow
  review(l,i=0){
   if(i>=l.length){this.words();return this.toast('Your words are watered. Come back tomorrow.');}
   const k=l[i],w=W[k],all=[...new Set(Object.values(W).map(x=>x[1]))].filter(x=>x!==w[1]),o=[w[1]];while(o.length<3)o.push(all.splice(Math.floor(Math.random()*all.length),1)[0]);o.sort(()=>Math.random()-.5);
-  const res=h('p.res',{role:'status'},'What does it mean?'),img=h('div',{},pic(this.plant(k),4)),foot=h('div.menu',{},o.map(x=>btn(x,()=>{const ok=x===w[1];let r=[];sfx(ok?'good':'no');if(ok)r=st.use([k]);else st.S.words[k].d=st.today();img.replaceChildren(pic(this.plant(k),4));res.textContent=ok?(r.length?'Ripe! You know this one.':'Tama! It grew.'):w[0]+' means '+w[1]+'. It will wait for tomorrow.';after();foot.replaceChildren(btn(i+1<l.length?'Next word':'Done',()=>this.review(l,i+1)));},'plain')));
+  const res=h('p.res',{role:'status'},'What does it mean?'),img=h('div',{},pic(this.plant(k),4)),foot=h('div.menu',{},o.map(x=>btn(x,()=>{const ok=x===w[1];let r=[];sfx(ok?'good':'no');const luma=st.isRipe(k),bal=luma?st.dilig(k,ok):0;if(luma);else if(ok)r=st.use([k]);else st.S.words[k].d=st.today();img.replaceChildren(pic(this.plant(k),4));res.textContent=luma?(ok?'Tama! Still fresh. It will ask again in '+bal+' days.':w[0]+' means '+w[1]+'. It stays ripe, and asks again in '+bal+' days.'):ok?(r.length?'Ripe! You know this one.':'Tama! It grew.'):w[0]+' means '+w[1]+'. It will wait for tomorrow.';after();foot.replaceChildren(btn(i+1<l.length?'Next word':'Done',()=>this.review(l,i+1)));},'plain')));
   panel('Word '+(i+1)+' of '+l.length,h('div.served',{},img,h('h3.word',{},w[0]),res),{small:true,onclose:()=>this.words(k),foot});
  },
 
