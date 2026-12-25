@@ -10,7 +10,7 @@ import{DAYS,BUWAN,LINGGO,TAMPOK,BIDA,LIGA,arawNg,petsaText}from'./petsa.js';
 import{MAPS}from'./maps.js';
 import{PAGANDA,PROYEKTO,BANGA,ISDA,KUWENTO,KULAY,PALAMUTI,bakod}from'./pangarap.js';
 import{sfx}from'./audio.js';
-import{larawan}from'./bukid.js';
+import{larawan}from'./bukid.js';import{KUHA as INIWAN}from'./premyo.js';
 import{kumpas,sigaw,dalawa}from'./laro.js';
 import{tanghal,LAKTAW,bolaSimula,bolaWakas}from'./bungad.js';
 // goals you can tap, and the screen each one opens
@@ -107,25 +107,28 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
   sc.go('farm',x*16+8,y*16+12,'u');sc.fade.end=()=>{after();sc.pista([T.x*16+16,T.y*16+12]);sfx('goal');
    this.say('Ayan na ang tindahan mo, apo! Put your cooked dishes on the shelf. The neighbors will come by.','isko',()=>this.toast(back.length?'Your '+back.map(k=>PALAMUTI[k].n.toLowerCase()).join(', ')+' went back to your bayong to make room.':'Tap the window store to fill its shelf.'));};
  },
- tindahan(lagay=-1,pili=-1){
-  const S=st.S,t=S.tinda,T=st.TINDA,again=(a=-1,b=-1)=>keepScroll(()=>this.tindahan(a,b));if(!t||t.b<2)return;st.tindaBenta();sc_ayos(this.scene);
+ tindahan(lagay=-1,pili=-1,ano='',n=99){
+  const S=st.S,t=S.tinda,T=st.TINDA,again=(a=-1,b=-1,c='',m=99)=>keepScroll(()=>this.tindahan(a,b,c,m));if(!t||t.b<2)return;st.tindaBenta();sc_ayos(this.scene);
   const H=st.tindaOras(),sr=st.sarap(),came=t.d===st.today()?t.n:0,laman=Object.keys(S.inv).filter(k=>k.startsWith('d_')&&S.inv[k]>0&&!t.slot.some(q=>q&&q[0]===k)).sort((a,b)=>st.info(b).p-st.info(a).p);
   const cell=(q,i)=>{if(!q)return h('button.cell.wala',{type:'button','aria-pressed':String(lagay===i),'aria-label':'Empty place '+(i+1)+', tap to fill',onclick:()=>{sfx('tap');again(lagay===i?-1:i);}},h('span',{},'+'),h('span',{},'Empty'),h('em',{},'tap to fill'));
    const f=st.info(q[0]),e=t.lv&&t.esp===q[0],p=st.tindaPresyo(q[0]);return h('button.cell'+(e?'.esp':''),{type:'button','aria-pressed':String(pili===i),'aria-label':f.name+', '+f.stars+' stars, '+q[1]+' left, '+peso(p)+' each'+(e?', espesyal':''),onclick:()=>{sfx('tap');again(-1,pili===i?-1:i);}},h('b',{},String(q[1])),e?h('i.esp',{},'Espesyal'):null,item(q[0]),h('span',{},f.name),stars(f.stars),h('em',{},peso(p)));};
-  const pick=lagay>=0?[h('h3',{},'Put on the shelf'),laman.length?h('div.laman.benta.puno',{},laman.map(k=>{const f=st.info(k);return h('button.cell',{type:'button','aria-label':f.name+', '+f.stars+' stars, you have '+S.inv[k]+', '+peso(Math.min(f.p,st.tindaAbot()))+' each at the window',onclick:()=>{const n=st.tindaLagay(lagay,k);if(!n)return;sfx('good');after();this.scene.save();sc_ayos(this.scene);this.toast(n+' '+f.name+' on the shelf.');again();}},h('b',{},String(S.inv[k])),item(k),h('span',{},f.name),stars(f.stars),h('em',{},peso(Math.min(f.p,st.tindaAbot()))));})):h('p.empty',{},'No cooked dishes in your bayong. Cook at the kalan, then come back.')]:[];
+  if(!laman.includes(ano))ano=laman[0]||'';const g=lagay>=0&&ano&&!t.slot[lagay]&&st.info(ano),dami=g?Math.min(T.max,S.inv[ano]):1,ilan=Math.min(n,dami);
+  const pick=lagay>=0&&!t.slot[lagay]?[h('h3',{},'Put on the shelf'),laman.length?this.luto(laman,ano,k=>this.tindahan(lagay,-1,k),{em:k=>peso(Math.min(st.info(k).p,st.tindaAbot()))}):h('p.empty',{},'No cooked dishes in your bayong. Cook at the kalan, then come back.')]:[];
+  const ilagay=g&&this.kahera(g.name,g.stars,['Up to '+T.max+' of one dish in a place. '+peso(Math.min(g.p,st.tindaAbot()))+' each at the window.'],this.bilangan({n:ilan,top:dami,num:m=>{sfx('tap');again(lagay,-1,ano,m);},
+   act:this.gawin('Put '+ilan,'on the shelf',()=>{const m=st.tindaLagay(lagay,ano,ilan);if(!m)return;sfx('good');after();this.scene.save();sc_ayos(this.scene);this.toast(m+' '+g.name+' on the shelf.');again();})}));
   const q=pili>=0&&t.slot[pili],f=q&&st.info(q[0]),e=q&&t.lv&&t.esp===q[0];
-  const take=()=>btn('Take back to bayong',()=>{st.tindaKuha(pili);sfx('tap');after();this.scene.save();sc_ayos(this.scene);again();},'plain');
   panel('Tindahan',[h('div.handa',{},pic(A.FACE('lola'),2,'face'),h('p',{},h('strong',{},'Lola is your tindera. '),st.lolaTinda()?'“Ako ang bahala sa tindahan, apo.” She sells only what you put here.':t.slot.some(Boolean)?'She sits at the window from 7 am to 6 pm.':'“Walang laman, apo.” Put food on the shelf and she will mind the store.')),
+   h('div.laman.benta.tinda',{},t.slot.map(cell)),...pick,
    st.lolaTinda()?btn('Kausapin si Lola (talk to Lola)',()=>{close();this.lola();},'plain'):null,
    t.lv||S.bilin.length?h('div.dalawahan',{},btn('Mga order ('+S.bilin.length+')',()=>this.bilin(()=>this.tindahan()),'plain'),btn('Hinahanap',()=>this.hinahanap(()=>this.tindahan()),'plain')):null,
    h('p.note',{},t.lv?'Neighbors come by '+H.length+' times today, 7 am to 6 pm. A suki buys a favorite first. Others take the espesyal, if you pick one.':'Neighbors come by '+H.length+' times a day, 7 am to 6 pm, even while you are away. Each dish sells at its star price, every time.'),
    h('p.note.abot',{},'A neighbor at the window pays up to '+peso(st.tindaAbot())+' a portion: this is for everyday food. Keep your dearest dishes for guests, orders and the liga'+(t.lv?', or the kainan.':'. A bigger shelf brings buyers who pay more.')),
    h('p',{},(came<H.length?'Next buyer: about '+oras(H[came])+'.':'No more buyers today. They come again tomorrow.')+(t.sold?' Sold in all: '+t.sold+'.':'')),
-   h('div.laman.benta.tinda',{},t.slot.map(cell)),...pick,
    h('button.tindaSarap',{type:'button',onclick:()=>{sfx('tap');this.tindaUsad(()=>this.tindahan());}},h('span',{},'Sarap: '+(sr?sr+' ★':'— (after 5 sold)')),h('span',{},(t.lv?'Mga suki':'How it is going')+' ›'))],
-   {side:gold(),onclose:close,foot:q?h('div.kahera',{},h('div.detail',{},h('div',{},h('strong',{},f.name,' ',stars(f.stars)),h('span',{},q[1]+' on the shelf. '+peso(st.tindaPresyo(q[0]))+' each.'+(e?' Espesyal: 10% more.':'')+(st.tindaSobra(q[0])?' It is worth '+peso(f.p)+' to a guest or on an order.':'')))),
-     t.lv?h('div.dalawahan',{},btn(e?'Not espesyal':'Make it espesyal',()=>{const r=st.tindaEsp(pili);if(!r)return;sfx(r>0?'good':'tap');after();this.scene.save();if(r>0)this.toast('Espesyal ngayon: '+f.name+', '+peso(st.tindaPresyo(q[0]))+'.');again(-1,pili);},e?'plain':''),take()):take()):
-    t.tin?btn('Kunin ang kita · '+peso(t.tin),()=>{const g=st.tindaKita();if(!g)return;sfx('coin');after();this.scene.save();sc_ayos(this.scene);this.toast('Kinuha mo ang kita: '+peso(g)+'.');again();}):btn('Close',close,'plain')});
+   {side:gold(),onclose:close,foot:ilagay?ilagay:q?this.kahera(f.name,f.stars,[q[1]+' on the shelf. '+peso(st.tindaPresyo(q[0]))+' each.'+(e?' Espesyal: 10% more.':'')+(st.tindaSobra(q[0])?' It is worth '+peso(f.p)+' to a guest or on an order.':'')],
+     this.bilangan({quick:t.lv?btn(e?'Not espesyal':'Make it espesyal',()=>{const r=st.tindaEsp(pili);if(!r)return;sfx(r>0?'good':'tap');after();this.scene.save();if(r>0)this.toast('Espesyal ngayon: '+f.name+', '+peso(st.tindaPresyo(q[0]))+'.');again(-1,pili);},'plain'):null,
+      act:this.gawin('Take '+q[1],'back',()=>{st.tindaKuha(pili);sfx('tap');after();this.scene.save();sc_ayos(this.scene);again();})})):
+    t.tin?btn('Kunin ang kita · '+peso(t.tin),()=>{const g=st.tindaKita();if(!g)return;sfx('coin');after();this.scene.save();sc_ayos(this.scene);this.abot('Kinuha mo ang kita.',{piso:g});again();}):btn('Close',close,'plain')});
  },
  // ---- step 2 (version 54): Mang Isko makes it bigger once it sells well
  tindaPalaki(){
@@ -193,7 +196,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
   const next=()=>{dir=1;tagal=0;lipat=daya.has(n)?.5+Math.random()*1.1:0;fly=null;step.textContent=`Shot ${n+1} of 5`;go.textContent='Shoot';res.textContent='';};
   const tap=()=>{if(mode==='ready'){mode='simula';n=hits=0;daya=dalawa();out.hidden=more.hidden=go.hidden=true;step.textContent='Papunta sa court: to the line';res.textContent='You dribble up to the line. '+LAKTAW;return an.simula((g,p,T)=>bolaSimula(G.hagis,g,p,T),()=>{mode='go';next();});}if(fly!=null||(mode!=='go'&&mode!=='learn'))return;fly=0;good=Math.abs(e-104)<8.5;sfx('cut');};
   const wakas=()=>{mode='wakas';step.textContent='Tapos na! '+hits+' of 5';res.textContent=(hits?'The whole court claps. ':'Next time! They clap anyway. ')+LAKTAW;an.wakas((g,p,T)=>bolaWakas(G.hagis,g,p,T,{hits}),end);};
-  const end=()=>{mode='end';stop();alis();removeEventListener('keydown',key,true);const g2=st.larongLiga(hits);sfx('goal');panel('Free throws',h('div.served',{},pic(G.RING(),3),h('p',{},hits+' of 5. '+(hits>4?'“Import! Import!” They think you are a professional.':hits>2?'“Ang galing!” The whole bench is standing.':'“Next time, next time!” They clap anyway.')),g2?h('p.new',{},'+'+peso(g2)+' from your team'):null),{small:true,foot:[btn('Play again',()=>this.bola('ready'),'plain'),btn('Salamat!',()=>{close();after();})]});after();};
+  const end=()=>{mode='end';stop();alis();removeEventListener('keydown',key,true);const g2=st.larongLiga(hits);sfx('goal');panel('Free throws',h('div.served',{},pic(G.RING(),3),h('p',{},hits+' of 5. '+(hits>4?'“Import! Import!” They think you are a professional.':hits>2?'“Ang galing!” The whole bench is standing.':'“Next time, next time!” They clap anyway.')),this.premyo({piso:g2,pagod:g2?st.SHOOT:0})),{small:true,foot:[btn('Play again',()=>this.bola('ready'),'plain'),btn('Salamat!',()=>{close();after();})]});after();};
   const stop=loop(T=>{const dt=Math.min(.05,T-last);last=T;if(an.uri)sabihin('');if(an.hakbang())return;if(fly==null){if(mode!=='ready')ph+=dir*dt*(mode==='learn'?.9:1.15+n*.13);e=93+Math.sin(ph-1.5)*31;if(mode==='go'&&lipat&&(tagal+=dt)>lipat){lipat=0;dir=-1;sfx('tap');res.textContent='Hangin! (wind!) The dots turned back.';}}
    else{const was=fly;fly+=dt*1.5;if(was<1&&fly>=1){sfx(good?'good':'no');res.textContent=good?(Math.abs(e-104)<3?'Swak! Nothing but net.':'Pasok! It is in.'):e<104?'Too short.':'Too far.';}
     if(fly>=2.1){fly=null;if(mode==='learn'){if(good)return ready(true);res.textContent+=' Try again, this is practice.';}else{hits+=good?1:0;n++;if(n>4)return wakas();next();}}}
@@ -205,15 +208,20 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  likha(c=[0,1,4],part=0){
   const S=st.S,k=st.likhaOn(),no=st.likhaNote();if(no){sfx('no');return this.toast(no);}
   panel(k.n+': '+k.e,[sabi('joy',k.say),h('div.served',{},pic(G.LIKHANG(k.k,c),4)),k.parts.map((n,i)=>h('div',{},h('p.note',{},n),h('div.kulay',{role:'group','aria-label':n},KULAY.map(([x,w],j)=>h('button',{type:'button','aria-label':n+' '+w,'aria-pressed':String(c[i]===j),style:'background:'+x,onclick:()=>{sfx('tap');const q=c.slice();q[i]=j;keepScroll(()=>this.likha(q,i));}})))))],
-   {small:true,foot:[btn('Later',()=>{close();after();},'plain'),btn('It is finished!',()=>{if(!st.likhain(c))return;sfx('goal');after();panel(k.n,h('div.served',{},h('div.parade',{},pic(A.person(A.WHO.totoy,'d'),2.4),pic(G.LIKHANG(k.k,c),4),pic(A.person(A.WHO.nene,'d'),2.4)),h('p',{},'“Ang ganda!” Forty children want one just like yours.'),h('p.new',{},'+1 heart with Teacher Joy, +20 lakas'),h('p.note',{},k.end)),{small:true,foot:btn('Salamat!',()=>{close();after();})});})]});
+   {small:true,foot:[btn('Later',()=>{close();after();},'plain'),btn('It is finished!',()=>{const was=st.S.hearts.joy||0;if(!st.likhain(c))return;sfx('goal');after();panel(k.n,h('div.served',{},h('div.parade',{},pic(A.person(A.WHO.totoy,'d'),2.4),pic(G.LIKHANG(k.k,c),4),pic(A.person(A.WHO.nene,'d'),2.4)),h('p',{},'“Ang ganda!” Forty children want one just like yours.'),this.premyo({puso:{joy:(st.S.hearts.joy||0)-was},lakas:20}),h('p.note',{},k.end)),{small:true,foot:btn('Salamat!',()=>{close();after();})});})]});
  },
  // ---- the jars
- mgaBanga(pili){
-  const S=st.S,home=S.map==='farm',back=()=>this.mgaBanga();
+ mgaBanga(pili=-1,ano=''){
+  const S=st.S,home=S.map==='farm',ks=Object.keys(BANGA),muli=(a,b)=>{sfx('tap');keepScroll(()=>this.mgaBanga(a,b));},may=k=>S.inv[BANGA[k].from]||0;
   if(!home)return this.say('The three clay jars stand by the house, next to the crate. Fill one and it works while you sleep.','lola');
-  if(pili!=null){const ks=Object.keys(BANGA);return panel('What goes in?',h('ul.rows',{},ks.map(k=>{const q=BANGA[k],n=S.inv[q.from]||0,[o,m]=q.out;return row(pic(A.icon(q.from),2),q.n,[q.e+'. '+q.nights+' nights. '+peso(st.info(q.from).p)+' → '+peso(ITEMS[o][1]*m)+(m>1?' (makes '+m+' suka)':'')+'. ',n?'You have '+n+' '+ITEMS[q.from][0].toLowerCase()+'.':'Needs 1 '+ITEMS[q.from][0].toLowerCase()+': '+{papaya:'shake the papaya tree',itlogitik:'from a duck, ask Mang Ben',tilapia:'fish at the pier',niyog:'shake a niyog tree'}[q.from]+'.'],btn('Fill',()=>{if(!st.ilagay(pili,k)){sfx('no');return this.toast('You need 1 '+ITEMS[q.from][0].toLowerCase()+'.');}sfx('good');after();this.scene.hilera();back();this.toast(q.n+': ready in '+q.nights+' nights.');},n?'':'plain.dim',{'aria-label':'Fill with '+q.n}));})),{onclose:back,foot:btn('Back',back,'plain')});}
-  panel('Mga banga: clay jars',[sabi('lola',st.bangaReady()?'Smell that. Patience has a smell.':'Put something in, and let the nights do the work.'),h('ul.rows',{},S.banga.map((b,i)=>{const q=b&&BANGA[b.r];return row(pic(G.BANGA1(b),1.7),q?q.n:'Empty jar',q?(b.n<1?'Ready!':b.n+(b.n>1?' more nights':' more night')):'Waiting for you',b?b.n<1?btn('Open',()=>{const r=st.buksan(i);if(!r)return;sfx('goal');after();this.scene.hilera();back();this.toast('+'+r.n+' '+ITEMS[r.k][0]);},'',{'aria-label':'Open jar '+(i+1)}):null:btn('Fill',()=>this.mgaBanga(i),'',{'aria-label':'Fill jar '+(i+1)}));})),
-   h('p.note',{},'Serve atsara, itlog na maalat or daing next to your ulam at hapunan: +1 heart, or +2 with the right dish. Atsara goes with anything fried.')],{foot:btn('Got it',close)});
+  if(pili<0)pili=Math.max(0,S.banga.findIndex(b=>b&&b.n<1));const b=S.banga[pili],B=b&&BANGA[b.r];if(!ks.includes(ano))ano=ks.find(may)||ks[0];const q=BANGA[ano],[o,m]=q.out,from=ITEMS[q.from][0].toLowerCase();
+  panel('Mga banga: clay jars',[sabi('lola',st.bangaReady()?'Smell that. Patience has a smell.':'Put something in, and let the nights do the work.'),
+   h('div.laman.benta.tinda',{},S.banga.map((b,i)=>b?this.selda({k:'banga'+i,img:pic(G.BANGA1(b),1.7),n:BANGA[b.r].n,on:i===pili,cls:b.n<1?'.handa':'',em:b.n<1?'Ready!':b.n+(b.n>1?' nights':' night'),aria:'Jar '+(i+1)+': '+BANGA[b.r].n,go:()=>muli(i)}):this.selda({k:'banga'+i,img:h('span',{},'+'),n:'Empty jar',on:i===pili,cls:'.wala',em:'tap to fill',aria:'Jar '+(i+1)+', empty, tap to fill',go:()=>muli(i)}))),
+   b?null:[h('h3',{},'What goes in?'),this.selda_(ks.map(k=>this.selda({k,img:pic(A.icon(BANGA[k].from),2),n:BANGA[k].n,b:may(k),on:k===ano,off:!may(k),em:BANGA[k].nights+' nights',go:()=>muli(pili,k)})))],
+   h('p.note',{},'Serve atsara, itlog na maalat or daing next to your ulam at hapunan: +1 heart, or +2 with the right dish. Atsara goes with anything fried.')],
+   {onclose:close,foot:b?this.kahera(B.n,0,[b.n<1?'Ready!':'It needs '+b.n+(b.n>1?' more nights.':' more night.')],b.n<1?this.bilangan({act:this.gawin('Open','',()=>{const r=st.buksan(pili);if(!r)return;sfx('goal');after();this.scene.hilera();this.mgaBanga(pili);this.abot('',{gamit:{[r.k]:r.n}});})}):null)
+    :this.kahera(q.n,0,[q.e+'. '+q.nights+' nights. '+peso(st.info(q.from).p)+' → '+peso(ITEMS[o][1]*m)+(m>1?' (makes '+m+' suka)':'')+'.',may(ano)?'':{red:'You need 1 '+from+': '+{papaya:'shake the papaya tree',itlogitik:'from a duck, ask Mang Ben',tilapia:'fish at the pier',niyog:'shake a niyog tree'}[q.from]+'.'}],
+     this.bilangan({act:this.gawin('Fill','with 1 '+from,()=>{if(!st.ilagay(pili,ano)){sfx('no');return this.toast('You need 1 '+from+'.');}sfx('good');after();this.scene.hilera();this.mgaBanga(pili);this.toast(q.n+': ready in '+q.nights+' nights.');},!may(ano))}))});
  },
  // ---- baul ni Lola: fish, photos and what you made
  baul(sel,tab='isda',back){
@@ -232,19 +240,17 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  kuwento(id,then){
   const K=KUWENTO[id],cv=h('canvas',{width:156,height:112,role:'img','aria-label':K.n}),g=cv.getContext('2d');let i=0;const stop=loop(T=>{g.imageSmoothingEnabled=false;G.eksena(g,id,i,T);});
   const ulam=k=>Object.keys(st.S.inv).find(q=>q.startsWith('d_'+k+'_')),body=h('div.kuwento',{},cv,h('div.handa',{})),foot=h('div.menu',{});
-  const end=()=>{stop();st.tapusin(id);sfx('goal');after();panel(K.n,h('div.served',{},pic(G.LARAWAN(id),3.2),h('p',{},K.photo),h('p.new',{},K.prize),h('p.note',{},'Photos are kept in Baul ni Lola.')),{small:true,locked:true,foot:btn('Salamat po',()=>{close();after();then&&then();})});};
+  const end=()=>{stop();st.tapusin(id);sfx('goal');after();panel(K.n,h('div.served',{},pic(G.LARAWAN(id),3.2),h('p',{},K.photo),this.premyo({iba:INIWAN[id]}),h('p.note',{},'Photos are kept in Baul ni Lola.')),{small:true,locked:true,foot:btn('Salamat po',()=>{close();after();then&&then();})});};
   const show=()=>{const q=K.steps[i];body.lastChild.replaceChildren(pic(A.FACE(q.w),2.6,'face'),h('p',{'aria-live':'polite'},h('strong.red',{},(q.w==='lola'?'Lola':st.person(q.w).n)+': '),q.raw?q.t:'“'+q.t+'”'));
    foot.replaceChildren(...q.o.filter(o=>o[0][0]!=='?'||ulam(o[2])).map(([t,to,dish],j,l)=>h('button.btn.sagot'+(l.length>1&&t[0]!=='?'?'.plain':''),{type:'button',onclick:()=>{sfx('tap');if(t[0]==='?'){const k=ulam(dish);if(k)st.alis(k);this.hud();}if(to>8)return end();i=to;show();}},dish?pic(A.plate(dish),1.3):null,h('span',{},t.replace(/^\?/,'')))));};
   panel(st.person(id).n+' · 10 hearts ♥',body,{small:true,locked:true,foot});show();
  },
  // a second dish with the first, once the dirty kitchen is built
- sabay(id){
-  if(!st.doble(id))return this.cook(id);const d=DISH[id],pl=A.plate(id+(st.timpla(id)?'_'+st.timpla(id):''));
-  panel('Ilang luto? How many portions?',[h('div.parade',{},pic(pl,2.2),pic(pl,2.2)),h('p',{},'The dirty kitchen has two fires. Cook 2 portions of '+d.n+' at once: double the ingredients, the same time and lakas.'),h('p.note',{},'2 portions use: '+Object.keys(d.need).map(n=>d.need[n]*2+' '+ITEMS[n][0].toLowerCase()).join(', ')+'.')],{small:true,onclose:()=>this.kitchen(id),foot:[btn('Isa lang: 1',()=>this.cook(id),'plain'),btn('Dalawa: 2 portions',()=>this.cook(id,null,2))]});
- },
  // Lola's birthday
- kaarawanNiLola(undas){
-  const S=st.S,ks=Object.keys(S.inv).filter(k=>k.startsWith('d_'));
-  panel(undas?'Para kay Lolo':'Maligayang bati, Lola!',ks.length?[sabi('lola',undas?'We light a candle, and we eat what he loved. He loved everything I cooked. He said so, every time.':'My birthday? Ay, at my age we count dinners, not years. Sit down.'),h('ul.rows',{},ks.map(k=>{const i=st.info(k);return row(item(k),[i.name+' ',stars(i.stars)],DISH[i.dish].eng,btn('Give',()=>{const r=st.paraKayLola(k);if(!r)return;sfx('goal');after();panel('Lola',h('div.served',{},pic(A.FACE('lola'),4,'face'),h('p',{},''+(undas?'“He would have asked for more.”':'“You cooked this? For me?”')+' She puts half of it on your plate.'),h('p.new',{},'Full lakas'+(r.gain?', and your lakas bar holds '+r.gain+' more for good':''))),{small:true,foot:btn(undas?'Para kay Lolo':'Happy birthday, Lola',()=>{close();after();})});}));}))]:[sabi('lola',undas?'We light a candle for Lolo tonight. Cook something, and we will eat it together.':'My birthday? Ay, do not spend money. Just cook something, and we will eat it together.'),h('p',{},'You have no cooked dish yet. Tap the kalan to make one.')],{small:true,foot:ks.length?null:btn('I will cook!',close)});
+ kaarawanNiLola(undas,sel){
+  const ks=Object.keys(st.S.inv).some(k=>k.startsWith('d_')&&st.S.inv[k]>0);
+  this.isangLuto({pamagat:undas?'Para kay Lolo':'Maligayang bati, Lola!',sel,again:k=>this.kaarawanNiLola(undas,k),sabi:'Give',wala:'You have no cooked dish yet. Tap the kalan to make one.',foot:btn('I will cook!',close),
+   itaas:[sabi('lola',ks?undas?'We light a candle, and we eat what he loved. He loved everything I cooked. He said so, every time.':'My birthday? Ay, at my age we count dinners, not years. Sit down.':undas?'We light a candle for Lolo tonight. Cook something, and we will eat it together.':'My birthday? Ay, do not spend money. Just cook something, and we will eat it together.')],
+   gawa:k=>{const en=st.S.en,r=st.paraKayLola(k);if(!r)return;sfx('goal');after();panel('Lola',h('div.served',{},pic(A.FACE('lola'),4,'face'),h('p',{},(undas?'“He would have asked for more.”':'“You cooked this? For me?”')+' She puts half of it on your plate.'),this.premyo({lakas:Math.round(st.S.en-en),max:r.gain})),{small:true,foot:btn(undas?'Para kay Lolo':'Happy birthday, Lola',()=>{close();after();})});}});
  }
 };};

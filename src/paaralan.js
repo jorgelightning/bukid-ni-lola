@@ -25,7 +25,7 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn})=>{
   const[tl,en]=may&&msg||(!may?TAPOS:exam?['Handa ka na ba sa pagsusulit?','Are you ready for the exam?']:S.en<st.aralLakas(n)?['Pagod ka yata. Kumain ka muna o magpahinga, tapos bumalik ka.','You look tired. Eat or rest first, then come back.']:a.u?TULOY:SIMULA);
   const cost=exam?st.pagsusulitLakas():st.aralLakas(n),kulang=may&&S.en<(exam?st.pagsusulitMin():cost);
   panel('Paaralan',[celia(tl,en),
-   may?h('div.kardo.ngayon',{},h('div.what',{},h('strong',{},'Aralin '+n+': '+U.t),h('span',{},U.e+'. '+U.goal),h('span',{},'Reward when you pass: '+U.gift))):null,
+   may?h('div.kardo.ngayon',{},h('div.what',{},h('strong',{},'Aralin '+n+': '+U.t),h('span',{},U.e+'. '+U.goal),h('span',{},'When you pass: '+(U.gift||'')),this.premyo({piso:U.pera,puso:U.puso,gamit:U.binhi,max:2}))):null,
    h('div.menu',{},
     may?exam?[btn('Take the exam · '+cost+' lakas',()=>this.pagsusulit(),kulang?'plain.dim.pasulit':'pasulit'),btn('Practice the lesson again · free',()=>this.klase(n,true),'plain')]
      :btn('Start the lesson · '+cost+' lakas',()=>this.klase(n),kulang?'plain.dim.klase':'klase'):null,
@@ -54,7 +54,7 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn})=>{
   const state=(i,u)=>i<=a.p?['done','★★']:i<=a.u?['now','★☆']:i===now?['now','open']:['lock','🔒'];
   const det=h('div.kardo.detalye',{},h('div.what',{},h('strong',{},sel+'. '+U.t),h('span',{},U.e+'. '+U.goal),
    h('span',{},sel<=a.p?'Passed ✓':sel<=a.u?'Lesson done. Pass the exam to move on.':'Class: '+st.aralLakas(sel)+' lakas.'+(sel>now?' Opens after unit '+(sel-1)+'.':'')),
-   h('span',{},'Reward: '+U.gift)));
+   h('span',{},'Reward: '+(U.gift||'')),this.premyo({piso:U.pera,puso:U.puso,gamit:U.binhi,max:2})));
   panel('Kard: '+a.p+' of 24 passed',[h('p.note',{},'Lakas bar '+S.max+'. School has added '+(a.u+2*a.p)+'. Tap a unit.'),
    h('div.kardgrid',{},ARALIN.map((u,j)=>{const i=j+1,[c,s]=state(i,u);return h('button.sel.'+c,{type:'button','aria-pressed':String(i===sel),'aria-label':'Unit '+i+', '+u.t+', '+s,onclick:()=>{sfx('tap');this.kardAral(i);document.querySelector('.panel .detalye').scrollIntoView({block:'nearest'});}},h('b',{},i),h('small',{},s));})),det],
    {onclose:()=>this.paaralan(),foot:btn('Back',()=>this.paaralan())});
@@ -66,7 +66,7 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn})=>{
   this.hakbang(U,q,0,{title:'Aralin '+n,exam:false,end:()=>{
    if(ulit)return this.paaralan(['Magaling! Puwede ka nang kumuha ng pagsusulit.','Good! You can take the exam now.']);
    const r=st.tapusKlase();if(!r)return this.paaralan();sfx('goal');after();this.scene.save();
-   panel('Tapos ang klase!',[celia('Magaling, @!','Very good, @!'),h('p.new',{},'★☆ Lesson '+n+' done. −'+r.lakas+' lakas. Your lakas bar is now '+r.max+'.'),h('p.note',{},'6 words are in your Kwaderno. Pass the exam to open the next unit.')],
+   panel('Tapos ang klase!',[celia('Magaling, @!','Very good, @!'),h('p.new',{},'★☆ Lesson '+n+' done.'),this.premyo({max:1,pagod:r.lakas}),h('p.note',{},'6 words are in your Kwaderno. Pass the exam to open the next unit.')],
     {small:true,locked:true,onclose:()=>this.paaralan(),foot:btn('Salamat po, Ma’am!',()=>this.paaralan())});}});
  },
  pagsusulit(){
@@ -78,7 +78,7 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn})=>{
    this.hakbang(U,q,0,{title:'Pagsusulit '+n,exam:true,tama:0,end:o=>{
     const ok=o.tama>=4,r=ok?st.ipasa():null;sfx(ok?'goal':'no');after();this.scene.save();
     panel(ok?'Pasado ka!':'Hindi pa. Not yet',[ok?celia('Binabati kita, @! Ang galing mo!','Congratulations, @! You did so well!'):celia('Ayos lang iyan. Mag-aral at subukan ulit.','That is all right. Study and try again.'),
-     h('p.'+(ok?'new':'note'),{},o.tama+' of 5 right.'+(ok?' ★★ Your lakas bar is now '+r.max+'.':' You need 4. Only the lakas was used.')),ok?h('p.new',{},U.gift):null],
+     h('p.'+(ok?'new':'note'),{},o.tama+' of 5 right.'+(ok?' ★★':' You need 4. Only the lakas was used.')),ok&&U.gift?h('p.note',{},U.gift):null,ok?this.premyo({piso:U.pera,puso:r.puso,gamit:U.binhi,max:2}):null],
      {small:true,locked:true,onclose:()=>this.paaralan(),foot:btn(ok?'Salamat po, Ma’am!':'Sige po',()=>ok?this.paaralan(['Hanggang sa susunod na aralin!','Until the next lesson!']):this.paaralan())});}});
   },'Not yet');
  },
@@ -111,12 +111,12 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn})=>{
  // ---- Lola's home remedy, the health center and movie night
  lunas(){
   const k=SAKIT[st.S.sakit];
-  this.speak({who:'lola',text:'['+k.lola[0]+']',en:k.lola[1],note:h('p.note',{},'You have '+k.n+'. It costs nothing, and Lola knows what to do.'),reps:[{t:'Salamat po, Lola.',en:'thank you, Lola',go:()=>{const r=st.lunas();sfx('good');after();this.scene.save();this.toast('Lola’s remedy. You feel better.'+(r&&r.gain?' +'+r.gain+' lakas':''));}}]});
+  this.speak({who:'lola',text:'['+k.lola[0]+']',en:k.lola[1],note:h('p.note',{},'You have '+k.n+'. It costs nothing, and Lola knows what to do.'),reps:[{t:'Salamat po, Lola.',en:'thank you, Lola',go:()=>{const r=st.lunas();sfx('good');after();this.scene.save();this.abot('Lola’s remedy. You feel better.',{lakas:r?.gain});}}]});
  },
  health(){
   if(!st.healthBukas())return this.speak({who:'health',name:'Health Center',text:'['+NARS.sara[0]+']',en:NARS.sara[1],note:h('p.note',{},'It opens when you pass unit 14, Going to the doctor, at Ma’am Celia’s school.'),reps:[{t:'Sige po.',en:'okay',go:after}]});
   const sakit=SAKIT[st.S.sakit],libre=st.libreSuri(),tapos=(line)=>{const r=st.suri();sfx('good');after();this.scene.save();
-   this.speak({who:'tess',name:'Nars Tess',text:'['+line[0]+']',en:line[1],note:h('p.'+(r.gain?'new':'note'),{},r.gain?'Free weekly check. +'+r.gain+' lakas':r.libre?'Your weekly check is done. You were already full of lakas.':'Your next free check with +10 lakas comes a week after the last one.'),reps:[{t:'Salamat po.',en:'thank you',go:after}]});};
+   this.speak({who:'tess',name:'Nars Tess',text:'['+line[0]+']',en:line[1],note:r.gain?h('div',{},h('p.note',{},'Free weekly check.'),this.premyo({lakas:r.gain})):h('p.note',{},r.libre?'Your weekly check is done. You were already full of lakas.':'Your next free check with +10 lakas comes a week after the last one.'),reps:[{t:'Salamat po.',en:'thank you',go:after}]});};
   this.speak({who:'tess',name:'Nars Tess',text:'['+NARS.bati[0]+']',en:NARS.bati[1],note:h('p.note',{},sakit?'You have '+sakit.n+'.':libre?'Your free check of the week is ready.':'You had your free check this week.'),
    reps:[sakit?{t:sakit.a[0],en:sakit.a[1],go:()=>tapos(sakit.nars)}:{t:NARS.mabuti[0],en:NARS.mabuti[1],go:()=>tapos(NARS.ayos)},{t:'Mamaya na po.',en:'later',plain:true,go:after}]});
  },
@@ -128,7 +128,7 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn})=>{
     L===1?h('button.btn.plain.ano',{type:'button',onclick:ev=>{e.hidden=false;ev.currentTarget.remove();}},'Ano po? (in English)'):null,L>1?null:h('p.note',{},f.e),
     btn(huli?'The end':'Next',()=>huli?dulo():eksena(i+1),'sunod')],{small:true,locked:true,x:true,onclose:()=>{close();after();}});};
   const dulo=()=>{const r=st.manood();after();this.scene.save();sfx('goal');
-   this.speak({who:'lola',text:'['+SINE_TANONG[0]+']',en:SINE_TANONG[1],note:h('p.'+(r&&r.gain?'new':'note'),{},r&&r.gain?'A night at the movies. +'+r.gain+' lakas':'A night at the movies.'),reps:SINE_TANONG[2].map(([t,en])=>({t,en,go:after}))});};
+   this.speak({who:'lola',text:'['+SINE_TANONG[0]+']',en:SINE_TANONG[1],note:h('div',{},h('p.note',{},'A night at the movies.'),r?this.premyo({lakas:r.gain}):null),reps:SINE_TANONG[2].map(([t,en])=>({t,en,go:after}))});};
   panel('Sine sa plaza',[h('p',{},'A white sheet, a small projector, and half the town on mats. Tonight: '+f.t+' ('+f.e+').'),h('p.note',{},'Free. It takes 1 hour, one film a night.'),
    h('div.menu',{},btn('Manood tayo! (let us watch)',()=>eksena(0),'nood'),btn('Mamaya na po (later)',()=>{close();after();},'plain'))],{small:true,onclose:()=>{close();after();}});
  }};};

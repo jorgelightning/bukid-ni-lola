@@ -367,3 +367,17 @@ ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background
 .bayo>.kuwadro{height:auto;overflow:visible}
 /* the picture stays in its place while a game opens or closes and its buttons are away */
 .panel:has(.laro,.bayo)>footer{min-height:83px}@media(max-height:480px){.panel:has(.laro,.bayo)>footer{min-height:0}}
+
+/* version 121: rewards as short lines, each with its small picture. The same list in every panel, talk and short note */
+.premyo{list-style:none;display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;margin:2px auto;padding:6px 12px;border:3px solid #cfe0b4;border-radius:10px;background:#f7fbe9;color:var(--leaf);text-align:left;line-height:1.15}
+.premyo li{display:flex;align-items:center;gap:8px}.premyo li img{flex:none}.premyo .pagod{color:var(--soft)}
+.abot{display:flex;flex-direction:column;align-items:center;gap:3px}.abot .premyo{padding:2px 8px;border-width:2px}
+.what .premyo{margin-left:0}.kagat+h3 .premyo,.laro h3 .premyo{display:flex;font-size:var(--f20)}
+/* version 121: every food menu uses the shop cells. Green means it can be cooked now, faded means something is missing */
+.laman.benta .handa em{color:var(--leaf)}.laman.benta .cell .kulang{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}.laman.benta .mahal .kulang img{opacity:1}
+.laman.benta .sarado{opacity:.75}.laman.benta .sarado img{filter:brightness(0);opacity:.3}.laman.benta .sarado::after{content:'🔒';position:absolute;top:3px;right:5px;font-size:14px}
+.laman .cell .stars{font-size:var(--f17);line-height:1}
+/* the pin of a dish marked to cook later, and of what it needs */
+i.pako{position:absolute;top:2px;left:3px;line-height:0}.laman.benta .mahal i.pako img{opacity:1}.laman.benta .markado{border-color:#c98a00;border-style:solid;background:#fff3c4}.laman.benta .markado[aria-pressed=true]{border-color:var(--red);background:var(--gold)}
+.tabs.bulsa.luto button{position:relative}.panel .detail .markahan{flex:none;min-width:74px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 6px 6px}.markahan small{font-size:var(--f17);line-height:1}.markahan.on{background:var(--gold)}
+.kahera .need{gap:4px 6px;margin-top:3px}.kahera .galing{margin-top:2px}.bilangan>.btn.plain small{font-size:var(--f17)}.bilangan>.bayad:only-child{flex:1 1 100%}

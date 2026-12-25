@@ -89,7 +89,7 @@ export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>
    panel(f.n,[h('div.speech',{},pic(A.FACE(id),3,'face'),h('div.line',{},words('['+u.l+']',help))),help,
     h('div.sagutan'+(done?'.ok':bad?'.mali':''),{role:'status'},done?ans+'.':ans?ans+' ...':bad?'Almost. Try a different word first.':'Tap the words in order'),
     h('p.ibig',{},bad&&ans?'Almost. Try a different word next.':'Say: '+u.m),
-    done?h('div.served',{},this.hearts(id),h('div.line',{},words(LISTA.tama,help)),h('p.new',{},done.gain?'+1 heart with '+f.n:'You are already as close as can be.')):h('div.salita',{},ord.map(i=>{const on=got.includes(i);return h('button'+(on?'.on':''),{type:'button',disabled:on,onclick:()=>{
+    done?h('div.served',{},this.hearts(id),h('div.line',{},words(LISTA.tama,help)),done.gain?this.premyo({puso:{[id]:done.gain}}):h('p.new',{},'You are already as close as can be.')):h('div.salita',{},ord.map(i=>{const on=got.includes(i);return h('button'+(on?'.on':''),{type:'button',disabled:on,onclick:()=>{
       if(!st.tamaBa(u,[...got,i])){sfx('no');bad=true;return draw();}
       bad=false;got=[...got,i];sfx('pick');if(got.length===u.s.length){done=st.nausap(id);sfx('goal');after();}draw();if(done)this.grew(done.ripe);}},h('span',{},u.s[i][0].replace(/,$/,'')),h('small',{},show?u.s[i][1]:'?'));}))],
     {small:true,onclose:then,foot:done?btn('Salamat po!',then):[btn(show?'Hide the English':'Show the English',()=>{show=!show;draw();},'plain'),btn('Later',then,'plain')]}).classList.add('low');};

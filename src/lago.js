@@ -22,7 +22,7 @@ export const lago=({h,pic,btn,panel,close,after,peso})=>{
   panel('Paglago ng bayan',[h('p.note',{},'The town grows. Each place is a gift from you to everyone, and it stays.'),
    h('ul.rows',{},Object.keys(st.PONDO).map(k=>{const p=st.PONDO[k],may=st.mayPondo(k),m=st.pondoNote(k);return hilera(pic(larawan[k](),k==='sorbetes'?1.4:.9),p.n+': '+p.e,may?'It stands in the bayan. Salamat!':p.s+' '+peso(p.p)+'.',may?h('span.ok',{},'✓'):btn('Give',()=>{
     if(m){sfx('no');return this.toast(m);}const r=st.pondoBayad(k);if(!r)return;after();this.scene.save();const q=this.scene.p;this.scene.enter('bayan',q.x,q.y,'u');sfx('goal');
-    panel(p.n+': built!',h('div.served',{},pic(larawan[k](),k==='sorbetes'?3:2),h('p',{},'“'+p.ok+'”'),h('p.new',{},p.g),h('p.note',{},'+1 heart with '+r.puso.join(', ')+'.')),{small:true,foot:btn('Walang anuman po!',()=>{close();after();})});},m?'plain.dim':'',{'aria-label':'Give '+peso(p.p)+' for the '+p.e}));}))],
+    panel(p.n+': built!',h('div.served',{},pic(larawan[k](),k==='sorbetes'?3:2),h('p',{},'“'+p.ok+'”'),h('p.new',{},p.g),this.premyo({puso:r.dagdag})),{small:true,foot:btn('Walang anuman po!',()=>{close();after();})});},m?'plain.dim':'',{'aria-label':'Give '+peso(p.p)+' for the '+p.e}));}))],
    {side:h('span.gold',{},peso(S.gold)),onclose:back||close,foot:back?btn('Back',back,'plain'):null});
  },
  // Teacher Joy: send one child to school each month
@@ -32,7 +32,7 @@ export const lago=({h,pic,btn,panel,close,after,peso})=>{
    h('p.new',{},q.n?'You have sent '+q.n+(q.n>1?' children':' child')+' to school.':'One child each month.'),q.hintay?h('p.note',{},'A letter from '+st.ISKOLAR.bata[q.hintay[0]]+' will come tomorrow morning.'):null,
    q.sulat.length?h('h3',{},'Mga sulat: letters'):null,q.sulat.length?this.mgaSulat(again):null],
    {side:h('span.gold',{},peso(S.gold)),onclose:back||close,foot:btn(m&&st.iskolarBukas()&&S.gold>=st.ISKOLAR.p?'Done for this month':'Pag-aralin · '+peso(st.ISKOLAR.p),()=>{if(m){sfx('no');return this.toast(m);}const r=st.iskolarBayad();if(!r)return;sfx('goal');after();this.scene.save();
-    this.speak({who:'joy',text:'[Maraming salamat!] '+r.bata+' can stay in school this month.',en:'Thank you very much!',note:h('p.new',{},'+1 heart with Teacher Joy. '+r.bata+' will write to you tomorrow.'),reps:[{t:'Walang anuman po.',en:'you are welcome',go:again}]});},m?'plain.dim':'')});
+    this.speak({who:'joy',text:'[Maraming salamat!] '+r.bata+' can stay in school this month.',en:'Thank you very much!',note:h('div',{},h('p.note',{},r.bata+' will write to you tomorrow.'),this.premyo({puso:{joy:r.puso}})),reps:[{t:'Walang anuman po.',en:'you are welcome',go:again}]});},m?'plain.dim':'')});
  },
  mgaSulat(back){const q=st.S.iskolar;return h('div.menu',{},q.sulat.map((s,i)=>h('button.btn.plain.dalawa',{type:'button',onclick:()=>{sfx('tap');this.sulat(i,back);}},h('strong',{},'Sulat ni '+st.ISKOLAR.bata[s[0]]),h('small',{},'letter '+(q.sulat.length-i)+(i?'':' · newest')))));},
  // one letter. English waits behind a button unless you asked for more English
@@ -45,5 +45,5 @@ export const lago=({h,pic,btn,panel,close,after,peso})=>{
  aklatan(){const q=st.S.iskolar||{sulat:[]},again=()=>this.aklatan();
   panel('Aklatan: library',[h('div.served',{},pic(B.AKLATAN(),2),h('p',{},'The children read here after school. The letters they wrote to you are kept on the first shelf.')),q.sulat.length?this.mgaSulat(again):h('p.empty',{},'No letters yet. Ask Teacher Joy about the iskolar ng bayan.')],{small:true});},
  // sorbetes from the cart
- sorbetesan(){const S=st.S;this.speak({who:'sorbetero',name:'Mang Karding',text:'[Sorbetes!] Ube, keso, tsokolate. '+peso(st.SORBETES.p)+' a cone.',en:'Ice cream!',reps:[{t:'Isa nga po.',en:'one, please (+'+st.SORBETES.e+' lakas)',go:()=>{const m=st.sorbetes();if(m){sfx('no');this.toast(m);return after();}sfx('good');this.hud();this.toast('Malamig at matamis. +'+st.SORBETES.e+' lakas');after();this.scene.save();}},{t:'Mamaya na po.',en:'later',go:after}]});}
+ sorbetesan(){const S=st.S;this.speak({who:'sorbetero',name:'Mang Karding',text:'[Sorbetes!] Ube, keso, tsokolate. '+peso(st.SORBETES.p)+' a cone.',en:'Ice cream!',reps:[{t:'Isa nga po.',en:'one, please (+'+st.SORBETES.e+' lakas)',go:()=>{const m=st.sorbetes();if(m){sfx('no');this.toast(m);return after();}sfx('good');this.hud();this.abot('Malamig at matamis.',{lakas:st.SORBETES.e});after();this.scene.save();}},{t:'Mamaya na po.',en:'later',go:after}]});}
  };};
