@@ -257,13 +257,13 @@ export class Play extends Phaser.Scene{
   if(this.cur?.pet===q||this.q[0]?.pet===q){q.vx=0;return true;} // you are on your way to pet her: she waits
   const dx=p.x-q.x,dy=p.y+3-q.y,m=Math.hypot(dx,dy);
   // you stand right on her for a moment: she makes room
-  if(!q.pt&&m<24&&!p.mv&&!ui.busy()&&!q.love){if((q.sik=(q.sik||0)+dt)>.8){q.sik=0;q.pt=this.asoTabi(p.x,p.y,30,40);}}else q.sik=0;
+  if(!q.pt&&m<24&&!p.mv&&!ui.busy()&&!q.love){if((q.sik=(q.sik||0)+dt)>.8){q.sik=0;q.pt=this.asoTabi(p.x,p.y,34,46);}}else q.sik=0;
   if(q.pt){if(punta(...q.pt,A_.a==='sama'?70:32))q.pt=null;return true;}
   if(A_.a==='sama'){if(m>(q.vx?36:58)){q.higa=false;punta(p.x,p.y+3,m>90?150:92);}else q.vx=0;return true;}
   // on her own: a short walk, then a long rest
   q.vx=0;if((q.pag-=dt)>0)return true;if(!q.higa&&Math.random()<.6){q.higa=true;q.pag=9+Math.random()*12;return true;}q.pag=2+Math.random()*3;q.pt=this.asoTabi(q.x,q.y,24,64);return true;}
  // an open spot near a place, or null. She keeps off the field, the water and whatever is built
- asoTabi(x,y,a,b){for(let i=0;i<14;i++){const z=Math.random()*6.28,r=a+Math.random()*(b-a),X=x+Math.cos(z)*r,Y=y+Math.sin(z)*r*.7,c=Math.floor(X/16),d=Math.floor((Y-3)/16);if(c>0&&d>3&&c<this.M.w-1&&d<this.M.h-1&&!st.solid('farm',c,d)&&!this.M.field(c,d)&&!st.S.grid[c+','+d]&&Math.hypot(X-this.p.x,Y-this.p.y)>24)return[X,Y];}return null;}
+ asoTabi(x,y,a,b){for(let i=0;i<14;i++){const z=Math.random()*6.28,r=a+Math.random()*(b-a),X=x+Math.cos(z)*r,Y=y+Math.sin(z)*r*.7,c=Math.floor(X/16),d=Math.floor((Y-3)/16);if(c>0&&d>3&&c<this.M.w-1&&d<this.M.h-1&&!st.solid('farm',c,d)&&!this.M.field(c,d)&&!st.S.grid[c+','+d]&&Math.hypot(X-this.p.x,Y-this.p.y)>30)return[X,Y];}return null;}
  part(){for(const q of this.pets)if(q.to){q.to=null;q.vx=0;if(q.k!=='aso'||st.S.pets.aso.b<st.TIWALA)q.home=true;}}
  rest(dt){
   if(this.fade||this.nap||!this.live||ui.busy()||this.act||this.cur||this.q.length||this.keys.length){if(!this.sit)this.idle=0;return;}
