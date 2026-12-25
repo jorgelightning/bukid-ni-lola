@@ -18,14 +18,14 @@ export const rng={f:Math.random};
 const rnd=()=>rng.f(),N=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s);};
 export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1,daan:2};
 // fields added after the first release; old farms get them when they load
-const fresh=()=>({bilin:[],handaan:0,hingi:[],kain:{b:0,pangalan:'',araw:0,menu:[null,null,null],kita:0,d:-1,n:0,sold:0,pila:[],mali:0,tanghali:0},aral:{u:0,p:0},iskolar:{n:0,m:'',hintay:null,sulat:[],bago:0},hanay:1,v100:1,puno:[],putol:[],punla:{},lawa:[],pondo:[],sakit:'',suri:-99,sine:0,tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
+const fresh=()=>({bayan2:1,bilin:[],handaan:0,hingi:[],kain:{b:0,pangalan:'',araw:0,menu:[null,null,null],kita:0,d:-1,n:0,sold:0,pila:[],mali:0,tanghali:0},aral:{u:0,p:0},iskolar:{n:0,m:'',hintay:null,sulat:[],bago:0},hanay:1,v100:1,puno:[],putol:[],punla:{},lawa:[],pondo:[],sakit:'',suri:-99,sine:0,tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
  daan:{},bagong:0,ufo:0,iskoBato:0,nagawa:{},laktaw:{},una:'',tabi:{},upa:{},buwanan:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,yari:{},iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},gabiKita:0,gabiN:0,gabiNgayon:{d:-1,lv:0},tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{},tulong:null,dala:{},pasa:{}});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
 export const REGALO100=150;
-const upgrade=s=>{const o={...fresh(),intro:s.intro===undefined,...s,hanay:s.hanay?1:0,v100:1,...(s.v100||BERSYON>=REGALO100?{}:{gamit:{...s.gamit,ginto:(s.gamit?.ginto|0)+1},v100msg:1})}, // version 100: a farm from before gets the golden carabao once, until version 150
+const upgrade=s=>{if(!s.bayan2&&s.map==='bayan')s={...s,x:MAPS.bayan.start[0],y:MAPS.bayan.start[1]};const o={...fresh(),intro:s.intro===undefined,...s,bayan2:1,hanay:s.hanay?1:0,v100:1,...(s.v100||BERSYON>=REGALO100?{}:{gamit:{...s.gamit,ginto:(s.gamit?.ginto|0)+1},v100msg:1})}, // version 100: a farm from before gets the golden carabao once, until version 150
  b=Object.keys(o.best||(o.best={}));
  // before version 65 one switch (mute) turned off music and sound effects together
  if(o.mute)o.walaMusika=o.walaEpekto=true;delete o.mute;
@@ -86,7 +86,7 @@ export const susunodMesa=()=>{for(let i=0;i<TAON;i++){const[b,d]=petsa(today()+i
 // the place itself, without what has grown or been dug on it
 export const solidAt=(map,x,y)=>{const M=MAPS[map];return x<0||y<3||x>=M.w||y>=M.h||M.ground(x,y)==='w'||M.solid.has(x+','+y);};
 // things you built, and the school garden, stand in the way too
-const tayo=(map,x,y)=>map==='farm'?(S.gawa>0&&MAPS.farm.tayo[0].includes(x+','+y))||(S.gawa>1&&balonAt().join()===x+','+y):(map==='bayan'&&(mayPondo('silungan')&&y===16&&x>2&&x<6||mayPondo('sorbetes')&&y===24&&(x===12||x===13)||mayPondo('aklatan')&&x>9&&x<14&&y>27&&y<31||tapos('esk')&&x<3&&y>8&&y<12||S.kain?.b>1&&x>3&&x<10&&y>27&&y<30));
+const tayo=(map,x,y)=>map==='farm'?(S.gawa>0&&MAPS.farm.tayo[0].includes(x+','+y))||(S.gawa>1&&balonAt().join()===x+','+y):(map==='bayan'&&(mayPondo('silungan')&&y===17&&x>3&&x<7||mayPondo('sorbetes')&&y===27&&(x===16||x===17)||mayPondo('aklatan')&&x>15&&x<20&&y>32&&y<36||tapos('esk')&&x>0&&x<4&&y>8&&y<12||S.kain?.b>1&&x>4&&x<11&&y>32&&y<35));
 export const solid=(map,x,y)=>{const M=MAPS[map],k=x+','+y;if(tayo(map,x,y)||(map==='farm'&&(harang().has(k)||tindaDito(k))))return true;if(M.inside)return!M.inside(x,y)||M.solid.has(k)||!!M.gubat&&hadlang(M,k);
  if(x<0||y<3||x>=M.w||y>=M.h||M.ground(x,y)==='w'||M.solid.has(k)||(isFiesta()&&MAPS.farm.mesa.includes(k)))return true;const o=S.grid[k];return!!o&&(o.t==='rock'||o.t==='stump');};
 // ---- the gubat. n = how many you get, c = the lakas it takes, g = nights until it grows back
@@ -856,7 +856,7 @@ export const newSuit=()=>{const k=Object.keys(SUIT).find(q=>!S.suits[q]&&earned(
 const good=s=>s&&s.v===1&&s.grid&&s.inv&&s.stat&&Number.isFinite(s.day)&&Number.isFinite(s.gold)&&MAPS[s.map];
 let store=null;try{store=globalThis.localStorage;}catch(e){}
 export const save=()=>{if(HOME)return true;if(!S)return false;S.seen=Date.now();// inside the school is saved as its front step, so a phone still on an older version can open the farm
- try{store.setItem(KEY,JSON.stringify(S.map==='klase'?{...S,map:'bayan',x:56,y:142}:S));return true;}catch(e){return false;}};
+ try{store.setItem(KEY,JSON.stringify(S.map==='klase'?{...S,map:'bayan',x:72,y:142}:S));return true;}catch(e){return false;}};
 export const load=()=>{try{const s=JSON.parse(store.getItem(KEY));if(good(s)){S=upgrade(s);ilatag(S.bukid);ayosLupa();return true;}}catch(e){}return false;};
 // the backup also carries your saved friends
 export const code=kalaro=>'BNL1.'+btoa(unescape(encodeURIComponent(JSON.stringify({...ako(),...(kalaro?{kalaro}:{})}))));

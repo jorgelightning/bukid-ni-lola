@@ -28,9 +28,9 @@ const LUPA=()=>art('dlupa',()=>mk(320,448,g=>{
 const GUHIT=(k,i)=>art('dalon'+k+i,()=>mk(330,30,g=>{const h=[4,7,11][k];for(let x=0;x<330;x+=2){const y=14+Math.round(Math.sin(x/21+i*2)*3);R(g,'#2f86bd',x,y,2,h*.6+2);R(g,'#8fd8f0',x,y-h*.6,2,h*.6+1);R(g,'#fffdf5',x,y-h*.6-1,2,(x%3?1:2)+(k>1?1:0));}},null));
 const BULA=()=>art('dbula',()=>mk(330,14,g=>{for(let x=0;x<330;x+=2){const y=5+Math.round(Math.sin(x/17)*2);R(g,'#d9bf80',x,y-4,2,5);R(g,'#fffdf5',x,y,2,2);R(g,'#9fdcf0',x,y+2,2,3);}},null));
 // ---- on the beach
-const LAKAD=[300,31*16+11],DITO=[18,10*16+11];
+const LAKAD=[396,36*16+11],DITO=[18,10*16+11];
 export const dagat={
- karatulaDagat(put){put(H.KARATULA(true,'dagat'),284,509,5);},
+ karatulaDagat(put){put(H.KARATULA(true,'dagat'),380,589,5);},
  saDagat(){this.go('dagat',...DITO,'r');this.fade.end=()=>{this.after();if(this.map!=='dagat')return;const una=st.learn(['dagat']).length;ui.toast(una?'Dalampasigan, the beach! Dagat means sea. Tap Kai to surf.':ALON[st.alonNgayon()][2]);};},
  saBayan(){this.go('bayan',...LAKAD,'l');this.fade.end=()=>this.after();},
  pintaDagat(put){

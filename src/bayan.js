@@ -72,29 +72,40 @@ const ILAW=()=>art('ilaw',()=>mk(16,44,g=>{R(g,'#3d4a52',7,14,3,28);R(g,'#3d4a52
 const BANGKO=()=>art('bang',()=>mk(30,16,g=>{R(g,'#a9743f',2,4,26,3);R(g,'#8a5a35',2,9,26,3);R(g,'#5a3419',4,7,2,8);R(g,'#5a3419',24,7,2,8);}));
 const BANGKA=()=>art('bka',()=>mk(60,26,g=>{R(g,'#d9b070',4,4,52,2);R(g,'#d9b070',4,20,52,2);for(const x of[14,42])R(g,'#b98955',x,4,2,18);for(let j=0;j<8;j++)R(g,j<2?'#fff6ec':j<5?'#3f8fd0':'#2d6ea6',4+j*1.5,9+j,52-j*3,1);R(g,'#5a3419',12,10,34,3);}));
 // the whole town ground as one picture. It starts TOP pixels above the map, so the church roof has sky and trees behind it
-const TW=320,TH=592,TOP=48;
-const GROUND=()=>art('bayangr',()=>mk(TW,TH+TOP,g=>{
- R(g,'#86cf5a',0,0,TW,TH+TOP);for(let i=0;i<4400;i++){const x=N(i,3)*(TW-4),y=2+N(i,7)*(TH+TOP-4);R(g,'#6dbb49',x,y,1,2);R(g,'#6dbb49',x+2,y,1,2);R(g,'#a5e374',x+1,y-1,1,2);}
- for(let i=0;i<9;i++){const c=tree(i%3===1?'niyog':'puno',false);g.drawImage(c,16+i*37-(c.width>>1),TOP+(i%2?4:-2)-c.height+8);}
- g.translate(0,TOP);
- const pave=(x,y,w,h)=>{R(g,'#dcc79a',x,y,w,h);for(let j=0;j<h;j+=8)for(let i=0;i<w;i+=12){R(g,'#cbb383',x+i+(j/8%2)*6,y+j,1,8);R(g,'#cbb383',x+i,y+j+7,12,1);if(N(x+i,y+j)>.75)R(g,'#ead9b0',x+i+(j/8%2)*6+2,y+j+2,6,3);}};
- const dirt=(x,y,w,h)=>{R(g,'#e6c88c',x,y,w,h);for(let i=0;i<w*h/60;i++)R(g,i%2?'#d1ae6c':'#f3ddaa',x+N(i,x+5)*(w-3),y+N(y+5,i)*(h-1),3,1);};
- // version 117: no ground ends in a ruler line. gilid breaks an edge: the corners are cut, grass bites in, crumbs of the fill spill out
- const G1='#86cf5a',G2='#6dbb49',gilid=(x,y,w,h,c,k=0)=>{const L=x>0,Rt=x+w<TW;
-  for(let j=0;j<5;j++){if(L){R(g,G1,x,y+j,5-j,1);R(g,G1,x,y+h-1-j,5-j,1);}if(Rt){R(g,G1,x+w-5+j,y+j,5-j,1);R(g,G1,x+w-5+j,y+h-1-j,5-j,1);}}
-  for(let i=L?5:0;i<w-(Rt?5:0);i+=3)for(const[yy,s]of[[y,1],[y+h-1,-1]]){const n=N(i+k,yy+x);if(n<.3)R(g,G1,x+i,s>0?yy:yy-(n<.1?1:0),3,n<.1?2:1);else if(n>.72)R(g,c,x+i,yy-s*(n>.9?2:1),3,n>.9?2:1);if(n<.07)R(g,G2,x+i+1,yy-1,1,2);}
-  for(let j=5;j<h-5;j+=3)for(const[xx,s]of[[x,1],[x+w-1,-1]]){if(s>0?!L:!Rt)continue;const n=N(xx+k,j+y);if(n<.3)R(g,G1,s>0?xx:xx-(n<.1?1:0),y+j,n<.1?2:1,3);else if(n>.72)R(g,c,xx-s*(n>.9?2:1),y+j,n>.9?2:1,3);}},
-  bulak=(x,y,i)=>{R(g,G2,x,y,1,3);R(g,G2,x+2,y+1,1,2);R(g,['#f08ab0','#ffd257','#fff6cf'][i%3],x,y-1,2,2);};
- pave(40,132,240,136);gilid(40,132,240,136,'#dcc79a',3);pave(0,132,40,24);pave(280,132,40,24);gilid(0,132,40,24,'#dcc79a',5);gilid(280,132,40,24,'#dcc79a',7);
- // a strip of grass and flowers between the plaza and the road, with two paved ways across it
- for(const[x,w]of[[124,44],[192,38]]){pave(x,266,w,14);R(g,'#cbb383',x,266,1,14);R(g,'#cbb383',x+w-1,266,1,14);}for(let i=0;i<26;i++){const x=6+N(i,61)*306,y=270+N(61,i)*6;if((x>120&&x<170)||(x>188&&x<232))continue;bulak(x,y,i);}O(g,'#86cf5a',160,212,28,18);O(g,'#6dbb49',160,212,28,1);for(let i=0;i<12;i++){const a=i/12*6.28;R(g,i%2?'#f08ab0':'#ffd257',160+Math.cos(a)*23,212+Math.sin(a)*14,2,2);}
- R(g,'#b9b2a4',0,280,TW,6);R(g,'#8b929a',0,286,TW,46);R(g,'#7b828a',0,330,TW,2);for(let i=0;i<220;i++)R(g,i%2?'#969da5':'#80878f',N(i,9)*TW,287+N(9,i)*42,2,1);for(let i=0;i<TW;i+=24)R(g,'#f0e6c0',i+6,309,12,2);for(let i=0;i<5;i++)R(g,'#f4f0e0',196+i*6,288,3,42);R(g,'#b9b2a4',0,332,TW,5);
- // the market yard is worn earth in the grass, not a tan block from wall to wall
- dirt(6,346,308,130);gilid(6,346,308,130,'#e6c88c',11);dirt(190,336,42,14);dirt(118,336,48,14);dirt(150,470,56,40);gilid(150,476,56,34,'#e6c88c',13);
- for(let i=0;i<34;i++){const x=10+N(i,71)*296,y=350+N(71,i)*120;R(g,G1,x,y,3,2);R(g,G2,x+1,y,1,2);}for(let i=0;i<14;i++)bulak(4+N(i,83)*310,339+N(83,i)*4,i);
- dirt(14,484,136,88);gilid(14,484,136,88,'#e6c88c',17);
- R(g,'#efdca6',164,506,156,86);gilid(164,506,156,86,'#efdca6',19);for(let i=0;i<10;i++){const x=170+N(i,91)*140,y=507+N(91,i)*6;R(g,G1,x,y,3,2);R(g,G2,x+1,y,1,2);}for(let x=164;x<TW;x++){const y=516+Math.round(Math.sin(x/9)*2+Math.max(0,14-(x-164)*.8));R(g,'#e8f8fb',x,y-1,1,1);R(g,'#4fb3d6',x,y,1,TH-y);}for(let i=0;i<60;i++)R(g,i%2?'#7fcbe4':'#3fa0c6',182+N(i,4)*130,526+N(4,i)*62,6,1);
- R(g,'#6e4526',224,486,32,76);for(let y=486;y<562;y+=5){R(g,'#c79a5a',224,y,32,4);R(g,'#dfb877',224,y,32,1);}for(const y of[510,536,558])for(const x of[222,255])R(g,'#5a3419',x,y,3,8);
+const TW=416,TH=672,TOP=48,LEFT=40;
+const GROUND=()=>art('bayangr3',()=>mk(TW+LEFT,TH+TOP,g=>{
+ const G1='#86cf5a',G2='#6dbb49',PV='#dcc79a',DT='#e6c88c',SD='#efdca6';
+ R(g,G1,0,0,TW+LEFT,TH+TOP);for(let i=0;i<7000;i++){const x=N(i,3)*(TW+LEFT-4),y=2+N(i,7)*(TH+TOP-4);R(g,G2,x,y,1,2);R(g,G2,x+2,y,1,2);R(g,'#a5e374',x+1,y-1,1,2);}
+ for(let i=0;i<13;i++){const c=tree(i%3===1?'niyog':'puno',false);g.drawImage(c,16+i*36-(c.width>>1),TOP+(i%2?4:-2)-c.height+8);}
+ g.translate(LEFT,TOP);for(const[i,y]of[[0,250],[1,420],[2,560],[0,640]]){const c=tree(i===1?'niyog':i?'puno':'mangga',false);g.drawImage(c,-22-(c.width>>1)+i*3,y-c.height);}
+ const pave=(x,y,w,h)=>{R(g,PV,x,y,w,h);for(let j=0;j<h;j+=8)for(let i=0;i<w;i+=12){R(g,'#cbb383',x+i+(j/8%2)*6,y+j,1,Math.min(8,h-j));R(g,'#cbb383',x+i,y+j+7,Math.min(12,w-i),1);if(N(x+i,y+j)>.75&&i+8<w)R(g,'#ead9b0',x+i+(j/8%2)*6+2,y+j+2,6,3);}};
+ const dirt=(x,y,w,h)=>{R(g,DT,x,y,w,h);for(let i=0;i<w*h/60;i++)R(g,i%2?'#d1ae6c':'#f3ddaa',x+N(i,x+5)*(w-3),y+N(y+5,i)*(h-1),3,1);};
+ // no ground ends in a ruler line. gilid breaks an edge: the corners are cut, grass bites in, crumbs of the fill spill out
+ const gilid=(x,y,w,h,c,k=0,bg=G1)=>{const L=x>0,Rt=x+w<TW;
+  for(let j=0;j<5;j++){if(L){R(g,bg,x,y+j,5-j,1);R(g,bg,x,y+h-1-j,5-j,1);}if(Rt){R(g,bg,x+w-5+j,y+j,5-j,1);R(g,bg,x+w-5+j,y+h-1-j,5-j,1);}}
+  for(let i=L?5:0;i<w-(Rt?5:0);i+=3)for(const[yy,s]of[[y,1],[y+h-1,-1]]){const n=N(i+k,yy+x);if(n<.3)R(g,bg,x+i,s>0?yy:yy-(n<.1?1:0),3,n<.1?2:1);else if(n>.72)R(g,c,x+i,yy-s*(n>.9?2:1),3,n>.9?2:1);if(n<.07&&bg===G1)R(g,G2,x+i+1,yy-1,1,2);}
+  for(let j=5;j<h-5;j+=3)for(const[xx,s]of[[x,1],[x+w-1,-1]]){if(s>0?!L:!Rt)continue;const n=N(xx+k,j+y);if(n<.3)R(g,bg,s>0?xx:xx-(n<.1?1:0),y+j,n<.1?2:1,3);else if(n>.72)R(g,c,xx-s*(n>.9?2:1),y+j,n>.9?2:1,3);}},
+  bulak=(x,y,i)=>{R(g,G2,x,y,1,3);R(g,G2,x+2,y+1,1,2);R(g,['#f08ab0','#ffd257','#fff6cf'][i%3],x,y-1,2,2);},
+  damo=(x,y)=>{R(g,G1,x,y,3,2);R(g,G2,x+1,y,1,2);},
+  lawn=(x,y,w,h,k)=>{R(g,G1,x,y,w,h);for(let i=0;i<w*h/55;i++){const a=x+2+N(i,k)*(w-6),b=y+2+N(k,i)*(h-5);R(g,G2,a,b,1,2);R(g,'#a5e374',a+1,b-1,1,2);}gilid(x,y,w,h,G1,k,PV);for(let i=0;i<w/7-1;i++)bulak(x+5+i*7,i%2?y+3:y+h-5,i+k);};
+ // the street in front of the school, the church and the bakery, and the plaza below it
+ pave(-LEFT+10,132,TW+LEFT-10,26);gilid(-LEFT+10,132,TW+LEFT,26,PV,5);pave(56,156,304,136);gilid(56,156,304,136,PV,3);pave(56,148,304,16);
+ lawn(64,184,64,36,11);lawn(288,184,64,36,13);lawn(150,240,36,26,15);lawn(230,240,36,26,17);
+ O(g,G1,208,212,28,18);O(g,G2,208,212,28,1);for(let i=0;i<12;i++){const a=i/12*6.28;R(g,i%2?'#f08ab0':'#ffd257',208+Math.cos(a)*23,212+Math.sin(a)*14,2,2);}
+ // grass and flowers between the plaza and the road, with two paved ways across
+ for(const[x,w]of[[136,48],[238,44]]){pave(x,290,w,22);R(g,'#cbb383',x,290,1,22);R(g,'#cbb383',x+w-1,290,1,22);}for(let i=0;i<50;i++){const x=-LEFT+6+N(i,61)*(402+LEFT),y=297+N(61,i)*10;if((x>130&&x<188)||(x>232&&x<286))continue;bulak(x,y,i);}
+ // the road
+ R(g,'#b9b2a4',-LEFT,312,TW+LEFT,6);R(g,'#8b929a',-LEFT,318,TW+LEFT,46);R(g,'#7b828a',-LEFT,362,TW+LEFT,2);for(let i=0;i<310;i++)R(g,i%2?'#969da5':'#80878f',-LEFT+N(i,9)*(TW+LEFT),319+N(9,i)*42,2,1);for(let i=-48;i<TW;i+=24)R(g,'#f0e6c0',i+6,341,12,2);for(let i=0;i<6;i++)R(g,'#f4f0e0',244+i*6,320,3,42);R(g,'#b9b2a4',-LEFT,364,TW+LEFT,5);
+ // below the road: flowers, then a path down to the market yard. The yard is worn earth in the grass
+ for(let i=0;i<44;i++){const x=-LEFT+4+N(i,83)*(406+LEFT),y=372+N(83,i)*10;if(x>232&&x<290)continue;bulak(x,y,i);}
+ dirt(6,474,404,56);gilid(6,474,404,56,DT,11);dirt(238,368,46,112);for(let j=372;j<470;j+=3)for(const[xx,s]of[[238,1],[283,-1]]){const n=N(xx,j);if(n<.3)R(g,G1,xx-(s<0&&n<.1?1:0),j,n<.1?2:1,3);else if(n>.72)R(g,DT,xx-s*(n>.9?2:1),j,n>.9?2:1,3);}
+ for(let i=0;i<26;i++)damo(10+N(i,71)*392,478+N(71,i)*48);for(let i=0;i<22;i++)bulak(292+N(i,97)*50,384+N(97,i)*50,i);for(let i=0;i<14;i++)bulak(200+N(i,99)*30,392+N(99,i)*60,i);
+ // down to the old court and the sea
+ dirt(232,524,50,58);for(let j=532;j<578;j+=3)for(const[xx,s]of[[232,1],[281,-1]]){const n=N(xx,j);if(n<.3)R(g,G1,xx-(s<0&&n<.1?1:0),j,n<.1?2:1,3);else if(n>.72)R(g,DT,xx-s*(n>.9?2:1),j,n>.9?2:1,3);}
+ dirt(30,564,136,88);gilid(30,564,136,88,DT,17);dirt(60,526,40,42);
+ R(g,SD,176,586,240,86);gilid(176,586,240,86,SD,19);for(let i=0;i<16;i++)damo(182+N(i,91)*224,587+N(91,i)*5);
+ for(let x=176;x<TW;x++){const y=597+Math.round(Math.sin(x/9)*2+Math.max(0,14-(x-176)*.8));R(g,'#e8f8fb',x,y-1,1,1);R(g,'#4fb3d6',x,y,1,TH-y);}for(let i=0;i<90;i++)R(g,i%2?'#7fcbe4':'#3fa0c6',194+N(i,4)*214,607+N(4,i)*60,6,1);
+ R(g,'#6e4526',320,566,32,76);for(let y=566;y<642;y+=5){R(g,'#c79a5a',320,y,32,4);R(g,'#dfb877',320,y,32,1);}for(const y of[590,616,638])for(const x of[318,351])R(g,'#5a3419',x,y,3,8);
 },null));
 // ---- inside the jeepney, 156x214. o: k = seconds riding, leg = 0 1 2, near = how close the last stop is (0 to 1), home = going to the farm, coin = seconds since you paid, stop
 const ride=(g,o)=>{
@@ -143,4 +154,4 @@ const SORBETES=()=>art('sorbetes',()=>mk(32,34,g=>{R(g,'#8a5a35',15,6,2,14);for(
 const AKLATAN=()=>art('aklatan',()=>mk(58,56,g=>{R(g,'#f3e2b8',4,20,50,36);R(g,'#d9c08a',4,50,50,6);roof(g,0,2,58,19,['#3b6ea8','#2c5686','#6a9bd0']);R(g,'#fff6cf',13,23,32,8);letters(g,R,'#23407a','AKLATAN',15,24);
  R(g,'#7a5a3a',24,35,11,21);R(g,'#a86f3a',25,36,9,20);R(g,'#ffd257',32,46,1,2);for(const x of[8,39]){R(g,'#7a5a3a',x,34,12,13);R(g,'#8fd3ee',x+1,35,10,11);for(let j=0;j<3;j++)for(let i=0;i<4;i++)R(g,['#d0392e','#3f8f6a','#ffd257','#b784d8'][(i+j)%4],x+2+i*2,37+j*3,1,2);R(g,'#7a5a3a',x+1,39+0,10,0);}
  R(g,'#b9b2a4',22,54,15,2);}));
-export{SILUNGAN,SORBETES,AKLATAN,KAINAN,KARPINTERYA,KARP_HARAP,JEEP,SIMBAHAN,PANADERYA,ESKWELA,BAKURAN,WATAWAT,KLASE,UPUAN,LAMESA,HEALTH,TABING,MERKADO,MESA,PUWESTO,RIZAL,ILAW,BANGKO,BANGKA,GROUND,TOP,ride};
+export{SILUNGAN,SORBETES,AKLATAN,KAINAN,KARPINTERYA,KARP_HARAP,JEEP,SIMBAHAN,PANADERYA,ESKWELA,BAKURAN,WATAWAT,KLASE,UPUAN,LAMESA,HEALTH,TABING,MERKADO,MESA,PUWESTO,RIZAL,ILAW,BANGKO,BANGKA,GROUND,TOP,LEFT,ride};
