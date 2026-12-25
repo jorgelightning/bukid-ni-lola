@@ -80,7 +80,7 @@ export class Play extends Phaser.Scene{
    if(!S.intro){sa('B',A.BAGAHE(),72,132,18);sa('B',A.person(A.WHO.lola,'l'),126,127,7);}
    if(st.isFiesta()){sa('T',A.OBJ('table'),272,367,28);sa('T',A.person(A.WHO.dong,'d'),250,350,7);sa('T',A.person(A.WHO.liza,'d'),272,348,7);sa('T',A.person(A.WHO.ben,'d'),295,350,7);}
    if(!st.visiting())this.tayuan(put,dito);
-   this.itaas(put);for(const[x,y]of M.halaman)if(st.maySiit(x,y))put(G.HALAMANG(),x*16+8,y*16+15);for(const k in S.grid)this.sprite(k);this.ayusin();this.bata();this.tarangka(put);if(st.visiting())put(A.person(A.WHO.kalaro,'d'),...kaibigan(),7);
+   this.itaas(put);this.siitImg={};for(const[x,y]of M.halaman)if(st.maySiit(x,y))this.siitImg[x+','+y]=put(G.HALAMANG(),x*16+8,y*16+15);for(const k in S.grid)this.sprite(k);this.ayusin();this.bata();this.tarangka(put);if(st.visiting())put(A.person(A.WHO.kalaro,'d'),...kaibigan(),7);
    const HX=[[200,119],[232,114],[256,121],[214,123],[244,119],[268,113]];
    for(let i=0;i<S.hens;i++){const[x,y]=dito('K',...HX[i]);this.pets.push({k:'hen',id:'h'+i,x,y});}for(const k of['kal',...st.mine()]){const[x,y]=bahayNg(k);this.pets.push({k,id:k,x,y});}
    for(const q of this.pets)Object.assign(q,{x0:q.x,y0:q.y,f:false,t:Math.random()*2,vx:0,vy:0,love:0,img:put(LOOK(q,0),q.x,q.y),sh:this.add.image(q.x,q.y,this.tex(q.k==='hen'?A.SHADE(5,1):q.k==='kal'?A.SHADE(16,4):A.SHADE(q.k==='kambing'?11:8,2))).setDepth(1)});for(const q of this.pets)this.still.push(q.sh);
@@ -157,7 +157,7 @@ export class Play extends Phaser.Scene{
   const S=st.S,{x,y}=t,p=this.p,k=S.palPili;
   {const pi=tuwid?-1:this.palAt(t);if(pi>=0){this.hold=false;return this.ligpit(pi);}}
   if(!tuwid){const q=st.daanDito(x,y)||((!k||k==='daang'||k==='batong')&&st.handaDito(x,y)?'s':'');if(q&&this.palAt(t)<0){this.hold=false;st.daanAlis(x,y);sfx('pick');this.tile(x,y);this.after();ui.hud();return ui.toast(q==='b'?'Batong daan is back in your bayong.':q==='s'?'Road cleared. Lay a Daang lupa here if you want it back.':'Path cleared. The lakas was already spent.');}}
-  if(k==='daang'||k==='batong'){if(this.palAt(t)>=0){this.hold=false;return this.ligpit(this.palAt(t));}if(MAPS.farm.field(x,y)){sfx('no');this.pula(x,y);return ui.toast('The field is for plants. Try the grass around it.');}if(!st.daanPuwede(x,y))return this.walk(t);const m=st.daanLagay(x,y,k==='batong'?'b':'l');if(m){sfx('no');this.pula(x,y);return ui.toast(m);}
+  if(k==='daang'||k==='batong'){if(this.palAt(t)>=0){this.hold=false;this.sulyap(t.wx,t.wy);return this.ligpit(this.palAt(t));}if(MAPS.farm.field(x,y)){sfx('no');this.pula(x,y);return ui.toast('The field is for plants. Try the grass around it.');}if(!st.daanPuwede(x,y))return this.walk(t);const m=st.daanLagay(x,y,k==='batong'?'b':'l');if(m){sfx('no');this.pula(x,y);return ui.toast(m);}this.sulyap(t.wx,t.wy);
    sfx('dig');this.face(x*16+8,y*16+8);this.tile(x,y);for(let j=0;j<8;j++)this.parts.push({x:x*16+8,y:y*16+8,vx:(Math.random()-.5)*50,vy:-Math.random()*40,l:.45,c:j%2?'#efd196':'#fbe6b8'});if(k==='batong'&&!S.gamit.batong)S.palPili='';if(this.ganda!==k){this.ganda=k;ui.toast(k==='batong'?'Batong daan: stepping stones. You walk faster on a path.':'Daang lupa: a dirt path. Each piece uses 2 lakas. You walk faster on a path. Tap any path or road to clear it.');}this.after();return ui.hud();}
   if(k.startsWith('punla_')){const puno=k.slice(6),m=st.tanimPuno(puno,x,y,Math.floor(p.x/16)+','+Math.floor((p.y-4)/16));if(m){sfx('no');this.pula(x,y);return ui.toast(m);}
    sfx('dig');if(!st.S.punla[puno])S.palPili='';this.muli();this.face(x*16+8,y*16+8);for(let j=0;j<10;j++)this.parts.push({x:x*16+8,y:y*16+8,vx:(Math.random()-.5)*50,vy:-Math.random()*40,l:.5,c:j%2?'#7fbf4f':'#efd196'});ui.hud();const d=st.bataAraw();return ui.toast('A young tree! It bears fruit in '+d+(d>1?' days':' day')+'. No watering.');}
@@ -214,11 +214,14 @@ export class Play extends Phaser.Scene{
     if(e.isDown&&this.hold&&!this.mode&&ui.tool()[0]!=='kamay'){const ex=e.x/z,ey=e.y/z,m=Math.max(26,W*.15),ax=ex<m?-1:ex>W-m?1:0,ay=ey<top+m*.7?-1:ey>H-low-m*.7?1:0;
      if(ax||ay){this.panT=(this.panT||0)+dt;if(this.panT>.3){this.pan=true;fx+=ax*72*dt;fy+=ay*72*dt;this.drag(e);}}else this.panT=0;}
     else{this.pan=false;this.panT=0;}
-    if(!this.pan){const g=Math.max(1,260*dt),mx=Math.max(30,Math.min(96,W*.22)),my=H-low-top-24>200?Math.min(64,H*.12):0,kx=keep(fx,p.x,mx,W-mx),ky=keep(fy,p.y,top+24+my,H-low-my);/* version 110: on a wide screen the view moves sooner, so there is always ground ahead of the farmer */fx+=Math.max(-g,Math.min(g,kx-fx));fy+=Math.max(-g,Math.min(g,ky-fy));}
+    if(this.silipT>0&&!this.pan){this.silipT-=dt;const g=Math.max(1,220*dt);fx+=Math.max(-g,Math.min(g,this.silipX-fx));fy+=Math.max(-g,Math.min(g,this.silipY-fy));}
+    else if(!this.pan){const g=Math.max(1,260*dt),mx=Math.max(30,Math.min(96,W*.22)),my=H-low-top-24>200?Math.min(64,H*.12):0,kx=keep(fx,p.x,mx,W-mx),ky=keep(fy,p.y,top+24+my,H-low-my);/* version 110: on a wide screen the view moves sooner, so there is always ground ahead of the farmer */fx+=Math.max(-g,Math.min(g,kx-fx));fy+=Math.max(-g,Math.min(g,ky-fy));}
     x=this.pan?Math.max(Math.min(0,tx),fx):snap(Math.max(Math.min(0,tx),fx));y=this.pan?fy:snap(fy);if(W<w)x=Math.min(x,w-W);if(H<h)y=Math.max(-TAAS_,Math.min(y,h+this.baba(d)-H));this.off={x:x-tx,y:y-ty};}
    else{const k=Math.exp(-(this.dt||0)*5),o=this.off;o.x*=k;o.y*=k;if(Math.abs(o.x)<.6)o.x=0;if(Math.abs(o.y)<.6)o.y=0;x=snap(tx+o.x);y=snap(ty+o.y);}
   }else this.off={x:0,y:0};
   this.at={x,y};c.setScroll(snap(x)+(this.shake>0?Math.round(Math.random()*2-1):0),snap(y));}
+ // a spot you just worked on from afar comes in from the edge: the view makes room around it, and glides back to the farmer a few seconds after
+ sulyap(wx,wy){if(!this.at||!this.M.grid)return;const c=this.cameras.main,W=c.width/c.zoom,H=c.height/c.zoom,m=Math.max(44,Math.min(120,W*.24)),my=Math.max(70,H*.26);let X=this.at.x,Y=this.at.y;if(wx<X+m)X=wx-m;else if(wx>X+W-m)X=wx-W+m;if(wy<Y+my)Y=wy-my;else if(wy>Y+H-my)Y=wy-H+my;if(X===this.at.x&&Y===this.at.y)return;this.silipX=X;this.silipY=Y;this.silipT=4;}
  // ---- version 64: two rows of grass and trees above the farm, so the roof clears the buttons
  itaas(put){const M=this.M,c=document.createElement('canvas'),g=c.getContext('2d');c.width=M.w*16;c.height=32;g.translate(0,32);const P={ground:(x,y)=>M.ground(x,0)==='w'?'w':'g'};for(let y=-2;y<0;y++)for(let x=0;x<M.w;x++)A.drawTile(g,x,y,P,{},st.S.season);
   if(this.textures.exists('itaas'))this.textures.remove('itaas');this.textures.addCanvas('itaas',c);this.still.push(this.add.image(0,-32,'itaas').setOrigin(0).setDepth(0));
@@ -269,7 +272,7 @@ export class Play extends Phaser.Scene{
   return best;}
  job(q){this.sw='job';if(q.kind==='plant'&&!ui.seedReady())this.wantSeed(q);else{this.add_(q);sfx('tap');}}
  down(e){
-  if(this.ufo)return this.ufoTapos();if(!this.live||ui.busy()||this.fade||this.nap||this.upoan||this.putolan)return;if(performance.now()-(this.woke||-1e9)<400){this.hold=false;return;}this.sw=null;const t=this.saPana(this.aim(e)),{x,y}=t;this.hold=true;this.last=x+','+y;this.q=this.q.filter(q=>q.kind);if(this.cur&&!this.cur.kind)this.cur=null;
+  if(this.ufo)return this.ufoTapos();if(!this.live||ui.busy()||this.fade||this.nap||this.upoan||this.putolan||this.tabasan)return;if(performance.now()-(this.woke||-1e9)<400){this.hold=false;return;}this.sw=null;const t=this.saPana(this.aim(e)),{x,y}=t;this.hold=true;this.last=x+','+y;this.q=this.q.filter(q=>q.kind);if(this.cur&&!this.cur.kind)this.cur=null;
   if(this.mode==='plow'){this.row=this.rowAt(t);return;}
   if(st.visiting())return this.tanaw(t);
   if(this.map==='farm'&&ui.punlaPili()&&!this.sakayan){this.hold=false;const k='punla_'+ui.punlaPili();st.S.palPili=k;if(this.multoPuwede(k)){this.multoSimula(k);this.multoGalaw(t);return;}return this.lagay(t,true);}
@@ -341,6 +344,15 @@ export class Play extends Phaser.Scene{
  free(x,y){for(const[a,b]of[[-5,-6],[4,-6],[-5,-1],[4,-1]])if(this.sarado(this.map,Math.floor((x+a)/16),Math.floor((y+b)/16)))return false;return true;}
  clearTo(t){const p=this.p,dx=t[0]-p.x,dy=t[1]-p.y,n=Math.ceil(Math.hypot(dx,dy)/3);for(let i=1;i<=n;i++)if(!this.free(p.x+dx*i/n,p.y+dy*i/n))return false;return true;}
  // version 96: cutting down a tree. You walk beside it, swing the itak three times while the tree shakes, then it falls over and fades
+ // clearing a bush: walk beside it, two swings, leaves fly, it shrinks away
+ tabasAnim(x,y,then){const im=this.siitImg?.[x+','+y];if(!im)return then();const p=this.p,l=[[x-1,y],[x+1,y],[x,y+1],[x,y-1]].filter(([a,b])=>!st.solid('farm',a,b)).sort((a,b)=>Math.hypot(a[0]*16+8-p.x,a[1]*16+8-p.y)-Math.hypot(b[0]*16+8-p.x,b[1]*16+8-p.y))[0];
+  this.stop();this.hold=false;this.tabasan={im,X:x*16+8,Y:y*16+8,t:0,n:0,wait:l?4:0,then};if(l&&Math.hypot(l[0]*16+8-p.x,l[1]*16+8-p.y)>10)this.walk({x:l[0],y:l[1],wx:l[0]*16+8,wy:l[1]*16+8});else this.tabasan.wait=0;}
+ tabasStep(dt){const a=this.tabasan;if(!a)return;this.keys=[];const p=this.p,dahon=n=>{for(let j=0;j<n;j++)this.parts.push({x:a.X+(Math.random()-.5)*10,y:a.Y,vx:(Math.random()-.5)*90,vy:-Math.random()*60-15,l:.55,c:['#2f6e2f','#3f8a3a','#5aa84a','#b9ee62'][j%4]});};
+  if(a.wait>0){a.wait-=dt;if(a.wait>0&&(this.cur||this.q.length))return;a.wait=0;this.stop();}
+  if(!a.f){a.f=1;this.face(a.X,Math.abs(a.X-p.x)>6?p.y:a.Y);}a.t+=dt;a.j=Math.max(0,(a.j||0)-dt);
+  if(a.n<2&&a.t>=a.n*.45){a.n++;sfx('chop');this.act={p:'work',t:0,d:.4,kind:'chop',hit:()=>{a.j=.2;dahon(8);}};}
+  const f=(a.t-.85)/.3;
+  if(f<=0)a.im.setAngle(a.j>0?Math.sin(a.j*60)*8:0);else{if(!a.down){a.down=1;sfx('dig');dahon(14);}a.im.setAngle(0).setScale(Math.max(0,1-f)).setAlpha(Math.max(0,1-f));if(f>=1){this.tabasan=null;a.then();}}}
  putolAnim(x,y,then){const im=this.treeImg[x+','+y];if(!im)return then();const X=x*16+8,p=this.p,l=[[x-1,y],[x+1,y],[x,y+1]].filter(([a,b])=>!st.solid('farm',a,b)).sort((a,b)=>Math.hypot(a[0]*16+8-p.x,a[1]*16+8-p.y)-Math.hypot(b[0]*16+8-p.x,b[1]*16+8-p.y))[0];
   this.stop();this.hold=false;this.putolan={im,X,Y:y*16+10,ty:y*16+8,t:0,n:0,j:0,wait:l?4:0,then};if(l&&Math.hypot(l[0]*16+8-p.x,l[1]*16+8-p.y)>10)this.walk({x:l[0],y:l[1],wx:l[0]*16+8,wy:l[1]*16+8});else this.putolan.wait=0;}
  putolStep(dt){const a=this.putolan;if(!a)return;this.keys=[];const im=a.im,p=this.p;
@@ -416,7 +428,7 @@ export class Play extends Phaser.Scene{
  update(t){const dt=Math.min(.05,Math.max(0,(t-(this.t0||t))/1000));this.t0=t;const b=this.bantay||(this.bantay=bantay(this));b('step',()=>this.step(dt));b('paint',()=>this.paint());b('tago',()=>this.tago());}
  tago(){const v=this.cameras.main.worldView,a=v.x-56,b=v.y-72,c=v.right+56,d=v.bottom+72;for(const o of this.children.list){if(o.type!=='Image'||o.scrollFactorX!==1)continue;const w=o.displayWidth,h=o.displayHeight,x=o.x-w*o.originX,y=o.y-h*o.originY;if(x+w<a||x>c||y+h<b||y>d)o.renderFlags|=16;else o.renderFlags&=-17;}}
  step(dt){
-  const S=st.S,p=this.p;p.mv=false;this.T+=dt;this.dt=dt;this.shake=Math.max(0,(this.shake||0)-dt);this.putolStep(dt);
+  const S=st.S,p=this.p;p.mv=false;this.T+=dt;this.dt=dt;this.shake=Math.max(0,(this.shake||0)-dt);this.putolStep(dt);this.tabasStep(dt);
   if(this.fade){const f=this.fade;f.t+=dt;if(f.mid&&f.t>.38){const m=f.mid;f.mid=null;m();}if(f.t>.85){this.fade=null;f.end&&f.end();}}
   this.rest(dt);if(this.nap)this.napStep(dt);if(this.upoan)this.upoStep(dt);const busy=ui.busy()||!this.live||!!this.nap||!!this.upoan||!!this.ufo;if(busy)this.keys=[];
   if(this.act&&this.act.plow)this.plowStep(dt);

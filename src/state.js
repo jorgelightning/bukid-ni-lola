@@ -250,7 +250,8 @@ export const putolNote=(x,y)=>{const t=punoDito(x,y);if(!t)return'There is no tr
 export const putolKahoy=()=>PUNO.kahoy*(antas('itak')>2?2:1);
 // version 110: the round bushes by the coop and the kalabaw can be cleared with the itak. They do not grow back
 export const TABAS=2;
-export const maySiit=(x,y)=>MAPS.farm.halaman.some(q=>q[0]===x&&q[1]===y)&&!(S.tabas||[]).includes(x+','+y)&&!S.grid[x+','+y]&&naroon(x,y)<0&&!daanDito(x,y);
+export const maySiit=(x,y)=>MAPS.farm.halaman.some(q=>q[0]===x&&q[1]===y)&&!(S.tabas||[]).includes(x+','+y)&&!S.grid[x+','+y]&&naroon(x,y)<0&&!daanDito(x,y)&&!mayTayo(x,y);
+const mayTayo=(x,y)=>{if(solid('farm',x,y))return true;const[a,b]=kamaAt();if(x>=a&&x<a+4&&y>=b&&y<b+2)return true;return(S.lupa||[]).some((q,i)=>{if(!q||!q.k)return false;const[c,d,e,f]=loteRect(MAPS.farm,i);return x>=c&&x<=e&&y>=d&&y<=f;});};
 export const tabas=(x,y)=>{if(!maySiit(x,y))return'There is no bush here.';if(S.en<TABAS)return'You are too tired. Eat or rest first.';S.tabas=[...(S.tabas||[]),x+','+y];S.en-=TABAS;count('tabas');pass(10);return'';};
 export const putol=(x,y)=>{const m=putolNote(x,y);if(m)return m;const k=x+','+y,n=putolKahoy(),t=punoDito(x,y)[0];if(S.puno.some(q=>q[1]===x&&q[2]===y))S.puno=S.puno.filter(q=>q[1]!==x||q[2]!==y);else S.putol=[...S.putol,k];
  delete S.trees[k];S.en-=PUNO.en;add('kahoy',n);count('putol');pass(30);ayosLupa();return{item:'kahoy',n,puno:t};};

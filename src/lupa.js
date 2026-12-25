@@ -89,7 +89,11 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
  },
  // the itak on a round bush: it is cleared for good
  tabasSiit(x,y){
-  this.ask('Clear this bush? It will not grow back. It uses '+st.TABAS+' lakas.','Clear it',()=>{const m=st.tabas(x,y);if(m){sfx('no');return this.toast(m);}sfx('dig');this.scene.muli();this.toast('The bush is cleared.');});
+  // version 116: it asks once a day, as a reminder, not each time. The itak swings, the leaves fly, the bush is gone
+  if(st.S.en<st.TABAS){sfx('no');return this.toast('You are too tired. Eat or rest first.');}
+  const gawin=()=>{this._tabasAraw=st.today();this.scene.tabasAnim(x,y,()=>{const m=st.tabas(x,y);if(m){sfx('no');this.toast(m);}this.scene.muli();});};
+  if(this._tabasAraw===st.today())return gawin();
+  this.ask('Clear this bush? It will not grow back. Each bush uses '+st.TABAS+' lakas. I will not ask again today.','Clear it',gawin);
  },
  // the itak on a tree: cut it down for kahoy, and the ground is open again
  putolPuno(k,x,y){

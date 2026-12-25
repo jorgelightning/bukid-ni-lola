@@ -17,6 +17,15 @@ export const bituin=n=>n>10?3:n>6?2:1;
 export const tamaBa=(k,x,y)=>k<3?taasan(y)===k:k===3?x<56:x>100;
 // ---- pictures. KULAY = the colors of the three boards
 export const KULAY=[['#ffd257','#e5503f'],['#3f8fd0','#fffdf5'],['#e5503f','#ffd257']];
+// version 116: the ride begins on the beach (you paddle out) and ends there (you ride the white water in). p goes 0 to 1
+export const dalampasigan=(g,p,uwi,T)=>{const B=148;R(g,'#3f9ed0',0,0,SW,B);R(g,'#58b6e0',0,60,SW,B-60);R(g,'#7fcbe4',0,112,SW,B-112);for(let i=0;i<22;i++)R(g,i%2?'#a9def2':'#2f86c0',(N(i,4)*(SW+20)+T*(6+i%3*3))%(SW+20)-10,8+N(4,i)*130,7,1);
+ for(const yy of[34,78])for(let i=0;i<SW;i+=3)R(g,'rgba(255,255,255,.55)',i,yy+Math.round(Math.sin(i/11+T*1.6+yy)*3),3,2);
+ R(g,'#ecd29a',0,B,SW,SH-B);for(let i=0;i<40;i++)R(g,i%2?'#d9b877':'#f6e3b4',N(i,9)*SW,B+6+N(9,i)*(SH-B-8),2,1);for(let i=0;i<SW;i+=2){const w=Math.round(Math.sin(i/9+T*2)*3+Math.sin(T*1.3)*3);R(g,'#fffdf5',i,B-3+w,2,5);R(g,'#bfe6f4',i,B-6+w,2,3);}
+ const kul=KULAY[0],x=78,board=(y,ry)=>{O(g,'#2b1a12',x,y,7,ry+1);O(g,kul[0],x,y,6,ry);R(g,kul[1],x-1,y-ry+2,2,ry*2-4);};
+ if(!uwi){if(p<.22){const y=Math.round(188-(188-B)*(p/.22)),im=person(WHO.me,'u',(T*8|0)%2,'lift');R(g,'#2b1a12',x+9,y-30,5,26);R(g,kul[0],x+10,y-29,3,24);g.drawImage(im,x-(im.width>>1),y-im.height);}
+  else{const u=(p-.22)/.78,y=Math.round(B-6-(B-36)*u),s=Math.sin(T*9);board(y,13);const im=person(WHO.me,'u',0,'work');g.save();g.beginPath();g.rect(x-12,y-16,24,18);g.clip();g.drawImage(im,x-(im.width>>1),y-18);g.restore();for(const d of[-1,1]){const on=d*s>0;R(g,'#f2c79a',x+d*9,y-2+(on?3:-3),3,4);if(on)for(let i=0;i<3;i++)R(g,'#fff',x+d*(12+i*2),y+4+i*2,2,2);}}}
+ else{const u=Math.min(1,p/.78),y=Math.round(36+(B-10-36)*u);if(p<.78){for(let i=0;i<SW;i+=2)R(g,'#fffdf5',i,y-26+Math.round(Math.sin(i/7+T*5)*3),2,10+Math.round(N(i,3)*5));for(let i=0;i<10;i++)R(g,'#fff',x-30+N(i,2)*60,y-12-((T*40+i*9)%14),2,2);board(y,13);const im=person(WHO.me,'d',0,'lift');g.drawImage(im,x-(im.width>>1),y+6-im.height);}
+  else{const v=(p-.78)/.22,yy=Math.round(B+6+v*30),im=person(WHO.me,'d',(T*8|0)%2,'lift');R(g,'#2b1a12',x+9,yy-30,5,26);R(g,kul[0],x+10,yy-29,3,24);g.drawImage(im,x-(im.width>>1),yy-im.height);}}};
 export const KABIBE=()=>art('kabibe',()=>mk(12,11,g=>{O(g,'#ffd9c9',6,5,4,3);R(g,'#f08a78',4,3,1,5);R(g,'#f08a78',6,2,1,6);R(g,'#f08a78',8,3,1,5);R(g,'#f2a48c',5,8,3,2);}));
 const put=(g,c,x,y)=>g.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height));
 // o: x, y = where you are, tx, ty = where your finger is, rows = the shells coming (k = which call, p = 0 far away, 1 = here), call = what Kai calls now, wob = wobbling, sc = how far the water moved, curl = how close the curl is (0 to 1)
@@ -33,6 +42,7 @@ export const alonan=(g,o)=>{
  for(let i=0;i<46;i++){const q=((N(i,3)*210-sc*1.7)%210+210)%210-24,b=70+N(i,7)*112,n=7+N(i,5)*12;for(let j=0;j<n;j+=2)R(g,i%3?'#a6e2f4':'#6cc6e6',q+j,b-Math.round(j*.35),2,1);}
  // the lip: thick foam, and spray blown back off the top
  for(let q=0;q<SW;q+=2){const l=Math.round(lip(q));R(g,'#fffdf5',q,l-4,2,5);R(g,'#dff3f8',q,l+1,2,3);if((q/2+Math.floor(T*9))%5===0)R(g,'#fffdf5',q+1,l-7-N(q,T*9|0)*5,2,2);}
+ for(let q=0;q<96;q+=2){const l=Math.round(lip(q)),k=1-q/96,t=Math.round(k*k*16);R(g,'#1f7d8f',q,l+4+t,2,Math.round(6+k*12));R(g,'#2b93a6',q,l+10+t+Math.round(k*12),2,3);R(g,'#fffdf5',q,l-4,2,6+t);R(g,'#dff3f8',q,l+2+t,2,2);if((q/2+Math.floor(T*11))%3===0)R(g,'#fffdf5',q,l+5+t+N(q,T*11|0)*6,2,2);}
  // the flat water at the foot of the wave
  R(g,'#2a78ad',0,190,SW,14);for(let q=0;q<SW;q+=2)R(g,'#dff3f8',q,190+Math.sin(q/11+T*3)*1.5,2,2);
  // the line your board cut into the face: it stays behind you and slides back with the wave
@@ -48,7 +58,7 @@ export const alonan=(g,o)=>{
  // you, from the side: bigger than before, leaning the board the way you are going, with spray off the tail
  const w=wob?Math.sin(T*24)*3:0,[ka,kb]=KULAY[st.S?.alon?.kulay||0],lean=Math.max(-.6,Math.min(.6,vy*.006))+w*.03;
  for(let i=0;i<10;i++){const q=(T*2.2+i/10)%1;R(g,'#fffdf5',x-16-q*26,y+4+Math.sin(lean)*-14-q*(i%2?10:3),2,2);}
- g.save();g.translate(Math.round(x),Math.round(y+w));g.rotate(lean);g.scale(1.4,1.4);O(g,'#2b1a12',0,2,15,3);O(g,ka,0,2,14,2);R(g,kb,-10,1,20,1);R(g,'#2b1a12',-13,3,3,3);/* the surf stance: feet wide apart, knees bent (the body sits 2 lower), one arm out in front and one behind */{const P=person(WHO.me,'r',1,'work'),d=Math.abs(vy)>60?1:0;g.drawImage(P,0,26,26,8,-13,-7,26,8);g.save();g.scale(-1,1);g.drawImage(P,13,21,8,3,4,-11+d,8,3);g.restore();g.drawImage(P,13,21,8,3,4,-9+d,8,3);g.drawImage(P,0,0,26,26,-13,-31+d,26,26);}g.restore();
+ g.save();g.translate(Math.round(x),Math.round(y+w));g.rotate(lean);g.scale(1.4,1.4);O(g,'#2b1a12',0,2,19,3);O(g,ka,0,2,18,2);R(g,kb,-13,1,26,1);R(g,'#2b1a12',-16,3,3,3);R(g,'#2b1a12',16,-1,4,2);R(g,ka,16,0,3,1);R(g,'#fffdf5',-18,4,36,1);/* the surf stance: feet wide apart, knees bent (the body sits 2 lower), one arm out in front and one behind */{const P=person(WHO.me,'r',1,'work'),d=Math.abs(vy)>60?1:0;g.drawImage(P,0,29,13,5,-17,-4,13,5);g.drawImage(P,13,29,13,5,3,-4,13,5);g.drawImage(P,6,26,7,4,-12,-8,9,5);g.drawImage(P,13,26,7,4,2,-8,9,5);g.save();g.translate(0,-6);g.rotate(.16);g.save();g.scale(-1,1);g.drawImage(P,13,21,8,3,4,-10+d,8,3);g.restore();g.drawImage(P,13,21,8,3,5,-8+d,8,3);g.drawImage(P,0,0,26,26,-13,-23+d,26,26);g.restore();}g.restore();
  for(const[p,q,t,d]of o.liko||[])for(let i=0;i<18;i++){const e=T-t,z=(i/17-.5)*1.7,v=34+N(i,4)*30;R(g,i%3?'#fffdf5':'#dff3f8',p-8-Math.cos(z)*v*e*1.3,q+d*(4+Math.cos(z)*v*e)-d*e*e*38+Math.sin(z)*10*e,3-(e>.35?1:0),e<.2?3:2);}
  for(const[p,q,t]of fx)for(let i=0;i<9;i++){const z=i*.7,d=(T-t)*34;R(g,i%2?'#ffd257':'#fffdf5',p+Math.cos(z)*(5+d),q+Math.sin(z)*(4+d*.8),2,2);}};
 // ---- the screen
@@ -59,7 +69,7 @@ export const surf=({h,pic,btn,stars,panel,close,after})=>({
   const cv=h('canvas',{width:SW,height:SH,role:'img','aria-label':'You ride a curling wave. Kai calls the way.'}),g=cv.getContext('2d'),tawag=h('b.tawag',{'aria-hidden':'true',hidden:true},''),step=h('h3',{},''),res=h('p.res',{role:'status'},''),
    go=btn('',()=>simula(),'big'),out=btn('Not now',()=>quit(),'plain'),more=btn('Paano?',()=>{quit();this.turo('surf',()=>this.sakayAlon('learn'));},'plain'),ing=btn('',()=>{S.alon.eng=eng()?0:1;salin();if(call)sigaw(call.k);},'plain'),note=st.alonNote(),laki=st.alonNgayon(),bilis=[[34,41],[38,46],[42,51]][laki];
   const eng=()=>S.alon.eng??(S.lang<2?1:0),salin=()=>{ing.textContent='English: '+(eng()?'on':'off');ing.setAttribute('aria-pressed',String(!!eng()));};
-  let mode='ready',T=0,x=78,y=128,tx=78,ty=128,dako=1,hawak=null,sc=0,rows=[],fx=[],l=[],i=0,call=null,wait=0,wob=-9,tama=0,kab=0,tapos=0,alam=[],curl=0,liko=[],dati=128,dy=0,ikot=0,vx=0,vy=0,bakas=[],bT=0;
+  let mode='ready',T=0,x=78,y=128,tx=78,ty=128,dako=1,hawak=null,sc=0,rows=[],fx=[],l=[],i=0,call=null,wait=0,wob=-9,tama=0,kab=0,tapos=0,alam=[],curl=0,liko=[],dati=128,dy=0,ikot=0,vx=0,vy=0,bakas=[],bT=0,pT=0;const LABAS=2.6,UWI=2.4,tahimik=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const say=t=>{res.textContent=t;},quit=()=>{stop();removeEventListener('keydown',key,true);close();after();};
   const sigaw=k=>{const[w,e]=TAWAG[k];say('Kai: “'+w+'!”'+(mode==='learn'||eng()?' It means '+e+'.'+(k===3?' A cutback: turn back toward the curl to slow down.':k===4?' The curl is coming: race ahead!':''):''));};
   const ayos=()=>{out.hidden=false;out.textContent=mode==='ready'?'Not now':mode==='learn'?'Enough for now':'Stop';more.hidden=go.hidden=mode!=='ready';ing.hidden=mode!=='go';};
@@ -67,7 +77,8 @@ export const surf=({h,pic,btn,stars,panel,close,after})=>({
   const handa=f=>{mode='ready';rows=[];call=null;gitnaNa();if(f)S.alam.surf=1;step.textContent=f?'You have it!':'Sunod kay Kai: follow Kai';say(f?'Now the real wave: twelve calls, and shells on the way.':note||'First ride today: '+(S.kwento.kai?'no lakas on the traveler’s board, and you get stronger':'-'+st.SURF+' lakas, but you get stronger')+' and find kabibe (seashells). '+(laki>1?'Big waves: +10 kabibe.':laki?'Good waves: +5 kabibe.':'The waves are small and slow.'));go.textContent='Tara!';ayos();more.hidden=!!f||more.hidden;};
   const una=(m,k)=>{liko=[];dy=ikot=0;dati=128;mode=m;l=k;i=0;rows=[];fx=[];call=null;wait=1.2;tama=kab=tapos=0;alam=[];gitnaNa();wob=-9;curl=0;ayos();};
   const learn=()=>{una('learn',[0,2,1,3,4]);step.textContent='Practice';say('Rest your thumb anywhere, also under the picture, and slide: the board moves the way your thumb moves. Nothing counts yet.');};
-  const simula=()=>{sfx('water');una('go',tawagan());step.textContent='Kabibe: 0';say('Here we go! Listen to Kai.');};
+  const tunay=()=>{una('go',tawagan());step.textContent='Kabibe: 0';say('Here we go! Listen to Kai.');};
+  const simula=()=>{sfx('water');if(tahimik)return tunay();mode='labas';pT=0;hawak=null;ayos();step.textContent='Palabas: paddling out';say('From the beach, out past the white water...');};
   // which part of the wave the finger is in: a new part makes a small sound
   const saan=()=>taasan(ty)+(tx<56?10:tx>100?20:0),lipat=f=>{const was=saan();f();if(saan()!==was)sfx('tap');};
   const tapik=k=>{if(mode!=='learn'&&mode!=='go')return;lipat(()=>{if(k<3)ty=PUWESTO[k][1];else tx=PUWESTO[k][0];});};
@@ -87,11 +98,11 @@ export const surf=({h,pic,btn,stars,panel,close,after})=>({
      r?h('p.new',{},'+'+r.n+' kabibe'+(r.dagdag?' ('+r.dagdag+' from the '+ALON[laki][1]+' waves)':'')+(r.puso?', and a heart from Kai':'')):h('p',{},'This one was just for fun, so the shells went back to the sea.'),r?h('p',{},(r.gain?'Your lakas bar now holds '+r.max+' (+'+r.gain+'). ':'')+(S.kwento.kai?'The traveler’s board did the work: no lakas used.':'Tired for today: -'+st.SURF+' lakas')):null),
     {small:true,foot:[btn('Isa pa! (One more!)',()=>{after();this.sakayAlon('ready');},'plain'),btn('Paalam!',()=>{close();after();})]});after();if(r&&r.n)this.kuha('kabibe',r.n);};
   let t0=performance.now(),last=t0,raf=0;const stop=()=>cancelAnimationFrame(raf);
-  const galaw=n=>{raf=requestAnimationFrame(galaw);const dt=Math.min(.05,Math.max(0,(n-last)/1000)),on=mode==='go'||mode==='learn',K=hawak?110:70,C=hawak?15:12;last=n;T+=dt;vx+=((tx-x)*K-vx*C)*dt;vy+=((ty-y)*K-vy*C)*dt;x=Math.max(10,Math.min(SW-10,x+vx*dt));y=Math.max(76,Math.min(180,y+vy*dt));if(on&&(bT+=dt)>.035){bT=0;bakas.push([x,y,T]);if(bakas.length>44)bakas.shift();}
+  const galaw=n=>{raf=requestAnimationFrame(galaw);const dt=Math.min(.05,Math.max(0,(n-last)/1000)),on=mode==='go'||mode==='learn',K=hawak?110:70,C=hawak?15:12;last=n;T+=dt;if(mode==='labas'||mode==='uwi'){const D=mode==='labas'?LABAS:UWI;pT+=dt;dalampasigan(g,Math.min(1,pT/D),mode==='uwi',T);if(pT>=D){if(mode==='labas')tunay();else return end();}return;}vx+=((tx-x)*K-vx*C)*dt;vy+=((ty-y)*K-vy*C)*dt;x=Math.max(10,Math.min(SW-10,x+vx*dt));y=Math.max(76,Math.min(180,y+vy*dt));if(on&&(bT+=dt)>.035){bT=0;bakas.push([x,y,T]);if(bakas.length>44)bakas.shift();}
    if(on&&dt){const v=(y-dati)/dt;if(dy>40&&v<-40&&y>140){liko.push([x,y,T,1]);ikot=1;sfx('water');}else if(dy<-40&&v>40&&y<116){liko.push([x,y,T,-1]);ikot=-1;sfx('water');}if(Math.abs(v)>40)dy=v;}dati=y;liko=liko.filter(q=>T-q[2]<.6);sc+=dt*(on?70:26);
    if(on){if(!call&&i<l.length&&(wait-=dt)<0){const k=l[i];call={k,p:0,s:i++,nr:i,v:tulin(bilis,i)};rows.push(call);sigaw(k);}
     for(const r of rows){r.p+=(mode==='learn'?34:r.v)*dt/126;if(r.done)continue;const[pa,pb]=PUWESTO[r.k],sx=170-(170-pa)*r.p;if(r.p>=1||(r.p>.35&&sx-x<16&&Math.abs(pb-y)<22&&tamaBa(r.k,x,y)))tingnan(r);}rows=rows.filter(r=>r.p<1.8);
-    if(!call&&i>=l.length&&(tapos+=dt)>1.5){if(mode==='learn'){if(l.length)handa(true);}else return end();}}
+    if(!call&&i>=l.length&&(tapos+=dt)>1.5){if(mode==='learn'){if(l.length)handa(true);}else{if(tahimik)return end();mode='uwi';pT=0;hawak=null;tawag.hidden=true;step.textContent='Pauwi: riding in';say('The white water carries you back to the beach.');sfx('water');return;}}}
    // the curl closes in while Kai calls Kanan, and falls back after
    const c=call?call.k:null;curl+=((c===4?Math.min(1,call.p*1.15):0)-curl)*Math.min(1,dt*5);
    fx=fx.filter(q=>T-q[2]<.8);alonan(g,{T,x,y,tx,ty,rows,call:c,wob:T-wob<.9,sc,fx,ilaw:on,curl,liko,vy,bakas});

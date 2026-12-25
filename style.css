@@ -340,3 +340,16 @@ ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background
 
 /* version 115: a ripe word that wants water again */
 .words button.uhaw{position:relative;border-color:#3b8fd0;box-shadow:inset 0 0 0 2px #9bd0f5}.words button.uhaw::after{content:"";position:absolute;top:5px;right:6px;width:12px;height:12px;background:#4aa3e6;border:2px solid #1d4f7a;border-radius:0 50% 50% 50%;transform:rotate(45deg)}
+
+/* version 116: in the bayan there is no tool button, so the bag keeps to the right */
+@media(max-width:700px){#hilera #bag{margin-left:auto}}
+/* version 116: the pounding picture holds still. No jolt on a miss, and the words under it keep one height so nothing shifts per swipe */
+.kuwadro.mintis{animation:none}.bayo>div{height:132px;min-height:0;overflow:hidden}
+@media(min-width:701px){.bayo>div{height:150px}}
+/* no sideways scroll bar may pop in during a mini game, on any screen size */
+.veil:has(.cooking,.laro,.bayo,.kamay,.sungka,.dagatan) .body{overflow-x:hidden}.kuwadro{contain:layout}
+
+/* version 116: the kalan menu matches the shops: same tabs, same size for the name of what is picked */
+.cook>div>strong{font-size:inherit}.tabs.bulsa.luto{margin-bottom:8px}.tabs.bulsa.luto span,.tabs.bulsa.luto small{display:block}
+/* the gift menu on a friend's farm uses the shop cells */
+.laman.benta .cell b+img,.laman.benta .cell b+canvas{margin-top:2px}
