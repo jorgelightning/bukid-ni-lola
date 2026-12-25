@@ -207,10 +207,10 @@ const DINE=(who,dish,drink)=>{const c=document.createElement('canvas');c.width=1
  R(g,'#6e4526',18,60,4,12);R(g,'#6e4526',110,60,4,12);R(g,'#8a5a35',12,50,108,14);R(g,'#b5763a',12,48,108,13);R(g,'#3f9b46',16,50,100,9);for(let i=0;i<100;i+=6)R(g,'#62bd54',16+i,50,1,9);
  all.forEach((_,i)=>O(g,'#f4f8f8',X(i),60,5,1));O(g,'#5a6068',42,56,9,3);O(g,'#fffdf2',42,53,8,3);if(dish)g.drawImage(plate(dish),80,40);if(drink)all.forEach((_,i)=>g.drawImage(plate(drink),X(i)-16,46,17,13));put(person(WHO.me,'u',0),66,90);return c;};
 // you and Lola taking turns at the lusong. a, b = how high each pestle is (0 = in the rice)
-const bayo=(g,a,b,ring,hit)=>{R(g,'#86cf5a',0,0,132,84);for(let i=0;i<60;i++){const x=N(i,3)*130,y=N(i,7)*82;R(g,'#6dbb49',x,y,1,2);R(g,'#a5e374',x+1,y-1,1,2);}O(g,'rgba(40,60,30,.28)',66,74,16,3);O(g,'rgba(40,60,30,.28)',32,74,8,2);O(g,'rgba(40,60,30,.28)',100,74,8,2);
- g.drawImage(person(WHO.me,'r',0,a>.5?'lift':'work'),23,42);g.drawImage(person(WHO.lola,'l',0,b>.5?'lift':'work'),83,42);
- const pole=(x,h,d)=>{const y=58-h*13,q=x-d*(13+h*5);L(g,'#2b1a12',q-1,y-30,x-1,y,5);L(g,'#8a5a35',q,y-30,x,y,3);L(g,'#c98d52',q,y-30,x,y,1);};pole(61,a,1);pole(71,b,-1);
- R(g,'#2b1a12',53,57,26,14);R(g,'#8a5a35',54,57,24,13);R(g,'#6e4526',58,68,16,6);R(g,'#8a5a35',55,72,22,3);O(g,'#2b1a12',66,57,14,4);O(g,'#b5763a',66,57,13,3);O(g,'#5a3820',66,57,10,2);O(g,'#f4e6c0',66,57,8,1);R(g,'#b5763a',53,59,26,2);
+const bayo=(g,a,b,ring,hit,o={})=>{R(g,'#86cf5a',0,0,132,84);for(let i=0;i<60;i++){const x=N(i,3)*130,y=N(i,7)*82;R(g,'#6dbb49',x,y,1,2);R(g,'#a5e374',x+1,y-1,1,2);}O(g,'rgba(40,60,30,.28)',66,74,16,3);O(g,'rgba(40,60,30,.28)',32,74,8,2);O(g,'rgba(40,60,30,.28)',100,74,8,2);
+ if(o.tao)o.tao();else{g.drawImage(person(WHO.me,'r',0,a>.5?'lift':'work'),23,42);g.drawImage(person(WHO.lola,'l',0,b>.5?'lift':'work'),83,42);}
+ const pole=(x,h,d)=>{const y=58-h*13,q=x-d*(13+h*5);L(g,'#2b1a12',q-1,y-30,x-1,y,5);L(g,'#8a5a35',q,y-30,x,y,3);L(g,'#c98d52',q,y-30,x,y,1);};if(!o.tao){pole(61,a,1);pole(71,b,-1);}
+ R(g,'#2b1a12',53,57,26,14);R(g,'#8a5a35',54,57,24,13);R(g,'#6e4526',58,68,16,6);R(g,'#8a5a35',55,72,22,3);O(g,'#2b1a12',66,57,14,4);O(g,'#b5763a',66,57,13,3);O(g,'#5a3820',66,57,10,2);O(g,'#f4e6c0',66,57,8,1);R(g,'#b5763a',53,59,26,2);o.ibabaw?.();
  if(hit>0)for(let i=0;i<9;i++)R(g,i%2?'#fff6d8':'#f2c83f',66+(i-4)*3*(1.6-hit),52-Math.sin(i/8*Math.PI)*16*(1-hit)-2,2,2);
  if(ring!=null){for(let i=0;i<40;i++){const t=i/40*Math.PI*2;R(g,'#fff6d8',66+Math.cos(t)*15,57+Math.sin(t)*8,1,1);}const r=15+ring*26;for(let i=0;i<48;i++){const t=i/48*Math.PI*2;R(g,Math.abs(ring)<.2?'#ffffff':'#ffd257',66+Math.cos(t)*r-1,57+Math.sin(t)*r*.55-1,2,2);}}};
 // version 106: pounding is a match-the-shape rhythm game. Shapes slide along a track on top toward an outline of the same shape. BH = how tall the picture is with the track, BX = where the outline is, BV = how fast a shape slides (dots per second)
@@ -218,7 +218,7 @@ const BH=110,BT=26,BX=22,BV=58,HK=['#ffd257','#6fc3e8','#f08a78'];
 // k: 0 bilog (circle), 1 parisukat (square), 2 tatsulok (triangle)
 const hugis=(g,k,x,y,s,c)=>{x=Math.round(x);y=Math.round(y);for(let j=-s;j<=s;j++){const w=k===0?Math.round(Math.sqrt(s*s-j*j)):k===1?s:Math.round((j+s)/2);R(g,c,x-w,y+j,w*2+1,1);}};
 // o.list = [{d: seconds until it fits, k: shape}], o.flash = [how good, how long ago, shape]
-const bayuhan=(g,a,b,hit,o={})=>{g.save();g.translate(0,BT);bayo(g,a,b,null,hit);g.restore();const l=o.list||[],y=13,tk='#4a2e1a';
+const bayuhan=(g,a,b,hit,o={})=>{g.save();g.translate(0,BT);bayo(g,a,b,null,hit,o);g.restore();const l=o.list||[],y=13,tk='#4a2e1a';
  R(g,'#2b1a12',0,0,132,BT);R(g,tk,0,1,132,BT-3);R(g,'#6e4526',0,1,132,1);for(let x=4;x<132;x+=12)R(g,'#5a3820',x,y,6,1);
  const una=l.find(q=>!q.x),k0=una?una.k:o.flash?o.flash[2]:0,fit=una&&Math.abs(una.d)<.17;hugis(g,k0,BX,y,10,fit?'#4fd35f':'#fffdf5');hugis(g,k0,BX,y+(k0===2?1:0),k0===2?7:8,tk);
  for(let i=l.length-1;i>=0;i--){const{d,k}=l[i],x=BX+d*BV;if(x>142||x<-10)continue;hugis(g,k,x,y,8,'#2b1a12');hugis(g,k,x,y,6,l[i]===una&&Math.abs(d)<.17?'#4fd35f':HK[k]);}

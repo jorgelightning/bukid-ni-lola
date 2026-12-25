@@ -126,10 +126,10 @@ export const MESANG=()=>art('mesang'+WHO.me.code,()=>mk(156,112,g=>{
  g.imageSmoothingEnabled=false;['sinigang','lechon','adobo','kanin','sinigang','lechon'].forEach((k,i)=>g.drawImage(k==='kanin'?A.icon('kanin'):A.plate(k),10+i*23,66,26,19));
  ['dong','liza','me','nena','totoy','nene'].forEach((w,i)=>p(w,22+i*22,110,'u'));R(g,'rgba(255,210,87,.12)',0,0,156,112);},null));
 // ---- free throws. o: e = where the dots end (ring is at 104), fly 0 to 1, good, T
-export const hagis=(g,o)=>{const{e,fly,good,T}=o;R(g,'#2a3560',0,0,132,46);for(let i=0;i<24;i++)R(g,'#cfd8ff',N(i,1)*130,N(1,i)*30,1,1);for(let i=0;i<13;i++){const h=good&&fly>=1?Math.abs(Math.round(Math.sin(T*9+i)*3)):0;O(g,['#e5503f','#ffd257','#3f8fd0','#5cb83f','#f08ab0'][i%5],4+i*10,44-h,4,4);O(g,i%2?'#c98a58':'#e0a878',4+i*10,37-h,2,2);}
+export const hagis=(g,o)=>{const{e,fly,good,T}=o;R(g,'#2a3560',0,0,132,46);for(let i=0;i<24;i++)R(g,'#cfd8ff',N(i,1)*130,N(1,i)*30,1,1);for(let i=0;i<13;i++){const h=o.saya||good&&fly>=1?Math.abs(Math.round(Math.sin(T*9+i)*3)):0;O(g,['#e5503f','#ffd257','#3f8fd0','#5cb83f','#f08ab0'][i%5],4+i*10,44-h,4,4);O(g,i%2?'#c98a58':'#e0a878',4+i*10,37-h,2,2);}
  R(g,'#b7ab9a',0,48,132,52);for(let i=0;i<60;i++)R(g,i%2?'#ada18f':'#c3b8a8',N(i,3)*130,49+N(3,i)*50,2,1);R(g,'#fffdf5',0,90,132,1);R(g,'#fffdf5',40,50,1,50);
  g.imageSmoothingEnabled=false;R(g,'#5a6068',120,24,4,66);R(g,'#fffdf5',114,10,4,26);R(g,'#e5503f',114,18,4,1);R(g,'#e5503f',114,28,4,1);const shake=good&&fly>=1&&fly<1.6?Math.round(Math.sin(T*30)):0;for(let i=0;i<5;i++)L(g,'#fffdf5',96+i*4,34,98+i*3+shake,44,1);
- const x0=34,y0=58,P=q=>[x0+(e-x0)*q,y0+(32-y0)*q-Math.sin(q*Math.PI)*34];if(fly==null)for(let q=.12;q<1.01;q+=.11){const[x,y]=P(q);R(g,'#2b1a12',x-1,y-1,4,4);R(g,q>.97?'#ffd257':'#fff',x,y,2,2);}
+ const x0=34,y0=58,P=q=>[x0+(e-x0)*q,y0+(32-y0)*q-Math.sin(q*Math.PI)*34];if(o.ako){o.ako();R(g,'#2b1a12',95,32,19,3);R(g,'#e0782a',95,32,18,2);return;}if(fly==null)for(let q=.12;q<1.01;q+=.11){const[x,y]=P(q);R(g,'#2b1a12',x-1,y-1,4,4);R(g,q>.97?'#ffd257':'#fff',x,y,2,2);}
  put(g,person(WHO.me,'r',0,fly!=null&&fly<.4?'lift':''),26,90);let b=[x0,y0+6];if(fly!=null){b=P(Math.min(1,fly));if(fly>1)b=good?[104,32+(fly-1)*70]:[e+(fly-1)*(e<104?-26:20),32+(fly-1)*(fly-1)*110];}if(b[1]<92){O(g,'#2b1a12',b[0],b[1],5);O(g,'#e0782a',b[0],b[1],4);R(g,'#8a3d1c',b[0],b[1]-4,1,9);R(g,'#8a3d1c',b[0]-4,b[1],9,1);}
  R(g,'#2b1a12',95,32,19,3);R(g,'#e0782a',95,32,18,2);};
 // ---- palamuti: the pretty things you can put on the farm

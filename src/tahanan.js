@@ -12,6 +12,7 @@ import{PAGANDA,PROYEKTO,BANGA,ISDA,KUWENTO,KULAY,PALAMUTI,bakod}from'./pangarap.
 import{sfx}from'./audio.js';
 import{larawan}from'./bukid.js';
 import{kumpas,sigaw,dalawa}from'./laro.js';
+import{tanghal,LAKTAW,bolaSimula,bolaWakas}from'./bungad.js';
 // goals you can tap, and the screen each one opens
 export const BUKSAN={ligaw:'libro',kalendaryo:'kalendaryo',gawa:'pagandahin',palamuti:'gumawa',uri:'baul',likha:'kalendaryo',ambag:'sigla',proy:'sigla',salo:'sigla',banga:'mgaBanga',bukas:'mgaBanga',kwento:'kaibigan'};
 // the name of the day is already in bold, so the line under it does not say it again
@@ -184,17 +185,18 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  // free throws: the dots reach out and come back. Tap when they end in the ring
  bola(p){
   if(!p&&!st.S.alam.bola)return this.alamin('bola',q=>this.bola(q));
-  const cv=h('canvas',{width:132,height:100,role:'img','aria-label':'Throwing a ball at the ring'}),g=cv.getContext('2d'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),go=btn('',()=>tap(),'big'),out=btn('Not now',()=>quit(),'plain'),more=btn('Paano?',()=>{quit();this.turo('bola',()=>this.bola('learn'));},'plain'),pay=st.ligaPays(),[sabi,sabihin]=sigaw(h),NG=st.person('rey').n;let mode='learn',e=70,ph=0,n=0,hits=0,fly=null,good=false,last=0,dir=1,daya=new Set(),lipat=0,tagal=0;
+  const cv=h('canvas',{width:132,height:100,role:'img','aria-label':'Throwing a ball at the ring'}),g=cv.getContext('2d'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),go=btn('',()=>tap(),'big'),out=btn('Not now',()=>quit(),'plain'),more=btn('Paano?',()=>{quit();this.turo('bola',()=>this.bola('learn'));},'plain'),pay=st.ligaPays(),[sabi,sabihin]=sigaw(h),NG=st.person('rey').n;let mode='learn',e=70,ph=0,n=0,hits=0,fly=null,good=false,last=0,dir=1,daya=new Set(),lipat=0,tagal=0;const an=tanghal(cv);
   const alis=kumpas(k=>{if(k==='taas'&&(mode==='learn'||mode==='go'))tap();},cv);
   const quit=()=>{stop();alis();removeEventListener('keydown',key,true);close();after();},key=q=>{if((q.key===' '||q.key==='Enter')&&document.activeElement!==out&&document.activeElement!==more){q.preventDefault();q.stopPropagation();if(!q.repeat)tap();}};
   const learn=()=>{mode='learn';more.hidden=go.hidden=true;step.textContent='Practice';res.textContent='The dots reach out and come back. Swipe up anywhere to shoot when the last dot is in the ring.';go.textContent='Shoot';};
   const ready=f=>{mode='ready';if(f)st.S.alam.bola=1;more.hidden=!!f;fly=null;step.textContent=f?'You have it!':'Free throws';res.textContent='Five shots. '+(pay?'Your team gives you ₱30 for each one that goes in. Uses '+st.SHOOT+' lakas.':'Just for fun right now.')+' Swipe up to shoot.';go.textContent='Start';go.hidden=false;out.hidden=false;};
   const next=()=>{dir=1;tagal=0;lipat=daya.has(n)?.5+Math.random()*1.1:0;fly=null;step.textContent=`Shot ${n+1} of 5`;go.textContent='Shoot';res.textContent='';};
-  const tap=()=>{if(mode==='ready'){mode='go';n=hits=0;daya=dalawa();out.hidden=more.hidden=go.hidden=true;return next();}if(fly!=null||mode==='end')return;fly=0;good=Math.abs(e-104)<8.5;sfx('cut');};
+  const tap=()=>{if(mode==='ready'){mode='simula';n=hits=0;daya=dalawa();out.hidden=more.hidden=go.hidden=true;step.textContent='Papunta sa court: to the line';res.textContent='You dribble up to the line. '+LAKTAW;return an.simula((g,p,T)=>bolaSimula(G.hagis,g,p,T),()=>{mode='go';next();});}if(fly!=null||(mode!=='go'&&mode!=='learn'))return;fly=0;good=Math.abs(e-104)<8.5;sfx('cut');};
+  const wakas=()=>{mode='wakas';step.textContent='Tapos na! '+hits+' of 5';res.textContent=(hits?'The whole court claps. ':'Next time! They clap anyway. ')+LAKTAW;an.wakas((g,p,T)=>bolaWakas(G.hagis,g,p,T,{hits}),end);};
   const end=()=>{mode='end';stop();alis();removeEventListener('keydown',key,true);const g2=st.larongLiga(hits);sfx('goal');panel('Free throws',h('div.served',{},pic(G.RING(),3),h('p',{},hits+' of 5. '+(hits>4?'“Import! Import!” They think you are a professional.':hits>2?'“Ang galing!” The whole bench is standing.':'“Next time, next time!” They clap anyway.')),g2?h('p.new',{},'+'+peso(g2)+' from your team'):null),{small:true,foot:[btn('Play again',()=>this.bola('ready'),'plain'),btn('Salamat!',()=>{close();after();})]});after();};
-  const stop=loop(T=>{const dt=Math.min(.05,T-last);last=T;if(fly==null){if(mode!=='ready')ph+=dir*dt*(mode==='learn'?.9:1.15+n*.13);e=93+Math.sin(ph-1.5)*31;if(mode==='go'&&lipat&&(tagal+=dt)>lipat){lipat=0;dir=-1;sfx('tap');res.textContent='Hangin! (wind!) The dots turned back.';}}
+  const stop=loop(T=>{const dt=Math.min(.05,T-last);last=T;if(an.uri)sabihin('');if(an.hakbang())return;if(fly==null){if(mode!=='ready')ph+=dir*dt*(mode==='learn'?.9:1.15+n*.13);e=93+Math.sin(ph-1.5)*31;if(mode==='go'&&lipat&&(tagal+=dt)>lipat){lipat=0;dir=-1;sfx('tap');res.textContent='Hangin! (wind!) The dots turned back.';}}
    else{const was=fly;fly+=dt*1.5;if(was<1&&fly>=1){sfx(good?'good':'no');res.textContent=good?(Math.abs(e-104)<3?'Swak! Nothing but net.':'Pasok! It is in.'):e<104?'Too short.':'Too far.';}
-    if(fly>=2.1){fly=null;if(mode==='learn'){if(good)return ready(true);res.textContent+=' Try again, this is practice.';}else{hits+=good?1:0;n++;if(n>4)return end();next();}}}
+    if(fly>=2.1){fly=null;if(mode==='learn'){if(good)return ready(true);res.textContent+=' Try again, this is practice.';}else{hits+=good?1:0;n++;if(n>4)return wakas();next();}}}
    const on=mode==='learn'||mode==='go',tama=on&&fly==null&&Math.abs(e-104)<8.5;sabihin(!on||fly!=null?'':NG+': '+(tama?'Tira! (shoot, swipe up!)':'Hintay... (wait)'),tama);
    if(mode!=='end')G.hagis(g,{e,fly,good,T});});
   panel('Liga: free throws',h('div.cooking.laro',{},cv,h('div',{},sabi,step,res)),{small:true,locked:true,foot:[out,more,go]});addEventListener('keydown',key,true);p==='learn'?learn():ready(false);

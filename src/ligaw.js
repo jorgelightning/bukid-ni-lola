@@ -6,6 +6,7 @@ import*as H from'./hayop.js';
 import{ITEMS}from'./data.js';
 import{LIGAW,NILALANG,GABI_HINT}from'./lang.js';
 import{sfx}from'./audio.js';
+import{tanghal,LAKTAW,bahagi,lambot,puso,DATING,HANDA}from'./bungad.js';
 const nil=k=>k==='ramo'?H.RAMO(0):k==='duw'?H.DUW(0,1):H.KAPRE(0);
 const{R,O,N,mk}=A,IDS=Object.keys(LIGAW),GABI=['tarsier','kuwago','paniki'],CW=156,CH=132;
 // how you get close to each one the first time: soft steps, holding out food, watching where it hides, or holding your breath
@@ -28,7 +29,7 @@ export const ligaw=({h,pic,btn,panel,close,after,words,keepScroll})=>{
  ligawan(id,z){
   const L=LIGAW[id],una=!st.kilala(id);if(!una&&st.regaloNgayon(id)){sfx('pet');this.toast(linis(L[2])+(st.S.lang>1?'':' '+L[3]),{x:z.X,y:z.Y});return;}
   const gabi=GABI.includes(id),cv=h('canvas',{width:CW,height:CH,role:'img','aria-label':'A wild animal in the forest'}),g=cv.getContext('2d'),bg=likod(id,gabi),sabi=h('p.res',{role:'status'},''),pili=h('div.tatlo.alin',{hidden:true}),foot=h('div.menu',{}),hd=()=>box.querySelector('h2'),E=ESTILO[id];g.imageSmoothingEnabled=false;
-  let fase=una?'lapit':'salita',d=una?0:3,look=0,next=2,me=una?14:62,run=-9,T=0,t0=performance.now(),last=t0,raf=0,note='',hold=false,pr=0,air=0,hingal=0,tutok=0,pigilT=0,lp='kita',lt=0,spot=1,yanig=-1,ilan=0,nahanap=0,mali=-1;
+  let fase=una?'lapit':'salita',d=una?0:3,look=0,next=2,me=una?14:62,run=-9,T=0,t0=performance.now(),last=t0,raf=0,note='',hold=false,pr=0,air=0,hingal=0,tutok=0,pigilT=0,lp='kita',lt=0,spot=1,yanig=-1,ilan=0,nahanap=0,mali=-1,lakad=false,kaway=false;const an=tanghal(cv);
   const up=()=>{hold=false;},key=e=>{if(fase!=='lapit'||(E!=='abot'&&E!=='hinga')||(e.key!==' '&&e.key!=='Enter'))return;e.preventDefault();e.stopPropagation();if(e.type==='keydown'){if(!e.repeat)hold=true;}else hold=false;};
   addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('keydown',key,true);addEventListener('keyup',key,true);
   const stop=()=>{cancelAnimationFrame(raf);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);removeEventListener('keydown',key,true);removeEventListener('keyup',key,true);},tapos=()=>{stop();close();after();};
@@ -49,9 +50,9 @@ export const ligaw=({h,pic,btn,panel,close,after,words,keepScroll})=>{
   const alin=()=>{fase='alin';hd().textContent='Alin ang '+L[0].toLowerCase()+'?';sabi.textContent='Which one is the '+L[0].toLowerCase()+'? Tap its picture.';cv.hidden=true;foot.replaceChildren();const l=halo([id,...halo(IDS.filter(k=>k!==id)).slice(0,2)]);
    pili.hidden=false;pili.replaceChildren(...hintay(l.map(k=>h('button.btn.plain',{type:'button','aria-label':k===id?'This one':'Another animal',onclick:e=>{if(k!==id){sfx('no');e.currentTarget.disabled=true;e.currentTarget.classList.add('dim');sabi.textContent='That one is the '+LIGAW[k][0].toLowerCase()+' ('+LIGAW[k][1]+'). Try again.';return;}pili.hidden=true;pili.replaceChildren();cv.hidden=false;tama();}},laki(H.HAY[k](0),60))),900));};
   const salita=()=>{const l=halo([id,...halo(IDS.filter(k=>k!==id)).slice(0,2)]);sabi.textContent='“'+linis(L[2])+'” What does it mean?';foot.replaceChildren(...hintay(l.map(k=>btn(LIGAW[k][3],()=>{if(k!==id){sfx('no');sabi.textContent='Not that one. “'+linis(L[2])+'” Try again.';return;}tama();},'plain')),600));};
-  const tama=()=>{fase='kilala';run=T;const r=st.nakilala(id);sfx('goal');hd().textContent=L[0]+': '+L[1];const help=h('p.help',{role:'status'},L[3]);
+  const tama=()=>{fase='kilala';run=T;const r=st.nakilala(id);sfx('goal');hd().textContent=L[0]+': '+L[1];
    if(r.una){st.learn([id]);}else this.grew(st.use([id]));
-   sabi.replaceChildren(...words('['+L[2]+']',help));foot.replaceChildren(help,h('p.note',{},r.una?(r.lahat?'You have met all eight wild animals!':'It is in your book now. '+st.kilalaLahat()+' of 8 found.'):r.r?'It showed you something good: '+r.r[1]+' '+ITEMS[r.r[0]][0].toLowerCase()+'.':'It is happy to see you.'),btn(r.lahat?'Ang galing!':'Paalam! (Goodbye!)',()=>{tapos();if(r.r)this.kuha(...r.r);if(r.una)this.ibalita({k:'ligaw'+id,p:'hayop:'+id,t:L[0]+' is in your book',s:st.kilalaLahat()+' of 8 wild animals found.',g:'libro'},true);}));after();};
+   foot.replaceChildren();sabi.textContent='You wave to each other. '+LAKTAW;an.wakas((g,p)=>{kaway=p>.2&&(p*8|0)%3>0;draw();if(p>.45)for(const x of[me,E==='lapag'?SX[spot]:118])puso(g,Math.round(x),Math.round(70-(p-.45)*26));},()=>{kaway=false;const help=h('p.help',{role:'status'},L[3]);sabi.replaceChildren(...words('['+L[2]+']',help));foot.replaceChildren(help,h('p.note',{},r.una?(r.lahat?'You have met all eight wild animals!':'It is in your book now. '+st.kilalaLahat()+' of 8 found.'):r.r?'It showed you something good: '+r.r[1]+' '+ITEMS[r.r[0]][0].toLowerCase()+'.':'It is happy to see you.'),btn(r.lahat?'Ang galing!':'Paalam! (Goodbye!)',()=>{tapos();if(r.r)this.kuha(...r.r);if(r.una)this.ibalita({k:'ligaw'+id,p:'hayop:'+id,t:L[0]+' is in your book',s:st.kilalaLahat()+' of 8 wild animals found.',g:'libro'},true);}));after();});};
   const SX=[42,90,138],damo=(x,y,s)=>{x+=s?Math.round(Math.sin(T*42)*2):0;O(g,'#2f7a2c',x,y-6,14,9);O(g,'#4f9a36',x-5,y-10,7,5);O(g,'#4f9a36',x+6,y-9,6,5);O(g,'#86c862',x-2,y-12,3,2);};
   const draw=()=>{const got=fase==='kilala',kita=fase!=='lapit',q=T-run,up=look===2||kita?1:0,c=H.HAY[id](up),lapag=E==='lapag',sanga=H.SANGA_SA.includes(id)&&!lapag,taas=lapag&&id!=='palaka';let x=118,y=sanga?92:100;g.drawImage(bg,0,0);
    if(lapag){const by=taas?66:102;x=SX[spot];y=by-2;if(taas)for(const sx of SX){R(g,'#5a3a1c',sx-1,by,3,36);R(g,'#7a5228',sx-1,by,1,36);}
@@ -63,13 +64,13 @@ export const ligaw=({h,pic,btn,panel,close,after,words,keepScroll})=>{
     if(id==='paniki')y=88+Math.sin(T*5)*3;if(got&&['palaka','usa','kalaw','unggoy'].includes(id))y-=Math.abs(Math.sin(T*6))*5;
     if(!sanga||E==='abot')O(g,'rgba(40,60,30,.25)',x,101,14,3);if(!got&&q<.6&&fase==='lapit')x+=Math.sin(q*40)*2;put(g,c,x,y);}
    const b=y-c.height;if(fase==='lapit'&&look&&E!=='lapag'&&E!=='abot'){const r=look===2;R(g,r?'#e5503f':'#fffdf5',x-4,b-15,9,12);const k=r?'#fff':'#b9772a';R(g,k,x-1,b-13,3,5);R(g,k,x-1,b-7,3,2);}
-   const to=E==='hakbang'||E==='hinga'||!una?14+d*16:me,w=Math.abs(to-me)>.6;O(g,'rgba(40,60,30,.25)',me,117,9,2);put(g,A.person(A.WHO.me,'r',w?[1,0,3,2][(T*7|0)%4]:0,E==='abot'&&una&&(hold||kita)?'lift':''),me,118);
+   const to=E==='hakbang'||E==='hinga'||!una?14+d*16:me,w=lakad||Math.abs(to-me)>.6;O(g,'rgba(40,60,30,.25)',me,117,9,2);put(g,A.person(A.WHO.me,'r',w?[1,0,3,2][(T*7|0)%4]:0,kaway||E==='abot'&&una&&(hold||kita)?'lift':''),me,118);
    if(E==='abot'&&una&&(hold||kita)&&!got)g.drawImage(A.icon('mangga'),Math.round(me+6),88,12,12);
    if(E==='hinga'&&fase==='lapit'){R(g,'#2b1a12',me-11,84,22,5);R(g,'#fffdf5',me-10,85,20,3);R(g,hingal>0?'#e5503f':'#6fc3e8',me-10,85,Math.round(20*(1-air)),3);}
    if(gabi)for(let i=0;i<9;i++){const b=Math.sin(T*2+i*1.9);if(b>0)R(g,`rgba(230,255,138,${b.toFixed(2)})`,N(i,3)*150+Math.sin(T+i)*6,24+N(i,6)*80,2,2);}
    if(got&&q<1.2)for(let i=0;i<16;i++){const a=i*.4;R(g,i%2?'#ffd257':'#fffdf5',x+Math.cos(a)*(8+q*34),y-12+Math.sin(a)*(8+q*28),2,2);}};
   const tingin=dt=>{if((next-=dt)<0){look=look===2?0:look+1;next=look===0?1.8+Math.random()*1.5:look===1?.8:1.1+Math.random()*.6;note='';return true;}return false;};
-  const go=n=>{raf=requestAnimationFrame(go);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;T=Math.max(0,(n-t0)/1000);
+  const go=n=>{raf=requestAnimationFrame(go);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;T=Math.max(0,(n-t0)/1000);if(an.hakbang())return;
    if(fase==='lapit'){
     if(E==='hakbang'){if(tingin(dt))sulat();}
     else if(E==='abot'){const was=pr>.02;pr=Math.min(1,Math.max(0,pr+(hold?dt/4.2:-dt/3)));if(pr>=1)pangalan();else if(hold!==go.h||was!==(pr>.02)){go.h=hold;sulat();}}
@@ -82,7 +83,8 @@ export const ligaw=({h,pic,btn,panel,close,after,words,keepScroll})=>{
      else if(lp==='wala'&&lt>1.8){lp='tago';lt=0;ilan=0;mali=-1;yanig=spot;note='';sulat();}}}
    const to=E==='hakbang'||E==='hinga'||!una?14+d*16:me;if(Math.abs(to-me)>.6)me+=Math.sign(to-me)*Math.min(Math.abs(to-me),dt*42);draw();};
   const box=panel(una?'Shh... an animal!':L[0]+' is here',h('div.ligaw',{},cv,sabi,pili),{small:true,onclose:tapos,foot});box.classList.add('mini');
-  if(una)simula();else salita();raf=requestAnimationFrame(go);},
+  // you come in softly from the side, the leaves move, and there it is
+  const dulo=!una?62:E==='abot'?34:14;sabi.textContent='Dahan-dahan... you walk in softly. '+LAKTAW;raf=requestAnimationFrame(go);an.simula((g,p)=>{const a=bahagi(p,0,DATING),b=bahagi(p,DATING,HANDA);lakad=a<1;me=-14+(dulo+14)*lambot(a);draw();if(E!=='lapag'&&b<1){const by=(H.SANGA_SA.includes(id)?94:102)+Math.round(lambot(b)*14);g.globalAlpha=1-b*b;for(const q of[-11,0,11])damo(118+q,by-(q?0:9),a>.4);g.globalAlpha=1;}},()=>{lakad=false;me=dulo;una?simula():salita();});},
  // ---- the book of animals
  libro(back,sel){
   const S=st.S,l=IDS.filter(st.kilala),out=back||close,NK=S.gabiKita?Object.keys(NILALANG):[];if(NK.includes(sel))return this.libroGabi(back,sel);if(!sel||!IDS.includes(sel))sel=l[l.length-1]||IDS[0];const on=st.kilala(sel),L=LIGAW[sel],gabi=GABI.includes(sel),help=h('p.help',{role:'status'},on?L[3]:gabi?'This one comes out after 6 pm.':'Look for this one before 6 pm.');

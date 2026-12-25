@@ -4,12 +4,14 @@ import*as st from'./state.js';
 import*as K from'./kainan.js';
 import{DISH,ITEMS}from'./data.js';
 import{sfx}from'./audio.js';
+import{tagpo,kainSimula,kainWakas}from'./bungad.js';
 const maliit=d=>DISH[d].n.toLowerCase();
 export const PABILI=d=>'Pabili po ng '+maliit(d)+'.';
 export const kainanUI=({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,gold,hearBtn})=>{
  const sabi=(id,t)=>h('div.handa',{},pic(A.FACE(id),2.4,'face'),h('p',{},'“'+t+'”'));
  const tik=(on,t)=>h('li',{},h('span'+(on?'.ok':''),{},(on?'✓ ':'· ')+t));
  const itago=sc=>{after();sc.save();sc.tindaAyos?.();};
+ let kumain=null;const sino=()=>({tao:st.S.kain.pila.map(q=>q.id),ulam:st.S.kain.menu.filter(Boolean).map(q=>A.plate(st.info(q[0]).pl))});
  return{
  // ---- orders for tomorrow and party orders
  bilin(back){
@@ -57,7 +59,7 @@ export const kainanUI=({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,g
   panel(ngalan,[h('p.note',{},'Your menu: 3 dishes, up to '+P.max+' of each. It sells by itself from 10:30 to 5 pm, for up to '+peso(P.abot)+' a plate. At lunch, people pay the full price and tip.'+(k.sold?' Sold in all: '+k.sold+'.':'')),
    h('div.laman.benta.tinda',{},k.menu.map(cell)),
    lagay>=0?[h('h3',{},'Put on the menu'),laman.length?h('div.laman.benta.puno',{},laman.map(x=>{const g=st.info(x);return h('button.cell',{type:'button','aria-label':g.name+', '+g.stars+' stars, you have '+S.inv[x],onclick:()=>ilagay(lagay,x)},h('b',{},String(S.inv[x])),item(x),h('span',{},g.name),stars(g.stars),h('em',{},peso(K.presyo(x))));})):h('p.empty',{},'No other cooked dishes in your bayong.')]:null,
-   btn(may||'Tanghalian: serve lunch',()=>{if(may){sfx('no');return this.toast(may);}K.simulan();sfx('good');this.scene.save();this.tanghalian();},may?'plain.dim':'big'),
+   btn(may||'Tanghalian: serve lunch',()=>{if(may){sfx('no');return this.toast(may);}K.simulan();sfx('good');this.scene.save();kumain=sino();tagpo({h,panel},'simula',{n:'Tanghalian: lunch',t:'Bukas na! We are open',s:'You set out the food, and people line up.'},(g,p,T)=>kainSimula(g,p,T,kumain),()=>this.tanghalian());},may?'plain.dim':'big'),
    btn('Orders and what people asked for',()=>this.bilin(()=>this.kainan()),'plain')],
    {side:gold(),onclose:close,foot:q?h('div.kahera',{},h('div.detail',{},h('div',{},h('strong',{},f.name,' ',stars(f.stars)),h('span',{},q[1]+' on the menu. '+(f.p>P.abot?'Sells by itself for '+peso(P.abot)+'; worth '+peso(f.p)+' at lunch.':peso(f.p)+' each.')))),
      h('div.dalawahan',{},btn('Add more',()=>ilagay(pili,q[0]),S.inv[q[0]]&&q[1]<P.max?'':'plain.dim'),btn('Take back',()=>{K.alisinSaMenu(pili);sfx('tap');itago(this.scene);again();},'plain'))):
@@ -68,7 +70,7 @@ export const kainanUI=({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,g
   const S=st.S,k=S.kain,c=k.pila[0];if(!c)return this.kainan();
   const t=PABILI(c.dish),n=st.person(c.id).n,hain=d=>{const r=K.ihain(d);if(!r)return;if(!r.ok){sfx('no');return keepScroll(()=>this.tanghalian());}
     sfx(r.wala?'tap':'coin');after();this.scene.save();this.toast(r.wala?n+': “Sige po, sa susunod na lang.”':n+': “Salamat po! Ang sarap!” +'+peso(r.p+r.tip)+(r.tip?' with a tip':''));
-    if(k.pila.length)return this.tanghalian();this.kainan();};
+    if(k.pila.length)return this.tanghalian();tagpo({h,panel},'wakas',{n:'Tanghalian: lunch',t:'Tapos na ang tanghalian',s:'Everyone has eaten. Salamat po!'},(g,p,T)=>kainWakas(g,p,T,kumain||{tao:[c.id],ulam:[]}),()=>this.kainan());};
   panel('Tanghalian: lunch',[h('div.handa',{},pic(A.FACE(c.id),3,'face'),h('div',{},h('strong',{},n),h('p',{'aria-live':'polite'},'“'+t+'” ',hearBtn(t)),st.S.lang<2&&!k.mali?h('p.note',{},'Pabili po ng … = may I buy …, please.'):null,k.mali?h('p.note',{},'Please, may I have '+maliit(c.dish)+'? Try again.'):null)),
    h('p.note',{},k.pila.length+(k.pila.length>1?' people':' person')+' waiting. Give them what they ask for.'),
    h('div.laman.benta.tinda',{},k.menu.map(q=>{if(!q)return null;const f=st.info(q[0]);return h('button.cell',{type:'button','aria-label':'Serve '+f.name+', '+q[1]+' left',onclick:()=>hain(f.dish)},h('b',{},String(q[1])),item(q[0]),h('span',{},f.name),stars(f.stars));}))],

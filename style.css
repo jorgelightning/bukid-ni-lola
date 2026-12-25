@@ -179,7 +179,7 @@ input{width:100%;min-height:48px;font:inherit;font-size:var(--f24);text-align:ce
 #belt .dito{border-color:var(--red);animation:dito .9s ease-in-out infinite}@keyframes dito{50%{background:var(--gold);transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){#belt .dito{animation:none;background:var(--gold)}}
 @media(max-height:480px){.ligaw{flex-direction:row}.ligaw canvas{width:46%;max-width:190px}.ligaw .res{flex:1;min-height:0}.mini footer>.btn.plain{flex:1 1 40%}}
 /* surfing */
-.laro .dagatan{position:relative;container-type:inline-size;width:min(100%,max(150px,(100dvh - 312px)*.765),340px);min-height:0!important;margin:0 auto}.dagatan canvas{display:block;cursor:pointer}.laro.surf>div:last-child{min-height:112px}.laro.turo .dagatan{width:min(100%,max(150px,(100dvh - 345px)*.765),300px)}
+.laro .dagatan{position:relative;container-type:inline-size;width:min(100%,max(150px,(100dvh - 312px)*.765),340px);min-height:0!important;margin:0 auto}.dagatan canvas{display:block;cursor:pointer}.laro.surf>div:nth-child(2){min-height:112px}.laro.surf>.hila{display:none}.laro.turo .dagatan{width:min(100%,max(150px,(100dvh - 345px)*.765),300px)}
 .tawag{position:absolute;left:26%;top:11%;background:#fffdf5;color:#2b1a12;border:4px solid #2b1a12;border-radius:8px;padding:0 .32em .1em;font-size:11cqw;line-height:1;pointer-events:none}.tawag.talon{background:#ffd257}
 @media(max-height:480px){.laro:has(>.dagatan){flex-direction:row}.laro .dagatan,.laro.turo .dagatan{flex:none;width:min(46%,41dvh);margin:0}.laro:has(>.dagatan)>div:last-child{flex:1;width:auto;min-width:0;min-height:0}.tawag{border-width:3px}}
 
@@ -356,3 +356,14 @@ ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background
 
 /* version 117: with many seeds or decorations the open tray wraps onto more rows, so every one can be reached without sliding sideways */
 #tray.dami{flex-wrap:wrap;justify-content:center;row-gap:5px;max-height:min(44vh,244px);overflow-x:hidden;overflow-y:auto;touch-action:pan-y}#tray.dami .say{flex:1 1 100%;text-align:center;padding:2px 4px}
+
+/* version 121: a pad for the thumb while surfing, so the hand never covers the surfer. Phones only: a mouse hides nothing */
+@media(max-width:700px),(pointer:coarse){.laro.surf>.hila{display:block;position:relative;flex:1 0 96px;min-height:96px;max-height:230px;width:min(100%,340px);border:3px solid var(--edge);border-radius:14px;background:#7fcbe4;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.hila>span{position:absolute;inset:auto 0 5px;text-align:center;font-size:var(--f17);color:#12384a;pointer-events:none}.hila>div{position:absolute;inset:16px 34px 34px;pointer-events:none}.hila>div::before,.hila>div::after{content:"";position:absolute;background:rgba(18,56,74,.28)}.hila>div::before{left:0;right:0;top:50%;height:3px;margin-top:-1px}.hila>div::after{top:0;bottom:0;left:50%;width:3px;margin-left:-1px}
+.hila i{position:absolute;z-index:1;width:46px;height:16px;margin:-8px 0 0 -23px;background:#ffd257;border:3px solid #2b1a12;border-radius:50%;box-shadow:inset 0 -3px 0 #e5503f}.hila.hawak{background:#a9def2}
+.veil .laro.surf{flex:1 1 auto;min-height:0}.laro.surf>.dagatan{flex:none;width:min(100%,max(150px,(100dvh - 400px)*.765),340px)}.laro.surf>div:nth-child(2){min-height:96px;flex:none}}
+@media(max-height:480px){.laro.surf:has(>.dagatan){flex-wrap:nowrap}.laro.surf>.hila{flex:1 1 90px;min-width:0;align-self:stretch;max-height:none}.laro.surf>.dagatan{width:min(40%,41dvh)}.laro.surf>div:nth-child(2){flex:1;min-width:0}}
+/* the pounding picture itself is never cut: only the words under it keep one height */
+.bayo>.kuwadro{height:auto;overflow:visible}
+/* the picture stays in its place while a game opens or closes and its buttons are away */
+.panel:has(.laro,.bayo)>footer{min-height:83px}@media(max-height:480px){.panel:has(.laro,.bayo)>footer{min-height:0}}
