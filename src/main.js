@@ -2,7 +2,7 @@ import{dice}from'./maps.js';
 import*as st from'./state.js';
 import{Play,view}from'./play.js';
 import{ui}from'./ui.js';
-import{simula,kapag,naka,Z}from'./kodigo.js';
+import{simula,kapag,naka,Z,hilaw,gising}from'./kodigo.js';
 // The canvas is drawn at the screen's own sharpness. Each game pixel is a whole number of screen
 // pixels (view.z), and movement steps by one screen pixel, so walking is smooth on any phone.
 const size=()=>{const w=innerWidth,h=innerHeight,d=devicePixelRatio||1,t=Math.max(2,Math.min(4,Math.min(w,h)/156)),z=view.z=Math.max(1,Math.round(t*d));return{w:Math.ceil(w*d),h:Math.ceil(h*d),z:1/d};};
@@ -13,7 +13,7 @@ let pilit=0;const tipid=g=>{const V=document.getElementsByClassName('veil'),buo=
   if(e!==v||n%30===0){if(e!==v)n=0;v=e;const r=e.querySelector('.panel')?.getBoundingClientRect();k=r&&r.width*r.height>=innerWidth*innerHeight*.8?30:6;}
   return(++n%k===0?buo:wala).call(this,t,d);};};
 const start=()=>{
- if(!st.load())st.newGame(dice());const v=size();
+ const raw=hilaw();if(!st.load())st.newGame(dice());else gising(raw);const v=size();
  // a friend's farm arrives after the # in the link. It is taken out of the address once it is saved
  const link=()=>{const t=location.hash;if(!t.startsWith('#dalaw='))return;history.replaceState(null,'',location.pathname+location.search);ui.linkIn(t);};addEventListener('hashchange',link);link();
  const game=new Phaser.Game({type:Phaser.AUTO,parent:'game',width:v.w,height:v.h,zoom:v.z,backgroundColor:'#1c120c',pixelArt:true,roundPixels:false,powerPreference:'high-performance',banner:false,audio:{noAudio:true},scale:{mode:Phaser.Scale.NONE},input:{activePointers:1},callbacks:{postBoot:tipid},scene:[Play]});
@@ -25,7 +25,7 @@ const start=()=>{
  const tingnan=()=>ui.tingnan();setTimeout(tingnan,1500);setInterval(tingnan,6e5);addEventListener('online',tingnan);document.addEventListener('visibilitychange',tingnan);
  for(const k of['bag','ako','menu','balita'])document.getElementById(k).onclick=()=>ui.scene.nap||ui.scene.fade||st.visiting()||ui[k]();
  // the online copy (only when the service address is set in kodigo.js)
- simula();kapag(()=>{ui.kodigoDot?.(true);if(naka()?.two)ui.kodigoSuri?.('two');});addEventListener('focus',()=>ui.kodigoSuri?.('focus'));setInterval(()=>ui.kodigoSuri?.('timer'),18e4*Z);setInterval(()=>ui.kodigoDot?.(true),1e4);
+ simula();kapag(()=>{ui.kodigoDot?.(true);if(naka()?.two)ui.kodigoSuri?.('two');});addEventListener('focus',()=>ui.kodigoSuri?.('focus'));setInterval(()=>ui.kodigoSuri?.('timer'),6e4*Z);setInterval(()=>ui.kodigoDot?.(true),1e4);
  document.getElementById('sd').onclick=()=>ui.scene.nap||ui.scene.fade||st.visiting()||ui.kodigoTip();
  if(['localhost','127.0.0.1'].includes(location.hostname))window.dbg={game,ui,st};
 };

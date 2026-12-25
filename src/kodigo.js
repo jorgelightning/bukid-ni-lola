@@ -56,13 +56,15 @@ export const tawag=async(door,body,o={})=>{
 const bukidKo=()=>st.ako();
 // test-only: on localhost, adding ?fast to the address makes the save and check waits ten times shorter. Anywhere else it is 1
 export const Z=(()=>{try{return['localhost','127.0.0.1'].includes(location.hostname)&&/[?&]fast(&|$)/.test(location.search)?0.1:1;}catch(e){return 1;}})();
-let sending=false,last=0,later=0,tago=0,bago=()=>{},suriT=0,suriNa=false,tanong=null;
+let sending=false,last=0,later=0,ulit=0,hintay=0,tago=0,bago=()=>{},suriT=0,suriNa=false,tanong=null;
 export const kapag=f=>{bago=f;};
+// version 120: the service takes one save a minute. A save that came too soon is sent again by itself the second it is allowed
+export const hintayIlan=()=>hintay,tigilUlit=()=>{clearTimeout(ulit);ulit=0;};
 export const ipadala=async why=>{
  const k=basa();if(!saan()||!k||k.two||sending||st.visiting()||!st.S)return;
  const S=bukidKo();if(!S?.stat?.begun)return;
  const f=bakas(S),now=Date.now();if(pareho(S,k)&&!k.force&&(!k.acc||k.shown))return;
- if(why!=='now'&&now-last<(why==='timer'?18e4*Z:65e3*Z)){
+ if(why!=='now'&&now-last<(why==='timer'?7e4*Z:65e3*Z)){
   // hidden too soon after the last save: try once more when the service allows it, so the other phone sees this play
   if(why==='hide'&&!later)later=setTimeout(()=>{later=0;if(document.hidden)ipadala('hide');},65e3*Z-(now-last)+500);return;}
  if(k.st==='rest'&&k.day===utcDay())return;
@@ -74,11 +76,11 @@ export const ipadala=async why=>{
  const r=await tawag('save',body,{keep:why==='hide'&&JSON.stringify(S).length<6e4});
  sending=false;const q=basa();if(!q||q.code!==k.code)return; // turned off or a new code meanwhile
  if(r.s)delete q.p; // the answer came
- if(r.s===200){q.n=r.j.n;q.t=Date.now();q.h=f;q.st='ok';delete q.force;if(body.show)q.shown=1;}
+ if(r.s===200){q.n=r.j.n;q.t=Date.now();q.h=f;q.i=iskor(S);q.st='ok';delete q.force;if(body.show)q.shown=1;}
  else if(r.s===409&&r.j.error==='changed'){if(!pareho(S,q))q.two=r.j.meta||{n:-1};} // both changed: the player chooses next time the game opens. Unchanged here: the next look takes the newer farm
  else if(r.s===404){sulat({gone:1,code:'',n:0});bago();return'gone';}
  else if(r.s===503&&r.j.error==='rest'){q.st='rest';q.day=utcDay();}
- else if(r.s===429){if(q.n)return'soon';q.st='wait';} // too soon or busy: next time. Before the first save the player is told
+ else if(r.s===429){if(q.n){hintay=Math.min(90,Math.max(1,Math.round(+r.j?.wait)||60));if(!ulit)ulit=setTimeout(()=>{ulit=0;ipadala('now');},hintay*1000+500);return'soon';}q.st='wait';} // too soon or busy: next time. Before the first save the player is told
  else if(r.s===400||r.s===413||r.s===403)q.st='bad'; // the service refused this farm: never call that "waiting for internet"
  else q.st='net';
  if(q.st==='net'||q.st==='bad')q.f=q.f||Date.now();else delete q.f; // failing since: the dot turns red after a minute
@@ -103,7 +105,7 @@ export const tingin=async()=>{
  if(o.n!==q.n){if(pareho(L,q)){delete q.two;q.newer=o;}else{q.two=o;delete q.newer;}}else{delete q.two;delete q.newer;}
  sulat(q);return basa();};
 // load a farm that came from online, then keep it linked to its code (the account name stays)
-export const ilagay=(code,res,o={})=>{if(!st.fromFarm(res.farm))return false;sulat({code,n:res.meta.n,h:bakas(st.S),t:Date.now(),st:'ok',...(o.acc?{acc:o.acc,shown:1}:{})});return true;};
+export const ilagay=(code,res,o={})=>{if(!st.fromFarm(res.farm))return false;sulat({code,n:res.meta.n,h:bakas(st.S),i:iskor(st.S),t:Date.now(),st:'ok',...(o.acc?{acc:o.acc,shown:1}:{})});return true;};
 // (shown: the online copy came with the other phone's visitor view, so this phone need not send the same farm again just for that;
 // an extra save of an unchanged farm moves the counter and would make the other phone ask "which one?")
 // the newer online farm, taken without asking because this phone has nothing new. The farm it replaces is kept in DATI
@@ -122,19 +124,24 @@ export const kunin=async(ligtas=()=>true)=>{
 export const iskor=S=>{const t=S?.stat||{};let n=0;for(const k in t)if(!['begun','earned','sleep','hilo'].includes(k))n+=+t[k]||0;return n;};
 // version 110: the farm that is further along in the game's calendar stays: that is the one the player sees as newer. The same day: more play. Still a tie: the farm played last
 export const araw=f=>((f?.year||1)-1)*TAON+(f?.buwan||0)*DAYS+(f?.day||0)+(f?.lipat||0);
-export const alin=(L,F,o)=>{const d=araw(L)-araw(F);if(d)return d>0?'dito':'online';const a=iskor(L),b=iskor(F);return a>b||(a===b&&(L?.seen||0)>=(o?.t||0))?'dito':'online';};
+// version 120: a device that only sat open (the clock ran, nothing was done) never wins over one that was played. base = play at the last common save
+export const alin=(L,F,o,base)=>{if(Number.isFinite(base)){const a=iskor(L)-base,b=iskor(F)-base;if(a<=0&&b>0)return'online';if(b<=0&&a>0)return'dito';}const d=araw(L)-araw(F);if(d)return d>0?'dito':'online';const a=iskor(L),b=iskor(F);return a>b||(a===b&&(L?.seen||0)>=(o?.t||0))?'dito':'online';};
 export const pumili=async(ligtas=()=>true)=>{
  const k=basa();if(!saan()||!k?.two||st.visiting())return null;
  const r=await tawag('get',{code:k.code}),q=basa();
  if(r.s!==200||!q?.two||q.code!==k.code||st.visiting()||!st.goodFarm(r.j.farm)||!r.j.meta||!ligtas())return null;
- const F=r.j.farm,o=r.j.meta,w=alin(st.S,F,o),a=iskor(st.S),b=iskor(F),da=araw(st.S),db=araw(F),sa=petsaT(st.S.buwan||0,st.S.day),sb=petsaT(F.buwan||0,F.day);
+ const F=r.j.farm,o=r.j.meta,w=alin(st.S,F,o,q.i),a=iskor(st.S),b=iskor(F),tahimik=Number.isFinite(q.i)&&(a-q.i<=0||b-q.i<=0),da=araw(st.S),db=araw(F),sa=petsaT(st.S.buwan||0,st.S.day),sb=petsaT(F.buwan||0,F.day);
  if(w==='dito'){try{store.setItem(DATI,JSON.stringify({t:Date.now(),n:o.n,code:k.code,farm:F,mula:'online'}));}catch(e){}q.n=o.n;q.force=true;q.h='';delete q.two;delete q.newer;sulat(q);ipadala('now');}
  else{const old=JSON.parse(JSON.stringify(st.S));if(!ilagay(k.code,r.j,q))return null;try{store.setItem(DATI,JSON.stringify({t:Date.now(),n:q.n,code:k.code,farm:old,mula:'dito'}));}catch(e){}}
- return{w,a,b,da,db,sa,sb};};
+ return{w,a,b,da,db,sa,sb,tahimik};};
+// version 120: a game update changes the saved farm a little as it loads (new things get their starting values). That is not play:
+// if the farm on this device matched its online copy before loading, it still does after
+export const hilaw=()=>{try{return JSON.parse(store.getItem('bukid-ni-lola-1'));}catch(e){return null;}};
+export const gising=raw=>{const k=basa();if(!k||!raw||!st.S||!pareho(raw,k)||pareho(st.S,k))return false;k.h=bakas(st.S);sulat(k);return true;};
 // undo the last quiet update: this phone's farm from before comes back, and goes online from here
 export const ibalik=()=>{const d=dati();if(!d||!st.fromFarm(d.farm))return false;try{store.removeItem(DATI);}catch(e){}const q=basa();if(q){delete q.newer;delete q.two;sulat(q);}return true;};
 export const simula=()=>{if(!saan())return;const go=w=>()=>{ipadala(w);};setInterval(go('timer'),6e4);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){tago=Date.now();ipadala('hide');}});addEventListener('pagehide',go('hide'));addEventListener('online',go('online'));};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){tago=Date.now();ipadala('hide');}});addEventListener('pagehide',go('hide'));addEventListener('online',go('online'));addEventListener('blur',go('blur'));};
 export const naka=()=>{const k=basa();return k&&!k.gone?k:null;};
 // the save-status dot (green tick, yellow three dots, red slash, grey dash). Pure, so the rules test it without the game
 export const SAGOT=6e4;
@@ -165,7 +172,7 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
  const sdi=(c,big)=>h('i.sdi.'+c+(big?'.lg':''),{role:'img','aria-label':{green:'Green dot, saved online',yellow:'Yellow dot, waiting to be sent',red:'Red dot, could not save',grey:'Grey dot, not signed in'}[c]});
  const DOTBTN={now:'Save now',again:'Try again',choose:'Choose'};
  const dotGo=(me,b)=>{if(b==='in')return me.kodigoPasok();if(b==='choose')return me.kodigoDalawa();
-  ipadala('now').then(r=>{me.kodigoDot(true);me.toast(r==='ok'?'Saved online.':r==='net'?'No internet yet. It tries again by itself.':'Not saved yet. It tries again by itself.');
+  ipadala('now').then(r=>{me.kodigoDot(true);me.toast(r==='ok'?'Saved online.':r==='net'?'No internet yet. It tries again by itself.':r==='soon'?'It saved a moment ago. The new play goes in about '+hintayIlan()+' seconds, by itself.':'Not saved yet. It tries again by itself.');
    if(document.querySelector('.panel .kd-st'))me.scene?.live?me.ayos():me.title();});};
  let said='',typed=['','','','',''],tries=0,restUntil=0,found=null,tinignan=false;
  const kind=t=>h('p.kd-kind',{role:'status'},t),note=t=>h('p.note',{},t);
@@ -370,13 +377,13 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
   if(!this.kodigoLigtas())return false;const title=!this.scene.live;
   if(!await kunin(()=>this.kodigoLigtas()&&title===!this.scene.live))return false;
   const N=st.S;this.scene.enter(N.map,N.x,N.y,'d');if(title)this.title();else{this.scene.save();this.hud?.();}
-  this.toast('Updated from your other phone · '+where(N));bago();return true;},
+  this.toast('Updated from your other device · '+where(N));bago();return true;},
  // the game comes back after being hidden: take the other phone's newer farm if this one has nothing new, then greet
  // while playing: is the online farm newer? Nothing new here = take it quietly. Both changed = ask now, once, at a safe moment
  // (before version 61 a refused save waited silently for the next time the game opened, and this device stopped saving online)
  async kodigoSuri(why){
   const k=naka(),now=Date.now();if(!saan()||!k?.n||st.visiting()||!this.scene?.live||document.hidden||suriNa)return;
-  if(!k.two&&now-suriT<(why==='timer'?17e4*Z:5e3*Z))return;suriNa=true;
+  if(!k.two&&now-suriT<(why==='timer'?55e3*Z:5e3*Z))return;suriNa=true;
   try{const q=k.two?k:await tingin();suriT=Date.now();if(!this.scene?.live)return;
    if(q?.newer&&!pareho(bukidKo(),q)){q.two=q.newer;delete q.newer;sulat(q);} // played here too since the last save: both changed
    if(q?.newer)return void await this.kodigoKusa();
@@ -389,6 +396,7 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
   if(!this.kodigoLigtas()||this.busy?.())return false;const title=!this.scene.live,r=await pumili(()=>this.kodigoLigtas()&&title===!this.scene.live);if(!r)return false;
   const N=st.S,dito=r.w==='dito',iba=r.da!==r.db,t=(dito?'Kept this device’s farm: ':'Took your other device’s farm: ')+(iba?'it is further along':'it has more play'),s=(iba?(dito?'This device was on '+r.sa+', the other on '+r.sb:'The other device was on '+r.sb+', this one on '+r.sa):dito?r.a+' things done here, '+r.b+' there':r.b+' things done there, '+r.a+' here')+'. The other farm is kept as a backup: Settings, then More about my online farm.';
   if(!dito)this.scene.enter(N.map,N.x,N.y,'d');if(title)this.title();else{this.scene.save();this.hud?.();}
+  if(r.tahimik){if(!dito)this.toast('Updated from your other device · '+where(N));bago();return true;}
   this.ibalita?.({k:'pili',p:'ayos',t,s},true);this.toast(t+'.');
   // the note in the bell is not new play: without this, this device would send the farm back and the other one would have to choose again
   if(!dito){this.scene.save?.();const q=basa();if(q){q.h=bakas(st.S);sulat(q);}}bago();return true;},

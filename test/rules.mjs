@@ -218,7 +218,7 @@ t('save-status dot: grey, green, yellow, red only after a minute, and the odd ca
  [r,k]=await try1([400,{error:'shape'}]);assert.equal(r,'bad');assert.equal(k.st,'bad');assert.equal(k.n,0);
  [r,k]=await try1([413,{error:'big'}]);assert.equal(r,'bad');
  [r,k]=await try1([429,{error:'wait',wait:60}]);assert.equal(r,'wait');assert.equal(k.st,'wait');
- [r,k]=await try1([429,{error:'soon',wait:9}],4);assert.equal(r,'soon');
+ [r,k]=await try1([429,{error:'soon',wait:9}],4);assert.equal(r,'soon');assert.equal(K.hintayIlan(),9,'v120: it knows how long to wait and sends again by itself');K.tigilUlit();
  [r,k]=await try1(0);assert.equal(r,'net');assert.equal(k.st,'net');
  [r,k]=await try1([404,{error:'none'}],3);assert.equal(r,'gone');assert.equal(k,null);
  ran++;console.log('ok  the first online save says how it went: saved, refused, busy, no internet');}
@@ -261,6 +261,18 @@ t('save-status dot: grey, green, yellow, red only after a minute, and the odd ca
   assert(K.ibalik());assert.equal(S().gold,2100);
   // a tie goes to the one played last
   assert.equal(K.alin({stat:{pick:2},seen:10},{stat:{pick:2}},{t:20}),'online');assert.equal(K.alin({year:1,buwan:2,day:3,stat:{pick:2}},{year:1,buwan:2,day:5,stat:{pick:1}},{t:0}),'online','the later calendar day wins over more play');assert.equal(K.alin({year:2,buwan:0,day:1,stat:{}},{year:1,buwan:11,day:7,stat:{pick:99}},{t:9e15}),'dito');assert.equal(K.alin({year:1,buwan:2,day:5,stat:{pick:3},seen:0},{year:1,buwan:2,day:5,stat:{pick:2}},{t:9}),'dito','the same day: more play');assert.equal(K.alin({stat:{pick:2},seen:30},{stat:{pick:2}},{t:20}),'dito');}
+ // version 120: a device that only sat open never wins over one that was played, and there is no long message about it
+ {const hintay=async()=>{for(let i=0;i<5&&(K.basa().p||K.basa().force);i++)await new Promise(r=>setTimeout(r,30));};
+  await hintay();S().gold=3000;k=K.basa();delete k.two;delete k.newer;K.sulat(k);await K.ipadala('now');await hintay();assert(K.pareho(S(),K.basa()));assert.equal(K.basa().i,K.iskor(S()));
+  // the other device sat open into the next day; this one was played
+  S().stat.pick+=2;S().gold=3100;other(o=>{o.day=(o.day||1)+1;o.min=400;o.en=20;o.gold=2990;});k=await K.tingin();assert(k.two);let w=await K.pumili();assert.equal(w.w,'dito','the played farm stays though the idle one is a day ahead');assert(w.tahimik);assert.equal(S().gold,3100);await hintay();assert.equal(on.farm.gold,3100);
+  // this device sat open into the next day; the other was played
+  assert(K.pareho(S(),K.basa()));const d0=S().day;S().day=d0+1;S().en=10;other(o=>{o.stat.pick+=3;o.gold=4444;});k=await K.tingin();assert(k.two);w=await K.pumili();assert.equal(w.w,'online');assert(w.tahimik);assert.equal(S().gold,4444);assert.equal(S().day,d0);
+  // pure: with no base the old rule holds; with one, play decides before the calendar
+  assert.equal(K.alin({year:1,buwan:0,day:5,stat:{pick:5}},{year:1,buwan:0,day:3,stat:{pick:9}},{t:0},5),'online');assert.equal(K.alin({year:1,buwan:0,day:3,stat:{pick:9}},{year:1,buwan:0,day:5,stat:{pick:5}},{t:0},5),'dito');assert.equal(K.alin({year:1,buwan:0,day:5,stat:{pick:6}},{year:1,buwan:0,day:3,stat:{pick:9}},{t:0},5),'dito','both played: the later day');
+  // a game update that adds a field to the save is not play
+  st.save();const raw=K.hilaw();delete raw.bayan2;localStorage.setItem('bukid-ni-lola-1',JSON.stringify(raw));k=K.basa();k.h=K.bakas(raw);K.sulat(k);const r0=K.hilaw();assert(st.load());assert(!K.pareho(S(),K.basa()),'the loaded farm differs');assert(K.gising(r0));assert(K.pareho(S(),K.basa()));
+  S().stat.pick+=1;st.save();const r1=K.hilaw();S().stat.pick+=1;assert(!K.gising(r1),'real play since the last online save still counts');assert(!K.pareho(S(),K.basa()));}
  globalThis.fetch=f0;K.sulat(null);localStorage.removeItem(K.DATI);ran++;console.log('ok  two phones on one account: newer online is taken quietly with an undo copy, both changed asks, only here just saves');}
 // version 46: a save whose answer never came back (the game closed as it saved) is not "two farms"; the same farm is never a question
 {const f0=globalThis.fetch,on={n:0,farm:null,t:0},J=(s,j)=>new Response(JSON.stringify(j),{status:s}),meta=()=>({n:on.n,t:on.t,name:'',day:on.farm?.day||1});let lose=false,drop=false;
