@@ -353,3 +353,6 @@ ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background
 .cook>div>strong{font-size:inherit}.tabs.bulsa.luto{margin-bottom:8px}.tabs.bulsa.luto span,.tabs.bulsa.luto small{display:block}
 /* the gift menu on a friend's farm uses the shop cells */
 .laman.benta .cell b+img,.laman.benta .cell b+canvas{margin-top:2px}
+
+/* version 117: with many seeds or decorations the open tray wraps onto more rows, so every one can be reached without sliding sideways */
+#tray.dami{flex-wrap:wrap;justify-content:center;row-gap:5px;max-height:min(44vh,244px);overflow-x:hidden;overflow-y:auto;touch-action:pan-y}#tray.dami .say{flex:1 1 100%;text-align:center;padding:2px 4px}

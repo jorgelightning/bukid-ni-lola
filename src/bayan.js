@@ -79,10 +79,21 @@ const GROUND=()=>art('bayangr',()=>mk(TW,TH+TOP,g=>{
  g.translate(0,TOP);
  const pave=(x,y,w,h)=>{R(g,'#dcc79a',x,y,w,h);for(let j=0;j<h;j+=8)for(let i=0;i<w;i+=12){R(g,'#cbb383',x+i+(j/8%2)*6,y+j,1,8);R(g,'#cbb383',x+i,y+j+7,12,1);if(N(x+i,y+j)>.75)R(g,'#ead9b0',x+i+(j/8%2)*6+2,y+j+2,6,3);}};
  const dirt=(x,y,w,h)=>{R(g,'#e6c88c',x,y,w,h);for(let i=0;i<w*h/60;i++)R(g,i%2?'#d1ae6c':'#f3ddaa',x+N(i,x+5)*(w-3),y+N(y+5,i)*(h-1),3,1);};
- pave(40,132,240,146);R(g,'#b59f70',40,276,240,3);pave(0,132,40,24);pave(280,132,40,24);O(g,'#86cf5a',160,212,28,18);O(g,'#6dbb49',160,212,28,1);for(let i=0;i<12;i++){const a=i/12*6.28;R(g,i%2?'#f08ab0':'#ffd257',160+Math.cos(a)*23,212+Math.sin(a)*14,2,2);}
+ // version 117: no ground ends in a ruler line. gilid breaks an edge: the corners are cut, grass bites in, crumbs of the fill spill out
+ const G1='#86cf5a',G2='#6dbb49',gilid=(x,y,w,h,c,k=0)=>{const L=x>0,Rt=x+w<TW;
+  for(let j=0;j<5;j++){if(L){R(g,G1,x,y+j,5-j,1);R(g,G1,x,y+h-1-j,5-j,1);}if(Rt){R(g,G1,x+w-5+j,y+j,5-j,1);R(g,G1,x+w-5+j,y+h-1-j,5-j,1);}}
+  for(let i=L?5:0;i<w-(Rt?5:0);i+=3)for(const[yy,s]of[[y,1],[y+h-1,-1]]){const n=N(i+k,yy+x);if(n<.3)R(g,G1,x+i,s>0?yy:yy-(n<.1?1:0),3,n<.1?2:1);else if(n>.72)R(g,c,x+i,yy-s*(n>.9?2:1),3,n>.9?2:1);if(n<.07)R(g,G2,x+i+1,yy-1,1,2);}
+  for(let j=5;j<h-5;j+=3)for(const[xx,s]of[[x,1],[x+w-1,-1]]){if(s>0?!L:!Rt)continue;const n=N(xx+k,j+y);if(n<.3)R(g,G1,s>0?xx:xx-(n<.1?1:0),y+j,n<.1?2:1,3);else if(n>.72)R(g,c,xx-s*(n>.9?2:1),y+j,n>.9?2:1,3);}},
+  bulak=(x,y,i)=>{R(g,G2,x,y,1,3);R(g,G2,x+2,y+1,1,2);R(g,['#f08ab0','#ffd257','#fff6cf'][i%3],x,y-1,2,2);};
+ pave(40,132,240,136);gilid(40,132,240,136,'#dcc79a',3);pave(0,132,40,24);pave(280,132,40,24);gilid(0,132,40,24,'#dcc79a',5);gilid(280,132,40,24,'#dcc79a',7);
+ // a strip of grass and flowers between the plaza and the road, with two paved ways across it
+ for(const[x,w]of[[124,44],[192,38]]){pave(x,266,w,14);R(g,'#cbb383',x,266,1,14);R(g,'#cbb383',x+w-1,266,1,14);}for(let i=0;i<26;i++){const x=6+N(i,61)*306,y=270+N(61,i)*6;if((x>120&&x<170)||(x>188&&x<232))continue;bulak(x,y,i);}O(g,'#86cf5a',160,212,28,18);O(g,'#6dbb49',160,212,28,1);for(let i=0;i<12;i++){const a=i/12*6.28;R(g,i%2?'#f08ab0':'#ffd257',160+Math.cos(a)*23,212+Math.sin(a)*14,2,2);}
  R(g,'#b9b2a4',0,280,TW,6);R(g,'#8b929a',0,286,TW,46);R(g,'#7b828a',0,330,TW,2);for(let i=0;i<220;i++)R(g,i%2?'#969da5':'#80878f',N(i,9)*TW,287+N(9,i)*42,2,1);for(let i=0;i<TW;i+=24)R(g,'#f0e6c0',i+6,309,12,2);for(let i=0;i<5;i++)R(g,'#f4f0e0',196+i*6,288,3,42);R(g,'#b9b2a4',0,332,TW,5);
- dirt(0,337,TW,144);dirt(14,484,136,88);
- R(g,'#efdca6',164,506,156,86);for(let x=164;x<TW;x++){const y=516+Math.round(Math.sin(x/9)*2+Math.max(0,14-(x-164)*.8));R(g,'#e8f8fb',x,y-1,1,1);R(g,'#4fb3d6',x,y,1,TH-y);}for(let i=0;i<60;i++)R(g,i%2?'#7fcbe4':'#3fa0c6',182+N(i,4)*130,526+N(4,i)*62,6,1);
+ // the market yard is worn earth in the grass, not a tan block from wall to wall
+ dirt(6,346,308,130);gilid(6,346,308,130,'#e6c88c',11);dirt(190,336,42,14);dirt(118,336,48,14);dirt(150,470,56,40);gilid(150,476,56,34,'#e6c88c',13);
+ for(let i=0;i<34;i++){const x=10+N(i,71)*296,y=350+N(71,i)*120;R(g,G1,x,y,3,2);R(g,G2,x+1,y,1,2);}for(let i=0;i<14;i++)bulak(4+N(i,83)*310,339+N(83,i)*4,i);
+ dirt(14,484,136,88);gilid(14,484,136,88,'#e6c88c',17);
+ R(g,'#efdca6',164,506,156,86);gilid(164,506,156,86,'#efdca6',19);for(let i=0;i<10;i++){const x=170+N(i,91)*140,y=507+N(91,i)*6;R(g,G1,x,y,3,2);R(g,G2,x+1,y,1,2);}for(let x=164;x<TW;x++){const y=516+Math.round(Math.sin(x/9)*2+Math.max(0,14-(x-164)*.8));R(g,'#e8f8fb',x,y-1,1,1);R(g,'#4fb3d6',x,y,1,TH-y);}for(let i=0;i<60;i++)R(g,i%2?'#7fcbe4':'#3fa0c6',182+N(i,4)*130,526+N(4,i)*62,6,1);
  R(g,'#6e4526',224,486,32,76);for(let y=486;y<562;y+=5){R(g,'#c79a5a',224,y,32,4);R(g,'#dfb877',224,y,32,1);}for(const y of[510,536,558])for(const x of[222,255])R(g,'#5a3419',x,y,3,8);
 },null));
 // ---- inside the jeepney, 156x214. o: k = seconds riding, leg = 0 1 2, near = how close the last stop is (0 to 1), home = going to the farm, coin = seconds since you paid, stop
