@@ -24,10 +24,11 @@ export const tuyo=S=>Object.values(S.grid||{}).filter(o=>o&&o.t==='soil'&&o.k&&!
 export const diligin=S=>{let n=0;for(const o of Object.values(S.grid||{}))if(o&&o.t==='soil'&&o.k&&!o.wet){o.wet=true;n++;}return n;};
 export const LAKAS=n=>Math.min(10,n);
 // what friends left, put on your own farm (never a farm you are visiting). Returns lines to show.
+export const BIGAY_MAX=99;
 export const tanggap=mail=>{
  const S=st.S;if(!S||st.visiting()||!Array.isArray(mail))return[];const out=[];let wet=false;
  for(const m of mail){if(!m||typeof m.from!=='string'||!/^[a-z0-9]{3,12}$/.test(m.from))continue;
-  if(m.kind==='gift'&&kilala(m.item)&&Number.isInteger(m.n)&&m.n>=1&&m.n<=3){S.inv[m.item]=(S.inv[m.item]||0)+m.n;out.push([m.from,m.from+' left '+m.n+' '+ngalanNg(m.item),'now in your bayong']);}
+  if(m.kind==='gift'&&kilala(m.item)&&Number.isInteger(m.n)&&m.n>=1&&m.n<=BIGAY_MAX){S.inv[m.item]=(S.inv[m.item]||0)+m.n;out.push([m.from,m.from+' left '+m.n+' '+ngalanNg(m.item),'now in your bayong']);}
   else if(m.kind==='water'){const n=diligin(S);wet=true;out.push([m.from,m.from+' watered your plants',n?n+' plants watered for today':'your field was already watered']);}
   else if(m.kind==='salamat')out.push([m.from,m.from+' says salamat!','for your visit']);}
  if(out.length)st.save();return out;};

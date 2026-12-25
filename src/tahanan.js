@@ -54,7 +54,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  },
  // version 78: where should it stand? A picture of the farm with the marked spots; tap one. then(x,y) gets the choice
  puwesto(k,then,o={},pili=-1){
-  const l=st.puwestoMga(k),F=MAPS.farm,w=k==='tinda'?2:k==='punla'?4:1,w2=k==='punla'?2:w,buo=larawan(),c=document.createElement('canvas'),n=k==='tinda'?'tindahan':k==='punla'?'punlaan':'balon',again=i=>keepScroll(()=>this.puwesto(k,then,o,i));
+  const l=st.puwestoMga(k),F=MAPS.farm,w=k==='tinda'?2:k==='punla'?4:1,w2=k==='punla'?2:w,buo=larawan(),c=document.createElement('canvas'),n=k==='tinda'?'tindahan':k==='punla'?'punlaan':k==='poso'?'poso':'balon',again=i=>keepScroll(()=>this.puwesto(k,then,o,i));
   if(l.length<2)return then(...l[0]);c.width=buo.width;c.height=F.h0*16;c.getContext('2d').drawImage(buo,0,0);if(pili<0)pili=o.lipat?-1:0;
   const box=h('div.puwesto',{},c,...l.map(([x,y],i)=>h('button'+(o.lipat&&!i?'.dito':''),{type:'button','aria-pressed':String(i===pili),'aria-label':o.lipat&&!i?'Where it stands now':'Spot '+(o.lipat?i:i+1),style:'left:clamp(19px,'+((x+w/2)/F.w*100)+'%,calc(100% - 19px));top:clamp(19px,'+((y+w2/2)/F.h0*100)+'%,calc(100% - 19px))',onclick:()=>{sfx('tap');if(o.lipat&&!i)return this.toast('It stands here now.');again(i);}},o.lipat?(i?String(i):'●'):String(i+1))));
   c.setAttribute('role','img');c.setAttribute('aria-label','Your farm from above, with the spots marked');
@@ -62,7 +62,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
    {small:true,side:gold(),onclose:o.back||close,foot:[btn('Back',o.back||close,'plain'),btn(pili<0?'Pick a spot':o.lipat?'Move it here · '+peso(st.LIPAT):'Build it here',()=>{if(pili<0||o.lipat&&!pili){sfx('no');return this.toast('Tap a numbered spot first.');}then(...l[pili]);},pili<0?'plain.dim':'')]});
  },
  ilipat(k,back){
-  const n=k==='tinda'?'tindahan':k==='punla'?'punlaan':'balon',muli=()=>this.pagandahin(back);
+  const n=k==='tinda'?'tindahan':k==='punla'?'punlaan':k==='poso'?'poso':'balon',muli=()=>this.pagandahin(back);
   if(st.puwestoMga(k).length<2){sfx('no');return this.toast('There is no other good spot for it on this farm.');}
   this.puwesto(k,(x,y)=>{const m=st.lipat(k,x,y);if(typeof m==='string'){sfx('no');return this.toast(m);}sfx('coin');after();this.scene.save();close();
    this.say('Sige! My helpers carry it over now. Your '+n+' will be in its new place when you get home, apo.'+(k==='punla'?' The plants in it come along.':''),'isko',()=>{if(m.length)this.toast('Your '+m.map(q=>PALAMUTI[q].n.toLowerCase()).join(', ')+' went back to your bayong to make room.');});},{lipat:true,back:muli});
@@ -71,7 +71,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
   const S=st.S,u=st.susunod(),here=S.map==='bayan',paid=!!S.ipatayo,ok=u&&!paid&&S.gold>=u.p;
   panel('Karpinterya ni Mang Isko',[...this.isko('build',back),h('p.note',{},!u?'Everything is built. Lolo would not believe his eyes.':paid?'Mang Isko is building the '+u.n.toLowerCase()+'. '+(st.natitira('gawa')?'It will be ready '+st.kailan(st.natitira('gawa'))+'.':'It is ready. Go home and see.'):'One at a time, in this order. Pay here, and the workers start on your farm. Small ones take 1 day, big ones 2 days.'),
    h('ul.rows.gawa',{},PAGANDA.map((q,i)=>h('li'+(i>S.gawa?'.mamaya':''),{},h('div.kuha',{},fit(GAWA[i](),54)),h('div.what',{},h('strong',{},q.n,h('em',{},' '+q.e)),h('span',{},q.b),i<S.gawa?h('span.ok',{},'Built ✓'):h('span',{},peso(q.p)+' · '+(q.araw>1?q.araw+' days':'1 day')))))),
-   here&&(S.gawa>1||S.tinda?.b>1)?h('div.menu',{},h('p.note',{},'Not happy with where something stands? I can move it the same day.'),S.tinda?.b>1?btn('Move the tindahan · '+peso(st.LIPAT),()=>this.ilipat('tinda',back),'plain'):null,S.gawa>1?btn('Move the balon · '+peso(st.LIPAT),()=>this.ilipat('balon',back),'plain'):null,S.gawa>2?btn('Move the punlaan · '+peso(st.LIPAT),()=>this.ilipat('punla',back),'plain'):null):null],
+   here?h('div.menu',{},h('p.note',{},'Not happy with where something stands? I can move it the same day.'),S.tinda?.b>1?btn('Move the tindahan · '+peso(st.LIPAT),()=>this.ilipat('tinda',back),'plain'):null,S.gawa>1?btn('Move the balon · '+peso(st.LIPAT),()=>this.ilipat('balon',back),'plain'):null,S.gawa>2?btn('Move the punlaan · '+peso(st.LIPAT),()=>this.ilipat('punla',back),'plain'):null,btn('Move the poso · '+peso(st.LIPAT),()=>this.ilipat('poso',back),'plain')):null],
    {side:gold(),onclose:back||close,foot:u&&!paid&&here?btn(ok?'Build: '+u.n+' · '+peso(u.p):u.n+': '+peso(u.p-S.gold)+' more',()=>{if(!ok){sfx('no');return this.toast('Not enough money yet. Cooked dishes earn the most.');}
     const bayad=()=>this.ask('Pay Mang Isko '+peso(u.p)+' for the '+u.n.toLowerCase()+'? It takes '+(u.araw>1?u.araw+' days.':'1 day.'),'Build it',()=>{if(!st.ipatayo())return;sfx('coin');after();this.scene.save();close();this.say('Sige! My helpers start today. The '+u.n.toLowerCase()+' will be ready '+st.kailan(u.araw)+', apo.','isko');},'Not yet');
     if(u.id==='balon'||u.id==='punlaan'){const k=u.id==='balon'?'balon':'punla';return this.puwesto(k,(x,y)=>{st.puwestoPili(k,x,y);this.pagandahin(back);bayad();},{back:()=>this.pagandahin(back)});}bayad();},ok?'':'plain.dim'):btn('Got it',back||close)});

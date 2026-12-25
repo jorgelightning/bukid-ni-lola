@@ -152,8 +152,8 @@ payong:()=>mk(36,40,g=>{R(g,'#8a5a35',17,8,2,31);for(let j=0;j<13;j++){const w=M
 export const HALAMANG=()=>art('halamang',()=>mk(18,16,g=>{O(g,'#2f6e2f',9,9,8,6);O(g,'#3f8a3a',8,8,6,5);O(g,'#5aa84a',6,5,3,2);}));
 export const PALA=k=>art('pal_'+k,PAL[k]);
 // a fence piece joins the pieces beside it. m: 1 left, 2 right, 4 above, 8 below
-export const BAKOD=(gate,m)=>art('bkd'+gate+m,()=>mk(16,20,g=>{const Y=4,rail=(a,w)=>{R(g,'#b5763a',a,Y+5,w,2);R(g,'#7a4a22',a,Y+7,w,1);R(g,'#b5763a',a,Y+10,w,2);R(g,'#7a4a22',a,Y+12,w,1);},post=a=>{R(g,'#7a4a22',a-1,Y+1,5,15);R(g,'#d9a05c',a,Y+1,3,14);R(g,'#f0c78a',a,Y+1,1,14);};
- if(gate){rail(1,14);for(let i=0;i<4;i++)R(g,i%2?'#c98f4a':'#e8b878',1+i*4,Y+3,3,12);R(g,'#7a4a22',11,Y+8,2,2);post(1);post(12);return;}
+export const BAKOD=(gate,m)=>art('bkd2'+gate+m,()=>mk(16,24,g=>{const Y=8,rail=(a,w)=>{R(g,'#b5763a',a,Y+1,w,2);R(g,'#7a4a22',a,Y+3,w,1);R(g,'#b5763a',a,Y+9,w,2);R(g,'#7a4a22',a,Y+11,w,1);},post=a=>{R(g,'#7a4a22',a-1,Y-4,5,20);R(g,'#d9a05c',a,Y-4,3,19);R(g,'#f0c78a',a,Y-4,1,19);};
+ if(gate){rail(1,14);for(let i=0;i<4;i++)R(g,i%2?'#c98f4a':'#e8b878',1+i*4,Y-2,3,17);R(g,'#7a4a22',11,Y+6,2,2);post(1);post(12);return;}
  if(m&4){R(g,'#7a4a22',6,0,4,Y+4);R(g,'#b5763a',7,0,2,Y+3);}if(m&8){R(g,'#7a4a22',6,Y+10,4,6);R(g,'#b5763a',7,Y+10,2,6);}
  if(m&1)rail(0,8);if(m&2)rail(8,8);post(6);if(!(m&12)){post(1);post(11);if(!(m&1))rail(1,6);if(!(m&2))rail(9,6);}}));
 // the sign in front of each piece of new land: for sale, field, fruit trees, fish pond

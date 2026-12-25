@@ -568,4 +568,13 @@ t('v115: a ripe word asks for water after real days, 3 then 7, and never stops b
  delete S().words.opo.r;delete S().words.opo.b;assert.deepEqual(st.uhaw(),[],'an old farm starts its wait now');t0+=3*D;assert.deepEqual(st.uhaw(),['opo']);}finally{Date.now=now;}});
 t('v116: a bush never shows on a tile a building stands on',()=>{st.newGame();const F=MAPS.farm;for(const[x,y]of F.halaman)if(st.solid('farm',x,y))assert(!st.maySiit(x,y),x+','+y);S().gawa=3;for(const[x,y]of F.halaman)if(st.solid('farm',x,y))assert(!st.maySiit(x,y),x+','+y);});
 t('v117: the bigger bayan: every way in lands on open ground, and a save from the old bayan wakes at the jeep stop',()=>{const M=MAPS.bayan;assert.equal(M.w,26);assert.equal(M.h,42);for(const[x,y]of[M.start,M.klase,M.dagat]){const a=x>>4,b=(y-4)>>4;assert(M.inside(a,b),'inside '+x+','+y);assert(!st.solid('bayan',a,b),'open '+x+','+y);}for(const s of M.spots){assert(s.at[0]>=0&&s.at[0]<M.w&&s.at[1]<M.h,'spot on the map');if(s.hit)assert(s.hit[2]<M.w&&s.hit[3]<M.h,'hit on the map');}});
+t('v119: the poso can be moved for a fee, stays walled, taps where it stands, and a friend sees it there; gifts go up to 99',()=>{let many=0;
+ for(const n of[0,3,7,12,21,40,77,123]){st.newGame(n);const s=S(),F=MAPS.farm,d=[10+F.o.B[0],9+F.o.B[1]];assert.deepEqual(st.posoAt(),d);assert(st.solid('farm',...d));
+  const l=st.puwestoMga('poso');assert.deepEqual(l[0],d);if(l.length<2)continue;many++;const[x,y]=l[1];s.gold=100;assert.equal(typeof st.lipat('poso',x,y),'string');assert.deepEqual(st.posoAt(),d);
+  s.gold=500;assert(Array.isArray(st.lipat('poso',x,y)));assert.equal(s.gold,300);assert.deepEqual(st.posoAt(),[x,y]);assert(st.solid('farm',x,y)&&!st.solid('farm',...d),'the wall moves with it');assert(!st.daanPuwede(x,y));
+  const sp=MAPS.farm.spots.find(q=>q.id==='poso');assert.deepEqual(sp.hit,[x,y-1,x,y]);assert.match(st.lipat('poso',x,y),/already/);
+  st.save();assert(st.load());assert.deepEqual(st.posoAt(),[x,y]);assert(!st.puwestoMga('balon').slice(1).some(c=>c[0]===x&&c[1]===y),'the balon is not offered the poso tile');
+  const f=D.unpack(D.pack(S()));assert(f);st.newGame(dice());st.visit(f);assert.deepEqual(st.posoAt(),[x,y],'a friend sees it moved');st.uwi();}
+ assert(many>=5,'most farms have another spot for the poso: '+many);
+ st.newGame(0);S().puwesto={poso:[-4,99]};st.ayosLupa();assert.deepEqual(st.posoAt(),[10,9]);S().puwesto={poso:'x'};st.ayosLupa();assert.deepEqual(st.posoAt(),[10,9]);});
 console.log(ran+' passed');

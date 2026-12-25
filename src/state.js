@@ -164,7 +164,10 @@ const ayosPuno=lote=>{itakda(lote);const F=MAPS.farm,int=Number.isInteger,t0=new
  const lawa=(Array.isArray(S.lawa)?S.lawa:[]).filter(q=>q&&typeof q==='object'&&[1,2,-1,-2].includes(q.a)&&int(q.x)&&int(q.y)&&lawaTiles(q).every(k=>ok(...k.split(',').map(Number)))).slice(0,LAWA.max),basa=new Set(lawa.flatMap(lawaTiles)),seen=new Set();
  const puno=(Array.isArray(S.puno)?S.puno:[]).filter(q=>{if(!Array.isArray(q)||!FRUIT[q[0]]||!ok(q[1],q[2]))return false;const k=q[1]+','+q[2];if(basa.has(k)||seen.has(k))return false;seen.add(k);return true;}).slice(0,PUNO.max);
  S.lawa=lawa;S.puno=puno;S.putol=putol;if(!S.punla||typeof S.punla!=='object')S.punla={};
- if(lawa.length||puno.length||putol.length)itakda(lote,{puno:puno.map(q=>[q[0],q[1],q[2]]),putol,lawa:lawa.map(q=>[q.x,q.y,q.a])});};
+ // version 119: the poso (and the tap spot of a moved balon) stand where S.puwesto says
+ const pp=S.puwesto?.poso,pd=[10+F.o.B[0],9+F.o.B[1]],poso=Array.isArray(pp)&&ok(pp[0],pp[1])&&pp[1]>=4&&pp[1]<F.h0&&!F.field(pp[0],pp[1])&&!F.solid.has(pp[0]+','+pp[1])&&!basa.has(pp[0]+','+pp[1])&&!seen.has(pp[0]+','+pp[1])?[pp[0],pp[1]]:null,bb=balonAt(),balon=S.puwesto?.balon&&(bb[0]!==3+F.o.B[0]||bb[1]!==9+F.o.B[1])?bb:null;
+ if(lawa.length||puno.length||putol.length||poso||balon)itakda(lote,{puno:puno.map(q=>[q[0],q[1],q[2]]),putol,lawa:lawa.map(q=>[q.x,q.y,q.a]),poso,balon});};
+export const posoAt=()=>MAPS.farm.spots.find(q=>q.id==='poso').at;
 export const ilanLupa=()=>S.lupa.filter(q=>q.k).length,buongPresyo=()=>PRESYO[Math.min(2,ilanLupa())],
  // the barangay asks less from a friend of the town: 2% less for every heart with Kapitan Rey
  presyoLupa=()=>Math.round(buongPresyo()*(1-.02*Math.min(10,S.hearts.rey||0))/50)*50;
@@ -717,10 +720,10 @@ export const LIPAT=200;
 export const balonAt=()=>{const F=MAPS.farm,p=S.puwesto?.balon;if(Array.isArray(p)){const k=p[0]+','+p[1];if(p[1]>=3&&p[1]<F.h0&&p[0]>=0&&p[0]<F.w&&F.lupaLang(p[0],p[1])==='g'&&!F.field(p[0],p[1])&&!F.solid.has(k))return[p[0],p[1]];}return[3+F.o.B[0],9+F.o.B[1]];};
 let PM={},PK='';
 export const puwestoMga=k=>{const F=MAPS.farm,key=F.n+':'+F.o.B+':'+F.sig+':'+JSON.stringify(S.puwesto||0)+':'+(S.tinda?.b|0);if(PK!==key){PK=key;PM={};}if(PM[k])return PM[k];
- const w=k==='tinda'?2:k==='punla'?4:1,hh=k==='punla'?2:w,T=tindaAt(),K=kamaAt(),cur=k==='tinda'?[T.x,T.y]:k==='punla'?[K[0],K[1]]:balonAt(),no=new Set([...F.tayo[0],...F.mesa,...F.paradahan,...(F.dyip?.tiles||[]),...F.ugnay,F.pinto.join(),...F.spots.map(s=>s.at.join())]);
+ const w=k==='tinda'?2:k==='punla'?4:1,hh=k==='punla'?2:w,T=tindaAt(),K=kamaAt(),cur=k==='tinda'?[T.x,T.y]:k==='punla'?[K[0],K[1]]:k==='poso'?posoAt():balonAt(),no=new Set([...F.tayo[0],...F.mesa,...F.paradahan,...(F.dyip?.tiles||[]),...F.ugnay,F.pinto.join(),...F.spots.map(s=>s.at.join())]);
  if(k!=='punla'){const[a,b,c,d]=K;for(let y=b-1;y<=d+1;y++)for(let x=a;x<=c;x++)no.add(x+','+y);}
  else{const[px,py]=F.o.P;for(let y=5+py;y<=9+py;y++)for(let x=17+px;x<=25+px;x++)no.add(x+','+y);} // the punlaan keeps out of the kalabaw's shade
- const iba=new Set(k==='tinda'?[balonAt().join()]:[T.x+','+T.y,(T.x+1)+','+T.y,T.x+','+(T.y+1),(T.x+1)+','+(T.y+1),T.at.join(),...(k==='punla'?[balonAt().join()]:[])]);
+ const iba=new Set(k==='tinda'?[balonAt().join()]:[T.x+','+T.y,(T.x+1)+','+T.y,T.x+','+(T.y+1),(T.x+1)+','+(T.y+1),T.at.join(),...(k==='punla'||k==='poso'?[balonAt().join()]:[])]);
  const g=(x,y)=>{const q=x+','+y;return y>=4&&y<F.h0-1&&x>=1&&x<F.w-1&&F.lupaLang(x,y)==='g'&&!F.field(x,y)&&!F.solid.has(q)&&!F.bukas.has(q)&&!no.has(q)&&!iba.has(q);};
  const lakad=(x,y)=>{const q=x+','+y;return x>=0&&y>=3&&x<F.w&&y<F.h&&F.lupaLang(x,y)!=='w'&&!F.solid.has(q)&&!F.tayo[0].includes(q)&&!(k==='tinda'?iba.has(q):iba.has(q)&&q!==T.at.join());};
  const abot=sara=>{const seen=new Set([F.pinto.join()]),Q=[F.pinto];while(Q.length){const[x,y]=Q.pop();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=(x+a)+','+(y+b);if(seen.has(q)||sara.has(q)||!lakad(x+a,y+b))continue;seen.add(q);Q.push([x+a,y+b]);}}return seen;};
@@ -732,12 +735,12 @@ export const puwestoMga=k=>{const F=MAPS.farm,key=F.n+':'+F.o.B+':'+F.sig+':'+JS
  const out=[cur],d=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*1.2);
  while(out.length<6){let best=null,bd=0;for(const c of l){const m=Math.min(...out.map(o=>d(o,c)));if(m>bd){bd=m;best=c;}}if(!best||bd<4)break;out.push(best);}
  return PM[k]=out;};
-export const puwestoPili=(k,x,y)=>{if(!puwestoMga(k).some(c=>c[0]===x&&c[1]===y))return false;S.puwesto={...S.puwesto,[k]:[x,y]};return true;};
+export const puwestoPili=(k,x,y)=>{if(!puwestoMga(k).some(c=>c[0]===x&&c[1]===y))return false;S.puwesto={...S.puwesto,[k]:[x,y]};if(k==='poso'||k==='balon')ayosLupa();return true;};
 // what stood on those tiles moves: a decoration back to the bayong, an egg into it, a path is lifted, weeds and rocks are cleared
 const linisin=ts=>{const back=[];S.palamuti=S.palamuti.filter(q=>{const on=lapag(...q).some(k=>ts.has(k));if(on){S.gamit={...S.gamit,[q[0]]:(S.gamit?.[q[0]]|0)+1};back.push(q[0]);}return!on;});
  for(const k of ts){if(daanDito(...k.split(',').map(Number)))daanAlis(...k.split(',').map(Number));const o=S.grid[k];if(!o)continue;if(o.t==='egg')add('itlog');delete S.grid[k];}return back;};
 // Mang Isko moves it the same day. Gives the list of decorations that went back to the bayong, or the words why not
-export const lipat=(k,x,y)=>{if(!(k==='tinda'?S.tinda?.b>1:k==='punla'?S.gawa>2:S.gawa>1))return'It is not built yet.';const T=tindaAt(),K=kamaAt(),c=k==='tinda'?[T.x,T.y]:k==='punla'?[K[0],K[1]]:balonAt();if(c[0]===x&&c[1]===y)return'It already stands there. Pick another spot.';
+export const lipat=(k,x,y)=>{if(!(k==='poso'||(k==='tinda'?S.tinda?.b>1:k==='punla'?S.gawa>2:S.gawa>1)))return'It is not built yet.';const T=tindaAt(),K=kamaAt(),c=k==='tinda'?[T.x,T.y]:k==='punla'?[K[0],K[1]]:k==='poso'?posoAt():balonAt();if(c[0]===x&&c[1]===y)return'It already stands there. Pick another spot.';
  if(S.gold<LIPAT)return'You need '+peso(LIPAT-S.gold)+' more.';if(!puwestoPili(k,x,y))return'It cannot stand there.';S.gold-=LIPAT;count('lipat');
  if(k==='punla'){const dala=[],ts=new Set(); // the plants travel with their beds
   for(let j=0;j<2;j++)for(let i=0;i<4;i++){const o=(K[0]+i)+','+(K[1]+j);dala.push(S.grid[o]?.t==='soil'?S.grid[o]:{t:'soil'});delete S.grid[o];ts.add((x+i)+','+(y+j));}
