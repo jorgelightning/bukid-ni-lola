@@ -1,4 +1,10 @@
 @font-face{font-family:"Jersey 15";src:url(./vendor/jersey-15.woff2) format("woff2");font-display:block}
+/* version 121: new clothes. The pop-up under your face, the dot on it, and the mark on what is new */
+#ui #damitbago{position:absolute;z-index:3;display:flex;align-items:center;gap:10px;max-width:min(300px,calc(100% - 16px));padding:6px 14px 6px 8px;text-align:left;line-height:1.1;background:#fffdf5;color:var(--ink);border:3px solid var(--ink);border-radius:14px;transform-origin:24px -10px;pointer-events:auto;animation:damit-labas .5s cubic-bezier(.3,1.5,.5,1) both}#damitbago strong{display:block;font-size:var(--f24);color:var(--red)}#damitbago small{font-size:var(--f18)}
+#damitbago .ningning{flex:none;display:grid;place-items:center;padding:4px 6px;border-radius:10px;background:var(--gold);animation:damit-ningning .7s ease-in-out .5s 4 alternate}@keyframes damit-labas{from{transform:scale(0)}}@keyframes damit-ningning{to{background:#fff6cf;transform:translateY(-3px)}}
+#avw.damit::before{content:"";position:absolute;left:-4px;top:-4px;width:17px;height:17px;box-sizing:border-box;border:2px solid #fffdf5;border-radius:50%;background:#b3271b;z-index:2;pointer-events:none}
+.six button,.kahon{position:relative}#ui .bagotag{position:absolute;right:-3px;top:-6px;padding:0 7px 2px;border-radius:9px;background:#b3271b;color:#fff;font-size:var(--f16);line-height:1.15;z-index:1}
+@media(prefers-reduced-motion:reduce){#ui #damitbago,#damitbago .ningning{animation:none}}
 /* every letter size in one place. Big letters (a setting) makes the small ones grow the most */
 :root{--f16:16px;--f17:17px;--f18:18px;--f19:19px;--f20:20px;--f21:21px;--f22:22px;--f24:24px;--f25:25px;--f26:26px;--f27:27px;--f28:28px;--f34:34px}
 .malaki{--f16:21px;--f17:22px;--f18:23px;--f19:23px;--f20:24px;--f21:25px;--f22:26px;--f24:28px;--f25:29px;--f26:30px;--f27:31px;--f28:32px;--f34:36px}
