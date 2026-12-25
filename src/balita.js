@@ -12,15 +12,15 @@ const FRUIT=['niyog','mangga','sampalok','papaya','malunggay','kalamansi'],LUTO_
 export const BULSA=[['Pagkain','food','kanin','Cooked food and drinks go here. Cook at the kalan.'],['Ani','harvest','kamatis','Crops and fruit go here. Pick ripe plants and shake the trees.'],['Sangkap','to cook','itlog','Eggs, fish, meat and sauces go here. Aling Nena sells some.'],['Binhi','seeds','s_kangkong','Seeds go here. Aling Nena sells them down the road.'],['Gamit','things','kahoy','Wood, stone and feed go here. Clear stumps and rocks with the itak.']];
 export const bulsa=k=>k.startsWith('pal:')?4:k.startsWith('d_')||LUTO_NA.includes(k)?0:k.startsWith('s_')?3:GAMIT.includes(k)?4:CROPS[k]||FRUIT.includes(k)?1:2;
 const USE={kabibe:'Mang Isko the karpintero, in the bayan, makes a palawit or a payong from it.',kawayan:'Cook Binakol in it, or Mang Isko the karpintero makes a papag or a sulo from it.',kahoy:'For building, and gifts to the town.',bato:'For building, and gifts to the town.',darak:'Feed your hens with it at the coop.',patubig:'Pick Binhi, then put it on dug soil.'};
-let taas=60,bub=null,kanino=null,w=0,ht=0,tB=0,tG=0,tT=0,bag=0,pili='';const got=new Map();
+let kain=1,taas=60,bub=null,kanino=null,w=0,ht=0,tB=0,tG=0,tT=0,bag=0,pili='';const got=new Map();
 export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScroll,bukas})=>({
  // ---- one short message. In a menu it is a box at the top; on the farm it is a note over your head
  toast(t,sa){
   if(this.scene?.live&&!bukas())return this.ulap(t,sa);
-  const e=$('toast');e.textContent=t;e.hidden=false;e.style.top='';e.classList.remove('in');void e.offsetWidth;e.classList.add('in');clearTimeout(tT);tT=setTimeout(()=>{e.hidden=true;},2600);},
+  const e=$('toast');e.replaceChildren(t);e.hidden=false;e.style.top='';e.classList.remove('in');void e.offsetWidth;e.classList.add('in');clearTimeout(tT);tT=setTimeout(()=>{e.hidden=true;},2600);},
  // a menu just closed: what it was still saying moves over your head
- habol(){const e=$('toast');if(e.hidden||!this.scene?.live)return;e.hidden=true;this.ulap(e.textContent);},
- ulap(t,sa){const e=$('ulap');bub=t;kanino=sa||null;e.textContent=t;e.hidden=false;w=e.offsetWidth;ht=e.offsetHeight;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');clearTimeout(tB);tB=setTimeout(()=>{bub=null;e.hidden=true;},Math.max(2200,Math.min(5200,1100+t.length*48)));this.sukat();this.sunod();},
+ habol(){const e=$('toast');if(e.hidden||!this.scene?.live)return;e.hidden=true;this.ulap(e.firstElementChild||e.textContent);},
+ ulap(t,sa){const e=$('ulap');bub=t;kanino=sa||null;const haba=(t.textContent??t).length;e.replaceChildren(t);e.hidden=false;w=e.offsetWidth;ht=e.offsetHeight;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');clearTimeout(tB);tB=setTimeout(()=>{bub=null;e.hidden=true;},Math.max(2200,Math.min(5200,1100+haba*48)));this.sukat();this.sunod();},
  // keeps the note above whoever is talking, and always on the screen
  // nothing may cover it: it stays below the goal and the count
  sukat(){taas=Math.max(60,...['top','kuha'].map(i=>$(i)).filter(q=>!q.hidden).map(q=>q.getBoundingClientRect()).filter(r=>r.height&&(innerHeight>480||r.right>innerWidth*.75)).map(r=>r.bottom));},
@@ -67,20 +67,23 @@ export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScrol
   if(!this.scene.live)return;const S=st.S,ks=[...Object.keys(S.inv).filter(k=>S.inv[k]>0),...st.gamitList().map(k=>'pal:'+k)],laman=i=>ks.filter(k=>bulsa(k)===i);
   // decorations from Mang Isko sit in the Gamit pocket until you place them
   const pal=q=>q.startsWith('pal:')?PALAMUTI[q.slice(4)]:null,inf=q=>pal(q)?{name:pal(q).n,e:0}:st.info(q),ilan=q=>pal(q)?S.gamit[q.slice(4)]:S.inv[q],larawan=q=>pal(q)?pic(G.PALA(q.slice(4)),Math.min(1.6,30/G.PALA(q.slice(4)).height)):item(q);
-  if(bulsaNo!=null){bag=bulsaNo;pili='';}else if(sel!==undefined){pili=sel;if(ks.includes(sel))bag=bulsa(sel);}else if(!laman(bag).length)bag=Math.max(0,BULSA.findIndex((_,i)=>laman(i).length));
-  const l=laman(bag).sort((a,b)=>(bag?0:inf(b).e-inf(a).e)||inf(a).name.localeCompare(inf(b).name));if(!l.includes(pili))pili=l[0]||'';
-  const k=pili,P=k&&pal(k),i=k&&!P&&st.info(k),go=q=>{sfx('tap');keepScroll(()=>this.bag(q));};let note='',act=null;
-  if(P){note=[P.e,'Made by Mang Isko. Pick Palamuti on your belt on the farm, then tap the grass.'];if(S.map==='farm'&&!st.visiting())act=btn('Place it',()=>{close();this.palamutiTool(k.slice(4));});}
+  const dati=pili;if(bulsaNo!=null){bag=bulsaNo;pili='';}else if(sel!==undefined){pili=sel;if(ks.includes(sel))bag=bulsa(sel);}else if(!laman(bag).length)bag=Math.max(0,BULSA.findIndex((_,i)=>laman(i).length));
+  const l=laman(bag).sort((a,b)=>(bag?0:inf(b).e-inf(a).e)||inf(a).name.localeCompare(inf(b).name));if(!l.includes(pili)){pili=l[0]||'';kain=1;}if(dati!==pili)kain=1;
+  const k=pili,P=k&&pal(k),i=k&&!P&&st.info(k),go=q=>{sfx('tap');keepScroll(()=>this.bag(q));};let note=[],act=null;
+  if(P){note=[P.e,'Made by Mang Isko. Pick Palamuti on your belt on the farm, then tap the grass.'];if(S.map==='farm'&&!st.visiting())act=this.gawin('Place it','',()=>{close();this.palamutiTool(k.slice(4));});}
   if(i){
    const eng=i.dish?DISH[i.dish].eng:ENG[i.seed||k]||'';
    if(i.seed)note='Ripe in '+CROPS[i.seed].d+' days. Grows in '+CROPS[i.seed].in.map(q=>SEASONS[q]).join(' and ')+'.';
    else if(USE[k])note=USE[k];else if(bag){const d=Object.keys(DISH).filter(q=>DISH[q].need[k]).sort((a,b)=>DISH[a].after-DISH[b].after).map(q=>DISH[q].n);if(d.length)note='Cooks into: '+d.slice(0,2).join(', ')+(d.length>2?' and '+(d.length-2)+' more':'')+'.';}
-   if(i.e)act=btn(k==='gatas'||i.dish&&DISH[i.dish].inom?'Drink':'Eat',()=>{if(S.en>=S.max)return this.toast('You are already full of lakas.');const r=st.eat(k);sfx('good');this.toast(r.rice?'With kanin! +'+r.e+' lakas':i.dish&&DISH[i.dish].ulam?'+'+r.e+' lakas. With kanin it would fill you more.':'+'+r.e+' lakas');after();keepScroll(()=>this.bag(S.inv[k]?k:undefined));});
-   else if((i.seed||k==='patubig')&&S.map==='farm')act=btn(i.seed?'Plant':'Use',()=>{close();this.itanim(i.seed||k);});
-   note=[eng+(i.e?' · +'+i.e+' lakas':''),note].filter(Boolean);}
+   const pr=this.paraSa(k);
+   if(i.e){const inom=k==='gatas'||i.dish&&DISH[i.dish].inom,isaE=i.e+(i.dish&&DISH[i.dish].ulam&&S.inv.kanin?20:0),top=Math.max(1,Math.min(S.inv[k],Math.ceil((S.max-S.en)/isaE)));kain=Math.min(Math.max(1,kain),top);const m=kain;
+    act=this.bilangan({n:m,top,num:q=>{sfx('tap');kain=q;keepScroll(()=>this.bag(k));},act:this.gawin((inom?'Drink ':'Eat ')+m,S.en>=S.max?'':'+'+Math.min(Math.ceil(S.max-S.en),isaE*m)+' lakas',()=>{if(S.en>=S.max)return this.toast('You are already full of lakas.');
+     let e=0,may=false,c=0;while(c<m&&S.en<S.max){const r=st.eat(k);if(!r)break;c++;e+=r.e;may=may||r.rice;}sfx('good');after();kain=1;keepScroll(()=>this.bag(S.inv[k]?k:undefined));this.abot(may?'With kanin!':i.dish&&DISH[i.dish].ulam?'With kanin it would fill you more.':'',{lakas:e});},S.en>=S.max)});}
+   else if((i.seed||k==='patubig')&&S.map==='farm')act=this.gawin(i.seed?'Plant':'Use','',()=>{close();this.itanim(i.seed||k);});
+   note=[eng+(i.e?' · +'+i.e+' lakas each':''),note,i.e&&S.en>=S.max?'You are already full of lakas.':'',pr&&'Marked to cook later: '+pr].flat().filter(Boolean);}
   panel('Bayong',[h('div.tabs.bulsa',{role:'tablist'},BULSA.map((q,j)=>h('button',{type:'button',role:'tab','aria-selected':String(j===bag),class:laman(j).length?'':'wala',onclick:()=>{sfx('tap');this.bag('',j);}},pic(A.icon(q[2]),1.9),h('span',{},q[0]),h('small',{},q[1])))),
-   l.length?h('div.laman',{},l.map(q=>{const d=inf(q);return h('button.cell',{type:'button','aria-pressed':String(q===k),'aria-label':d.name+', '+ilan(q),onclick:()=>go(q)},h('b',{},String(ilan(q))),larawan(q),h('span',{},d.seed?ITEMS[d.seed][0]:d.name),d.stars?stars(d.stars):null);})):h('p.empty',{},BULSA[bag][3])],
-   {side:h('span.gold',{'aria-label':'Money'},peso(S.gold)),foot:h('div.detail.laki',{},h('div',{},P?[h('strong',{},P.n),note.map(t=>h('span',{},t))]:i?[h('strong',{},i.name,i.stars?[' ',stars(i.stars)]:null),note.map(t=>h('span',{},t))]:h('span',{},'Lakas '+Math.round(S.en)+' of '+S.max)),act)});
+   l.length?h('div.laman.benta.puno',{},l.map(q=>{const d=inf(q);return h('button.cell',{type:'button','aria-pressed':String(q===k),'aria-label':d.name+', '+ilan(q),onclick:()=>go(q)},h('b',{},String(ilan(q))),!pal(q)&&st.paraSa(q).length?this.pako():null,larawan(q),h('span',{},d.seed?ITEMS[d.seed][0]:d.name),d.stars?stars(d.stars):null,!bag&&d.e?h('em',{},'+'+d.e):null);})):h('p.empty',{},BULSA[bag][3])],
+   {side:h('span.gold',{'aria-label':'Money'},peso(S.gold)),foot:P?this.kahera(P.n,0,note,act?act.matches('.bilangan')?act:h('div.bilangan',{},act):null):i?this.kahera(i.name,i.stars,note,act?act.matches('.bilangan')?act:h('div.bilangan',{},act):null):this.kahera('Lakas '+Math.round(S.en)+' of '+S.max,0,[],null)});
  },
  itanim(k){if(this.tool()[0]!=='binhi')this.pickTool(2);const i=st.seedList().indexOf(k);if(i>=0)this.pickSeed(i);}
 });

@@ -63,8 +63,8 @@ export const permiso=ngalan=>{const S=st.S,k=kk();if(k.b)return'You already have
 export const patayo=()=>{const S=st.S,k=kk();if(k.b!==1)return k.b?'Mang Isko is already on it.':'Get the permit from Kapitan Rey first.';if(S.gold<KAINAN.p)return'You need '+peso(KAINAN.p-S.gold)+' more.';
  for(const m of['kahoy','bato'])if(!st.has(m,KAINAN[m]))return'You need '+(KAINAN[m]-(S.inv[m]||0))+' more '+m+'.';S.gold-=KAINAN.p;st.add('kahoy',-KAINAN.kahoy);st.add('bato',-KAINAN.bato);k.b=2;k.araw=st.today();return'';};
 export const bukasKainan=()=>kk().b>2;
-export const ilagaySaMenu=(i,key)=>{const S=st.S,k=kk();if(k.b<3||!(i>=0&&i<KAINAN.ulam)||!key?.startsWith('d_')||!st.has(key))return 0;const q=k.menu[i];if(q&&q[0]!==key||k.menu.some((m,j)=>j!==i&&m&&m[0]===key))return 0;
- const n=Math.min(KAINAN.max-(q?q[1]:0),S.inv[key]);if(n<1)return 0;st.add(key,-n);k.menu[i]=[key,(q?q[1]:0)+n];return n;};
+export const ilagaySaMenu=(i,key,m=99)=>{const S=st.S,k=kk();if(k.b<3||!(i>=0&&i<KAINAN.ulam)||!key?.startsWith('d_')||!st.has(key))return 0;const q=k.menu[i];if(q&&q[0]!==key||k.menu.some((m,j)=>j!==i&&m&&m[0]===key))return 0;
+ const n=Math.min(KAINAN.max-(q?q[1]:0),S.inv[key],m);if(n<1)return 0;st.add(key,-n);k.menu[i]=[key,(q?q[1]:0)+n];return n;};
 export const alisinSaMenu=i=>{const k=kk(),q=k.menu[i];if(!q)return 0;st.add(q[0],q[1]);k.menu[i]=null;return q[1];};
 export const kunin=()=>{const S=st.S,k=kk(),g=k.kita;if(!g)return 0;S.gold+=g;k.kita=0;st.count('earned',g);return g;};
 const bawas=i=>{const k=kk(),q=k.menu[i];if(--q[1]<1)k.menu[i]=null;k.sold++;st.count('sold');};

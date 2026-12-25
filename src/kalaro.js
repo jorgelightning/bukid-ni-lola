@@ -74,15 +74,14 @@ export const kalaro=({h,pic,btn,panel})=>({
  },
  dalawBigay(f){
   const M=st.ako(),l=K.kaya(M);let pick='',n=1;
-  const msg=h('p.kd-kind',{role:'status'},''),grid=h('div.laman.benta.puno'),nums=h('div.kahera'),go=btn('Pick something to give',()=>give(),'bayad');go.disabled=true;
-  const draw=()=>{grid.replaceChildren(...l.map(k=>h('button.cell',{type:'button','aria-pressed':String(pick===k),'aria-label':K.ngalanNg(k)+', you have '+M.inv[k],onclick:()=>{sfx('tap');pick=k;n=1;draw();}},h('b',{},String(M.inv[k])),(()=>{try{const c=A.icon(k);return pic(c,30/Math.max(c.width,c.height));}catch(e){return null;}})(),h('span',{},K.ngalanNg(k)))));
-   const most=pick?Math.min(K.BIGAY_MAX,M.inv[pick]):1,isa=(t,lb,off,m)=>h('button.btn.plain.isa'+(off?'.dim':''),{type:'button','aria-label':lb,'aria-disabled':String(off),onclick:()=>{if(off)return;sfx('tap');n=m;draw();}},t);
-   nums.replaceChildren(h('div.detail',{},h('div',{},h('strong',{},pick?K.ngalanNg(pick):'Nothing picked yet'),h('span',{},pick?'You can give up to '+most+'.':'Tap something above.'))),h('div.bilangan',{},isa('−','One less',n<2,n-1),h('output',{'aria-label':'How many'},String(n)),isa('+','One more',n>=most,n+1),go));
-   go.disabled=!pick;go.textContent=pick?'Give '+n+' '+K.ngalanNg(pick):'Pick something to give';};
+  const msg=h('p.kd-kind',{role:'status'},''),grid=h('div.laman.benta.puno'),nums=h('div');pick=l[0]||'';let go=null;
+  const draw=()=>{grid.replaceChildren(...l.map(k=>this.selda({k,n:K.ngalanNg(k),b:M.inv[k],star:st.info(k).stars,on:pick===k,go:()=>{sfx('tap');pick=k;n=1;draw();}})));
+   const most=pick?Math.min(K.BIGAY_MAX,M.inv[pick]):1;go=this.gawin('Give '+n,K.ngalanNg(pick),()=>give());
+   nums.replaceChildren(this.kahera(K.ngalanNg(pick),st.info(pick)?.stars,['You can give up to '+most+'.'],this.bilangan({n,top:most,num:m=>{sfx('tap');n=m;draw();},quick:most>1?btn('All '+most,()=>{n=most;draw();},n===most?'plain.dim':'plain',{'aria-label':'Choose all '+most}):null,act:go})));};
   const give=async()=>{if(!pick||(M.inv[pick]||0)<n)return;go.disabled=true;const r=await K.bigay(f.online,'gift',pick,n);
    if(r.s!==200){go.disabled=false;sfx('no');if(r.s===400&&n>3){n=3;draw();msg.textContent='The gift road takes only 3 at a time for now. Try 3.';return;}msg.textContent=r.j?.error==='today'?'You already left a gift for '+f.online+' today. Come back tomorrow.':r.s===0?'No internet now. Your gift stays in your bayong.':K.bakit(r);return;}
    M.inv[pick]-=n;if(M.inv[pick]<=0)delete M.inv[pick];this.closeAll();sfx('good');this.toast('Your gift is on its way. '+f.online+' gets it the next time they play.');};
-  draw();
+  if(l.length)draw();
   panel('Leave a gift',[h('p.note',{},'One gift a day for each friend, from your own bayong. As many of one thing as you like.'),l.length?grid:h('p.note',{},'Your bayong has nothing to give yet.'),msg],{onclose:()=>this.dalawMenu(f),foot:l.length?nums:btn('Back',()=>this.dalawMenu(f),'plain')});
  },
  // when the game opens: what friends left while you were away

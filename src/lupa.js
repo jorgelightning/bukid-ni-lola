@@ -98,13 +98,13 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
  // the itak on a tree: cut it down for kahoy, and the ground is open again
  putolPuno(k,x,y){
   const m=st.putolNote(x,y);if(m){sfx('no');return this.toast(m);}const nm=FRUIT[k]?ITEMS[FRUIT[k]][0].toLowerCase()+' tree':'shade tree',n=st.putolKahoy();
-  this.ask('Cut down this '+nm+'? You get '+n+' kahoy, and the ground is open again. It uses '+st.PUNO.en+' lakas.','Cut it down',()=>this.scene.putolAnim(x,y,()=>{const r=st.putol(x,y);if(typeof r==='string'){sfx('no');return this.toast(r);}this.scene.muli();this.kuha('kahoy',r.n);this.toast('The '+nm+' is down. +'+r.n+' kahoy.');}));
+  this.ask('Cut down this '+nm+'? You get '+n+' kahoy, and the ground is open again. It uses '+st.PUNO.en+' lakas.','Cut it down',()=>this.scene.putolAnim(x,y,()=>{const r=st.putol(x,y);if(typeof r==='string'){sfx('no');return this.toast(r);}this.scene.muli();this.kuha('kahoy',r.n);this.abot('The '+nm+' is down.',{gamit:{kahoy:r.n}});}));
  },
  // Mang Ben's small fish: 3% less for every heart with him
  isdaNiBen(i,puso){
   const S=st.S,back=()=>this.tinda('ben'),hp=Math.min(10,S.hearts.ben||0),SABI={tilapia:'Tilapia po.',bangus:'Bangus po.'};
   this.speak({who:'ben',text:(puso!==undefined?'There! Your pond is full of water. ':'')+'Now the small fish. I have tilapia and bangus. Fed every day, they are big in 3 days.',
-   note:h('div',{},puso?h('p.new',{},'You dug it together. +1 heart with Mang Ben.'):null,h('p.note',{},hp<10?'Every heart with Mang Ben takes 3% off the fish. You have '+hp+' of 10.':'You have all 10 hearts with Mang Ben: 30% off the fish.')),
+   note:h('div',{},puso?h('div',{},h('p.note',{},'You dug it together.'),this.premyo({puso:['ben']})):null,h('p.note',{},hp<10?'Every heart with Mang Ben takes 3% off the fish. You have '+hp+' of 10.':'You have all 10 hearts with Mang Ben: 30% off the fish.')),
    reps:[...Object.keys(st.SEMILYA).map(k=>({t:SABI[k],en:st.SEMILYA[k][0]+' small '+ITEMS[k][0].toLowerCase()+', '+peso(st.presyoSemilya(k)),go:()=>{const p=st.presyoSemilya(k),e=st.lagyanIsda(i,k);
      if(e){sfx('no');return this.speak({who:'ben',text:'They are '+peso(p)+', and you have '+peso(S.gold)+'. The pond can wait. Come back after you sell your harvest.',reps:[{t:'Babalik po ako.',en:'I will come back',go:back}]});}
      sfx('water');this.scene.save();after();this.speak({who:'ben',text:'I will bring them to your farm this afternoon. Feed them darak every morning. Aling Nena sells it. When they are big, tap the pond to catch them.',note:h('p.new',{},'The '+ITEMS[k][0].toLowerCase()+' are in your pond.'),reps:[{t:'Salamat po, Mang Ben!',en:'thank you, Mang Ben',go:back}]});}})),{t:'Mamaya na po.',en:'later',go:back}]});

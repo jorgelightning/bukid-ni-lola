@@ -27,13 +27,13 @@ export const tulungan=({h,pic,btn,panel,close,after})=>{
     {t:S_T.hindi[0],en:S_T.hindi[1],plain:true,go:()=>{st.tumanggi();this.scene.save();this.speak({who:J.who,text:'['+S_T.ayos[0]+']',en:S_T.ayos[1],reps:[{t:'Salamat po!',en:'thank you',go:after}]});}}].filter(Boolean)});
  },
  gawinTulong(){
-  const q=st.tulongNgayon();if(!q)return;const k=q.k,J=st.TULONG[k],m=st.tulongGawin();if(m){sfx('no');return this.toast(m);}sfx('fanfare');after();this.scene.save();
-  panel(PAMAGAT[k],[pic(larawan(k),1.9,'buo'),h('p',{},GAWA[k]),h('p.new',{},'+1 heart with '+J.may.map(ngalan).join(', ')+'.'),h('p.note',{},J.oras+' hours went by.')],{small:true,locked:true,foot:btn('OK',()=>this.speak({who:J.who,text:'['+S_T.salamat[0]+']',en:S_T.salamat[1],reps:[{t:PASA.anuman[0],en:PASA.anuman[1],go:after}]}))});
+  const q=st.tulongNgayon();if(!q)return;const k=q.k,J=st.TULONG[k],was={...st.S.hearts},m=st.tulongGawin();if(m){sfx('no');return this.toast(m);}sfx('fanfare');after();this.scene.save();
+  panel(PAMAGAT[k],[pic(larawan(k),1.9,'buo'),h('p',{},GAWA[k]),this.premyo({puso:Object.fromEntries(J.may.map(w=>[w,(st.S.hearts[w]||0)-(was[w]||0)]))}),h('p.note',{},J.oras+' hours went by.')],{small:true,locked:true,foot:btn('OK',()=>this.speak({who:J.who,text:'['+S_T.salamat[0]+']',en:S_T.salamat[1],reps:[{t:PASA.anuman[0],en:PASA.anuman[1],go:after}]}))});
  },
  // on the screen of the one who asked
  pasaBtn(id,back,small){if(!st.pasaKaya(id))return null;const fn=()=>{close();this.pasalubong(id,back);};return small?h('button.btn.plain',{type:'button',onclick:()=>{sfx('tap');fn();}},PASA.alay[0]):go(PASA.alay[0],'give something you brought home',fn);},
- pasalubong(id,back){
-  const l=st.pasaList(),balik=()=>{after();if(back)back();};if(!st.pasaKaya(id))return balik();
-  panel('Pasalubong for '+ngalan(id),[h('p',{},h('strong',{},'“Para po sa inyo.” '),'This is for you. What did you bring? One thing a day for each neighbor.'),h('div.menu',{},l.map(k=>go(st.info(k).name,'you have '+st.S.inv[k],()=>{const r=st.pasalubong(id,k);if(!r)return;sfx('goal');this.scene.save();after();close();
-   const s=PASA[k]||(st.today()%2?PASA.iba:PASA.naalala);this.speak({who:id,text:'['+s[0]+']',en:s[1],note:r.gain?h('p.new',{},'+1 heart with '+ngalan(id)+'.'):null,reps:[{t:PASA.anuman[0],en:PASA.anuman[1],go:balik}]});})))],{small:true,onclose:balik,foot:btn('Not now',()=>{close();balik();},'plain')});
+ pasalubong(id,back,sel){
+  const l=st.pasaList(),k=l.includes(sel)?sel:l[0],balik=()=>{after();if(back)back();};if(!st.pasaKaya(id))return balik();
+  panel('Pasalubong for '+ngalan(id),[h('p',{},h('strong',{},'“Para po sa inyo.” '),'This is for you. What did you bring? One thing a day for each neighbor.'),this.luto(l,k,q=>this.pasalubong(id,back,q))],{small:true,onclose:balik,foot:this.kahera(st.info(k).name,st.info(k).stars,['From your trip. You have '+st.S.inv[k]+'.'],this.bilangan({act:this.gawin('Give 1','',()=>{const r=st.pasalubong(id,k);if(!r)return;sfx('goal');this.scene.save();after();close();
+   const s=PASA[k]||(st.today()%2?PASA.iba:PASA.naalala);this.speak({who:id,text:'['+s[0]+']',en:s[1],note:this.premyo({puso:{[id]:r.gain}}),reps:[{t:PASA.anuman[0],en:PASA.anuman[1],go:balik}]});})}))});
  }};};
