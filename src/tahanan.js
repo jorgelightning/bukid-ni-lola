@@ -77,7 +77,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
     if(u.id==='balon'||u.id==='punlaan'){const k=u.id==='balon'?'balon':'punla';return this.puwesto(k,(x,y)=>{st.puwestoPili(k,x,y);this.pagandahin(back);bayad();},{back:()=>this.pagandahin(back)});}bayad();},ok?'':'plain.dim'):btn('Got it',back||close)});
  },
  gumawa(back,pili,n=1){
-  const S=st.S,here=S.map==='bayan',ayos=['bakod','pinto',...Object.keys(PALAMUTI).filter(k=>!bakod(k)&&!PALAMUTI[k].regalo)],cost=(q,m)=>q.mat?Object.keys(q.mat).map(k=>q.mat[k]*m+' '+k).join(', '):peso(q.p*m);
+  const S=st.S,here=S.map==='bayan',ayos=['bakod','pinto',...Object.keys(PALAMUTI).filter(k=>!bakod(k)&&k!=='batong'&&!PALAMUTI[k].regalo)],cost=(q,m)=>q.mat?Object.keys(q.mat).map(k=>q.mat[k]*m+' '+k).join(', '):peso(q.p*m);
   const can=(k,m)=>{const q=PALAMUTI[k];return S.gold>=q.p*m&&Object.keys(q.mat||{}).every(x=>st.has(x,q.mat[x]*m));},again=(k,m)=>keepScroll(()=>this.gumawa(back,k,m));
   // version 110: how many is asked the way the shops ask it: Ilan? with a minus and a plus, as many as you can pay for (10 of a fence or a stepping stone, 5 of anything else)
   const q=pili&&PALAMUTI[pili];let top=1;if(q)for(let m=2;m<=(bakod(pili)||pili==='batong'?10:5)&&can(pili,m);m++)top=m;if(n>top||n<1)n=1;

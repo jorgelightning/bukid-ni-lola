@@ -31,10 +31,19 @@ export const mirror=({h,pic,btn,panel,close,after,words})=>{
   const leave=back||close;
   panel('Sino ka?',[h('div.harap',{},see,h('div',{},h('p.note',{},'Tap to turn around'),inp,btn('Shuffle',()=>{o=anyLook();draw();},'plain'))),tabs,grid,cols],{small:true,onclose:leave,foot:[btn('Back',leave,'plain'),btn('Ako ito! This is me',()=>{if(!this.named(inp))return;const n=inp.value;close();this.wear(o,n);then&&then();})]});
  },
+ // version 121: new clothes. They pop up under your face with their name, then tuck themselves into it and leave a dot
+ damitBukas:()=>!!document.getElementById('damitbago'),
+ damitPakita(k){
+  const u=SUIT[k],me=document.getElementById('avw'),ui=document.getElementById('ui'),S=st.S;if(!u||!me)return;const kita=()=>{st.damitIpinakita(k);this.hud();this.scene.saveT=.8;};
+  const e=h('button',{id:'damitbago',type:'button','aria-label':'Bagong damit! New clothes: '+u.n+', '+u.e+'. Tap to see',onclick:()=>{alis();if(!this.busy()){sfx('tap');this.damitPunta();}}},h('span.ningning',{},man({...READY[0],...S.me,...u.o},2.6)),h('span.sabi',{},h('strong',{},'Bagong damit!'),h('small',{},'New clothes: '+u.n+', '+u.e))),r=me.getBoundingClientRect();
+  let tapos=false;const alis=()=>{if(tapos)return;tapos=true;clearTimeout(tm);e.remove();kita();},tm=setTimeout(()=>{const b=e.getBoundingClientRect(),q=me.getBoundingClientRect();if(matchMedia('(prefers-reduced-motion: reduce)').matches||!e.animate)return alis();const a=e.animate([{transform:'none',opacity:1},{transform:`translate(${Math.round(q.x+q.width/2-b.x-b.width/2)}px,${Math.round(q.y+q.height/2-b.y-b.height/2)}px) scale(.15)`,opacity:.5}],{duration:420,easing:'ease-in'});a.onfinish=a.oncancel=alis;setTimeout(alis,900);},4200);
+  e.style.left=Math.round(Math.max(8,r.left))+'px';e.style.top=Math.round(r.bottom+12)+'px';ui.append(e);sfx('goal');},
+ // where the news and the pop-up lead: the wardrobe when you are home, your own page when you are not
+ damitPunta(){if(!this.scene.live||st.visiting())return;return st.S.map==='house'?this.aparador(st.S.suit):this.ako();},
  // the wardrobe at home: your own clothes, and the ones you earned
  aparador(k=st.S.suit,shut=close){
-  const S=st.S,u=SUIT[k],own={...READY[0],...S.me},on=S.suit===k,has=!k||st.earned(k),help=h('p.help',{role:'status'},u&&has?(S.lang>0?'Tap a word to see what it means.':u.te):'');
-  const cell=(id,n)=>{const q=SUIT[id],ok=!id||st.earned(id);return h('button'+(ok?'':'.kulang'),{type:'button','aria-pressed':String(id===k),'aria-label':n+(ok?'':', not yet'),onclick:()=>{sfx('tap');this.aparador(id,shut);}},man({...own,...(q?q.o:{})},1.8),h('span',{},n),ok?null:h('small',{},Math.min(q.of,q.have(S))+' of '+q.of));};
+  const S=st.S,bago=Object.keys(S.damitBago).filter(q=>q!==k);if(Object.keys(S.damitBago).length){st.damitNakita(k);this.hud();this.scene.saveT=.8;}const u=SUIT[k],own={...READY[0],...S.me},on=S.suit===k,has=!k||st.earned(k),help=h('p.help',{role:'status'},u&&has?(S.lang>0?'Tap a word to see what it means.':u.te):'');
+  const cell=(id,n)=>{const q=SUIT[id],ok=!id||st.earned(id);return h('button'+(ok?'':'.kulang'),{type:'button','aria-pressed':String(id===k),'aria-label':n+(ok?'':', not yet')+(bago.includes(id)?', bago (new)':''),onclick:()=>{sfx('tap');this.aparador(id,shut);}},man({...own,...(q?q.o:{})},1.8),h('span',{},n),bago.includes(id)?h('b.bagotag',{},'bago'):null,ok?null:h('small',{},Math.min(q.of,q.have(S))+' of '+q.of));};
   panel('Aparador: my clothes',[h('div.tabing',{},pic(B.JEEP(),2.6),man({...own,...(u?u.o:{})},3)),h('div.six.maliit',{},cell('','My own'),Object.keys(SUIT).map(id=>cell(id,SUIT[id].n))),
    u?h('div',{},has?h('div.line',{},words(u.t,help)):h('p',{},'Hindi pa. Not yet. '+u.how),has?help:null,has?h('p.note',{},u.say):h('p.note',{},'This is how it would look on you.')):h('p.note',{},'The look you made yourself.')],
    {small:true,onclose:shut,foot:[btn('Change my look',()=>this.sino({back:()=>this.aparador(k,shut),then:()=>this.aparador('',shut)}),'plain'),btn(on?'Wearing it':has?'Wear it':'Not yet',()=>{if(on)return shut();if(!has){sfx('no');return this.toast(u.how);}S.suit=k;A.wear(st.look(),S.name);sfx('good');after();this.aparador(k,shut);},has&&!on?'':'plain'+(has?'':'.dim'))]});
