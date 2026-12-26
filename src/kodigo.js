@@ -142,6 +142,10 @@ export const gising=raw=>{const k=basa();if(!k||!raw||!st.S||!pareho(raw,k)||par
 export const ibalik=()=>{const d=dati();if(!d||!st.fromFarm(d.farm))return false;try{store.removeItem(DATI);}catch(e){}const q=basa();if(q){delete q.newer;delete q.two;sulat(q);}return true;};
 export const simula=()=>{if(!saan())return;const go=w=>()=>{ipadala(w);};setInterval(go('timer'),6e4);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){tago=Date.now();ipadala('hide');}});addEventListener('pagehide',go('hide'));addEventListener('online',go('online'));addEventListener('blur',go('blur'));};
+// version 122: signed in, and the farm here is not the one online yet
+export const hindiPa=()=>{try{const k=basa();if(!saan()||!k||k.gone||k.two||st.visiting()||!st.S)return false;const S=bukidKo();return !!S?.stat?.begun&&!pareho(S,k);}catch(e){return false;}};
+// leaving: what to do when the player goes back. dirty = not online yet, huli = when we last warned. 'babala' = warn and stay, 'alis' = let them go
+export const pagAlis=(dirty,huli,now=Date.now())=>dirty&&now-huli>6000?'babala':'alis';
 export const naka=()=>{const k=basa();return k&&!k.gone?k:null;};
 // the save-status dot (green tick, yellow three dots, red slash, grey dash). Pure, so the rules test it without the game
 export const SAGOT=6e4;

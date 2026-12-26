@@ -2,7 +2,7 @@ import{dice}from'./maps.js';
 import*as st from'./state.js';
 import{Play,view}from'./play.js';
 import{ui}from'./ui.js';
-import{simula,kapag,naka,Z,hilaw,gising}from'./kodigo.js';
+import{simula,kapag,naka,Z,hilaw,gising,hindiPa,pagAlis,ipadala}from'./kodigo.js';
 // The canvas is drawn at the screen's own sharpness. Each game pixel is a whole number of screen
 // pixels (view.z), and movement steps by one screen pixel, so walking is smooth on any phone.
 const size=()=>{const w=innerWidth,h=innerHeight,d=devicePixelRatio||1,t=Math.max(2,Math.min(4,Math.min(w,h)/156)),z=view.z=Math.max(1,Math.round(t*d));return{w:Math.ceil(w*d),h:Math.ceil(h*d),z:1/d};};
@@ -26,6 +26,10 @@ const start=()=>{
  for(const k of['bag','ako','menu','balita'])document.getElementById(k).onclick=()=>ui.scene.nap||ui.scene.fade||st.visiting()||ui[k]();
  // the online copy (only when the service address is set in kodigo.js)
  simula();kapag(()=>{ui.kodigoDot?.(true);if(naka()?.two)ui.kodigoSuri?.('two');});addEventListener('focus',()=>ui.kodigoSuri?.('focus'));setInterval(()=>ui.kodigoSuri?.('timer'),6e4*Z);setInterval(()=>ui.kodigoDot?.(true),1e4);
+ // version 122: leaving before the farm is online. Closing the window asks first (the browser's own question); going back warns once and saves, and a second back within a few seconds leaves anyway
+ addEventListener('beforeunload',e=>{keep();if(hindiPa()){ipadala('alis');e.preventDefault();e.returnValue='';}});
+ {let bitag=0,kusa=0,huli=0;const lagay=()=>{try{history.pushState({bukid:1},'');bitag=1;}catch(e){}},ayos=()=>{if(!ui.scene?.live)return;const d=hindiPa();if(d&&!bitag)lagay();else if(!d&&bitag&&Date.now()-huli>6000){kusa=1;bitag=0;history.back();}};
+  setInterval(ayos,5000);addEventListener('popstate',()=>{if(kusa){kusa=0;return;}bitag=0;if(pagAlis(hindiPa(),huli)==='babala'){huli=Date.now();lagay();ipadala('alis');ui.toast('Sandali! Wait: your farm is not saved online yet. Saving now. Go back again to leave anyway.');}else history.back();});}
  document.getElementById('sd').onclick=()=>ui.scene.nap||ui.scene.fade||st.visiting()||ui.kodigoTip();
  if(['localhost','127.0.0.1'].includes(location.hostname))window.dbg={game,ui,st};
 };

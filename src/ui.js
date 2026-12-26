@@ -72,7 +72,10 @@ const tabs=(list,cur,go)=>h('div.tabs',{role:'tablist'},list.map(([k,n])=>h('but
 const gold=()=>h('span.gold',{},peso(st.S.gold));
 // speech as words. Tagalog sits in [brackets] and each word is a button; help shows its meaning
 const norm=w=>w.toLowerCase().replace(/[^a-zñ-]/g,'');
-const words=(text,help)=>text.split(/(\[[^\]]*\])/).flatMap(s=>{const tl=s[0]==='[';return(tl?s.slice(1,-1):s).split(' ').filter(Boolean).map(x=>{const[w,m='']=x.split('|'),tail=m.replace(/[a-z ]/gi,''),en=tl&&(m.replace(/[^a-z ]/gi,'')||D[norm(w)]);return en?h('button.w',{type:'button',onclick:e=>{const b=e.currentTarget;sfx('tap');for(const q of b.parentNode.querySelectorAll('.on'))q.classList.remove('on');b.classList.add('on');help.textContent=norm(w)+' = '+en;help.hidden=false;}},w+tail):h('span',{},w+tail);});});
+// the kwaderno words fill in where the dictionary has nothing
+const WD={};for(const k in W){const a=W[k];if(a&&typeof a[0]==='string'&&typeof a[1]==='string'&&!a[0].includes(' ')){const n=norm(a[0]);if(n&&!WD[n])WD[n]=a[1];}}
+const words=(text,help)=>text.split(/(\[[^\]]*\])/).flatMap(s=>{const tl=s[0]==='[';return(tl?s.slice(1,-1):s).split(' ').filter(Boolean).map(x=>{const[w,m='']=x.split('|'),tail=m.replace(/[a-z ]/gi,''),en=tl&&(m.replace(/[^a-z ]/gi,'')||D[norm(w)]||WD[norm(w)]);// version 122: a tapped word turns to English right where it stands, and back again on the next tap
+ return en?h('button.w',{type:'button','aria-label':w+', tap for English',onclick:e=>{const b=e.currentTarget,on=!b.classList.contains('on');e.stopPropagation();sfx('tap');b.classList.toggle('on',on);b.textContent=(on?en.split(/[;,(]/)[0].trim()||en:w)+tail;if(on&&help){help.textContent=norm(w)+' = '+en;help.hidden=false;}}},w+tail):h('span',{},w+tail);});});
 const after=()=>ui.scene.after();
 // the picture on a reply tile, from its words
 const IKON=[[/mamaya|later|not now|not yet|hindi po|huwag|paalam|goodbye|wala po/i,'👋'],[/salamat|thank/i,'🙏'],[/turuan|teach|aral|lesson|learn|paano/i,'📖'],[/bili|buy|isa nga|magkano|bayad|pay|₱|piso|benta|sell/i,'🪙'],[/kain|eat|luto|cook|ulam/i,'🍲'],[/gawa|build|tayo ng|make|ayos|fix/i,'🔨'],[/tulong|help|trabaho|work|hire|upa/i,'🤝'],[/lupa|land|bukid|farm/i,'🌾'],[/laro|play|game/i,'🎲'],[/gamot|medicine|sakit|check/i,'💊'],[/opo|^oo|yes|sige|i understand|a little/i,'👍']];
