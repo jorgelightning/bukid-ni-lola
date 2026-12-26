@@ -597,12 +597,14 @@ export const ui={scene:null,closeAll:close,
    catch(e){const t=h('textarea',{readonly:true,rows:4,'aria-label':'Your backup code'});t.value=c;body.querySelector('textarea')?.remove();body.append(t);t.focus();t.select();this.toast('Press and hold the code to copy it.');}};
   const body=h('div.kd-fold',{hidden:true},h('p.kd-keep',{},'Your farm lives on this phone. If the phone is lost, broken or reset, the farm is gone, unless you kept a code.'),
    h('p.note',{},'A backup code is your whole farm as text. Copy it and keep it in your notes, or send it to yourself. It works without internet and without an account. Make a new one now and then: it keeps the farm as it is when you copy it.'),
-   h('div.menu',{},has?r2('Copy my backup code','keep it somewhere safe',copy,''):null,r2('Load a backup code','it starts with BNL1',()=>this.kodigoBNL()),this.kodigoOn?.()?r2('I have a save code','20 signs, like 7KQ2-…',()=>this.kodigoTipa()):null));
+   h('div.menu',{},has?r2('Copy my backup code','keep it somewhere safe',copy,''):null,r2('Load a backup code','it starts with BNL1',()=>this.kodigoBNL()),st.itinabi().length?r2('Open the farm that was put aside','an older farm this device could not open',()=>has?this.ask('Open the farm that was put aside? It takes the place of the farm here now.','Open it',()=>{this.kodigoHiwalay();this.buksanItinabi();},'Keep mine',true):this.buksanItinabi()):null,this.kodigoOn?.()?r2('I have a save code','20 signs, like 7KQ2-…',()=>this.kodigoTipa()):null));
   const b=h('button.btn.plain.dalawa.kd-foldbtn',{type:'button','aria-expanded':'false',onclick:()=>{sfx('tap');const o=body.hidden;body.hidden=!o;b.setAttribute('aria-expanded',String(o));arr.textContent=o?'▾':'▸';sm.textContent=o?'tap to close':closed;if(o)body.scrollIntoView?.({block:'nearest'});}},h('span',{},'Save my farm offline'),sm,arr);
   return[b,body];},
  // load a backup code (here, or pasted on the "I have a save code" screen); asks first when this phone already has a farm
  loadBackup(t,done){const go=()=>{const r=st.fromCode(t);if(r){this.kodigoAlis();dalaw.merge(r.kalaro);const S=st.S;this.scene.enter(S.map,S.x,S.y,'d');this.toast('Farm loaded.');done?.();}else this.toast('That code is damaged or incomplete. Your farm was not changed.');};
   if(!st.S?.stat?.begun)return go();this.ask('Replace the farm on this device?','Replace',go,'Keep mine');},
+ // the farm was opened in another window after this one
+ ibangBintana(){if(open?.classList.contains('bintana'))return;panel('Open in another window',h('p',{},'Your farm is open in another window on this device. This one rests, so nothing gets mixed up.'),{small:true,locked:true,foot:btn('Play here',()=>location.reload(),'big')}).classList.add('bintana');},
  warnSave(){if(warned)return;warned=true;this.say('This browser is not letting the game save. Private browsing is the usual reason. Open the game in a normal window to keep your farm.');},
  // starting over asks twice, and the second answer needs a moment, so a fast double tap cannot erase a farm
  ulit(){
@@ -610,13 +612,17 @@ export const ui={scene:null,closeAll:close,
    this.ask('Are you sure? This erases the farm for good. It cannot be undone.','Yes, erase it',()=>{const{malaki,tanda,maikli,walaMusika,walaEpekto}=st.S;this.kodigoAlis();Object.assign(st.newGame(dice()),{malaki,tanda,maikli,walaMusika,walaEpekto});this.scene.enter('farm',st.S.x,st.S.y,'d');st.save();this.title();},keep,true);
    const b=[...open.querySelectorAll('footer .btn')].pop();b.disabled=true;setTimeout(()=>{b.disabled=false;},1200);},keep,true);
  },
+ // version 130: the farm on this device could not be opened. It is on the shelf (state.js), and nothing writes over it
+ diMabuksan:di=>h('p.kd-keep',{role:'status'},di==='puno'?'Your farm could not be opened, and this device has no room to put it aside. Do not start a new farm yet. Get the newest version below, then try again.':'Your farm could not be opened. It is kept safe on this device.'+(di==='luma'?' It was saved by a newer version of the game: get that version below, then try again.':' Get the newest version below, then try again.')),
+ buksanItinabi(){if(!st.buksanItinabi()){sfx('no');return this.toast('It does not open yet. It is still kept safe.');}const S=st.S;this.scene.enter(S.map,S.x,S.y,'d');sfx('good');if(this.scene.live){close();this.hud();}else this.title();this.toast('Your farm is back!');},
  title(){
-  const has=!!st.S.stat.begun;this.hitsura();
-  const start=()=>{const gone=has?st.away():0;st.count('begun');close();document.body.classList.add('playing');this.scene.live=true;this.scene.save();this.hud();const next=()=>{if(!st.S.intro)this.arrive();else if(st.S.lang<0)this.level('Let us speak more Tagalog at home, [apo.] How much do you know?',()=>{after();this.toast('Lola has something to ask you, inside the house.');});else this.balik(gone);};const una=()=>st.S.intro||st.S.stat.dig||st.S.stat.pick?next():this.bukidMo(next);if(st.S.asked)una();else this.pili(una,st.S.intro);};
+  const has=!!st.S.stat.begun,di=has?'':st.hindiMabuksan();this.hitsura();
+  const start=()=>{if(di)this.kodigoHiwalay();const gone=has?st.away():0;st.count('begun');close();document.body.classList.add('playing');this.scene.live=true;this.scene.save();this.hud();const next=()=>{if(!st.S.intro)this.arrive();else if(st.S.lang<0)this.level('Let us speak more Tagalog at home, [apo.] How much do you know?',()=>{after();this.toast('Lola has something to ask you, inside the house.');});else this.balik(gone);};const una=()=>st.S.intro||st.S.stat.dig||st.S.stat.pick?next():this.bukidMo(next);if(st.S.asked)una();else this.pili(una,st.S.intro);};
   const bago=this.incoming&&dalaw.friend(this.incoming);
-  panel('Bukid ni Lola',h('div.title',{},h('div.parade',{},pic(A.person(A.WHO.lola,'d'),3),pic(A.plate('sinigang'),3),pic(A.person(A.WHO.me,'d'),3)),h('p',{},'Come home, grow the ingredients, cook with Lola, and learn Tagalog along the way.'),this.kodigoAko(),bago?h('div.dating',{},this.face(bago),h('p',{},h('strong',{},bago.name+' sent you a farm!'),' It is saved with your friends.')):null),{small:true,locked:true,foot:h('div.menu',{},
+  panel('Bukid ni Lola',h('div.title',{},h('div.parade',{},pic(A.person(A.WHO.lola,'d'),3),pic(A.plate('sinigang'),3),pic(A.person(A.WHO.me,'d'),3)),h('p',{},'Come home, grow the ingredients, cook with Lola, and learn Tagalog along the way.'),this.kodigoAko(),bago?h('div.dating',{},this.face(bago),h('p',{},h('strong',{},bago.name+' sent you a farm!'),' It is saved with your friends.')):null,di?this.diMabuksan(di):null),{small:true,locked:true,foot:h('div.menu',{},
    bago?btn('Visit '+bago.name+'’s farm',()=>this.dumalaw(bago.id),'big'):null,
-   btn(has?'Continue · '+petsaText(st.S.buwan,st.S.day):'Start farming',start,bago?'plain':'big'),
+   di?btn('Try to open my farm',()=>this.buksanItinabi(),'big'):null,
+   btn(has?'Continue · '+petsaText(st.S.buwan,st.S.day):di?'Start a new farm':'Start farming',di==='puno'?()=>this.ask('Start a new farm? The farm that could not be opened will be erased.','Start new',start,'Not yet',true):start,bago||di?'plain':'big'),
    this.ibaBtn(),this.ofLayn(),this.verBtn())}).classList.add('titleveil');this.kodigoTingin();
  }};
 // with Fewer words: only the two things that matter most today, one sentence each

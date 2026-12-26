@@ -6,9 +6,10 @@ import{petsaText}from'./petsa.js';
 import{MAPS,WATER,bukid}from'./maps.js';
 import{sfx}from'./audio.js';
 import*as K from'./kaibigan.js';
-import{saan,kailan,ngalan,goodAcc,ipadala}from'./kodigo.js';
+import{saan,kailan,ngalan,goodAcc,ipadala,Z}from'./kodigo.js';
 export const when=at=>{const d=Math.round((new Date().setHours(0,0,0,0)-new Date(at).setHours(0,0,0,0))/864e5);return d<1?'sent today':d<2?'sent yesterday':'sent '+d+' days ago';};
 export const HELLO=['Tuloy ka! = Come in!','Kumain ka na ba? = Have you eaten?','Salamat sa dalaw! = Thank you for visiting!'];
+let koreoT=0,regalo=null; // when the gifts were last asked for, and the ones not shown yet
 export const kalaro=({h,pic,btn,panel})=>({
  face:f=>{A.kalaro(st.lookOfFriend(f));return pic(A.FACE('kalaro'),2,'face');},
  kalaro(){
@@ -69,7 +70,7 @@ export const kalaro=({h,pic,btn,panel})=>({
    dry?btn('Water '+dry+' dry plants · '+c+' lakas',async()=>{if(M.en<c){sfx('no');return this.toast('Not enough lakas. Eat something first.');}
      const r=await K.bigay(f.online,'water');
      if(r.s!==200){sfx('no');return this.toast(r.j?.error==='today'?'You already watered for '+f.online+' today.':K.bakit(r));}
-     M.en-=c;K.diligin(st.S);this.scene.draw?.();this.closeAll();sfx('good');this.hud();this.toast('Salamat! '+f.online+'’s plants get your water the next time they play.');},'plain'):h('p.note',{},'No dry plants here today.'),
+     M.en-=c;st.saveAko();const basa=Object.keys(st.S.grid).filter(k=>!st.S.grid[k].wet);K.diligin(st.S);for(const k of basa)if(st.S.grid[k].wet)this.scene.tile(...k.split(',').map(Number));this.closeAll();sfx('good');this.hud();this.toast('Salamat! '+f.online+'’s plants get your water the next time they play.');},'plain'):h('p.note',{},'No dry plants here today.'),
    btn('Go home',()=>{this.closeAll();this.uwi();},'plain'))});
  },
  dalawBigay(f){
@@ -80,17 +81,30 @@ export const kalaro=({h,pic,btn,panel})=>({
    nums.replaceChildren(this.kahera(K.ngalanNg(pick),st.info(pick)?.stars,['You can give up to '+most+'.'],this.bilangan({n,top:most,num:m=>{sfx('tap');n=m;draw();},act:m=>go=this.gawin('Give '+m,K.ngalanNg(pick),()=>give())})));};
   const give=async()=>{if(!pick||(M.inv[pick]||0)<n)return;go.disabled=true;const r=await K.bigay(f.online,'gift',pick,n);
    if(r.s!==200){go.disabled=false;sfx('no');if(r.s===400&&n>3){n=3;draw();msg.textContent='The gift road takes only 3 at a time for now. Try 3.';return;}msg.textContent=r.j?.error==='today'?'You already left a gift for '+f.online+' today. Come back tomorrow.':r.s===0?'No internet now. Your gift stays in your bayong.':K.bakit(r);return;}
-   M.inv[pick]-=n;if(M.inv[pick]<=0)delete M.inv[pick];this.closeAll();sfx('good');this.toast('Your gift is on its way. '+f.online+' gets it the next time they play.');};
+   M.inv[pick]-=n;if(M.inv[pick]<=0)delete M.inv[pick];st.saveAko();this.closeAll();sfx('good');this.toast('Your gift is on its way. '+f.online+' gets it the next time they play.');};
   if(l.length)draw();
   panel('Leave a gift',[h('p.note',{},'One gift a day for each friend, from your own bayong. As many of one thing as you like.'),l.length?grid:h('p.note',{},'Your bayong has nothing to give yet.'),msg],{onclose:()=>this.dalawMenu(f),foot:l.length?nums:btn('Back',()=>this.dalawMenu(f),'plain')});
  },
  // when the game opens: what friends left while you were away
+ // version 130: also while you play, when you come back to the game or now and then. They are always put on your own farm first;
+ // on the first screen Lola shows them, in play they wait in the bell
  async kaibiganDating(){
-  if(!K.may()||this.scene?.live||st.visiting())return;const r=await K.dumating();
-  if(r.s!==200||!r.j.mail?.length||this.scene?.live)return;const lines=K.tanggap(r.j.mail);if(!lines.length)return;ipadala('now'); // gifts and water go online soon, so another phone gets them too
+  if(!K.may()||st.nasaIba())return;koreoT=Date.now();const lines=await K.kuninRegalo();if(!lines.length)return;
+  if(st.visiting()){regalo=lines;return;}ipadala('now'); // gifts and water go online soon, so another phone gets them too
+  if(!this.scene?.live&&document.querySelector('.titleveil'))return this.regalo(lines);
+  this.regaloBalita(lines);
+ },
+ kaibiganSilip(){if(Date.now()-koreoT>3e5*Z)this.kaibiganDating();},
+ regaloBalita(lines){
+  regalo=lines;const s=this.scene,g=st.S.grid;if(s?.live&&s.map==='farm')for(const k in g)if(g[k].wet)s.tile(...k.split(',').map(Number));
+  this.ibalita({k:'regalo',p:'mukha:lola',t:'Your friends came by!',x:lines.map(x=>x[1]),g:'regalo'},true);if(s?.live){s.saveT=.8;this.hud();this.toast(lines.length>1?'Your friends left you something. It is in the bell.':lines[0][1]);}else st.save();
+ },
+ // the list of what came, with a way to say thanks. From the bell it goes back to the farm
+ regalo(lines=regalo){
+  if(!lines)return this.kalaro();regalo=null;const live=this.scene.live,tapos=()=>live?this.closeAll():this.title();
   const who=[...new Set(lines.map(x=>x[0]))];let sent=false;
   const thanks=btn('Say salamat',async()=>{if(sent)return;sent=true;thanks.disabled=true;await Promise.all(who.map(n=>K.bigay(n,'salamat')));thanks.textContent='Salamat sent';},'plain');
-  panel('While you were away',[h('div.kd-lola',{},pic(A.person(A.WHO.lola,'d'),2),h('p.kd-say',{},'“Your friends came by, apo! Look what they left.”')),h('ul.rows',{},lines.map(x=>h('li',{},h('div.what',{},h('strong',{},x[1]),h('span',{},x[2])))))],{small:true,onclose:()=>this.title(),foot:h('div.menu',{},lines.some(x=>!/salamat/.test(x[1]))?thanks:null,btn('Play',()=>this.title(),'big'))});
+  panel('While you were away',[h('div.kd-lola',{},pic(A.person(A.WHO.lola,'d'),2),h('p.kd-say',{},'“Your friends came by, apo! Look what they left.”')),h('ul.rows',{},lines.map(x=>h('li',{},h('div.what',{},h('strong',{},x[1]),h('span',{},x[2])))))],{small:true,onclose:tapos,foot:h('div.menu',{},lines.some(x=>!/salamat/.test(x[1]))?thanks:null,btn(live?'OK':'Play',tapos,'big'))});
  },
  // ride to a friend's farm. Your own farm waits, saved, until you come back
  dumalaw(id,f0){
@@ -102,7 +116,7 @@ export const kalaro=({h,pic,btn,panel})=>({
  uwi(){
   const sc=this.scene,m=st.ako();if(!st.visiting()||sc.fade)return;this.hint('');
   sc.go(m.map,m.x,m.y,'d',()=>{st.uwi();document.body.classList.remove('dalaw');});
-  sc.fade.end=()=>{if(sc.fromTitle){sc.live=false;document.body.classList.remove('playing');this.hud();this.title();}else this.toast('Home again.');};
+  sc.fade.end=()=>{if(sc.fromTitle){sc.live=false;document.body.classList.remove('playing');this.hud();this.title();}else{this.toast('Home again.');if(regalo){ipadala('now');this.regaloBalita(regalo);}}};
  },
  // a link was opened: at the start, or while the game is running
  linkIn(text){

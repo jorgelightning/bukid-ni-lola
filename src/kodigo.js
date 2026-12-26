@@ -33,7 +33,7 @@ const hash=t=>{let x=2166136261;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x
 const ayos=v=>Array.isArray(v)?'['+v.map(x=>x===undefined||typeof x==='function'?'null':ayos(x)).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined&&typeof v[k]!=='function').sort().map(k=>JSON.stringify(k)+':'+ayos(v[k])).join(',')+'}':JSON.stringify(v)??'null';
 // Left out too: what changes with no play at all (the clock, where you stand, a little tiredness, how often the game was started),
 // so walking about or leaving the game open is not "new play" that would need a question
-export const bakas=S=>{const{kd,...R}=S||{};return hash(ayos({...R,seen:0,min:0,x:0,y:0,d:0,map:0,hilo:0,stat:R.stat?{...R.stat,begun:0}:0}));};
+export const bakas=S=>{const{kd,ber,...R}=S||{};return hash(ayos({...R,seen:0,min:0,x:0,y:0,d:0,map:0,hilo:0,stat:R.stat?{...R.stat,begun:0}:0}));};
 const bakasLuma=S=>hash(JSON.stringify({...S,seen:0})); // versions up to 42 kept this one
 // has this phone's farm stayed as it was at its last good online save?
 export const pareho=(S,k)=>!!(S&&k?.h)&&(bakas(S)===k.h||bakasLuma(S)===k.h);
@@ -61,7 +61,7 @@ export const kapag=f=>{bago=f;};
 // version 120: the service takes one save a minute. A save that came too soon is sent again by itself the second it is allowed
 export const hintayIlan=()=>hintay,tigilUlit=()=>{clearTimeout(ulit);ulit=0;};
 export const ipadala=async why=>{
- const k=basa();if(!saan()||!k||k.two||sending||st.visiting()||!st.S)return;
+ const k=basa();if(!saan()||!k||k.two||sending||st.visiting()||!st.S||st.nasaIba())return;
  const S=bukidKo();if(!S?.stat?.begun)return;
  const f=bakas(S),now=Date.now();if(pareho(S,k)&&!k.force&&(!k.acc||k.shown))return;
  if(why!=='now'&&now-last<(why==='timer'?7e4*Z:65e3*Z)){
@@ -143,7 +143,7 @@ export const ibalik=()=>{const d=dati();if(!d||!st.fromFarm(d.farm))return false
 export const simula=()=>{if(!saan())return;const go=w=>()=>{ipadala(w);};setInterval(go('timer'),6e4);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){tago=Date.now();ipadala('hide');}});addEventListener('pagehide',go('hide'));addEventListener('online',go('online'));addEventListener('blur',go('blur'));};
 // version 122: signed in, and the farm here is not the one online yet
-export const hindiPa=()=>{try{const k=basa();if(!saan()||!k||k.gone||k.two||st.visiting()||!st.S)return false;const S=bukidKo();return !!S?.stat?.begun&&!pareho(S,k);}catch(e){return false;}};
+export const hindiPa=()=>{try{const k=basa();if(!saan()||!k||k.gone||k.two||st.visiting()||!st.S||st.nasaIba())return false;const S=bukidKo();return !!S?.stat?.begun&&!pareho(S,k);}catch(e){return false;}};
 // leaving: what to do when the player goes back. dirty = not online yet, huli = when we last warned. 'babala' = warn and stay, 'alis' = let them go
 export const pagAlis=(dirty,huli,now=Date.now())=>dirty&&now-huli>6000?'babala':'alis';
 export const naka=()=>{const k=basa();return k&&!k.gone?k:null;};
@@ -368,11 +368,13 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
   panel(got?'Welcome back':'Your farm',[lola(got?'“Welcome back'+(name?', '+name:'')+'! Salamat po for keeping the code safe.”':'“Sige, apo. We keep the farm on this phone.”'),note(got?'Your farm is on this phone now, and it keeps saving online by itself.':'Nothing changed. The online farm is still there if you need it later.')],{small:true,onclose:()=>this.kdTapos(),foot:menu(btn('Play',()=>this.kdTapos(),'big'))});},
  // 3. two phones: only when the game opens, never while playing; nothing is replaced until the player chooses
  // a farm from a backup code, or a new farm: this phone stops sending to the old code (the online copy stays, and the code still opens it)
+ // the same, and the account name stays filled in for the next sign in
+ kodigoHiwalay(){if(!basa())return;tandaan(naka()?.acc);sulat(null);},
  kodigoAlis(){if(basa())sulat(null);},
  async kodigoTingin(){
   if(!saan()||tinignan)return;tinignan=true;const k=await tingin();
   if(k?.newer&&await this.kodigoKusa())return this.kaibiganDating?.(); // friends' gifts arrive after, into the farm that stays
-  if(this.scene?.live)return;if(k?.two)await this.kodigoPili();this.kaibiganDating?.();},
+  if(this.scene?.live&&k?.two)return;if(k?.two)await this.kodigoPili();this.kaibiganDating?.();},
  // a safe moment to swap the farm: on the first screen with nothing else open, or in play with nothing open, not walking a path,
  // not riding, napping, working or changing place, and never while visiting. The farm here is unchanged, so nothing is lost
  kodigoLigtas(){const sc=this.scene;if(!sc||st.visiting()||sc.fade||sc.nap||sc.sakayan||sc.act||sc.mode)return false;
@@ -386,12 +388,12 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
  // while playing: is the online farm newer? Nothing new here = take it quietly. Both changed = ask now, once, at a safe moment
  // (before version 61 a refused save waited silently for the next time the game opened, and this device stopped saving online)
  async kodigoSuri(why){
-  const k=naka(),now=Date.now();if(!saan()||!k?.n||st.visiting()||!this.scene?.live||document.hidden||suriNa)return;
+  const k=naka(),now=Date.now();if(!saan()||!k?.n||st.visiting()||!this.scene?.live||document.hidden||suriNa||st.nasaIba())return;
   if(!k.two&&now-suriT<(why==='timer'?55e3*Z:5e3*Z))return;suriNa=true;
   try{const q=k.two?k:await tingin();suriT=Date.now();if(!this.scene?.live)return;
    if(q?.newer&&!pareho(bukidKo(),q)){q.two=q.newer;delete q.newer;sulat(q);} // played here too since the last save: both changed
    if(q?.newer)return void await this.kodigoKusa();
-   if(q?.two&&this.kodigoLigtas()&&!this.busy())await this.kodigoPili();}
+   if(q?.two){if(this.kodigoLigtas()&&!this.busy())await this.kodigoPili();}else this.kaibiganSilip?.();} // version 130: friends' gifts also arrive while you play
   finally{suriNa=false;}},
  async kodigoBumalik(hours){
   if(saan()&&naka()?.n&&!st.visiting()&&Date.now()-tago>=3e4*Z){const k=await tingin();if(k?.newer&&await this.kodigoKusa())return;}

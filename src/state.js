@@ -51,6 +51,21 @@ const upgrade=s=>{if(!s.bayan2&&s.map==='bayan')s={...s,x:MAPS.bayan.start[0],y:
  if(!s.aral3||typeof s.aral3!=='object'||!s.aral3.g||typeof s.aral3.g!=='object')o.aral3={luma:o.aral?.u|0,g:{}};
  // a new tree grows on 1,12: nobody should load the game inside it
  if(!o.bukid&&o.map==='farm'&&o.x<38&&o.y>190&&o.y<216)o.x=40;return o;};
+// version 130: things only a newer version knows (or that no version knows) would stop this one. They wait in S.sobra and come back when the game knows them
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+export const kilalaItem=k=>{if(typeof k!=='string')return false;if(k.startsWith('d_')){const m=/^d_([a-z]+)_([1-3])(?:_([1-9]))?$/.exec(k);return!!m&&own(DISH,m[1])&&(!m[3]||!!DISH[m[1]].tw?.[m[3]-1]);}const c=k.startsWith('s_')?k.slice(2):k;return own(ITEMS,c)&&(c===k||own(CROPS,c));};
+const bilang=n=>Number.isFinite(n),ayosBago=o=>{const a=o.sobra||{},b={inv:{...a.inv},gamit:{...a.gamit},pal:[...(a.pal||[])],grid:{...a.grid}},alam=q=>Array.isArray(q)&&own(PALAMUTI,q[0])&&bilang(q[1])&&bilang(q[2]);
+ for(const k in b.inv)if(kilalaItem(k)){o.inv[k]=(o.inv[k]||0)+b.inv[k];delete b.inv[k];}
+ for(const k in o.inv)if(!bilang(o.inv[k]))delete o.inv[k];else if(!kilalaItem(k)){b.inv[k]=(b.inv[k]||0)+o.inv[k];delete o.inv[k];}
+ if(!o.gamit||typeof o.gamit!=='object')o.gamit={};for(const k in b.gamit)if(own(PALAMUTI,k)){o.gamit[k]=(o.gamit[k]|0)+b.gamit[k];delete b.gamit[k];}
+ for(const k in o.gamit)if(!own(PALAMUTI,k)){b.gamit[k]=(b.gamit[k]|0)+(o.gamit[k]|0);delete o.gamit[k];}
+ b.pal=b.pal.filter(q=>{if(!alam(q))return true;o.gamit[q[0]]=(o.gamit[q[0]]|0)+1;return false;});
+ if(!Array.isArray(o.palamuti))o.palamuti=[];if(!o.palamuti.every(alam)){b.pal.push(...o.palamuti.filter(q=>!alam(q)));o.palamuti=o.palamuti.filter(alam);}
+ for(const k in b.grid)if(own(CROPS,b.grid[k]?.k)){if(o.grid[k]?.t==='soil'&&!o.grid[k].k)o.grid[k]=b.grid[k];delete b.grid[k];}
+ for(const k in o.grid){const q=o.grid[k];if(!q||typeof q!=='object')delete o.grid[k];else if(q.k&&!own(CROPS,q.k)){b.grid[k]=q;o.grid[k]={t:'soil'};}}
+ if(o.tinda){if(!bilang(o.tinda.tin))o.tinda.tin=0;if(Array.isArray(o.tinda.slot))o.tinda.slot=o.tinda.slot.map(q=>q&&!kilalaItem(q[0])?null:q);}
+ if(!bilang(o.min))o.min=360;if(!bilang(o.max))o.max=100;if(!bilang(o.en))o.en=o.max;for(const k in o.stat)if(!bilang(o.stat[k]))o.stat[k]=0;
+ if(['inv','gamit','grid'].some(k=>Object.keys(b[k]).length)||b.pal.length)o.sobra=b;else delete o.sobra;return o;};
 const make=(bukid=0)=>{
  ilatag(bukid);const g={},F=MAPS.farm;if(F.simula)simula(g,F);else{
  for(let i=0;i<3;i++)g[(5+i)+',10']={t:'soil',k:'kangkong',age:2};for(let i=0;i<4;i++)g[(9+i)+',10']={t:'soil'};
@@ -941,12 +956,31 @@ export const damitIpinakita=k=>{if(S.damitBago[k]===1)S.damitBago={...S.damitBag
 export const damitNakita=k=>{const o={};for(const q in S.damitBago)if(q!==k)o[q]=3;S.damitBago=o;};
 const good=s=>s&&s.v===1&&s.grid&&s.inv&&s.stat&&Number.isFinite(s.day)&&Number.isFinite(s.gold)&&MAPS[s.map];
 let store=null;try{store=globalThis.localStorage;}catch(e){}
-export const save=()=>{if(HOME)return true;if(!S)return false;S.seen=Date.now();// inside the school is saved as its front step, so a phone still on an older version can open the farm
- try{store.setItem(KEY,JSON.stringify(S.map==='klase'?{...S,map:'bayan',x:72,y:142}:S));return true;}catch(e){return false;}};
-export const load=()=>{try{const s=JSON.parse(store.getItem(KEY));if(good(s)){S=upgrade(s);ilatag(S.bukid);ayosLupa();return true;}}catch(e){}return false;};
+const isulat=s=>{if(nasaIba())return true;s.seen=Date.now();s.ber=BERSYON;// inside the school is saved as its front step, so a phone still on an older version can open the farm
+ try{store.setItem(KEY,JSON.stringify(s.map==='klase'?{...s,map:'bayan',x:72,y:142}:s));return true;}catch(e){return false;}};
+export const save=()=>{if(HOME)return true;if(!S)return false;return isulat(S);};
+// version 130: your own farm, also while you visit a friend (a gift that left or reached your bayong is written down at once)
+export const saveAko=()=>!!ako()&&isulat(ako());
+// version 130: the same farm in two windows. The one opened last has it; the others stop writing (their farm is old by then) and say so
+const BINTANA='bukid-bintana';let bintana='';
+export const angkinin=()=>{const b=Math.random().toString(36).slice(2);try{store.setItem(BINTANA,b);bintana=b;}catch(e){}};
+export const nasaIba=()=>{if(!bintana)return false;try{const b=store.getItem(BINTANA);return!!b&&b!==bintana;}catch(e){return false;}};
+// version 130: all or nothing. If anything in the new farm fails, the farm that was here stays
+const palitan=o=>{const was=S;try{S=ayosBago(upgrade(o));ilatag(S.bukid);ayosLupa();return true;}catch(e){S=was;try{if(was){ilatag(was.bukid);ayosLupa();}}catch(q){}return false;}};
+// money that was once not a number was saved as nothing: the rest of the farm is still fine
+const basahin=s=>{if(s&&s.v===1&&s.gold===null)s.gold=0;return!!good(s)&&palitan(s);};
+// version 130: a farm this game cannot open is put aside as it is, never written over. sira: '' none, 'luma' it was saved by a newer version, 'sira' anything else, 'puno' it could not even be put aside
+const ITABI='bukid-ni-lola-itinabi';let sira='';
+export const hindiMabuksan=()=>sira;
+export const itinabi=()=>{try{const l=JSON.parse(store.getItem(ITABI));return Array.isArray(l)?l.filter(q=>q&&typeof q.raw==='string'):[];}catch(e){return[];}};
+const isantabi=raw=>{const l=itinabi();if(l.some(q=>q.raw===raw))return true;try{store.setItem(ITABI,JSON.stringify([{t:Date.now(),raw},...l].slice(0,3)));return true;}catch(e){return false;}};
+export const load=()=>{let raw=null,s=null;sira='';try{raw=store.getItem(KEY);}catch(e){}if(raw==null)return false;try{s=JSON.parse(raw);if(basahin(s)){const l=itinabi();if(l.some(q=>q.raw===raw))store.setItem(ITABI,JSON.stringify(l.filter(q=>q.raw!==raw)));return true;}}catch(e){}sira=!isantabi(raw)?'puno':masBago(s)?'luma':'sira';return false;};
+export const masBago=s=>Number.isFinite(s?.ber)&&s.ber>BERSYON;
+// try again, for example after an update. The farm that opens leaves the shelf
+export const buksanItinabi=()=>{if(HOME)return false;for(const q of itinabi())try{if(basahin(JSON.parse(q.raw))&&save()){store.setItem(ITABI,JSON.stringify(itinabi().filter(z=>z.raw!==q.raw)));sira='';return true;}}catch(e){}return false;};
 // the backup also carries your saved friends
 export const code=kalaro=>'BNL1.'+btoa(unescape(encodeURIComponent(JSON.stringify({...ako(),...(kalaro?{kalaro}:{})}))));
 export const goodFarm=x=>!!good(x);
 // a farm that came back from the online save (kodigo.js). Never while visiting a friend
-export const fromFarm=o=>{try{if(HOME||!good(o))return false;S=upgrade(JSON.parse(JSON.stringify(o)));ilatag(S.bukid);ayosLupa();save();return true;}catch(e){return false;}};
-export const fromCode=t=>{try{t=t.trim();if(!t.startsWith('BNL1.'))return false;const s=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));if(!good(s))return false;const{kalaro,...o}=s;S=upgrade(o);ilatag(S.bukid);ayosLupa();save();return{kalaro};}catch(e){return false;}};
+export const fromFarm=o=>{try{if(HOME||!good(o)||!palitan(JSON.parse(JSON.stringify(o))))return false;sira='';save();return true;}catch(e){return false;}};
+export const fromCode=t=>{try{t=t.trim();if(!t.startsWith('BNL1.'))return false;const s=JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))));if(!good(s))return false;const{kalaro,...o}=s;if(!palitan(o))return false;sira='';save();return{kalaro};}catch(e){return false;}};

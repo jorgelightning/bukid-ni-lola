@@ -13,6 +13,7 @@ let pilit=0;const tipid=g=>{const V=document.getElementsByClassName('veil'),buo=
   if(e!==v||n%30===0){if(e!==v)n=0;v=e;const r=e.querySelector('.panel')?.getBoundingClientRect();k=r&&r.width*r.height>=innerWidth*innerHeight*.8?30:6;}
   return(++n%k===0?buo:wala).call(this,t,d);};};
 const start=()=>{
+ st.angkinin();const iba=()=>{if(st.nasaIba())ui.ibangBintana();};addEventListener('storage',iba);document.addEventListener('visibilitychange',iba);setInterval(iba,1e4);
  const raw=hilaw();if(!st.load())st.newGame(dice());else gising(raw);const v=size();
  // a friend's farm arrives after the # in the link. It is taken out of the address once it is saved
  const link=()=>{const t=location.hash;if(!t.startsWith('#dalaw='))return;history.replaceState(null,'',location.pathname+location.search);ui.linkIn(t);};addEventListener('hashchange',link);link();
