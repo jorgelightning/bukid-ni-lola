@@ -42,8 +42,8 @@ export const unpack=code=>{try{
  const lupa=[0,1,2].map(i=>{const e=Array.isArray(o.w)&&Array.isArray(o.w[i])?o.w[i]:[0],k=int(e[0],0,4)?e[0]:0;return k===3?{k:3,puno:[1,2,3,4,5,6].map(j=>FR[e[j]]||'mangga')}:k===2?{k:1,m:2}:{k};});
  // paths: only on the farm's own open ground
  const daan={};for(const n of Array.isArray(o.z)?o.z.slice(0,DAANMAX):[]){if(!int(n,0,4000))continue;const c=n>>1,x=c%32,y=c>>5;if(y>=3&&!MAPS.farm.field(x,y)&&!MAPS.farm.solid.has(x+','+y))daan[x+','+y]=n%2?'b':'l';}
- // version 85: where they chose to put the well and the punlaan. The farm itself checks that the spot is good
- const spot=e=>Array.isArray(e)&&e.length===2&&int(e[0],0,31)&&int(e[1],3,34)?[e[0],e[1]]:null,puwesto={};if(Array.isArray(o.y)){const b=spot(o.y[0]),u=spot(o.y[1]);if(b)puwesto.balon=b;if(u)puwesto.punla=u;const ps=spot(o.y[2]);if(ps)puwesto.poso=ps;}
+ // version 85: where they chose to put the well, the punlaan and the poso, anywhere on their land. The farm itself checks that the spot is good
+ const spot=e=>Array.isArray(e)&&e.length===2&&int(e[0],0,31)&&int(e[1],3,47)?[e[0],e[1]]:null,puwesto={};if(Array.isArray(o.y)){const b=spot(o.y[0]),u=spot(o.y[1]);if(b)puwesto.balon=b;if(u)puwesto.punla=u;const ps=spot(o.y[2]);if(ps)puwesto.poso=ps;}
  // version 90: the window store, where it stands and what is on its shelf
  const tinda=Array.isArray(o.t)&&o.t.length>=2?o.t.slice(2,6).map(i=>int(i,1,DK.length)?DK[i-1]:''):null;if(tinda){const p=spot(o.t.slice(0,2));if(p)puwesto.tinda=p;}
  // version 93: the trees they planted and cut down, and the ponds they placed. The farm itself drops what does not fit

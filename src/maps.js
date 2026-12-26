@@ -75,7 +75,9 @@ const buo=q=>{ // put the pieces together: q says where everything is
  return{w:32,h:q.h,grid:true,n:q.n,o,water:q.water,order:q.order,two:q.two,cells:q.cells,trees:q.trees,kama:k,kids:q.kids,itik:q.itik,bangka:q.bangka,baba:q.order==='HRF',alon:rect(1,0,31,q.h-1).filter(([x,y])=>(x*7+y*5)%5<2&&q.isW(x,y)&&q.isW(x-1,y)&&q.isW(x+1,y)),simula:q.simula,solid:sol,spots,
   ground:(x,y)=>q.isW(x,y)?'w':path.has(x+','+y)?'s':'g',field:(x,y)=>F.has(x+','+y),
   start:[104+B[0]*16,126+B[1]*16],pinto:[6+B[0],7+B[1]],mesa:box([15,22,18,22],o.T),itlog:[11+o.K[0],6+o.K[1]],tayo:[box([0,5,2,6],B),[(3+B[0])+','+(9+B[1])]],
-  bukas:set([...Object.keys(OPEN).flatMap(b=>OPEN[b].flatMap(c=>box(c,o[b]))),...block(k[0]-1,k[1]-1,k[2]+1,k[3]+1),...q.kids.map(([x,y])=>(x>>4)+','+(y>>4)),(q.kids[0][0]>>4)+','+((q.kids[0][1]>>4)+1),...spots.flatMap(s=>[...block(...s.hit),s.at.join()])])};};
+  bukas:set([...Object.keys(OPEN).flatMap(b=>OPEN[b].flatMap(c=>box(c,o[b]))),...block(k[0]-1,k[1]-1,k[2]+1,k[3]+1),...q.kids.map(([x,y])=>(x>>4)+','+(y>>4)),(q.kids[0][0]>>4)+','+((q.kids[0][1]>>4)+1),...spots.flatMap(s=>[...block(...s.hit),s.at.join()])]),
+  // version 124: the same, without the ground of what Mang Isko can move (the poso, the balon, the punlaan): nothing big may ever stand on these
+  bawal:set([...Object.keys(OPEN).flatMap(b=>OPEN[b].filter(c=>b!=='B'||c[1]!==8).flatMap(c=>box(c,o[b]))),...q.kids.map(([x,y])=>(x>>4)+','+(y>>4)),(q.kids[0][0]>>4)+','+((q.kids[0][1]>>4)+1),...spots.filter(s=>s.id!=='poso'&&s.id!=='balon').flatMap(s=>[...block(...s.hit),s.at.join()])])};};
 const rect=(a,b,c,d)=>block(a,b,c,d).map(k=>k.split(',').map(Number));
 const DATI=()=>{const O=[0,0];return buo({n:0,h:28,water:'kanan',order:'HFR',two:false,o:{B:O,K:O,S:O,J:O,T:O,P:O},cells:rect(4,10,25,19),trees:TREES,kama:[10,25,13,26],kids:[[56,238],[56,270]],itik:[428,236],bangka:[490,262],simula:null,
  isW:(x,y)=>x>=28+(Math.sin(y/2.5)>.4?1:0),path:[...block(2,8,31,8),...block(2,8,2,24),...block(2,23,31,24),'6,7']});};
@@ -128,7 +130,7 @@ const tarangkahan=(M,G)=>{
  const l=[];for(const x of[0,M.w-1])for(const y of[23+M.o.S[1],24+M.o.S[1],8+M.o.B[1]])if(seen.has(x+','+y)){const d=x?-1:1;let s=0;
   for(const q of M.spots){const[a,b,c,e]=q.hit;if(x>=a-2&&x<=c+2&&y>=b-1&&y<=e+2)s+=9;}for(let i=0;i<4;i++)for(const j of[-2,-1,0,1])if(M.solid.has((x+d*i)+','+(y+j)))s+=j?1:3;for(const t of M.trees){if(Math.abs(t[1]-x)<3&&t[2]>y&&t[2]<y+4)s+=4;if(Math.abs(t[1]-x)<2&&t[2]===y-1)s+=2;}
   if(M.ground(x,y)!=='s'&&M.ground(x+d*2,y)!=='s')s+=6;if(y===8+M.o.B[1])s+=1;l.push([s,x,y]);}
- l.sort((a,b)=>a[0]-b[0]);if(G){if(!seen.has(G.x+','+G.y))return M;l.unshift([0,G.x,G.y]);}if(!l.length)return M;const[,x,y]=l[0];M.gate={x,y,kanan:x>0};M.bukas.add(x+','+y);M.spots.push({id:'gubat',at:[x,y],hit:[x,y-1,x,y]});return M;};
+ l.sort((a,b)=>a[0]-b[0]);if(G){if(!seen.has(G.x+','+G.y))return M;l.unshift([0,G.x,G.y]);}if(!l.length)return M;const[,x,y]=l[0];M.gate={x,y,kanan:x>0};M.bukas.add(x+','+y);M.bawal.add(x+','+y);M.spots.push({id:'gubat',at:[x,y],hit:[x,y-1,x,y]});return M;};
 // ---- version 64: the jeep stops at the end of the road away from the water, facing out toward the town.
 // Only the jeep, its sign and the two spots move. The way into the gubat was chosen before, so it stays
 const hintuan=(M,pin)=>{
@@ -147,7 +149,7 @@ if(!side)return M;
   if(spots.some(q=>q.id!=='sakay'&&q.id!=='sign'&&q.id!=='gubat'&&!iba.has(q.at.join())&&sol.some(([x,y])=>x===q.at[0]&&y===q.at[1])))continue;
   if(!ayos(N,G?[G.x+','+G.y]:[]))continue;
   M.solid=solid;M.spots=spots;M.J=side==='L'?x=>(A+1)*16-x-ox*16:x=>x+dx*16;M.dyip={flip:side==='L',tiles:sol.map(c=>c.join()),dati:[...luma]};M.hinto=i;M.paradahan=new Set(sol.slice(1).map(c=>c.join()));
-  for(const c of[...rect(19,21,22,25)])M.bukas.add(tx(c[0])+','+(c[1]+oy));
+  for(const c of[...rect(19,21,22,25)])for(const l of[M.bukas,M.bawal])l.add(tx(c[0])+','+(c[1]+oy));
   const xs=sol.map(c=>c[0]),lo=side==='L'?0:Math.min(...xs),hi=side==='L'?Math.max(...xs):M.w-1;for(let x=lo;x<=hi;x++)for(const y of[23,24]){if(M.ground(x,y+oy)==='g'&&!M.field(x,y+oy))M.dagdag.add(x+','+(y+oy));if(M.ground(x,y+oy)!=='w'&&!M.field(x,y+oy)&&!iba.has(x+','+(y+oy)))M.lane.add(x+','+(y+oy));}
   return M;
  }

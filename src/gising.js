@@ -16,4 +16,4 @@ export const bantay=s=>{let sunod=0;
  let T=-1,n=0;setInterval(()=>{if(document.hidden){n=0;T=-1;return;}if(l.frame!==T){T=l.frame;n=0;return;}if(++n===3){n=0;tala(new Error('picture stopped, '+(g.renderer.contextLost?'graphics lost':'clock')),s.map);l.sleep();l.wake();}},1000);
  return(k,fn)=>{try{fn();if(k==='step')sunod=0;}catch(e){tala(e,k+' '+s.map);if(k!=='step')return;
   // let go of whatever the farmer was doing. If it keeps failing, put them back by the door of the same place
-  s.act=null;s.cur=null;s.q=[];s.path=[];s.pend=[];s.row=null;s.hold=false;s.parts=[];if(++sunod===20){try{s.mode=null;s.nap=null;s.fade=null;s.go('farm',104,130,'d');}catch(q){tala(q,'door');}}}};};
+  s.act=null;s.cur=null;s.q=[];s.path=[];s.pend=[];s.row=null;s.hold=false;s.parts=[];if(++sunod===20){try{s.mode=null;s.nap=null;s.fade=null;s.lipatHuwag?.(true);s.go('farm',104,130,'d');}catch(q){tala(q,'door');}}}};};

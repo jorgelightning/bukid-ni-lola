@@ -16,6 +16,7 @@ import{dagat}from'./dagat.js';
 import{sakay,KALH,TAAS}from'./sakay.js';
 import{gabayan}from'./gabay.js';
 import{bantay}from'./gising.js';
+import{lipatan}from'./lipat.js';
 const{R,O,L}=A,DIR={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]},KEY={arrowleft:'l',a:'l',arrowright:'r',d:'r',arrowup:'u',w:'u',arrowdown:'d',s:'d'};
 const TOOL={cut:'itak',dig:'asarol',chop:'palakol',break:'maso',water:'regadera',plant:'binhi',fill:'asarol',pull:'itak'},SWING={pull:'#e3e8eb',cut:'#e3e8eb',fill:'#a4adb5',dig:'#a4adb5',chop:'#a4adb5',break:'#767f88'};
 // lets the canvas drawing helpers draw on a Phaser Graphics
@@ -38,8 +39,8 @@ export class Play extends Phaser.Scene{
   this.p={x:104,y:126,d:'d',t:0,mv:false};this.keys=[];this.q=[];this.cur=null;this.path=[];this.parts=[];this.T=0;this.act=null;this.fade=null;this.live=false;this.mode=null;this.objs={};this.still=[];this.saveT=0;this.pend=[];this.idle=0;this.nap=null;this.pull=false;this.cr=[];this.ligaw=[];this.nakita=new Set();this.saktan=this.palo=-9;
   this.under=this.pen(1);this.toolG=this.pen(2);this.over=this.pen(8e5);this.sky=this.pen(9e5,true);this.iris=this.pen(1e6,true);
   this.me=this.add.image(0,0,this.tex(A.person(A.WHO.me,'d'))).setOrigin(.5,32/34);this.held=this.add.image(0,0,this.tex(A.icon('kamatis'))).setVisible(false);
-  this.input.on('pointerdown',e=>{sfx('wake');this.down(e);});this.input.on('pointermove',e=>{if(this.multo&&!this.multo.tray){if(e.isDown)this.multoGalaw(this.aim(e));return;}this.drag(e);});for(const n of['pointerup','pointerupoutside','gameout'])this.input.on(n,()=>{if(this.multo&&!this.multo.tray)this.multoBitaw(n!=='gameout');const r=this.row;this.row=null;if(this.mode==='plow'&&r&&this.hold&&n!=='gameout'){if(r.l)this.pickRow(r.l,r.y);else if(MAPS.farm.field(r.x,r.y)){sfx('no');ui.toast('She needs open grass or weeds here, with no rocks, stumps or plants.');}else{this.walk(r.t);}}this.hold=false;this.sw=null;});
-  addEventListener('keydown',e=>{if(ui.busy()||!this.live||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();this.run=e.shiftKey;if(KEY[k]){e.preventDefault();if(!this.keys.includes(KEY[k]))this.keys.push(KEY[k]);}else if(k===' '||k==='enter'||k==='e'){e.preventDefault();if(!e.repeat)this.front();}else if(st.visiting()){if(k==='escape')ui.uwi();}else if(/^[1-5]$/.test(k))this.sakayan?ui.kalPili(+k-1):ui.pickTool(+k-1);else if(k==='b')ui.bag();else if(k==='c')ui.ako();else if(k==='escape'){if(this.mode)this.plowMode(false);else if(this.sakayan)this.bumaba();else ui.menu();}});
+  this.input.on('pointerdown',e=>{sfx('wake');this.down(e);});this.input.on('pointermove',e=>{if(this.lipatan)return this.lipatSunod(e);if(this.multo&&!this.multo.tray){if(e.isDown)this.multoGalaw(this.aim(e));return;}this.drag(e);});for(const n of['pointerup','pointerupoutside','gameout'])this.input.on(n,()=>{if(this.lipatan){if(n!=='gameout')this.lipatBitaw();return;}if(this.multo&&!this.multo.tray)this.multoBitaw(n!=='gameout');const r=this.row;this.row=null;if(this.mode==='plow'&&r&&this.hold&&n!=='gameout'){if(r.l)this.pickRow(r.l,r.y);else if(MAPS.farm.field(r.x,r.y)){sfx('no');ui.toast('She needs open grass or weeds here, with no rocks, stumps or plants.');}else{this.walk(r.t);}}this.hold=false;this.sw=null;});
+  addEventListener('keydown',e=>{if(this.lipatan&&e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();return this.lipatHuwag();}if(ui.busy()||!this.live||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();this.run=e.shiftKey;if(KEY[k]){e.preventDefault();if(!this.keys.includes(KEY[k]))this.keys.push(KEY[k]);}else if(k===' '||k==='enter'||k==='e'){e.preventDefault();if(!e.repeat)this.front();}else if(st.visiting()){if(k==='escape')ui.uwi();}else if(/^[1-5]$/.test(k))this.sakayan?ui.kalPili(+k-1):ui.pickTool(+k-1);else if(k==='b')ui.bag();else if(k==='c')ui.ako();else if(k==='escape'){if(this.mode)this.plowMode(false);else if(this.sakayan)this.bumaba();else ui.menu();}});
   addEventListener('keyup',e=>{const k=e.key.toLowerCase();this.run=e.shiftKey;this.keys=this.keys.filter(z=>z!==KEY[k]);});addEventListener('blur',()=>{this.keys=[];});
   for(const n of['pointerdown','keydown'])addEventListener(n,()=>this.wake(),true);
   this.shade=this.add.image(0,0,this.tex(A.SHADE(7,2))).setDepth(1.5);this.tabiT=this.add.text(0,0,'Tabi-tabi po!',{fontFamily:'"Jersey 15"',fontSize:'44px',color:'#4a2c17'}).setOrigin(.5).setScale(.25).setDepth(8.1e5).setVisible(false);ui.scene=this;this.warm();this.enter(st.S.map,st.S.x,st.S.y,'d');ui.title();
@@ -60,7 +61,7 @@ export class Play extends Phaser.Scene{
   A.wear(st.look(),st.ako().name);
   if(this.sarado(map,Math.floor(x/16),Math.floor((y-4)/16)))[x,y]=MAPS[map].start; // something new was built where you stood
   if(this.map==='farm'&&map!=='farm'&&!st.visiting())st.tapusinNila();this.sakayan=this.tawag=null;this.came=false;if(this.mode)this.plowMode(false);ui.hint('');for(const q of this.kids||[]){q.img.destroy();q.sh.destroy();}this.kids=[];for(const i of this.pal||[])i.destroy();this.pal=[];
-  const S=st.S,M=this.M=MAPS[map];this.gawaan=[];this.map=map;S.map=map;Object.assign(this.p,{x,y,d,mv:false});this.stop();this.off=null;
+  const S=st.S,M=this.M=MAPS[map];this.gawaan=[];this.map=map;S.map=this.lipatan?this.lipatan.mula[0]:map;/* placing a big thing: you only look at the farm, you are still in the bayan */Object.assign(this.p,{x,y,d,mv:false});this.stop();this.off=null;
   for(const i of this.still)i.destroy();this.still=[];for(const k in this.objs)this.objs[k].destroy();this.objs={};this.pets=[];this.treeImg={};this.pend=[];this.cr=[];this.siga=this.habol=null;this.bula=null;this.tabiT.setVisible(false);this.me.setAlpha(1);if(map!=='gubat')this.nakita.clear();
   const put=(c,x,y,sh)=>{const i=this.add.image(x,y+1,this.tex(c)).setOrigin(.5,1).setDepth(y);this.still.push(i);if(sh)this.still.push(this.add.image(x,y-1,this.tex(A.SHADE(sh,Math.max(1,sh/4|0)))).setDepth(1));return i;};
   this.pull=false;this.nap=null;this.lola=null;if(map==='farm'){
@@ -72,11 +73,11 @@ export class Play extends Phaser.Scene{
    for(const[,x,y]of M.trees)if(st.bataPa(x,y))this.treeImg[x+','+y].setScale(.55);
    S.lupa.forEach((q,i)=>{if(!q.k)for(const[t,x,y]of st.ligawLote(i))put(A.OBJ(t),x*16+8,y*16+16);});
    const up=S.gawa>3?16:0;if(up)sa('B',G.BATO(),104,113).setDepth(ky);sa('B',A.KUBO(),104,113-up,up?0:40).setDepth(ky+1);if(up)this.still.push(this.add.image(kx,ky,this.tex(A.SHADE(44,9))).setDepth(1));
-   this.tnd=null;if(S.tinda?.b>1){const T=st.tindaAt();this.tnd=put(this.tindaPic(),T.x*16+(T.x-M.o.B[0]===9&&T.y-M.o.B[1]===4?10:16),T.y*16+31,16);}
-   if(S.gawa>0)sa('B',G.KUSINA(),24,111,18);if(S.gawa>1){const[bx,by]=st.balonAt();put(G.BALON(),bx*16+8,by*16+15,10);}if(S.gawa>2){const K=st.kamaAt();put(G.PUNLAAN(),K[0]*16+32,K[3]*16+18).setDepth(K[1]*16-1);}this.jars=sa('B',G.SALANSAN(S.banga||[]),176,127,12);
+   this.tnd=null;this.malaki={};if(S.tinda?.b>1){const T=st.tindaAt();this.tnd=put(this.tindaPic(),T.x*16+(T.x-M.o.B[0]===9&&T.y-M.o.B[1]===4?10:16),T.y*16+31,16);this.malaki.tinda=this.tnd;}
+   if(S.gawa>0)sa('B',G.KUSINA(),24,111,18);if(S.gawa>1){const[bx,by]=st.balonAt();this.malaki.balon=put(G.BALON(),bx*16+8,by*16+15,10);}if(S.gawa>2){const K=st.kamaAt();this.malaki.punla=put(G.PUNLAAN(),K[0]*16+32,K[3]*16+18).setDepth(K[1]*16-1);}this.jars=sa('B',G.SALANSAN(S.banga||[]),176,127,12);
    {const k=S.likha||{};this.boat=null;if(k.parol)sa('B',G.LIKHANG('parol',k.parol),62,94-up).setDepth(ky+2);if(k.saranggola)sa('K',G.LIKHANG('saranggola',k.saranggola),262,62).setDepth(ky-18);if(k.bangka)this.boat=put(G.LIKHANG('bangka',k.bangka),...M.bangka).setDepth(2);}
    sa('K',A.COOP(),216,96,22);sa('B',A.LUSONG(),56,111,8);sa('K',A.POST(),248,95,4);{const[hx,hy]=dito('K',310,95);if(!M.trees.some(([,x,y])=>Math.abs(x*16+8-hx)<=14&&Math.abs(y*16+16-hy)<=24))sa('K',A.POST(),310,95,4);} // the other end of the duyan: a second post when there is no tree there, so it never hangs from nothing
-   this.duyan=sa('K',A.DUYAN(false),280,102).setDepth(ky-16);this.still.push(this.add.image(...dito('K',280,102),this.tex(A.SHADE(20,2))).setDepth(1));sa('B',A.OBJ('crate'),152,127);{const[px,py]=st.posoAt();put(A.OBJ('poso'),px*16+8,py*16+15);}sa('S',A.person(A.WHO.nena,'d'),160,354);sa('S',A.STALL(),160,367,24);sa('S',A.OBJ('board'),88,367,8);sa('J',A.OBJ('sign'),408,367,6);this.jeepImg=sa('J',B.JEEP(!!M.dyip?.flip),368,384,0);this.dongImg=[];if(!(st.guestsHere()&&S.guest.includes('dong'))){const d=sa('J',A.person(A.WHO.dong,'d'),328,382,7);this.dongImg=[d,this.still[this.still.length-1]];}this.dyipSimula();
+   this.duyan=sa('K',A.DUYAN(false),280,102).setDepth(ky-16);this.still.push(this.add.image(...dito('K',280,102),this.tex(A.SHADE(20,2))).setDepth(1));sa('B',A.OBJ('crate'),152,127);{const[px,py]=st.posoAt();this.malaki.poso=put(A.OBJ('poso'),px*16+8,py*16+15);}sa('S',A.person(A.WHO.nena,'d'),160,354);sa('S',A.STALL(),160,367,24);sa('S',A.OBJ('board'),88,367,8);sa('J',A.OBJ('sign'),408,367,6);this.jeepImg=sa('J',B.JEEP(!!M.dyip?.flip),368,384,0);this.dongImg=[];if(!(st.guestsHere()&&S.guest.includes('dong'))){const d=sa('J',A.person(A.WHO.dong,'d'),328,382,7);this.dongImg=[d,this.still[this.still.length-1]];}this.dyipSimula();
    if(!S.intro){sa('B',A.BAGAHE(),72,132,18);sa('B',A.person(A.WHO.lola,'l'),126,127,7);}
    if(st.isFiesta()){sa('T',A.OBJ('table'),272,367,28);sa('T',A.person(A.WHO.dong,'d'),250,350,7);sa('T',A.person(A.WHO.liza,'d'),272,348,7);sa('T',A.person(A.WHO.ben,'d'),295,350,7);}
    if(!st.visiting())this.tayuan(put,dito);
@@ -101,6 +102,7 @@ export class Play extends Phaser.Scene{
   }
   this.ligawin();this.cam();ui.hud();
   // Mang Isko was paid: the new part goes up as soon as you are home
+  if(this.lipatan)return;
   if(map==='farm'&&!st.S.ufo&&!st.visiting()){const go=()=>{if(st.S.ufo||this.map!=='farm'||st.visiting())return;if(this.fade||ui.busy()||!this.live)return setTimeout(go,500);this.dyipGabi();};setTimeout(go,600);}
   if(map==='farm'&&st.yariNa('laki')&&!st.visiting()){const go=()=>{if(!st.yariNa('laki')||this.map!=='farm'||st.visiting())return;if(this.fade||ui.busy()||!this.live||st.yariNa('gawa'))return setTimeout(go,500);ui.tindaLaki();};setTimeout(go,900);}
   if(map==='farm'&&st.yariNa('tinda')&&!st.visiting()){const go=()=>{if(!st.yariNa('tinda')||this.map!=='farm'||st.visiting())return;if(this.fade||ui.busy()||!this.live||st.yariNa('gawa'))return setTimeout(go,500);ui.tindaItayo();};setTimeout(go,900);}
@@ -148,7 +150,7 @@ export class Play extends Phaser.Scene{
  // version 110: a tree seedling is dragged into place like a decoration
  multoSukat(k){return k.startsWith('punla_')?{w:1,h:1}:PALAMUTI[k];}
  multoSimula(k){this.multoAlis();const pu=k.startsWith('punla_'),c=pu?A.tree(k.slice(6),true):bakod(k)?G.BAKOD(k==='pinto',0):G.PALA(k),Q=this.multoSukat(k);this.multo={k,t:null,ok:false,img:this.add.image(0,0,this.tex(c)).setOrigin(.5,1).setAlpha(.78).setDepth(9e5).setVisible(false),kahon:this.add.rectangle(0,0,Q.w*16,Q.h*16,0x3fbf4f,.45).setOrigin(0).setDepth(9e5-1).setStrokeStyle(1,0xfffdf5,.9).setVisible(false)};}
- multoGalaw(t){const m=this.multo;if(!m)return;const q=this.multoSukat(m.k),a=t.x-(q.w-1>>1),p=this.p,me=Math.floor(p.x/16)+','+Math.floor((p.y-4)/16),msg=m.k.startsWith('punla_')?st.tanimNote(m.k.slice(6),t.x,t.y,me):st.bakante(m.k,a,t.y,me);m.t=t;m.ok=!msg;m.msg=msg;m.img.setVisible(true).setPosition(a*16+q.w*8,t.y*16+16).setTint(msg?0xff8a7a:0xffffff);m.kahon.setVisible(true).setPosition(a*16,(t.y-q.h+1)*16).setFillStyle(msg?0xe5503f:0x3fbf4f,.45);}
+ multoGalaw(t){const m=this.multo;if(!m)return;const q=this.multoSukat(m.k),a=t.x-(q.w-1>>1),p=this.p,me=Math.floor(p.x/16)+','+Math.floor((p.y-4)/16),msg=m.k.startsWith('punla_')?st.tanimNote(m.k.slice(6),t.x,t.y,me):st.bakante(m.k,a,t.y,me);m.t=t;m.ok=!msg;m.msg=msg;m.img.setVisible(true).setPosition(a*16+q.w*8,t.y*16+16).setTint(msg?0xff8a7a:0xffffff);m.kahon.setVisible(true).setPosition(a*16,(t.y-q.h+1)*16).setFillStyle(msg?0xe5503f:0x3fbf4f,msg?.75:.45);}
  multoAlis(){const m=this.multo;if(!m)return;this.multo=null;m.img.destroy();m.kahon.destroy();}
  multoBitaw(lapag=true){const m=this.multo;if(!m)return;this.multoAlis();if(!lapag||!m.t)return;if(!m.ok){sfx('no');this.pula(m.t.x,m.t.y);return ui.toast(m.msg);}st.S.palPili=m.k;this.lagay(m.t,true);}
  // where a point of the browser window is on the farm (for a drag that starts on the tray)
@@ -202,6 +204,7 @@ export class Play extends Phaser.Scene{
  baba(d){return this.map==='gubat'?90*d:this.map!=='farm'?0:(this.M.baba||st.S.gawa>2?175:90)*d;}
  cam(){const V=this.scale,c=this.cameras.main,z=view.z,f=(v,s,m)=>snap(m<s?(m-s)/2:Math.max(0,Math.min(m-s,v-s/2)));if(c.zoom!==z)c.setOrigin(0,0).setZoom(z);const w=this.M.w*16,h=this.M.h*16,W=V.width/z,H=V.height/z,d=(devicePixelRatio||1)/z,p=this.tutok||this.p,
    tx=this.map==='bayan'?f(p.x+B.LEFT,W,w+B.LEFT)-B.LEFT:f(p.x,W,w),TAAS_=this.map==='farm'?32:0,ty=this.map==='bayan'&&h>H?snap(Math.max(-B.TOP,Math.min(h-H,p.y-12-H/2))):snap(TAAS_&&H<h?Math.max(-TAAS_,Math.min(h+this.baba(d)-H,p.y-12-H/2)):f(p.y-12,H,h+this.baba(d))+0); // room below for the tool belt
+  if(this.lipatan)return this.lipatCam(tx,ty,W,H,w,h+this.baba(d),z,d);
   // The view holds still while you work, so the field never slides under your finger.
   // It moves only when the farmer nears the edge, and catches up when you walk somewhere.
   const job=z=>z&&z.kind,still=this.M.grid&&this.live&&!this.keys.length&&!(this.act&&this.act.plow)&&(job(this.cur)||this.q.some(job)||(this.hold&&this.sw)||(ui.tool()[0]!=='kamay'&&!(this.cur&&!this.cur.kind)));
@@ -236,7 +239,7 @@ export class Play extends Phaser.Scene{
   if(!left){this.martsa=st.today();this.pila=null;}}
  go(map,x,y,d,then){if(this.fade)return;this.stop();sfx('door');this.fade={t:0,mid:()=>{const r=then&&then(),q=this.fade.at;this.enter(map,...(q||[x,y]),d);this.save();return r;}};}
  sleep(late){let note;const una=st.S.goal<6;this.go('house',52,74,'d',()=>{note=st.nextDay(late);});this.fade.end=()=>{sfx('morning');if(una)this.goal();const l=st.singil();if(l.length){ui.kuha('piso',40*l.length);ui.ibalita({k:'singil',p:'flag',t:'Lola saw what you already did',s:l.map(q=>'• '+q).join('\n')+'\n+₱'+40*l.length},true);}const t=ui.umaga(note,paikliin);ui.hud();ui.say(t||'A new morning on the farm.','',una&&st.S.goal>5?()=>ui.listahan():null);};}
- save(){if(st.visiting())return;const S=st.S;S.x=Math.round(this.p.x);S.y=Math.round(this.p.y);if(!st.save())ui.warnSave();}
+ save(){if(st.visiting())return;const S=st.S,[,x,y]=this.lipatan?this.lipatan.mula:['',this.p.x,this.p.y];S.x=Math.round(x);S.y=Math.round(y);if(!st.save())ui.warnSave();}
  stop(){this.q=[];this.cur=null;this.sw=null;}
  // ---- resting
  // After a while without a touch the farmer sits down and the day waits. The first touch only wakes you up
@@ -293,7 +296,7 @@ export class Play extends Phaser.Scene{
   return best;}
  job(q){this.sw='job';if(q.kind==='plant'&&!ui.seedReady())this.wantSeed(q);else{this.add_(q);sfx('tap');}}
  down(e){
-  if(this.ufo)return this.ufoTapos();if(!this.live||ui.busy()||this.fade||this.nap||this.upoan||this.putolan||this.tabasan)return;if(performance.now()-(this.woke||-1e9)<400){this.hold=false;return;}this.sw=null;const t=this.saPana(this.aim(e)),{x,y}=t;this.hold=true;this.last=x+','+y;this.q=this.q.filter(q=>q.kind);if(this.cur&&!this.cur.kind)this.cur=null;
+  if(this.ufo)return this.ufoTapos();if(this.lipatan)return this.lipatDown(e);if(!this.live||ui.busy()||this.fade||this.nap||this.upoan||this.putolan||this.tabasan)return;if(performance.now()-(this.woke||-1e9)<400){this.hold=false;return;}this.sw=null;const t=this.saPana(this.aim(e)),{x,y}=t;this.hold=true;this.last=x+','+y;this.q=this.q.filter(q=>q.kind);if(this.cur&&!this.cur.kind)this.cur=null;
   if(this.mode==='plow'){this.row=this.rowAt(t);return;}
   if(st.visiting())return this.tanaw(t);
   if(this.map==='farm'&&ui.punlaPili()&&!this.sakayan){this.hold=false;const k='punla_'+ui.punlaPili();st.S.palPili=k;if(this.multoPuwede(k)){this.multoSimula(k);this.multoGalaw(t);return;}return this.lagay(t,true);}
@@ -495,7 +498,7 @@ export class Play extends Phaser.Scene{
    if(kal&&S.milk)v.fillStyle='#fff',R(v,'#ffffff',q.x-1,q.y-40+Math.round(Math.sin(this.T*4)),3,4),R(v,'#7fbfe4',q.x-1,q.y-41+Math.round(Math.sin(this.T*4)),3,1);}
   this.shade.setPosition(snap(p.x),snap(p.y-1));
   const pose=a?a.p:'',fr=a?0:p.mv?[1,0,3,2][Math.floor(p.t)%4]:0,hop=a&&a.p==='lift'?-Math.round(Math.sin(Math.min(1,a.t/.2)*Math.PI)*3):0;
-  const sk=this.sakayan,taas=sk?Math.round(TAAS*sk.up+Math.sin(sk.up*Math.PI)*9)-(sk.up>=1&&p.mv&&sk.kal.fr%2?1:0):0,look=this.idle>=LOOKUP&&!this.sit&&!sk;if(this.map==='farm')this.duyan.setX(dito('K',280,0)[0]+(this.nap?Math.round(Math.sin(this.T*2.6)):0));this.me.setVisible(!this.nap);this.shade.setVisible(!this.nap&&!sk);
+  const sk=this.sakayan,taas=sk?Math.round(TAAS*sk.up+Math.sin(sk.up*Math.PI)*9)-(sk.up>=1&&p.mv&&sk.kal.fr%2?1:0):0,look=this.idle>=LOOKUP&&!this.sit&&!sk;if(this.map==='farm')this.duyan.setX(dito('K',280,0)[0]+(this.nap?Math.round(Math.sin(this.T*2.6)):0));this.me.setVisible(!this.nap&&!this.lipatan);this.shade.setVisible(!this.nap&&!sk&&!this.lipatan);
   if(look)for(let i=0;i<3;i++)if((this.T*2|0)%4>i){O(v,'#2b1a12',p.x-5+i*5,p.y-40,2,2);R(v,'#fffdf5',p.x-6+i*5,p.y-41,2,2);}
   if(this.nap||this.idle>=DIM){const [X,Y]=this.nap?dito('K',292,66):[p.x+9,p.y-30];for(let i=0;i<3;i++){const q=(this.T*.5+i/3)%1,s=2+i%2,a=X+q*12,b=Y-q*18,f=`rgba(255,253,245,${(1-q).toFixed(2)})`;R(v,f,a,b,s+2,1);R(v,f,a+s/2,b+s/2,1,1);R(v,f,a,b+s,s+2,1);}}
   this.me.setTexture(this.tex(this.upoan&&this.upoan.k!=='payong'?A.UPO(this.upoan.higa?'higa':'bangko'):this.sit&&!sk?A.SEAT(this.idle>=DIM):A.person(A.WHO.me,look?'dldr'[(this.T*1.2|0)%4]:p.d,sk?0:fr,pose))).setPosition(snap(p.x),snap(p.y)+hop-taas).setDepth(p.y+(this.upoan?.higa?8:this.upoan?.k==='bangko'?6:0)+(sk?sk.up>=1&&(p.d==='u'||p.d==='d')?-.1:.1:0)).setAngle(a&&a.fall?Math.min(90,a.t*260):st.ubos()&&this.live&&!this.sit&&!sk?Math.round(Math.sin(this.T*2.4)*3):0);
@@ -510,14 +513,15 @@ export class Play extends Phaser.Scene{
   this.araroPaint();
   const bob=Math.round(Math.sin(this.T*7));this.senyas(cx,cy,W,H);
   if(this.map==='farm'){this.bataPaint(v);for(const q of this.gawaan)if(q.pukpok){R(v,'#ffd257',q.x+6,q.y-17,2,2);R(v,'#fffdf5',q.x+9,q.y-20,1,1);R(v,'#fffdf5',q.x-8,q.y-19,1,1);}for(const[k,x,y]of S.palamuti||[])if(k==='bukal')for(let i=0;i<6;i++){const a=(this.T*1.4+i/6)%1;R(v,'#d8f4ff',x*16+16+i*3,y*16-18+a*20,1,2);}}
+  this.lipatPaint(u);
   // while decorating, a dot marks every tile that is free
-  if(this.map==='farm'&&this.live&&!this.mode&&!st.visiting()&&ui.tool()[0]==='asarol')for(let y=Math.max(3,cy/16|0);y<Math.min(this.M.h,(cy+H)/16+1);y++)for(let x=Math.max(0,cx/16|0);x<Math.min(this.M.w,(cx+W)/16+1);x++)if(st.diggable(x,y))R(u,'#fffdf5',x*16+7,y*16+7,2,2);
-  if(this.map==='farm'&&this.live&&!this.mode&&ui.tool()[0]==='palamuti'&&st.S.palPili)for(let y=Math.max(3,cy/16|0);y<Math.min(this.M.h,(cy+H)/16+1);y++)for(let x=Math.max(0,cx/16|0);x<Math.min(this.M.w,(cx+W)/16+1);x++)if(st.S.palPili.startsWith('punla_')?st.bakanteLupa(x,y):st.lupa(x,y)&&st.naroon(x,y)<0)R(u,'#fffdf5',x*16+7,y*16+7,2,2);
+  if(this.map==='farm'&&this.live&&!this.mode&&!st.visiting()&&!this.lipatan&&ui.tool()[0]==='asarol')for(let y=Math.max(3,cy/16|0);y<Math.min(this.M.h,(cy+H)/16+1);y++)for(let x=Math.max(0,cx/16|0);x<Math.min(this.M.w,(cx+W)/16+1);x++)if(st.diggable(x,y))R(u,'#fffdf5',x*16+7,y*16+7,2,2);
+  if(this.map==='farm'&&this.live&&!this.mode&&!this.lipatan&&ui.tool()[0]==='palamuti'&&st.S.palPili)for(let y=Math.max(3,cy/16|0);y<Math.min(this.M.h,(cy+H)/16+1);y++)for(let x=Math.max(0,cx/16|0);x<Math.min(this.M.w,(cx+W)/16+1);x++)if(st.S.palPili.startsWith('punla_')?st.bakanteLupa(x,y):st.lupa(x,y)&&st.naroon(x,y)<0)R(u,'#fffdf5',x*16+7,y*16+7,2,2);
   for(const q of[this.cur,...this.q]){if(!q||q.pet)continue;if(q.walk){if(q===this.cur){const r=4+bob;O(v,'rgba(255,255,255,.5)',q.px,q.py,r+1,(r+1)/2|0);O(v,'rgba(255,255,255,.9)',q.px,q.py,2,1);}continue;}if(q.plow){const a=Math.min(...q.plow)*16,b=Math.max(...q.plow)*16+16,y=q.y*16;R(v,'#ffd257',a,y,b-a,1);R(v,'#ffd257',a,y+15,b-a,1);R(v,'#ffd257',a,y,1,16);R(v,'#ffd257',b-1,y,1,16);continue;}if(!q.kind)continue;const X=q.x*16,Y=q.y*16;for(const[m,n]of[[0,0],[1,0],[0,1],[1,1]]){const x=X+m*15,y=Y+n*15;R(v,'#ffffff',m?x-4:x,y,5,1);R(v,'#ffffff',x,n?y-4:y,1,5);}}
   // with water or seeds in hand, corners show where they can go
-  if(this.map==='farm'&&this.live&&!this.mode&&/tubig|binhi/.test(ui.tool()[0])){const c=ui.tool()[0]==='tubig'?'#8fdcf2':'#ffe9a8';for(const k in S.grid){const[x,y]=k.split(',').map(Number),X=x*16,Y=y*16;if(X<cx-16||X>cx+W||Y<cy-16||Y>cy+H||!this.fits(x,y))continue;for(const[m,n]of[[0,0],[1,0],[0,1],[1,1]]){const a=X+1+m*13,b=Y+1+n*13;R(u,c,m?a-2:a,b,3,1);R(u,c,a,n?b-2:b,1,3);}}}
+  if(this.map==='farm'&&this.live&&!this.mode&&!this.lipatan&&/tubig|binhi/.test(ui.tool()[0])){const c=ui.tool()[0]==='tubig'?'#8fdcf2':'#ffe9a8';for(const k in S.grid){const[x,y]=k.split(',').map(Number),X=x*16,Y=y*16;if(X<cx-16||X>cx+W||Y<cy-16||Y>cy+H||!this.fits(x,y))continue;for(const[m,n]of[[0,0],[1,0],[0,1],[1,1]]){const a=X+1+m*13,b=Y+1+n*13;R(u,c,m?a-2:a,b,3,1);R(u,c,a,n?b-2:b,1,3);}}}
   // how far each patubig reaches
-  if(this.map==='farm'&&this.live&&!this.mode&&(ui.tool()[0]==='tubig'||(ui.tool()[0]==='binhi'&&ui.seedReady()&&S.seed==='patubig')))for(const k in S.grid)if(S.grid[k].t==='patubig'){const[x,y]=k.split(',').map(Number),X=x*16-16,Y=y*16-16;for(let i=0;i<48;i+=6){R(u,'#bfeaff',X+i,Y,3,1);R(u,'#bfeaff',X+i+2,Y+47,3,1);R(u,'#bfeaff',X,Y+i+2,1,3);R(u,'#bfeaff',X+47,Y+i,1,3);}}
+  if(this.map==='farm'&&this.live&&!this.mode&&!this.lipatan&&(ui.tool()[0]==='tubig'||(ui.tool()[0]==='binhi'&&ui.seedReady()&&S.seed==='patubig')))for(const k in S.grid)if(S.grid[k].t==='patubig'){const[x,y]=k.split(',').map(Number),X=x*16-16,Y=y*16-16;for(let i=0;i<48;i+=6){R(u,'#bfeaff',X+i,Y,3,1);R(u,'#bfeaff',X+i+2,Y+47,3,1);R(u,'#bfeaff',X,Y+i+2,1,3);R(u,'#bfeaff',X+47,Y+i,1,3);}}
   if(this.mode==='plow'&&!this.cur){const r=this.row||this.best,on=!!this.row;if(r&&r.l){const a=Math.min(...r.l)*16,b=Math.max(...r.l)*16+16,y=r.y*16,d=r.l.length>1?Math.sign(r.l[1]-r.l[0]):1,c=on?'#ffd257':'#ffffff';R(v,on?'rgba(255,210,87,.5)':'rgba(255,255,255,.22)',a,y,b-a,16);for(let i=a;i<b;i+=6){const w=on?6:3;R(v,c,i,y,Math.min(w,b-i),1);R(v,c,i,y+15,Math.min(w,b-i),1);}R(v,c,a,y,1,16);R(v,c,b-1,y,1,16);const lit=(this.T*6|0)%r.l.length;r.l.forEach((t,i)=>{const x=t*16+8,k=i===lit?'#e5503f':c;for(let j=0;j<4;j++){R(v,k,x+d*(j-2),y+4+j,2,1);R(v,k,x+d*(j-2),y+11-j,2,1);}});}else if(r&&r.no){const X=r.x*16,Y=r.y*16;for(let i=0;i<12;i++){R(v,'#e5503f',X+2+i,Y+2+i,2,1);R(v,'#e5503f',X+13-i,Y+2+i,2,1);}}}
   for(const q of this.pend){const X=q.x*16,Y=q.y*16;for(const[m,n]of[[0,0],[1,0],[0,1],[1,1]]){const x=X+m*15,y=Y+n*15;R(v,'#ffd257',m?x-4:x,y,5,1);R(v,'#ffd257',x,n?y-4:y,1,5);}}
   if(this.map==='house'&&st.lolaWaits()){const y=43+Math.round(Math.sin(this.T*4));R(v,'#2b1a12',149,y-1,7,13);R(v,'#ffd257',150,y,5,11);R(v,'#8a3d1c',152,y+2,1,4);R(v,'#8a3d1c',152,y+8,1,1);}
@@ -537,4 +541,4 @@ export class Play extends Phaser.Scene{
   if(this.fade){const t=this.fade.t,r=t<.38?1-t/.38:Math.max(0,(t-.42)/.43),q=Math.pow(Math.max(0,r),1.3)*Math.hypot(W,H),X=p.x-cx,Y=p.y-14-cy;for(let j=0;j<H;j+=2){const d=j-Y,h=q*q-d*d;if(h<=0)R(this.iris,'#1c120c',0,j,W,2);else{const w=Math.sqrt(h);R(this.iris,'#1c120c',0,j,Math.max(0,Math.round(X-w)),2);const e=Math.max(0,Math.round(X+w));if(e<W)R(this.iris,'#1c120c',e,j,W-e,2);}}}
  }
 }
-Object.defineProperties(Play.prototype,Object.getOwnPropertyDescriptors(sakay));Object.assign(Play.prototype,dagat,gubat,gabayan);
+Object.defineProperties(Play.prototype,Object.getOwnPropertyDescriptors(sakay));Object.assign(Play.prototype,dagat,gubat,gabayan,lipatan);

@@ -82,7 +82,7 @@ const IKON=[[/mamaya|later|not now|not yet|hindi po|huwag|paalam|goodbye|wala po
 const ikon=r=>{const s=r.t+' '+(r.en||'');for(const[q,i]of IKON)if(q.test(s))return i;return'💬';};
 
 export const ui={scene:null,closeAll:close,
- busy:()=>!!(open||talk||ui.scene?.nap),
+ busy:()=>!!(open||talk||ui.scene?.nap||ui.scene?.lipatan),
  hud(){
   const S=st.S;if(!S)return;this.hitsura();this.kodigoDot?.();const t=Math.floor(S.min/10)*10,H=Math.floor(t/60),m=t%60;
   $('time').textContent=(this._en||'')+((H+11)%12+1)+':'+String(m).padStart(2,'0')+(H<12?' am':' pm')+(this.scene?.sit?' · pahinga':S.rain?' · rain':st.isFiesta()?' · fiesta':'');

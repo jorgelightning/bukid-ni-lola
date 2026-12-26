@@ -133,13 +133,13 @@ export const lapag=(k,x,y)=>{const p=PALAMUTI[k],o=[];for(let b=0;b<p.h;b++)for(
 let HL=null,HS=new Set();const harang=()=>{if(HL!==S.palamuti){HL=S.palamuti;HS=new Set(HL.filter(q=>!PALAMUTI[q[0]].ok).flatMap(q=>lapag(...q)));}return HS;};
 export const lupa=(x,y)=>{const k=x+','+y,F=MAPS.farm;return x>=0&&y>=3&&x<F.w&&y<F.h&&F.ground(x,y)==='g'&&!S?.daan?.[k]&&!F.field(x,y)&&!F.solid.has(k)&&!F.bukas.has(k)&&!tindaDito(k);};
 // where you can walk from the door, on an empty farm or with things standing in the way
-const lakad=no=>{const F=MAPS.farm,from=F.spots[0].at,seen=new Set([from.join()]),Q=[from];for(const[x,y]of Q)for(const[a,b]of TABI){const X=x+a,Y=y+b,k=X+','+Y;if(seen.has(k)||no.has(k)||X<0||Y<3||X>=F.w||Y>=F.h||F.ground(X,Y)==='w'||F.solid.has(k))continue;seen.add(k);Q.push([X,Y]);}return seen;};
+const lakad=(no,wala)=>{const F=MAPS.farm,from=F.spots[0].at,seen=new Set([from.join()]),Q=[from];for(const[x,y]of Q)for(const[a,b]of TABI){const X=x+a,Y=y+b,k=X+','+Y;if(seen.has(k)||no.has(k)||X<0||Y<3||X>=F.w||Y>=F.h||F.ground(X,Y)==='w'||F.solid.has(k)&&!wala?.has(k))continue;seen.add(k);Q.push([X,Y]);}return seen;};
 const TABI=[[0,1],[1,0],[-1,0],[0,-1]],beside=(s,x,y)=>TABI.some(([a,b])=>s.has((x+a)+','+(y+b)));let DATI0={};
 // everything you could reach on an empty farm must still be in reach, and no open ground may be walled in
 const abot=extra=>{const F=MAPS.farm,o=(DATI0.n===F.n+F.sig?DATI0:DATI0={n:F.n+F.sig,s:lakad(new Set())}).s,no=new Set([...harang(),...extra]),s=lakad(no);for(const k of o)if(!s.has(k)&&!no.has(k))return false;return[...F.spots.map(q=>q.at),...F.trees.filter(t=>FRUIT[t[0]]).map(t=>[t[1],t[2]])].every(([x,y])=>!beside(o,x,y)||beside(s,x,y));};
 export const naroon=(x,y)=>S.palamuti.findIndex(q=>lapag(...q).includes(x+','+y));
 // '' when it can stand there, or why not. me = the tile you stand on
-export const bakante=(k,x,y,me='')=>{const l=lapag(k,x,y);if(!l.every(t=>lupa(...t.split(',').map(Number))))return'It needs open grass'+(PALAMUTI[k].w>1?', '+PALAMUTI[k].w+' tiles wide':'')+'.';if(l.some(t=>naroon(...t.split(',').map(Number))>=0))return'Something already stands there.';if(PALAMUTI[k].ok)return'';if(l.includes(me))return'You are standing there.';return abot(l)?'':'That would block the way.';};
+export const bakante=(k,x,y,me='')=>{const l=lapag(k,x,y);if(!l.every(t=>lupa(...t.split(',').map(Number))))return'It needs open grass'+(PALAMUTI[k].w>1?', '+PALAMUTI[k].w+' tiles wide':'')+'.';if(l.some(t=>{const c=t.split(',').map(Number);return naroon(...c)>=0||malaki(...c);}))return'Something already stands there.';if(PALAMUTI[k].ok)return'';if(l.includes(me))return'You are standing there.';return abot(l)?'':'That would block the way.';};
 // made by Mang Isko: they wait in the bayong (S.gamit) until you place them with the Palamuti tool
 export const gamitList=()=>Object.keys(PALAMUTI).filter(k=>k!=='batong'&&(S.gamit?.[k]|0)>0);
 export const mayPalamuti=()=>true; // dirt paths need nothing but lakas, so the tool is always there
@@ -173,9 +173,9 @@ const ayosPuno=lote=>{itakda(lote);const F=MAPS.farm,int=Number.isInteger,t0=new
  const lawa=(Array.isArray(S.lawa)?S.lawa:[]).filter(q=>q&&typeof q==='object'&&[1,2,-1,-2].includes(q.a)&&int(q.x)&&int(q.y)&&lawaTiles(q).every(k=>ok(...k.split(',').map(Number)))).slice(0,LAWA.max),basa=new Set(lawa.flatMap(lawaTiles)),seen=new Set();
  const puno=(Array.isArray(S.puno)?S.puno:[]).filter(q=>{if(!Array.isArray(q)||!FRUIT[q[0]]||!ok(q[1],q[2]))return false;const k=q[1]+','+q[2];if(basa.has(k)||seen.has(k))return false;seen.add(k);return true;}).slice(0,PUNO.max);
  S.lawa=lawa;S.puno=puno;S.putol=putol;if(!S.punla||typeof S.punla!=='object')S.punla={};
- // version 119: the poso (and the tap spot of a moved balon) stand where S.puwesto says
- const pp=S.puwesto?.poso,pd=[10+F.o.B[0],9+F.o.B[1]],poso=Array.isArray(pp)&&ok(pp[0],pp[1])&&pp[1]>=4&&pp[1]<F.h0&&!F.field(pp[0],pp[1])&&!F.solid.has(pp[0]+','+pp[1])&&!basa.has(pp[0]+','+pp[1])&&!seen.has(pp[0]+','+pp[1])?[pp[0],pp[1]]:null,bb=balonAt(),balon=S.puwesto?.balon&&(bb[0]!==3+F.o.B[0]||bb[1]!==9+F.o.B[1])?bb:null;
- if(lawa.length||puno.length||putol.length||poso||balon)itakda(lote,{puno:puno.map(q=>[q[0],q[1],q[2]]),putol,lawa:lawa.map(q=>[q.x,q.y,q.a]),poso,balon});};
+ const e={puno:puno.map(q=>[q[0],q[1],q[2]]),putol,lawa:lawa.map(q=>[q.x,q.y,q.a])};if(lawa.length||puno.length||putol.length)itakda(lote,e);
+ // version 119: the poso (and the tap spot of a moved balon) stand where S.puwesto says. Asked once the trees and ponds are down
+ ayosPuwesto();const poso=S.puwesto?.poso,bb=balonAt(),balon=S.puwesto?.balon&&(bb[0]!==3+F.o.B[0]||bb[1]!==9+F.o.B[1])?bb:null;if(poso||balon)itakda(lote,{...e,poso,balon});};
 export const posoAt=()=>MAPS.farm.spots.find(q=>q.id==='poso').at;
 export const ilanLupa=()=>S.lupa.filter(q=>q.k).length,buongPresyo=()=>PRESYO[Math.min(2,ilanLupa())],
  // the barangay asks less from a friend of the town: 2% less for every heart with Kapitan Rey
@@ -244,7 +244,7 @@ export const PUNO={lakas:150,itak:2,max:12,kahoy:3,en:10,p:{mangga:300,niyog:250
 export const lawaNg=i=>i>=10?S.lawa[i-10]||null:S.lupa[i]?.k===4?S.lupa[i]:null;
 export const mgaLawa=()=>[...S.lupa.map((q,i)=>q.k===4?i:-1).filter(i=>i>=0),...S.lawa.map((q,n)=>10+n)];
 // open ground for a tree or a pond: free grass, or a clear tile of your new land that is not dug
-export const bakanteLupa=(x,y)=>{const k=x+','+y,F=MAPS.farm,i=saLote(F,x,y);return y<F.h-1&&(lupa(x,y)||(i>=0&&S.lupa[i]?.k===1&&F.field(x,y)))&&!S.grid[k]&&naroon(x,y)<0&&!solid('farm',x,y);};
+export const bakanteLupa=(x,y)=>{const k=x+','+y,F=MAPS.farm,i=saLote(F,x,y);return y<F.h-1&&(lupa(x,y)||(i>=0&&S.lupa[i]?.k===1&&F.field(x,y)))&&!S.grid[k]&&naroon(x,y)<0&&!malaki(x,y)&&!solid('farm',x,y);};
 export const punlaList=()=>Object.keys(PUNO.p).filter(k=>(S.punla?.[k]|0)>0);
 export const presyoPunla=k=>Math.round(PUNO.p[k]*(1-.03*Math.min(10,S.hearts.puring||0))/5)*5;
 export const punoNote=()=>S.max<PUNO.lakas?'Planting a tree is heavy work. You need a top lakas of '+PUNO.lakas+'. Yours is '+S.max+'.':'';
@@ -295,7 +295,7 @@ export const BARE=5;
 export const fillable=(x,y)=>{const o=S.grid[x+','+y];return!!o&&o.t==='soil'&&!o.k&&!punla(x,y);};
 // the 8 beds of the punlaan: any crop, any season, always dug
 // version 85: the punlaan can stand somewhere else. S.puwesto.punla = [x,y], the top left of its 8 beds
-export const kamaAt=()=>{const F=MAPS.farm,p=S.puwesto?.punla;if(Array.isArray(p)){const[x,y]=p;let ok=Number.isInteger(x)&&Number.isInteger(y)&&y>=4&&y+1<F.h0&&x>=0&&x+3<F.w;for(let j=0;ok&&j<2;j++)for(let i=0;i<4;i++)if(F.lupaLang(x+i,y+j)!=='g'||F.field(x+i,y+j)||F.solid.has((x+i)+','+(y+j))){ok=false;break;}if(ok)return[x,y,x+3,y+1];}return F.kama;};
+export const kamaAt=()=>{const F=MAPS.farm,p=S.puwesto?.punla;return tama('punla',p)?[p[0],p[1],p[0]+3,p[1]+1]:F.kama;};
 export const punla=(x,y)=>{if(S.gawa<3)return false;const K=kamaAt();return x>=K[0]&&x<=K[2]&&y>=K[1]&&y<=K[3];};
 const kama=()=>{const[a,b,c,d]=kamaAt();for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)if(S.grid[x+','+y]?.t!=='soil')S.grid[x+','+y]={t:'soil'};};
 // any plant can be pulled out with the itak. A fresh seed comes back, a ripe crop is kept, the soil stays dug
@@ -745,36 +745,48 @@ const tt=()=>S.tinda||(S.tinda=fresh().tinda),peso=n=>'₱'+n.toLocaleString('en
 // where it stands: 2x2 tiles by the right wall of the house (tiles 9-10, 4-5 of the house block), or the nearest open grass to it on a farm where a tree grows there
 const TCAND=[];for(let y=1;y<10;y++)for(let x=-3;x<15;x++)TCAND.push([x,y]);TCAND.sort((a,b)=>Math.hypot(a[0]-9,(a[1]-4)*1.5)-Math.hypot(b[0]-9,(b[1]-4)*1.5));
 let TAT=null,TAK='';
-export const tindaAt=()=>{const F=MAPS.farm,[bx,by]=F.o.B,p=S.puwesto?.tinda,key=F.n+':'+bx+','+by+':'+F.lupaLang(bx+9,by+4)+F.lupaLang(bx+10,by+5)+':'+(p||'');if(TAK===key)return TAT;
- const ok=(x,y)=>{const k=x+','+y;return y>=3&&x>=0&&x<F.w&&F.lupaLang(x,y)==='g'&&!F.field(x,y)&&!F.solid.has(k)&&!F.bukas.has(k);},ok4=([dx,dy])=>ok(bx+dx,by+dy)&&ok(bx+dx+1,by+dy)&&ok(bx+dx,by+dy+1)&&ok(bx+dx+1,by+dy+1),c=(Array.isArray(p)&&ok4([p[0]-bx,p[1]-by])?[p[0]-bx,p[1]-by]:null)||TCAND.find(ok4)||[9,4];
- const x=bx+c[0],y=by+c[1],at=[[x,y+2],[x+1,y+2],[x-1,y+1],[x+2,y+1],[x-1,y],[x+2,y],[x,y-1]].find(([a,b])=>ok(a,b))||[x,y+2];TAK=key;TAT={x,y,at};return TAT;};
-// ---- version 78: you choose where the window store and the well stand, from marked spots, and Mang Isko moves them for a fee.
-// S.puwesto = {tinda:[x,y], balon:[x,y]}. A spot never cuts off any part of the farm, and never sits on a road, a field or the jeep's stop
+export const tindaAt=()=>{const F=MAPS.farm,[bx,by]=F.o.B,p=S.puwesto?.tinda,key=F.n+':'+bx+','+by+':'+F.sig+':'+F.lupaLang(bx+9,by+4)+F.lupaLang(bx+10,by+5)+':'+(p||'');if(TAK===key)return TAT;
+ const ok=(x,y)=>{const k=x+','+y;return y>=3&&x>=0&&x<F.w&&F.lupaLang(x,y)==='g'&&!F.field(x,y)&&!F.solid.has(k)&&!F.bukas.has(k);},ok4=([dx,dy])=>ok(bx+dx,by+dy)&&ok(bx+dx+1,by+dy)&&ok(bx+dx,by+dy+1)&&ok(bx+dx+1,by+dy+1),una=TCAND.find(ok4)||[9,4],c=tama('tinda',p)?[p[0]-bx,p[1]-by]:una;
+ const x=bx+c[0],y=by+c[1],tabi=[[x,y+2],[x+1,y+2],[x-1,y+1],[x+2,y+1],[x-1,y],[x+2,y],[x,y-1]],at=tabi.find(c=>ok(...c))||tabi.find(([a,b])=>a>=0&&a<F.w&&b>=3&&F.lupaLang(a,b)!=='w'&&!F.solid.has(a+','+b))||[x,y+2];TAK=key;TAT={x,y,at,una:[bx+una[0],by+una[1]]};return TAT;};
+// ---- version 78: Mang Isko moves the big things for a fee
 export const LIPAT=200;
-export const balonAt=()=>{const F=MAPS.farm,p=S.puwesto?.balon;if(Array.isArray(p)){const k=p[0]+','+p[1];if(p[1]>=3&&p[1]<F.h0&&p[0]>=0&&p[0]<F.w&&F.lupaLang(p[0],p[1])==='g'&&!F.field(p[0],p[1])&&!F.solid.has(k))return[p[0],p[1]];}return[3+F.o.B[0],9+F.o.B[1]];};
-let PM={},PK='';
-export const puwestoMga=k=>{const F=MAPS.farm,key=F.n+':'+F.o.B+':'+F.sig+':'+JSON.stringify(S.puwesto||0)+':'+(S.tinda?.b|0);if(PK!==key){PK=key;PM={};}if(PM[k])return PM[k];
- const w=k==='tinda'?2:k==='punla'?4:1,hh=k==='punla'?2:w,T=tindaAt(),K=kamaAt(),cur=k==='tinda'?[T.x,T.y]:k==='punla'?[K[0],K[1]]:k==='poso'?posoAt():balonAt(),no=new Set([...F.tayo[0],...F.mesa,...F.paradahan,...(F.dyip?.tiles||[]),...F.ugnay,F.pinto.join(),...F.spots.map(s=>s.at.join())]);
- if(k!=='punla'){const[a,b,c,d]=K;for(let y=b-1;y<=d+1;y++)for(let x=a;x<=c;x++)no.add(x+','+y);}
- else{const[px,py]=F.o.P;for(let y=5+py;y<=9+py;y++)for(let x=17+px;x<=25+px;x++)no.add(x+','+y);} // the punlaan keeps out of the kalabaw's shade
- const iba=new Set(k==='tinda'?[balonAt().join()]:[T.x+','+T.y,(T.x+1)+','+T.y,T.x+','+(T.y+1),(T.x+1)+','+(T.y+1),T.at.join(),...(k==='punla'||k==='poso'?[balonAt().join()]:[])]);
- const g=(x,y)=>{const q=x+','+y;return y>=4&&y<F.h0-1&&x>=1&&x<F.w-1&&F.lupaLang(x,y)==='g'&&!F.field(x,y)&&!F.solid.has(q)&&!F.bukas.has(q)&&!no.has(q)&&!iba.has(q);};
- const lakad=(x,y)=>{const q=x+','+y;return x>=0&&y>=3&&x<F.w&&y<F.h&&F.lupaLang(x,y)!=='w'&&!F.solid.has(q)&&!F.tayo[0].includes(q)&&!(k==='tinda'?iba.has(q):iba.has(q)&&q!==T.at.join());};
- const abot=sara=>{const seen=new Set([F.pinto.join()]),Q=[F.pinto];while(Q.length){const[x,y]=Q.pop();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=(x+a)+','+(y+b);if(seen.has(q)||sara.has(q)||!lakad(x+a,y+b))continue;seen.add(q);Q.push([x+a,y+b]);}}return seen;};
- const R0=abot(new Set()),l=[];
- for(let y=4;y<F.h0-1;y++)for(let x=1;x<F.w-1;x++){const ts=[];for(let j=0;j<hh;j++)for(let i=0;i<w;i++)ts.push([x+i,y+j]);if(!ts.every(c=>g(...c)))continue;
-  {let luwag=true;for(let j=-1;j<=hh&&luwag;j++)for(let i=-1;i<=w;i++){const q=(x+i)+','+(y+j);if(x+i<0||x+i>=F.w||F.lupaLang(x+i,y+j)==='w'||F.solid.has(q)||F.field(x+i,y+j)&&j<hh||k==='punla'&&(iba.has(q)||no.has(q)&&j<0)){luwag=false;break;}}if(!luwag)continue;} // room all around: never against the water, a tree or the field
-  const sara=new Set(k==='punla'?[]:ts.map(c=>c.join())),R=k==='punla'?R0:abot(sara);let lost=0;for(const q of sara)if(R0.has(q))lost++;if(R.size!==R0.size-lost)continue;
-  if(!(k==='punla'?ts:k==='tinda'?[[x,y+2],[x+1,y+2]]:[[x,y+1],[x+1,y],[x-1,y]]).some(([a,b])=>R.has(a+','+b)&&g(a,b)))continue;l.push([x,y]);}
- const out=[cur],d=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*1.2);
- while(out.length<6){let best=null,bd=0;for(const c of l){const m=Math.min(...out.map(o=>d(o,c)));if(m>bd){bd=m;best=c;}}if(!best||bd<4)break;out.push(best);}
- return PM[k]=out;};
-export const puwestoPili=(k,x,y)=>{if(!puwestoMga(k).some(c=>c[0]===x&&c[1]===y))return false;S.puwesto={...S.puwesto,[k]:[x,y]};if(k==='poso'||k==='balon')ayosLupa();return true;};
-// what stood on those tiles moves: a decoration back to the bayong, an egg into it, a path is lifted, weeds and rocks are cleared
+export const balonAt=()=>{const F=MAPS.farm,p=S.puwesto?.balon;return tama('balon',p)?[...p]:[3+F.o.B[0],9+F.o.B[1]];};
+// ---- version 124: Mang Isko's helpers put it anywhere you drag it. Everything about the four big things that move is here.
+// LAKI = tiles wide and tall. S.puwesto[k] = [x,y], the top left tile; nothing there means the place it had from the start
+export const LAKI={poso:[1,1],balon:[1,1],punla:[4,2],tinda:[2,2]},TAWAG={poso:'poso',balon:'balon',punla:'punlaan',tinda:'tindahan'};
+const tilesNg=(k,x,y)=>{const o=[];for(let j=0;j<LAKI[k][1];j++)for(let i=0;i<LAKI[k][0];i++)o.push((x+i)+','+(y+j));return o;};
+// where it stands now, and whether it is built already
+export const saanNa=k=>{if(k==='tinda'){const T=tindaAt();return[T.x,T.y];}return(k==='punla'?kamaAt():k==='poso'?posoAt():balonAt()).slice(0,2);};
+// where it stood on the first day. It may always go back there while the ground is still empty, even beside a road
+const unaNa=k=>{const[bx,by]=MAPS.farm.o.B;return k==='tinda'?tindaAt().una:k==='punla'?MAPS.farm.kama.slice(0,2):k==='poso'?[10+bx,9+by]:[3+bx,9+by];};
+export const gawaNa=k=>k==='poso'||(k==='tinda'?S.tinda?.b>1:S.gawa>(k==='punla'?2:1));
+// built, or paid for and on its way: a tree or a decoration keeps off its ground
+const malaki=(x,y)=>['balon','punla','tinda'].some(k=>(gawaNa(k)||(k==='tinda'?S.tinda?.b>0:S.ipatayo&&S.gawa===(k==='punla'?2:1)))&&tilesNg(k,...saanNa(k)).includes(x+','+y));
+// a saved place still good to stand on: your own open ground. A save or a friend's link with anything else goes back to the first place
+const tama=(k,p)=>{const F=MAPS.farm;return Array.isArray(p)&&p.length===2&&p.every(Number.isInteger)&&tilesNg(k,...p).every(t=>{const[x,y]=t.split(',').map(Number);return x>=0&&x<F.w&&y>=4&&y<F.h-1&&!F.field(x,y)&&!F.solid.has(t)&&!F.bawal.has(t)&&(F.lupaLang(x,y)==='g'||F.handa(x,y));});};
+// when a farm is laid down: places that are not good, or two things on one tile, are dropped
+const ayosPuwesto=()=>{const P=S.puwesto;if(P==null)return;const o={};if(typeof P==='object')for(const k in LAKI)if(P[k]&&tama(k,P[k]))o[k]=[...P[k]];S.puwesto=o;
+ const nasa=k=>tilesNg(k,...(o[k]||saanNa(k)));for(let i=0;i<2;i++)for(const k in LAKI)if(o[k]){const t=nasa(k);if(Object.keys(LAKI).some(q=>q!==k&&nasa(q).some(c=>t.includes(c))))delete o[k];}};
+// one tile: '' when k could stand on it, or why not
+export const sagabal=(k,x,y,una)=>{const F=MAPS.farm,t=x+','+y,i=saLote(F,x,y);if(una);else if(x<0||x>=F.w||y<4||y>=F.h-1)return'That is outside your farm.';if(i>=0&&!S.lupa[i].k)return'That land is not yours yet.';
+ if(F.lupaLang(x,y)==='w')return'It cannot stand on water.';if(F.field(x,y))return'The field is for plants. Try the grass around it.';if(F.trees.some(q=>q[1]===x&&q[2]===y))return'A tree stands there.';
+ for(const q in LAKI)if(q!==k&&tilesNg(q,...saanNa(q)).includes(t))return gawaNa(q)?'The '+TAWAG[q]+' stands there.':'Keep that spot free. The '+TAWAG[q]+' goes there when you build it.';
+ if(F.solid.has(t)&&!(k==='poso'&&posoAt().join()===t))return'Something already stands there.';if(una);else if(F.mesa.includes(t))return'Keep that spot free for the fiesta table.';else if(F.bawal.has(t))return'Keep that spot free. People walk and stand there.';
+ const n=naroon(x,y);if(n>=0)return'Your '+PALAMUTI[S.palamuti[n][0]].n.toLowerCase()+' stands there. Put it away first.';if(daanDito(x,y))return'Your path is there. Clear it first.';if(una)return'';if(F.ground(x,y)!=='g')return'That is the road.';
+ if(kalLugar().includes(t))return'The kalabaw rests there.';if(k!=='tinda'&&S.tinda?.b>0&&tindaAt().at.join()===t)return'Keep the front of the tindahan open.';return'';};
+// can it stand with its top left tile here? true, or a short reason. Nothing you can reach now may be cut off
+export const kasya=(k,x,y)=>{const F=MAPS.farm;if(!LAKI[k]||!Number.isInteger(x)||!Number.isInteger(y))return'It cannot stand there.';const ngayon=saanNa(k);if(ngayon[0]===x&&ngayon[1]===y)return gawaNa(k)?'It already stands there.':true;
+ const ts=tilesNg(k,x,y),una=unaNa(k).join()===x+','+y;for(const t of ts){const m=sagabal(k,...t.split(',').map(Number),una);if(m)return m;}if(una)return true;
+ const wala=new Set(tilesNg(k,...ngayon)),iba=[...harang(),...F.tayo[0],...F.mesa,...['balon','tinda'].filter(q=>q!==k).flatMap(q=>tilesNg(q,...saanNa(q)))],R0=lakad(new Set(iba),wala),R=k==='punla'?R0:lakad(new Set([...iba,...ts]),wala);
+ if(k==='tinda'?![[x,y+2],[x+1,y+2]].some(c=>R.has(c.join())):!ts.some(t=>beside(R,...t.split(',').map(Number))))return k==='tinda'?'Customers need open ground in front of its window.':'You could not walk to it there.';
+ for(const q of R0)if(!R.has(q)&&!ts.includes(q))return'That would block the way.';
+ return[...F.spots.filter(q=>q.id!==k).map(q=>q.at),...F.trees.filter(q=>FRUIT[q[0]]).map(q=>[q[1],q[2]])].every(([a,b])=>!beside(R0,a,b)||beside(R,a,b))?true:'That would block the way.';};
+export const puwestoPili=(k,x,y)=>{if(kasya(k,x,y)!==true)return false;S.puwesto={...S.puwesto,[k]:[x,y]};if(k==='poso'||k==='balon')ayosLupa();return true;};
+// what lay on those tiles moves: a decoration back to the bayong, an egg into it, a path is lifted, weeds and rocks are cleared
 const linisin=ts=>{const back=[];S.palamuti=S.palamuti.filter(q=>{const on=lapag(...q).some(k=>ts.has(k));if(on){S.gamit={...S.gamit,[q[0]]:(S.gamit?.[q[0]]|0)+1};back.push(q[0]);}return!on;});
  for(const k of ts){if(daanDito(...k.split(',').map(Number)))daanAlis(...k.split(',').map(Number));const o=S.grid[k];if(!o)continue;if(o.t==='egg')add('itlog');delete S.grid[k];}return back;};
 // Mang Isko moves it the same day. Gives the list of decorations that went back to the bayong, or the words why not
-export const lipat=(k,x,y)=>{if(!(k==='poso'||(k==='tinda'?S.tinda?.b>1:k==='punla'?S.gawa>2:S.gawa>1)))return'It is not built yet.';const T=tindaAt(),K=kamaAt(),c=k==='tinda'?[T.x,T.y]:k==='punla'?[K[0],K[1]]:k==='poso'?posoAt():balonAt();if(c[0]===x&&c[1]===y)return'It already stands there. Pick another spot.';
+export const lipat=(k,x,y)=>{if(!LAKI[k]||!gawaNa(k))return'It is not built yet.';const K=kamaAt(),m=kasya(k,x,y);if(m!==true)return m;
  if(S.gold<LIPAT)return'You need '+peso(LIPAT-S.gold)+' more.';if(!puwestoPili(k,x,y))return'It cannot stand there.';S.gold-=LIPAT;count('lipat');
  if(k==='punla'){const dala=[],ts=new Set(); // the plants travel with their beds
   for(let j=0;j<2;j++)for(let i=0;i<4;i++){const o=(K[0]+i)+','+(K[1]+j);dala.push(S.grid[o]?.t==='soil'?S.grid[o]:{t:'soil'});delete S.grid[o];ts.add((x+i)+','+(y+j));}
