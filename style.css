@@ -185,7 +185,7 @@ input{width:100%;min-height:48px;font:inherit;font-size:var(--f24);text-align:ce
 #belt .dito{border-color:var(--red);animation:dito .9s ease-in-out infinite}@keyframes dito{50%{background:var(--gold);transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){#belt .dito{animation:none;background:var(--gold)}}
 @media(max-height:480px){.ligaw{flex-direction:row}.ligaw canvas{width:46%;max-width:190px}.ligaw .res{flex:1;min-height:0}.mini footer>.btn.plain{flex:1 1 40%}}
 /* surfing */
-.laro .dagatan{position:relative;container-type:inline-size;width:min(100%,max(150px,(100dvh - 312px)*.765),340px);min-height:0!important;margin:0 auto}.dagatan canvas{display:block;cursor:pointer}.laro.surf>div:nth-child(2){min-height:112px}.laro.surf>.hila{display:none}.laro.turo .dagatan{width:min(100%,max(150px,(100dvh - 345px)*.765),300px)}
+.laro .dagatan{position:relative;container-type:inline-size;width:min(100%,max(150px,(100dvh - 312px)*.765),340px);min-height:0!important;margin:0 auto}.dagatan canvas{display:block;cursor:pointer}.laro.surf>div:nth-child(2){min-height:112px}.laro.surf>.hila,.tatak,.sakaytabi{display:none}.laro.turo .dagatan{width:min(100%,max(150px,(100dvh - 345px)*.765),300px)}
 .tawag{position:absolute;left:26%;top:11%;background:#fffdf5;color:#2b1a12;border:4px solid #2b1a12;border-radius:8px;padding:0 .32em .1em;font-size:11cqw;line-height:1;pointer-events:none}.tawag.talon{background:#ffd257}
 @media(max-height:480px){.laro:has(>.dagatan){flex-direction:row}.laro .dagatan,.laro.turo .dagatan{flex:none;width:min(46%,41dvh);margin:0}.laro:has(>.dagatan)>div:last-child{flex:1;width:auto;min-width:0;min-height:0}.tawag{border-width:3px}}
 
@@ -297,7 +297,7 @@ ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background
 .punlaan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}.punlaan .btn.punla{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;padding:8px 6px;text-align:center}.punlaan .btn.punla{min-width:0;width:auto;margin:0}.punlaan .btn.punla small{overflow-wrap:anywhere}
 
 /* version 110: on a phone a mini game fills the whole screen; a wide screen keeps the small box */
-@media(max-width:700px){.veil:has(.laro,.bayo,.kamay,.sungka){padding:0;background:var(--paper)}.veil:has(.laro,.bayo,.kamay,.sungka)>.panel,.veil:has(.laro,.bayo,.kamay,.sungka)>.panel.small{width:100%;height:100%;max-height:none;border:0;border-radius:0}.veil:has(.laro,.bayo,.kamay,.sungka) header{padding-top:calc(10px + var(--t))}.veil:has(.laro,.bayo,.kamay,.sungka) footer{padding-bottom:calc(12px + var(--b))}.veil:has(.laro,.bayo,.kamay,.sungka) .body{flex:1;display:flex;flex-direction:column;justify-content:center}}
+@media(max-width:700px),(pointer:coarse){.veil:has(.laro,.bayo,.kamay,.sungka){padding:0;background:var(--paper)}.veil:has(.laro,.bayo,.kamay,.sungka)>.panel,.veil:has(.laro,.bayo,.kamay,.sungka)>.panel.small{width:100%;height:100%;max-height:none;border:0;border-radius:0}.veil:has(.laro,.bayo,.kamay,.sungka) header{padding-top:calc(10px + var(--t))}.veil:has(.laro,.bayo,.kamay,.sungka) footer{padding-bottom:calc(12px + var(--b))}.veil:has(.laro,.bayo,.kamay,.sungka) .body{flex:1;display:flex;flex-direction:column;justify-content:center}}
 /* version 110: the bayong button shows a woven bag, so it reads as a bag */
 #bag{display:flex;align-items:center;gap:6px}#bag .supot{flex:none}#bag .laman{display:block;min-width:0}
 @media(max-width:360px){#bag .supot{width:20px;height:20px}#bag{gap:4px}}
@@ -315,7 +315,7 @@ ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background
 @keyframes kw-s{0%,60%{border-color:#3f9a2f;box-shadow:0 0 0 4px #7fd060}}@keyframes kw-a{0%,60%{border-color:#d9a21b;box-shadow:0 0 0 4px #ffd257}}@keyframes kw-m{0%,60%{border-color:#b8392c;box-shadow:0 0 0 4px #e5503f}}
 @keyframes kw-uga{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
 @media(max-height:480px){.bayo .kuwadro{width:56%}.bayo .kuwadro canvas{width:100%}}@media(prefers-reduced-motion:reduce){.kuwadro.mintis{animation:none}}
-@media(max-width:700px){.veil:has(.laro,.bayo,.kamay,.sungka) .body{overflow:hidden;overscroll-behavior:none;touch-action:none}}
+@media(max-width:700px),(pointer:coarse){.veil:has(.laro,.bayo,.kamay,.sungka) .body{overflow:hidden;overscroll-behavior:none;touch-action:none}}
 
 /* version 114: a cleaner phone screen */
 @media(max-width:700px){
@@ -361,15 +361,24 @@ ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background
 #tray.dami{flex-wrap:wrap;justify-content:center;row-gap:5px;max-height:min(44vh,244px);overflow-x:hidden;overflow-y:auto;touch-action:pan-y}#tray.dami .say{flex:1 1 100%;text-align:center;padding:2px 4px}
 
 /* version 121: a pad for the thumb while surfing, so the hand never covers the surfer. Phones only: a mouse hides nothing */
-@media(max-width:700px),(pointer:coarse){.laro.surf>.hila{display:block;position:relative;flex:1 0 96px;min-height:96px;max-height:230px;width:min(100%,340px);border:3px solid var(--edge);border-radius:14px;background:#7fcbe4;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(max-width:700px),(pointer:coarse){.panel.sakay .laro.surf>.hila{display:block}.laro.surf>.hila{position:relative;flex:1 0 96px;min-height:96px;max-height:230px;width:min(100%,340px);border:3px solid var(--edge);border-radius:14px;background:#7fcbe4;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .hila>span{position:absolute;inset:auto 0 5px;text-align:center;font-size:var(--f17);color:#12384a;pointer-events:none}.hila>div{position:absolute;inset:16px 34px 34px;pointer-events:none}.hila>div::before,.hila>div::after{content:"";position:absolute;background:rgba(18,56,74,.28)}.hila>div::before{left:0;right:0;top:50%;height:3px;margin-top:-1px}.hila>div::after{top:0;bottom:0;left:50%;width:3px;margin-left:-1px}
 .hila i{position:absolute;z-index:1;width:46px;height:16px;margin:-8px 0 0 -23px;background:#ffd257;border:3px solid #2b1a12;border-radius:50%;box-shadow:inset 0 -3px 0 #e5503f}.hila.hawak{background:#a9def2}
-.veil .laro.surf{flex:1 1 auto;min-height:0}.laro.surf>.dagatan{flex:none;width:min(100%,max(150px,(100dvh - 400px)*.765),340px)}.laro.surf>div:nth-child(2){min-height:96px;flex:none}}
-@media(max-height:480px){.laro.surf:has(>.dagatan){flex-wrap:nowrap}.laro.surf>.hila{flex:1 1 90px;min-width:0;align-self:stretch;max-height:none}.laro.surf>.dagatan{width:min(40%,41dvh)}.laro.surf>div:nth-child(2){flex:1;min-width:0}}
+.veil .laro.surf{flex:1 1 auto;min-height:0}.laro.surf>.dagatan{flex:none;width:min(100%,max(150px,(100dvh - var(--labas,266px) - var(--t) - var(--b))*.765))}.laro.surf>div:nth-child(2){min-height:0;flex:none}
+.malaki .laro.surf{--labas:278px}.laro.surf{gap:8px}.veil .body:has(.surf){padding-block:8px}.surf h3{display:none}.surf .res{margin:0}.panel.sakay .surf .res{min-height:50px;min-height:2lh}.tatak{display:block;position:absolute;right:2%;top:1.5%;padding:0 8px 2px;border:2px solid #2b1a12;border-radius:999px;background:#fffdf5;color:#2b1a12;font-size:var(--f17);font-weight:400;line-height:1.2;pointer-events:none}
+.panel:has(.surf)>header{min-height:calc(67px + var(--t))}.panel.sakay>footer,.panel.sakay>header h2{display:none}.sakaytabi{display:none}.panel.sakay .sakaytabi{flex:1;display:flex;gap:10px;margin-right:8px}.sakaytabi .btn{flex:1;min-height:44px;padding-block:2px}}
+@media(max-height:480px){.laro.surf:has(>.dagatan){flex-wrap:nowrap}.laro.surf>.hila{flex:1 1 90px;min-width:0;align-self:stretch;max-height:none}
+ .laro.surf>.dagatan{width:min(40%,41dvh)}.laro.surf>div:nth-child(2){flex:1;min-width:0}}
+@media(max-height:480px) and (max-width:700px),(max-height:480px) and (pointer:coarse){.laro.surf>.dagatan{width:min(40%,(100dvh - 150px - var(--t) - var(--b))*.765)}.veil .body:has(.surf){justify-content:flex-start}.laro.surf:has(>.dagatan){align-items:flex-start}.panel:has(.surf)>header{min-height:calc(55px + var(--t));padding-block:calc(4px + var(--t)) 4px}}
+/* version 129: every touch device gets the whole screen, also a tablet or a phone held sideways. The game keeps to the middle of a wide one, clear of the notch */
+@media(min-width:701px) and (pointer:coarse){.veil:has(.laro,.bayo,.kamay,.sungka) .panel header,.veil:has(.laro,.bayo,.kamay,.sungka) .panel footer{padding-inline:calc(16px + var(--l)) calc(16px + var(--r))}.veil:has(.laro,.bayo,.kamay,.sungka) .body{align-items:center;padding-inline:calc(16px + var(--l)) calc(16px + var(--r))}.veil:has(.laro,.bayo,.kamay,.sungka) .body>*{width:min(100%,520px)}.veil:has(.laro,.bayo,.kamay,.sungka) footer{justify-content:center}.veil:has(.laro,.bayo,.kamay,.sungka) footer>*{max-width:260px}}
+/* sideways the picture stands beside the words, so all of it fits without sliding */
+@media(max-height:480px) and (pointer:coarse){.veil:has(.laro,.bayo,.kamay,.sungka) .body>*{width:min(100%,640px)}.laro:not(.turo):has(>canvas){flex-direction:row;gap:14px}.laro:not(.turo)>canvas{flex:none;width:min(56%,(100dvh - 160px)*1.2)}.laro:not(.turo):has(>canvas)>div:last-child{flex:1;width:auto;min-width:0;min-height:0}
+ .veil .body:has(>.sungka){flex-direction:row;gap:14px}.veil .body>.sungka{flex:0 1 560px;width:auto;padding:4px 8px}.veil .body>.sabi{flex:0 1 200px;width:auto}.ulo{min-height:34px;padding-block:0}.bahay{height:min(62px,(100dvh - 245px)/2)}.panel:has(.laro,.bayo)>footer{min-height:67px}}
 /* the pounding picture itself is never cut: only the words under it keep one height */
 .bayo>.kuwadro{height:auto;overflow:visible}
 /* the picture stays in its place while a game opens or closes and its buttons are away */
-.panel:has(.laro,.bayo)>footer{min-height:83px}@media(max-height:480px){.panel:has(.laro,.bayo)>footer{min-height:0}}
+.panel:has(.laro,.bayo)>footer{min-height:83px}@media(max-height:480px) and (pointer:fine){.panel:has(.laro,.bayo)>footer{min-height:0}}
 
 /* version 121: rewards as short lines, each with its small picture. The same list in every panel, talk and short note */
 .premyo{list-style:none;display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;margin:2px auto;padding:6px 12px;border:3px solid #cfe0b4;border-radius:10px;background:#f7fbe9;color:var(--leaf);text-align:left;line-height:1.15}
@@ -416,5 +425,5 @@ i.pako{position:absolute;top:2px;left:3px;line-height:0}.laman.benta .mahal i.pa
 .sabihin .kuha{flex:none;width:46px;display:flex;align-items:center;justify-content:center}.sabihin .what{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.1}.sabihin .what strong{font-size:var(--f24)}.sabihin .what small{font-size:var(--f19);color:var(--soft);overflow-wrap:anywhere}.sabihin>.hear{min-height:50px;height:auto;width:46px}
 .sabihin.una>button:first-child{min-height:78px;background:var(--gold)}.sabihin.una .what strong{font-size:var(--f27)}.sabihin.una .what small{color:#5a3318}
 .sabihin.wala>button:first-child{background:#ece2cc;border-color:#c9b48f;color:#7d6a55}.sabihin.wala .kuha{opacity:.45}.sabihin.wala .what small{color:#7d6a55}.sabihin .what small.dahil{color:#8c3a1c}
-.hanay{display:flex;align-items:center;gap:10px}.hanay .tabs{flex:1}.hanay>strong{flex:1;font-size:var(--f24)}.hanay .pera{white-space:nowrap}.sabihan{display:flex;align-items:center;gap:10px}.sabihan>span{flex:1}
+.hanay{display:flex;align-items:center;gap:10px}/* the two rows of the sungka board use the same word: they stay a grid */.sungka .hanay{display:grid;gap:4px}.hanay .tabs{flex:1}.hanay>strong{flex:1;font-size:var(--f24)}.hanay .pera{white-space:nowrap}.sabihan{display:flex;align-items:center;gap:10px}.sabihan>span{flex:1}
 @media(max-height:480px){.tabs.bulsa.tatlo button{min-height:40px}.tabs.bulsa.tatlo [aria-selected=true]{min-height:46px}.sabihin>button:first-child,.sabihin.una>button:first-child{min-height:52px}.kausap .speech .face{width:44px;height:auto}}
