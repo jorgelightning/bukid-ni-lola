@@ -7,11 +7,13 @@ import{sfx}from'./audio.js';
 import{tagpo,kainSimula,kainWakas}from'./bungad.js';
 const maliit=d=>DISH[d].n.toLowerCase();
 export const PABILI=d=>'Pabili po ng '+maliit(d)+'.';
-export const kainanUI=({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,gold,hearBtn})=>{
+// version 125: the order as words to tap. Which dish it is, is the puzzle: its name stays plain until a pick was judged
+export const PABILI_W=(d,hatol)=>hatol?'['+PABILI(d)+']':'[Pabili po ng] '+maliit(d)+'.';
+export const kainanUI=({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,gold,hearBtn,words})=>{
  const sabi=(id,t)=>h('div.handa',{},pic(A.FACE(id),2.4,'face'),h('p',{},'“'+t+'”'));
  const tik=(on,t)=>h('li',{},h('span'+(on?'.ok':''),{},(on?'✓ ':'· ')+t));
  const itago=sc=>{after();sc.save();sc.tindaAyos?.();};
- let kumain=null;const sino=()=>({tao:st.S.kain.pila.map(q=>q.id),ulam:st.S.kain.menu.filter(Boolean).map(q=>A.plate(st.info(q[0]).pl))});
+ let kumain=null,linya=null;const sino=()=>({tao:st.S.kain.pila.map(q=>q.id),ulam:st.S.kain.menu.filter(Boolean).map(q=>A.plate(st.info(q[0]).pl))});
  return{
  // ---- orders for tomorrow and party orders
  bilin(back,sel=0){
@@ -74,7 +76,10 @@ export const kainanUI=({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,g
     sfx(r.wala?'tap':'coin');after();this.scene.save();if(r.wala)this.toast(n+': “Sige po, sa susunod na lang.”');else this.abot(n+': “Salamat po! Ang sarap!”',{piso:r.p,iba:[r.tip?['piso','+'+peso(r.tip)+' tip']:null]});
     if(k.pila.length)return this.tanghalian();tagpo({h,panel},'wakas',{n:'Tanghalian: lunch',t:'Tapos na ang tanghalian',s:'Everyone has eaten. Salamat po!'},(g,p,T)=>kainWakas(g,p,T,kumain||{tao:[c.id],ulam:[]}),()=>this.kainan());};
   const L=k.menu.filter(Boolean),s=L.find(q=>q[0]===sel)||L[0],F=s&&st.info(s[0]);
-  panel('Tanghalian: lunch',[h('div.handa',{},pic(A.FACE(c.id),3,'face'),h('div',{},h('strong',{},n),h('p',{'aria-live':'polite'},'“'+t+'” ',hearBtn(t)),st.S.lang<2&&!k.mali?h('p.note',{},'Pabili po ng … = may I buy …, please.'):null,k.mali?h('p.note',{},'Please, may I have '+maliit(c.dish)+'? Try again.'):null)),
+  // the same line is kept while you look at the dishes, so a word you tapped stays in English
+  const susi=[c.id,c.dish,k.pila.length,!!k.mali].join();if(sel===''||linya?.susi!==susi){const e=h('p.help',{role:'status'},k.mali?'Please, may I have '+maliit(c.dish)+'? Try again.':st.S.lang<2?'Pabili po ng … = may I buy …, please.':'Tap a word to see what it means.');
+   linya={susi,l:[h('div.line',{'aria-live':'polite'},words(PABILI_W(c.dish,!!k.mali),e),hearBtn(t)),e]};}
+  panel('Tanghalian: lunch',[h('div.handa',{},pic(A.FACE(c.id),3,'face'),h('div',{},h('strong',{},n),linya.l)),
    h('p.note',{},k.pila.length+(k.pila.length>1?' people':' person')+' waiting. Give them what they ask for.'),
    h('div.laman.benta.tinda',{},L.map(q=>{const f=st.info(q[0]);return this.selda({k:q[0],n:f.name,b:q[1],star:f.stars,on:q===s,aria:f.name+', '+q[1]+' left',go:()=>{sfx('tap');keepScroll(()=>this.tanghalian(q[0]));}});}))],
    {side:gold(),onclose:close,foot:this.kahera(F?F.name:'Nothing left',F?.stars,[F?DISH[F.dish].eng:'The menu is empty.'],this.bilangan({quick:btn(['Wala na po, pasensya na.',h('small',{style:'display:block'},'sorry, there is none')],()=>hain(''),'plain'),act:F?this.gawin('Serve 1','',()=>hain(F.dish)):null}))});

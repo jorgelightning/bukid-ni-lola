@@ -1,7 +1,7 @@
 // The school screens: Ma'am Celia, the report card with all 24 units, a lesson and an exam. The rules are in state.js
 import*as A from'./art.js';
 import*as st from'./state.js';
-import{ARALIN,SAKIT,NARS,SINE,SINE_TANONG,PANANDA,KLASE}from'./aralin.js';
+import{ARALIN,SAKIT,NARS,SINE,SINE_TANONG,PANANDA,KLASE,LINAW}from'./aralin.js';
 import{sfx,hear,voiceOn,voiceReady,hasVoice}from'./audio.js';
 // what Ma'am Celia says at the door
 export const SIMULA=['Magandang araw! Ako si Ma’am Celia. Dahan-dahan lang tayo.','Good day! I am Ma’am Celia. We will take it slowly.'],TULOY=['Magandang araw, @! Tuloy tayo sa susunod na aralin.','Good day, @! Let us go on to the next lesson.'],TAPOS=['Ang husay mo! Natapos mo ang lahat ng aralin.','Well done! You finished all the lessons.'];
@@ -10,10 +10,19 @@ const pangalan=t=>t.replaceAll('@',st.S.name||'Kit');
 // tiles of a sentence. The first word loses its capital, so it does not give the order away
 const tile=s=>s.replace(/[.?!]$/,'').split(' ').map((x,i)=>x==='@'?st.S.name||'Kit':i?x:x[0].toLowerCase()+x.slice(1));
 const linis=t=>pangalan(t).replace(/[.?!,]/g,'').toLowerCase();
-export const paaralan=({h,pic,btn,panel,close,after,hearBtn})=>{
- const celia=(tl,en)=>{const L=Math.max(0,st.S.lang),e=h('p.help',{hidden:L>0},en),line=pangalan(tl);
-  return h('div.guro',{},h('div.speech',{},pic(A.FACE('celia'),2.6,'face'),h('div.line.aral-tl',{},line,hearBtn(line))),e,
-   L===1?h('button.btn.plain.ano',{type:'button',onclick:ev=>{e.hidden=false;ev.currentTarget.remove();}},'Ano po? (in English)'):null);};
+// version 125: what the words of this line mean when tapped: the player's name nothing, a word of the unit what the unit teaches
+const susi=w=>w.toLowerCase().replace(/[^a-zñ-]/g,'');
+export const kahulugan=(t,U)=>{const o={};if(t.includes('@'))for(const w of pangalan('@').split(' '))o[susi(w)]='';for(const w of[...U?.w||[],...U?.w2||[]])o[susi(w[1])]=w[2];for(const[w,q,en]of LINAW)if(q.test(t))o[w]=en;return o;};
+const PINDUTIN='Tap a word to see what it means.';
+export const paaralan=({h,pic,btn,panel,close,after,hearBtn,words})=>{
+ const salita=(t,help,U)=>words('['+pangalan(t).replace(/[[\]|]/g,'')+']',help,kahulugan(t,U));
+ // a finished sentence: its words can be tapped, as in a conversation
+ const linya=(t,U)=>{const e=h('p.help',{role:'status'},PINDUTIN);return h('div.guro.tapos-tl',{},h('div.line.aral-tl',{},salita(t,e,U),hearBtn(pangalan(t))),e);};
+ // Ma'am Celia. With tanong it is a question: its words stay plain until buksan() is called, after the answer
+ const celia=(tl,en,U,tanong)=>{const L=Math.max(0,st.S.lang),e=h('p.help',{role:'status',hidden:L>0},en),line=pangalan(tl),d=h('div.line.aral-tl',{},words(line),hearBtn(line));
+  const g=h('div.guro',{},h('div.speech',{},pic(A.FACE('celia'),2.6,'face'),d),e,
+   L===1?h('button.btn.plain.ano',{type:'button',onclick:ev=>{e.textContent=en;e.hidden=false;ev.currentTarget.remove();}},'Ano po? (in English)'):null);
+  g.buksan=()=>{d.replaceChildren(...salita(tl,e,U),hearBtn(line));if(e.hidden){e.textContent=PINDUTIN;e.hidden=false;}};if(!tanong)g.buksan();return g;};
  const mga=()=>st.due().slice(0,5);
  // one question with choices. o = [[text, english]], the first is right
  const pili=(ask,o,sagot,{en,exam}={})=>{const L=Math.max(0,st.S.lang),l=halo(o.map((x,i)=>({x,i}))),box=h('div.menu',{});
@@ -44,12 +53,12 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn})=>{
  // version 82: the ang / ng / sa card. Two cards to read, then eight gentle tries. Free, any time, nothing to pass
  pananda(back,pg=0,i=0,tama=0,sagot=''){
   const out=back||close,go=(a,b=0,c=0,d='')=>this.pananda(back,a,b,c,d),Q=PANANDA.q;
-  if(pg<2){const C=pg?PANANDA.b:PANANDA.a;
-   return panel(C.t+': '+C.e,[h('ul.rows.pananda',{},C.m.map(([w,ano,tl,en])=>h('li',{},h('b.marka',{},w),h('div.what',{},h('span',{},ano),h('strong.aral-tl',{},tl),h('em',{},en)),hearBtn(tl)))),h('p.note',{},C.n)],
+  if(pg<2){const C=pg?PANANDA.b:PANANDA.a,e=h('p.help',{role:'status'},PINDUTIN);
+   return panel(C.t+': '+C.e,[h('ul.rows.pananda',{},C.m.map(([w,ano,tl,en])=>h('li',{},h('b.marka',{},w),h('div.what',{},h('span',{},ano),h('div.line',{},salita(tl,e)),h('em',{},en)),hearBtn(tl)))),e,h('p.note',{},C.n)],
     {small:true,onclose:out,foot:[btn(pg?'Back':'Close',pg?()=>go(0):out,'plain'),btn(pg?'Try 8 sentences':'Next: si, ni, kay',()=>go(pg?2:1))]});}
   if(i>=Q.length)return panel('Ang, ng, sa',[h('p.state.ok',{},tama+' of '+Q.length+' right.'),h('p.note',{},tama===Q.length?'Ang galing! You can open this card again any time, from the Kwaderno or the school.':'These little words take time, even for people who grew up hearing them. Open the card again any time.')],{small:true,onclose:out,foot:[btn('Read the cards again',()=>go(0),'plain'),btn('Done',out)]});
-  const[tl,ok,l,bakit,en]=Q[i],buo=tl.replace('___',ok),tapos=!!sagot;
-  panel('Which little word? '+(i+1)+' of '+Q.length,[h('p.aral-tl.puwang',{},tapos?buo:tl,tapos?hearBtn(buo):null),h('p.help',{},en),
+  const[tl,ok,l,bakit,en]=Q[i],buo=tl.replace('___',ok),tapos=!!sagot,e=h('p.help',{role:'status'},en);
+  panel('Which little word? '+(i+1)+' of '+Q.length,[tapos?h('div.line.puwang',{},salita(buo,e),hearBtn(buo)):h('p.aral-tl.puwang',{},tl),e,
    h('div.chips.tatlo',{},l.map(w=>btn(w,()=>{if(tapos)return;sfx(w===ok?'good':'no');go(2,i,tama+(w===ok?1:0),w);},'plain.pili-aral'+(tapos&&w===ok?'.tama':tapos&&w===sagot?'.mali':'')))),
    h('p.aral-res',{role:'status'},tapos?(sagot===ok?'Tama! ':'It is “'+ok+'”. ')+bakit:'')],
    {small:true,onclose:out,foot:tapos?btn(i+1<Q.length?'Next':'See how I did',()=>go(2,i+1,tama)):btn('Read the cards again',()=>go(0),'plain')});
@@ -96,43 +105,48 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn})=>{
   const s=q[i],res=h('p.res.aral-res',{role:'status'},''),next=btn(i+1<q.length?'Next':'Finish',()=>this.hakbang(U,q,i+1,o),'sunod');next.hidden=true;
   // exam: one answer each. lesson: try until right
   const hatol=(ok,right,mark,lock)=>{sfx(ok?'good':'no');if(mark)mark.classList.add(ok?'tama':'mali');
-   if(o.exam){if(ok)o.tama++;res.textContent=ok?'Tama!':'Hindi. '+right;}else res.textContent=ok?'Tama!':'Hindi pa. '+right+' Try again.';
+   if(o.exam){if(ok)o.tama++;res.textContent=ok?'Tama!':'Hindi. '+right.replace(/ “[^”]*”\.?$/,':');}else res.textContent=ok?'Tama!':'Hindi pa. '+right+' Try again.';
    if(ok||o.exam){lock();next.hidden=false;}return ok;};
-  const sagot=right=>(ok,b,box)=>{if(!next.hidden)return;hatol(ok,right,b,()=>{for(const x of box.children){x.disabled=true;if(x.dataset.tama)x.classList.add('tama');}});};
+  // version 125: once the question is answered its sentence stands under the result, with words to tap. Never before: it would give the answer away.
+  const ilabas=t=>{res.after(linya(t,U));requestAnimationFrame(()=>next.scrollIntoView({block:'nearest'}));};
+  const sagot=(right,buksan)=>(ok,b,box)=>{if(!next.hidden)return;hatol(ok,right,b,()=>{for(const x of box.children){x.disabled=true;if(x.dataset.tama)x.classList.add('tama');}buksan();});};
   const tanong=(t,...e)=>h('div.tanong',{},h('strong',{},t),...e);
   let body;
   if(s.k==='bago'){next.hidden=false;body=[h('p',{},'Six new words. Listen and say them.'),h('ul.rows',{},(s.w||U.w).map(([,tl,en,p])=>h('li',{},p?h('span.larawansalita',{'aria-hidden':'true'},p):null,h('div.what',{},h('strong',{},tl),h('span',{},en)),hearBtn(tl)))),h('p.note',{},s.w?'Next you hear them one by one. Tap the picture that matches.':U.gr)];}
   else if(s.k==='salita'){const[,tl,en]=s.w,iba=halo(U.w.filter(w=>w[2]!==en)).slice(0,2);
-   body=pili(tanong('What does “'+tl+'” mean?',hearBtn(tl)),[[en],...iba.map(w=>[w[2]])],sagot('“'+tl+'” means '+en+'.'),o);}
+   body=pili(tanong('What does “'+tl+'” mean?',hearBtn(tl)),[[en],...iba.map(w=>[w[2]])],sagot('“'+tl+'” means '+en+'.',()=>ilabas(tl)),o);}
   // listening: the line is played and its words stay hidden. With no recording, or the voice off, the words are shown instead
   else if(s.k==='dinig'){const[tl,en]=s.s||s.w.slice(1),line=pangalan(tl),titik=h('strong.dinigtl',{},'“'+line+'”'),utos=h('strong',{},s.s?'What does it mean?':'Which one is it?');
    const ipakita=()=>{titik.hidden=false;basa.hidden=true;},tugtog=async()=>{tainga.classList.add('on');const r=await hear(line);tainga.classList.remove('on');if(r==='none')ipakita();};
    const tainga=h('button.tainga',{type:'button',hidden:true,'aria-label':'Hear it again',onclick:tugtog},'🔊'),basa=btn('Show the words',ipakita,'plain');basa.hidden=true;
    voiceReady().then(()=>{if(!voiceOn()||!hasVoice(line))return;tainga.hidden=false;if(next.hidden){titik.hidden=true;basa.hidden=false;}tugtog();});
-   const pasya=(ok,b,box)=>{if(!next.hidden)return;sagot('“'+line+'” means '+en+'.')(ok,b,box);if(!next.hidden)ipakita();};
+   const bukas=()=>{ipakita();const e=h('p.help',{role:'status'},PINDUTIN);titik.classList.add('line');titik.replaceChildren(...salita(tl,e,U));titik.after(e);};
+   const pasya=sagot('“'+line+'” means '+en+'.',bukas);
    const ulo=h('div.tanong.dinig',{},utos,tainga,titik,basa);
    if(s.s)body=pili(ulo,[[en],...halo(U.s3.filter(x=>x!==s.s)).slice(0,2).map(x=>[x[1]])],pasya,o);
    else{const box=h('div.larawanan',{});box.append(...halo([s.w,...halo(U.w2.filter(w=>w!==s.w)).slice(0,3)]).map(w=>h('button.pili-aral',{type:'button','data-tama':w===s.w?'1':null,onclick:e=>pasya(w===s.w,e.currentTarget,box)},h('span',{'aria-hidden':'true'},w[3]),h('small',{},w[2]))));body=[ulo,box];}}
   else if(s.k==='tagalog'){const[,tl,en]=s.w,iba=halo(U.w.filter(w=>w[1]!==tl)).slice(0,2);
-   body=pili(tanong('Which word means “'+en+'”?'),[[tl],...iba.map(w=>[w[1]])],sagot('It is “'+tl+'”.'),o);}
-  else if(s.k==='sagot'){const[tl,en,a,e]=s.x;
-   body=pili(celia(tl,en),a.map((x,j)=>[x,e[j]]),sagot('The answer is “'+pangalan(a[0])+'”'),{en:true,exam:o.exam});}
+   body=pili(tanong('Which word means “'+en+'”?'),[[tl],...iba.map(w=>[w[1]])],sagot('It is “'+tl+'”.',()=>ilabas(tl)),o);}
+  else if(s.k==='sagot'){const[tl,en,a,e]=s.x,guro=celia(tl,en,U,true);
+   body=pili(guro,a.map((x,j)=>[x,e[j]]),sagot('The answer is “'+pangalan(a[0])+'”',()=>{guro.buksan();ilabas(a[0]);}),{en:true,exam:o.exam});}
   // build a sentence: drag a word to its place, or tap it to send it to the first empty one. A placed word goes back with a tap.
   // A full line is checked at once. In a class the right words stay and turn green, the others come back: never a fail
   else{const[tl,en,...alt]=s.s,words=tile(tl),ayon=[tl,...alt].map(t=>tile(t).map(linis)),lugar=words.map(()=>null),tiyak=new Set(),order=halo(words.map((_,j)=>j));let mali=0,ayos=null;
    if(order.every((v,j)=>v===j))order.reverse();
    const line=h('div.sagutan.mgalugar',{role:'group','aria-label':'Your sentence'}),tiles=h('div.salita',{});
-   const suri=()=>{let m=[],n=-1;for(const l of ayon){const x=l.map((w,j)=>linis(words[lugar[j]])===w),c=x.filter(Boolean).length;if(c>n){m=x;n=c;}}
-    ayos=m;if(n===words.length||o.exam){hatol(n===words.length,'It is “'+pangalan(tl)+'”',null,()=>{});if(n===words.length)res.append(' ',hearBtn(pangalan(tl)));return;}
+   const suri=()=>{let m=[],n=-1,buo=tl;for(const[i,l]of ayon.entries()){const x=l.map((w,j)=>linis(words[lugar[j]])===w),c=x.filter(Boolean).length;if(c>n){m=x;n=c;buo=[tl,...alt][i];}}
+    ayos=m;if(n===words.length||o.exam){hatol(n===words.length,'It is “'+pangalan(tl)+'”',null,()=>ilabas(n===words.length?buo:tl));return;}
     sfx('tap');mali++;m.forEach((x,j)=>{if(x)tiyak.add(j);else lugar[j]=null;});ayos=null;
     res.textContent=(n?'Malapit na! The green words are in the right place.':'Hindi pa. It starts with “'+pangalan(tl).split(' ')[0]+'”.')+(mali>1?' The sentence is “'+pangalan(tl)+'”':' Try the others again.');};
    const ilagay=(j,sa=lugar.indexOf(null))=>{if(sa<0||tiyak.has(sa))sa=lugar.indexOf(null);if(sa<0)return;const mula=lugar.indexOf(j),dati=lugar[sa];if(mula>=0)lugar[mula]=dati;lugar[sa]=j;sfx('tap');if(!lugar.includes(null))suri();draw();};
    const alisin=j=>{lugar[lugar.indexOf(j)]=null;sfx('tap');draw();};
    const pindot=j=>lugar.includes(j)?alisin(j):ilagay(j);
    // a tap counts when the finger lifts: a phone browser can drop the click that comes right after a drag. The click itself is for the keyboard
+   // version 125: that late click is swallowed, or it would land on whatever came up under the finger: a word of the finished sentence, or Next
+   const lunukin=()=>{const alis=()=>{document.removeEventListener('click',f,true);document.removeEventListener('pointerdown',alis,true);},f=e=>{alis();if(e.detail){e.stopPropagation();e.preventDefault();}};document.addEventListener('click',f,true);document.addEventListener('pointerdown',alis,true);};
    const hila=(b,j)=>b.addEventListener('pointerdown',e=>{if(!next.hidden||e.button)return;let galaw=false;const x=e.clientX,y=e.clientY;try{b.setPointerCapture(e.pointerId);}catch(z){}
     const sunod=v=>{const dx=v.clientX-x,dy=v.clientY-y;if(!galaw&&Math.hypot(dx,dy)<9)return;galaw=true;b.classList.add('hinihila');b.style.transform='translate('+dx+'px,'+dy+'px)';};
-    const bitaw=v=>{b.removeEventListener('pointermove',sunod);b.removeEventListener('pointerup',bitaw);b.removeEventListener('pointercancel',bitaw);if(v.type!=='pointerup')return draw();if(!galaw)return pindot(j);
+    const bitaw=v=>{b.removeEventListener('pointermove',sunod);b.removeEventListener('pointerup',bitaw);b.removeEventListener('pointercancel',bitaw);if(v.type!=='pointerup')return draw();lunukin();if(!galaw)return pindot(j);
      // the closest place that is not already right, when the finger lets go on or near the line
      const r=line.getBoundingClientRect(),near=[...line.children].map((c,n)=>{const q=c.getBoundingClientRect();return{n,d:Math.hypot(v.clientX-q.x-q.width/2,(v.clientY-q.y-q.height/2)*2)};}).filter(q=>!tiyak.has(q.n)).sort((q,z)=>q.d-z.d)[0];
      if(near&&v.clientY>r.top-24&&v.clientY<r.bottom+12)ilagay(j,near.n);else if(lugar.includes(j))alisin(j);else draw();};
