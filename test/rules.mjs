@@ -846,4 +846,6 @@ t('v133: no two screens share a name, or the later one would replace the earlier
  for(const n of mix){const f=files.find(f=>new RegExp('export const '+n+'=\\(\\{').test(readF('../src/'+f)));assert(f,n);const t=readF('../src/'+f);let b=t.slice(t.search(new RegExp('export const '+n+'=\\(\\{')));const e=b.slice(1).search(/^export /m);if(e>0)b=b.slice(0,e+1);const ret=b.search(/^ return ?\{/m);names(ret>0?b.slice(ret):b,f);}
  assert.deepEqual(ulit,[]);assert.equal(may.get('menu'),'ui.js');assert.equal(may.get('menuTao'),'tulungan.js');});
 }
+t('v134: the jeep is drawn on its own stop on every farm, also the mirrored ones',()=>{for(let n=0;n<=60;n++){st.newGame(n);const M=MAPS.farm,sp=M.spots.find(q=>q.id==='sakay');assert(Math.abs(M.J(368)-(sp.hit[0]+sp.hit[2]+1)*8)<=8,'farm '+n+': '+M.J(368)+' '+sp.hit);}});
+t('v134: on a friend farm the jeep is there, a plain yes, so it does not drive in and out for ever',()=>{S().name='Me';st.save();const fr=D.unpack(D.pack({...S(),id:'friend134',name:'Kit'}));st.visit(fr);assert.strictEqual(st.dyipDito(),true);st.uwi();S().min=600;assert.strictEqual(st.dyipDito(),true);S().min=1300;assert.strictEqual(st.dyipDito(),false);});
 console.log(ran+' passed');

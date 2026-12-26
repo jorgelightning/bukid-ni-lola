@@ -574,7 +574,7 @@ export const sungka=won=>{count('laro');pass(40);if(!won)return false;count('sun
 // ---- the bayan. Kuya Dong drives there from 6 am to 6 pm, and waits to bring you home at any hour
 export const FARE=15,LAST=1080;
 // The jeep is at the farm from 6 am to 6 pm. When Kuya Dong is over for hapunan it waits until he goes home
-export const dyipDito=()=>visiting()||(S.min>=360&&S.min<LAST)||(S.guest.includes('dong')&&S.min>=LAST&&S.min<CLOSE);
+export const dyipDito=()=>!!visiting()||(S.min>=360&&S.min<LAST)||(S.guest.includes('dong')&&S.min>=LAST&&S.min<CLOSE);
 export const person=id=>FOLK[id]||TAO[id];
 export const rideNote=()=>S.map==='farm'&&S.min>=LAST?dyipDito()?'Kuya Dong is here for hapunan tonight. He drives to the bayan again at 6 in the morning.':'The last jeepney to the bayan left at 6 pm. Kuya Dong comes back at 6 in the morning.':'';
 export const ride=()=>{if(rideNote())return null;const free=S.kwento.dong||S.gold<FARE;if(!free)S.gold-=FARE;pass(30);if(S.map==='farm')count('sakay');return{free:!!free};};
