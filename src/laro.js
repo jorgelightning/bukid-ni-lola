@@ -16,6 +16,17 @@ export const BOX=.32;
 export const sigaw=h=>{const el=h('p.res',{style:'font-size:1.35em;font-weight:700;margin:.1em 0;min-height:1.5em'},'');let was=null;return[el,(t,hot)=>{if(t!==was){was=t;el.textContent=t;}el.style.color=hot?'#b3471d':'';el.style.transform=hot?'scale(1.12)':'';}];};
 // and every game has a trick now and then, like the wrong shapes in the pounding game. dalawa() picks the two throws of five that get one (never the first)
 export const dalawa=()=>{const l=[1,2,3,4],a=l.splice(Math.random()*4|0,1)[0];return new Set([a,l[Math.random()*3|0]]);};
+// version 127: a round is never the same twice.
+// awit() makes one round of pounding: agwat = the seconds before each of the twelve beats, hugis = the shape of each beat, daya = the two trick shapes (before beat i, never the shape of its outline).
+// As hard as the three songs of before: 5 to 7 quick gaps (never more than 3 in a row), 1 or 2 long breaths, the first gap steady, 14.5 to 16.5 seconds in all; every shape at least twice, never more than 3 in a row
+export const awit=(r=Math.random)=>{const I=n=>Math.min(n-1,r()*n|0),halo=l=>{for(let i=l.length-1;i>0;i--){const j=I(i+1);[l[i],l[j]]=[l[j],l[i]];}return l;},sunod=(l,f)=>{let n=0,m=0;for(const x of l)m=Math.max(m,n=f(x)?n+1:0);return m;},n=12;
+ let agwat=null,hugis=null;for(let k=0;k<400&&!agwat;k++){const b=5+I(3),h=1+I(2),l=halo([...Array(b).fill(1.05),...Array.from({length:h},()=>2.3+I(2)*.1),...Array.from({length:10-b-h},()=>[1.4,1.5,1.6,1.8][I(4)])]),a=[0,[1.5,1.6,1.8][I(3)],...l],s=a.reduce((x,y)=>x+y,0);
+  if(s>=14.5&&s<=16.5&&sunod(l,x=>x<1.2)<4&&sunod(l,x=>x>2.1)<2&&l.filter(x=>x>=1.5).length>1)agwat=a;}
+ for(let k=0;k<400&&!hugis;k++){const l=Array.from({length:n},()=>I(3));if([0,1,2].every(q=>l.filter(x=>x===q).length>1&&sunod(l,x=>x===q)<4))hugis=l;}
+ agwat=agwat||[0,1.8,1.05,1.05,2.3,1.6,1.05,1.05,1.05,2.3,1.4,1.4];hugis=hugis||[0,2,1,0,1,2,2,0,1,0,2,1]; // only for a random source that is stuck
+ const l=halo(agwat.map((x,i)=>i>1&&x>=1.5?i:0).filter(Boolean)).slice(0,2).sort((a,b)=>a-b);return{agwat,hugis,daya:l.map(i=>({i,k:(hugis[i]+1+I(2))%3}))};};
+// tira() is one free throw: where the dots start (always below the ring) and how fast they swing, about a tenth more or less. The first of a round is a calm one
+export const tira=(n,r=Math.random)=>({ph:n?-1.1+r()*1.7:-.7+r()*1.1,bilis:(1.15+n*.13)*(.9+r()*(n?.2:.1))});
 // el = the picture of the game: once it is gone from the screen the listening stops by itself
 export const kumpas=(f,el)=>{let k=null;const HABA=26,dati=document.documentElement.style.touchAction,
  baba=e=>{if(el&&!el.isConnected)return alis();if(e.target.closest?.('button'))return;k={id:e.pointerId,y:e.clientY,na:0};f('diin');},
@@ -23,9 +34,9 @@ export const kumpas=(f,el)=>{let k=null;const HABA=26,dati=document.documentElem
  taas=e=>{if(k&&e.pointerId===k.id){k=null;f('bitaw');}},pigil=e=>{if(el&&!el.isConnected)return alis();if(e.cancelable)e.preventDefault();};
  addEventListener('pointerdown',baba,true);addEventListener('pointermove',galaw,true);addEventListener('pointerup',taas,true);addEventListener('pointercancel',taas,true);addEventListener('touchmove',pigil,{capture:true,passive:false});document.documentElement.style.touchAction='none';
  const alis=()=>{removeEventListener('pointerdown',baba,true);removeEventListener('pointermove',galaw,true);removeEventListener('pointerup',taas,true);removeEventListener('pointercancel',taas,true);removeEventListener('touchmove',pigil,{capture:true});document.documentElement.style.touchAction=dati;};return alis;};
-export const laban=(k,rnd=Math.random)=>{const g=k?ISDA[k].g:['banayad',.16,.3];return{k,way:g[0],sp:g[1],gain:g[2],z:k?.34:.3,v:0,f:.5,tf:.5,tt:.4,m:.3,t:0,box:k?BOX:.4};};
+export const laban=(k,rnd=Math.random)=>{const g=k?ISDA[k].g:['banayad',.16,.3];return{k,way:g[0],sp:g[1],gain:g[2],z:k?.34:.3,v:0,f:.5,tf:.5,tt:.4,m:.3,t:0,box:k?BOX:.4,...(g[0]==='ahas'?{ah:[rnd()<.5?-1:1,1.9+rnd()*.4,rnd()*6.28]}:null)};}; // ah: the eel weaves up or down first, a little faster or slower each time
 export const hila=(q,dt,hold,rnd=Math.random)=>{q.t+=dt;q.v+=(hold?3.2:-2.6)*dt;q.v*=1-Math.min(1,1.6*dt);q.z+=q.v*dt;if(q.z<0){q.z=0;q.v=0;}if(q.z>1-q.box){q.z=1-q.box;q.v=0;}
- q.tt-=dt;if(q.way==='ahas')q.tf=.5+.4*Math.sin(q.t*2.1)+Math.sin(q.t*5.3)*.06;
+ q.tt-=dt;if(q.way==='ahas')q.tf=.5+.4*q.ah[0]*Math.sin(q.t*q.ah[1])+Math.sin(q.t*5.3+q.ah[2])*.06;
  else if(q.tt<0){const r=rnd(),u=rnd();if(q.way==='banayad'){q.tf=.5+(q.f-.5)*.6+(r-.5)*.55;q.tt=.9+u*.9;}else if(q.way==='sugod'){q.tf=r;q.tt=.55+u*1.1;}else if(q.way==='lubog'){q.tf=u<.55?.05+r*.4:.5+r*.45;q.tt=.7+r;}else{q.tf=u<.55?.95-r*.4:.5-r*.45;q.tt=.7+r;}}
  q.tf=Math.min(.95,Math.max(.05,q.tf));const d=q.tf-q.f,st=q.sp*dt;q.f+=Math.abs(d)<st?d:Math.sign(d)*st;
  q.in=q.f>=q.z-.02&&q.f<=q.z+q.box+.02;q.m=Math.min(1,Math.max(0,q.m+(q.in?q.gain:-.15)*dt));return q.m>=1?1:q.m<=0?-1:0;};

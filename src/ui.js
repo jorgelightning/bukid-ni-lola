@@ -7,7 +7,7 @@ import{CROPS,ITEMS,ENG,DISH,SEASONS,SEASON_NOTE,LOLA,WISH,FOLK,TAO,ALAGA,KAL_NAM
 import{TOOLS,D,W,TEACH,LEVEL,RIDE,SIGN,HAGGLE,AMPON,DUYAN,BALIK,greet,ILAGAY,HINDI}from'./lang.js';
 import{sfx,hear,voiceOn,setVoice,voiceReady,hasVoice,anyVoice}from'./audio.js';
 import{say}from'./boses.js';
-import{games}from'./laro.js';
+import{games,awit}from'./laro.js';
 import{tanghal,LAKTAW,bayoSimula,bayoWakas,lutoSimula,lutoWakas}from'./bungad.js';
 import{tanda,PALA,TINDAHAN}from'./gusali.js';
 import{PALAMUTI,GAMIT_NG,SALAWIKAIN}from'./pangarap.js';
@@ -506,8 +506,8 @@ export const ui={scene:null,closeAll:close,
  // Nothing is timed until you say so: first a practice ring that waits for you, then Start, then a count of three.
  train(p){
   if(!p&&!st.S.alam.bayo)return this.alamin('bayo',q=>this.train(q));
-  // version 101: the beat changes. Each round is one of three songs: steady pounds, quick ones (bilis), and a long breath (hinga). Lola counts in Tagalog, and good hits in a row make the rice fly
-  const BEATS=12,LEAD=1.3,BILANG=['Isa','Dalawa','Tatlo','Apat','Lima','Anim','Pito','Walo','Siyam','Sampu','Labing-isa','Labindalawa'],AWIT=[[0,1.8,1.05,1.05,2.3,1.6,1.05,1.05,1.05,2.3,1.4,1.4],[0,1.05,1.05,1.8,2.4,1.05,1.05,1.6,1.6,1.05,1.05,1.05],[0,1.8,1.8,1.05,1.05,1.05,2.4,1.5,1.05,1.5,1.05,1.05]],uri=d=>d<1.2?'bilis':d>2.1?'hinga':'',ipa=[];const HUGIS=[['Bilog','circle'],['Parisukat','square'],['Tatsulok','triangle']],anyo=i=>{const u=i?uri(agwat[i]):'';return u==='bilis'?2:u==='hinga'?1:0;};let sunod=0,haba=0,agwat=AWIT[0],huli=null,daya=[];
+  // version 101: the beat changes. Steady pounds, quick ones (bilis), and a long breath (hinga). Lola counts in Tagalog, and good hits in a row make the rice fly
+  const BEATS=12,LEAD=1.3,BILANG=['Isa','Dalawa','Tatlo','Apat','Lima','Anim','Pito','Walo','Siyam','Sampu','Labing-isa','Labindalawa'],uri=d=>d<1.2?'bilis':d>2.1?'hinga':'',ipa=[];const HUGIS=[['Bilog','circle'],['Parisukat','square'],['Tatsulok','triangle']],anyo=i=>hugis[i];let sunod=0,haba=0,agwat=[],hugis=[],huli=null,daya=[]; // version 127: a new beat and new shapes every round (awit in laro.js). The shape says nothing about the beat
   // version 107: two trick shapes a round. A trick slides in between two beats and is not the shape of the outline: let it pass. A swipe on it breaks your run
   const cv=h('canvas',{width:132,height:A.BH,role:'img','aria-label':'You and Lola pounding rice. Shapes slide along a track toward an outline.'}),g=cv.getContext('2d'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),go=btn('',()=>{},'big'),out=btn('Not now',()=>stop(),'plain'),more=btn('Paano?',()=>{stop();this.turo('bayo',()=>this.train('learn'));},'plain');
   let mode='',n=0,score=0,hitT=-9,raf=0,t1=0,at=[],lola=-1;const an=tanghal(cv),t0=performance.now(),now=()=>(performance.now()-t0)/1000;
@@ -524,8 +524,8 @@ export const ui={scene:null,closeAll:close,
   const learn=()=>{mode='learn';n=0;t1=now()+.4;more.hidden=true;out.hidden=false;step.textContent='Practice';res.textContent='A shape slides along the top. Swipe down anywhere when it sits inside its outline.';};
   const ready=first=>{mode='ready';look('Start',true);if(first)st.S.alam.bayo=1;more.hidden=first;out.hidden=false;step.textContent=first?'You have it!':'Pound rice with Lola';res.textContent=first?'Now '+BEATS+' in a row. The beat changes, and a wrong shape sneaks in now and then: let it pass.':'Shapes slide toward an outline. Swipe down anywhere when a shape fits inside it. Let the wrong shapes pass. Uses '+st.TRAIN+' lakas.';};
   const simula=()=>{mode='simula';for(const b of[more,out,go])b.hidden=true;sabi.hidden=false;sabi.style.color=sabi.style.transform='';sabi.textContent='Lola: Handa na! (get ready)';step.textContent='Papunta sa lusong';res.textContent='Lola pours the palay in. '+LAKTAW;an.simula((g,p,T)=>bayoSimula(A.bayuhan,g,p,T),begin);},wakas=()=>{mode='wakas';look('Salamat!',false);step.textContent='Tapos na!';res.textContent='White rice for dinner. '+LAKTAW;an.wakas((g,p,T)=>bayoWakas(A.bayuhan,g,p,T,{ok:score>=BEATS}),()=>end());};
-  const begin=()=>{mode='go';n=0;score=0;lola=-1;more.hidden=out.hidden=true;res.textContent='Watch the shapes...';at=[];sunod=haba=0;ipa.length=0;agwat=AWIT[Math.random()*AWIT.length|0];let t=now()+3.2;for(let i=0;i<BEATS;i++){t+=agwat[i];at.push(t);}
-   const puwede=[];for(let i=2;i<BEATS;i++)if(agwat[i]>=1.5)puwede.push(i);daya=[];while(daya.length<2&&puwede.length){const i=puwede.splice(Math.random()*puwede.length|0,1)[0];daya.push({i,t:(at[i-1]+at[i])/2,k:(anyo(i)+1+(Math.random()*2|0))%3,x:1,tapos:0});}cv._t={daya,now};};
+  const begin=()=>{mode='go';n=0;score=0;lola=-1;more.hidden=out.hidden=true;res.textContent='Watch the shapes...';at=[];sunod=haba=0;ipa.length=0;const A1=awit();agwat=A1.agwat;hugis=A1.hugis;let t=now()+3.2;for(let i=0;i<BEATS;i++){t+=agwat[i];at.push(t);}
+   daya=A1.daya.map(({i,k})=>({i,t:(at[i-1]+at[i])/2,k,x:1,tapos:0}));cv._t={daya,now,at,agwat,hugis};};
   const hatol=h('b.hatol',{'aria-hidden':'true',hidden:true},''),kuwadro=h('div.kuwadro',{},cv,hatol),hatulan=(q,t)=>{const c=q===2?'sakto':q?'ayos':'mintis';hatol.textContent=t||(q===2?'Sakto!':q?'Puwede':'Mintis!');hatol.hidden=false;hatol.className='hatol '+c;kuwadro.className='kuwadro';void kuwadro.offsetWidth;kuwadro.className='kuwadro '+c;try{navigator.vibrate?.(q===2?18:q?10:[40,50,40]);}catch(e){}};
   const judge=q=>{hatulan(q);huli=[q,now(),anyo(n)];score+=q;n++;sunod=q?sunod+1:0;haba=Math.max(haba,sunod);const k=n<BEATS?uri(agwat[n]):'',dati=n>1?uri(agwat[n-1]):'',susunod=k&&k!==dati?(k==='bilis'?' Bilis! Quick ones now.':' Hinga... a long breath.'):'';
    if(q&&(sunod>2||malakas))for(let j=0;j<Math.min(14,sunod*2)+(malakas?8:0);j++)ipa.push({x:66+(Math.random()-.5)*10,y:56,vx:(Math.random()-.5)*46,vy:-28-Math.random()*34,l:.7});

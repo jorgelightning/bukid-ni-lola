@@ -80,8 +80,8 @@ export const simulan=()=>{const k=kk();if(tanghaliNote())return false;if(k.pila.
  const tao=[...Object.keys(FOLK),'puring','tonyo','rey','joy'].filter(id=>id!=='andres'||st.S.met?.andres),left={};for(const q of k.menu)if(q){const d=st.info(q[0]).dish;left[d]=(left[d]||0)+q[1];}
  while(k.pila.length<KAINAN.bisita&&tao.length){const id=tao.splice(Math.floor(st.rng.f()*tao.length),1)[0],may=Object.keys(left).filter(d=>left[d]>0);if(!may.length)break;
   // now and then someone asks for a favorite that is not on the menu
-  const wala=st.person(id).love.filter(d=>puwede(d)&&!(d in left));if(k.pila.length&&wala.length&&st.rng.f()<.2){k.pila.push({id,dish:wala[0]});continue;}
-  const mahal=st.person(id).love.filter(d=>may.includes(d)),dish=mahal.length?mahal[0]:pumili(may);left[dish]--;k.pila.push({id,dish});}
+  const wala=st.person(id).love.filter(d=>puwede(d)&&!(d in left));if(k.pila.length&&wala.length&&st.rng.f()<.2){k.pila.push({id,dish:pumili(wala)});continue;}
+  const mahal=st.person(id).love.filter(d=>may.includes(d)),dish=pumili(mahal.length?mahal:may);left[dish]--;k.pila.push({id,dish});}
  return k.pila.length>0;};
 export const nasaMenu=d=>kk().menu.findIndex(q=>q&&st.info(q[0]).dish===d);
 // give the first one in line a dish (or d='' to say it is all gone). Wrong: they ask again, nothing lost
