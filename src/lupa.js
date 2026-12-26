@@ -31,9 +31,9 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
   if(!d){const alis=()=>{sfx('tap');const m=sarili?st.tabunan(i):st.gawingLupa(i,1);if(m)return mali(m);sfx('good');close();this.lupaBago();this.toast(sarili?'The pond is filled in. It is open ground again.':'It is a field again.');};
    return panel('Palaisdaan: fish pond',[h('div.handa',{},pic(A.person(A.WHO.ben,'d'),2),h('p',{},h('strong',{},'The pond is empty.'),' Mang Ben brings small fish. Ask him at his stall in the bayan: Tungkol po sa palaisdaan.')),
     h('div.menu',{},h('button.btn.dalawa',{type:'button',onclick:alis},h('strong',{},sarili?'Fill it in again':'Make it a field again'),h('small',{},'The water goes away.')))],{small:true,onclose:out});}
-  const big=d.g>=3,fed=d.f===st.today(),nm=ITEMS[d.k][0].toLowerCase(),araw=Math.ceil(3-d.g);
-  panel('Palaisdaan: fish pond',[h('p',{},big?'Your '+d.n+' '+nm+' are big!':d.n+' small '+nm+'. About '+araw+(araw>1?' more days':' more day')+' if you feed them every day.'),h('p.note',{},'Fed fish grow in 3 days. Hungry fish take twice as long, but nothing bad happens to them.')],
-   {small:true,onclose:out,foot:big?btn('Catch them all',()=>{const r=st.hangoIsda(i);sfx('good');close();this.lupaBago();this.kuha(r.item,r.n);this.toast(r.n+' '+nm+' for your bayong!');},'big'):btn(fed?'They have eaten today ✓':'Feed them · 1 darak',()=>{const e=st.pakainIsda(i);if(e)return mali(e);sfx('good');after();this.scene.save();this.palaisdaan(i);},fed?'plain.dim':'big')});
+  const big=d.g>=3,fed=d.f===st.today(),nm=ITEMS[d.k][0].toLowerCase(),isda=()=>{close();this.isda(undefined,i);};
+  panel('Palaisdaan: fish pond',[h('p',{},big?'Your '+d.n+' '+nm+' are big!':d.n+' small '+nm+'. They will be big in '+st.ilangAraw(d)+' if you feed them every day.'),h('p.note',{},big?'Catch them with your rod, one by one. Stop any time: the others wait for you.':'Fed fish grow in 3 days. Hungry fish take twice as long, but nothing bad happens to them. You can fish now just for fun, and let them go.')],
+   {small:true,onclose:out,foot:big?btn('Mangisda! (go fishing)',isda,'big'):[btn('Fish for fun',isda,'plain'),btn(fed?'They have eaten today ✓':'Feed them · 1 darak',()=>{const e=st.pakainIsda(i);if(e)return mali(e);sfx('good');after();this.scene.save();this.palaisdaan(i);},fed?'plain.dim':'big')]});
  },
  // ---- Kapitan Rey: the land is the barangay's, so you ask him. Friends of the town pay less
  usapLupa(){

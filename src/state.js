@@ -236,7 +236,10 @@ export const SEMILYA={tilapia:[8,160],bangus:[6,240]};
 export const presyoSemilya=k=>{const s=SEMILYA[k];return s?Math.round(s[1]*(1-.03*Math.min(10,S.hearts.ben||0))/5)*5:0;};
 export const lagyanIsda=(i,k)=>{const q=lawaNg(i),s=SEMILYA[k],p=presyoSemilya(k);if(!q||!s)return'There is no pond here.';if(q.isda)return'The pond already has fish.';if(S.gold<p)return'They cost ₱'+p+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p;q.isda={k,n:s[0],g:0,f:0};return'';};
 export const pakainIsda=i=>{const d=lawaNg(i)?.isda;if(!d)return'There are no fish to feed.';if(d.f===today())return'They have eaten today.';if(!has('darak'))return'No darak left. Aling Nena sells it down the road.';add('darak',-1);d.f=today();return'';};
-export const hangoIsda=i=>{const q=lawaNg(i),d=q?.isda;if(!d||d.g<3)return null;add(d.k,d.n);count('hango',d.n);q.isda=null;return{item:d.k,n:d.n};};
+// catch m of the big ones (version 127: by hand, one at a time). The last one leaves the pond empty
+export const hangoIsda=(i,m=99)=>{const q=lawaNg(i),d=q?.isda;if(!d||d.g<3)return null;const n=Math.min(m,d.n);add(d.k,n);count('hango',n);if((d.n-=n)<1)q.isda=null;return{item:d.k,n};};
+// how long until fed fish are big, in words
+export const ilangAraw=d=>{const n=Math.max(1,Math.ceil(3-d.g));return'about '+n+(n>1?' more days':' more day');};
 // ---- a neighbor helps with the land. Mang Ben digs a pond with you, Aling Puring gives seedlings for the fruit trees
 // the pieces each one can help with: a clear field, or an empty pond (Ben) or trees to change (Puring)
 export const lupaPara=id=>S.lupa.map((q,i)=>i).filter(i=>{const q=S.lupa[i];return q.k===1?!dumi(i):id==='ben'?q.k===4&&!q.isda:id==='puring'&&q.k===3;});
