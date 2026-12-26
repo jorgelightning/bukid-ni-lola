@@ -16,7 +16,7 @@ export const hapag=({h,pic,item,btn,stars,panel,close,after,peso,keepScroll,gold
   return h('button.cell'+(tag?'.may':'')+(off?'.mahal':'')+(pako?'.markado':'')+cls,{type:'button','data-k':k,'aria-pressed':String(!!on),'aria-label':aria||n+(star?', '+star+' stars':'')+(b?', you have '+b:'')+(tag?', '+tag:'')+(pako?', marked to cook later':''),onclick:go},b?h('b',{},String(b)):null,pako?this.pako():null,img||item(k),h('span',{},n),star?stars(star):null,tag||em?h('em',{},tag||em):null);},
  selda_(l){return h('div.laman.benta.puno',{},l);},
  // cooked dishes from your bayong
- luto(ks,sel,go,o={}){return this.selda_(ks.map(k=>{const f=st.info(k);return this.selda({k,n:f.name,b:st.S.inv[k],star:f.stars,on:k===sel,em:o.em?.(k),tag:o.tag?.(k),off:o.off,go:()=>ulitin(()=>go(k))});}));},
+ luto(ks,sel,go,o={}){return this.selda_(ks.map(k=>{const f=st.info(k);return this.selda({k,n:f.name,b:st.S.inv[k],star:f.stars,on:k===sel,em:o.em?.(k),tag:o.tag?.(k),go:()=>ulitin(()=>go(k))});}));},
  // what you picked. notes: words, or {red:words} when something is missing. x: a button at the right
  kahera(n,star,notes,row,x){return h('div.kahera',{},h('div.detail',{},h('div',{},h('strong',{},n,star?[' ',stars(star)]:null),notes.filter(Boolean).map(t=>t.nodeType?t:h('span'+(t.red?'.red':''),{},t.red||t))),x||null),row);},
  // minus, how many, plus, a quick button, and the button that does it. The same counter in every shop.

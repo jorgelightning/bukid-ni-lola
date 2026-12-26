@@ -8,7 +8,7 @@ import{BULSA,bulsa}from'./balita.js';
 import{TIANGGE,arawNg}from'./petsa.js';
 import{sfx}from'./audio.js';
 const PRUTAS=k=>bulsa(k)===1;
-let pagkain='',dito='',pili='',ilan=1,lagay=0,dagdag=0;
+let dito='',pili='',ilan=1,lagay=1,dagdag=0;
 export const benta=({h,pic,icon,item,btn,stars,panel,after,peso,keepScroll,bukas})=>({
  // money at the top of the menu. What you just earned shows beside it once, so no message covers the screen
  pera(){const d=dagdag;dagdag=0;return h('span.gold.pera',{},d?h('em'+(d<0?'.gastos':''),{role:'status'},(d<0?'−':'+')+peso(Math.abs(d))):null,peso(st.S.gold));},
@@ -27,26 +27,18 @@ export const benta=({h,pic,icon,item,btn,stars,panel,after,peso,keepScroll,bukas
     act:n=>btn([h('span',{},'Sell '+n),' ',h('span',{},'+'+peso(all(k,n)))],()=>go(()=>{const g=sell(k,n);if(!g)return;sfx('coin');dagdag=g;ilan=1;after();}),'bayad')})):null;
   return{grid,foot};
  },
- // ---- the crate by the house
+ // ---- the crate by the house. Version 129: no food pocket here, cooked food is for people
  crate(no){
-  const S=st.S,ks=Object.keys(S.inv).filter(k=>S.inv[k]>0&&!k.startsWith('s_')&&k!=='darak'&&k!=='patubig'&&!st.pagkain(k)),B=[0,1,2,4],laman=i=>ks.filter(k=>bulsa(k)===i).sort((a,b)=>i?st.info(a).name.localeCompare(st.info(b).name):st.price(b)-st.price(a));
-  if(no!=null)lagay=no;else if(!laman(lagay).length)lagay=B.find(i=>laman(i).length)??0;
+  const S=st.S,ks=Object.keys(S.inv).filter(k=>S.inv[k]>0&&!k.startsWith('s_')&&k!=='darak'&&k!=='patubig'&&!st.pagkain(k)),B=[1,2,4],laman=i=>ks.filter(k=>bulsa(k)===i).sort((a,b)=>i?st.info(a).name.localeCompare(st.info(b).name):st.price(b)-st.price(a));
+  if(no!=null)lagay=no;else if(!laman(lagay).length)lagay=B.find(i=>laman(i).length)??1;
   const l=laman(lagay),p=this.paninda({saan:'crate',ks:l,one:k=>st.price(k),all:st.worth,sell:st.sell,again:()=>this.crate(),tag:k=>st.bida(k)?'star crop':'',
    note:k=>{const i=st.info(k);return k==='kabibe'?'Mang Isko the karpintero makes pretty things from it.':k==='kahoy'||k==='bato'||k==='kawayan'?'You also need these for building.':st.bida(k)?'★ Star crop: pays extra this month.':st.PRODUCE.includes(k)?'Aling Puring in town pays more.':Object.values(DISH).some(d=>d.need[k])?'You can cook with this too.':'';}});
   const ani=lagay===1&&l.length>1?l.filter(PRUTAS):[],g=ani.reduce((s,k)=>s+st.worth(k,S.inv[k]),0);
   panel('Benta: sell',[h('div.tabs.bulsa',{role:'tablist'},B.map(i=>{const q=BULSA[i];return h('button',{type:'button',role:'tab','aria-selected':String(i===lagay),class:laman(i).length?'':'wala',onclick:()=>{sfx('tap');this.crate(i);}},pic(icon(q[2]),1.9),h('span',{},q[0]),h('small',{},q[1]));})),
-   lagay===0?this.pagkainDito():l.length?p.grid(l):h('p.empty',{},ks.length?BULSA[lagay][3]:'Nothing to sell yet. Ripe crops, eggs, fruit, fish and wood sell here.'),
+   l.length?p.grid(l):h('p.empty',{},ks.length?BULSA[lagay][3]:Object.keys(S.inv).some(k=>S.inv[k]>0&&st.pagkain(k))?'Cooked food is not sold here. Eat it, give it, or put it in your tindahan.':'Nothing to sell yet. Ripe crops, eggs, fruit, fish and wood sell here.'),
    ani.length>1?btn('Sell this whole pocket +'+peso(g),()=>{const bumalik=()=>this.crate(1);panel('Sell everything in your Ani pocket?',h('p',{},ani.map(k=>S.inv[k]+' '+ITEMS[k][0].toLowerCase()).join(', ')+'. You earn '+peso(g)+'.'+(ani.some(k=>Object.values(DISH).some(d=>d.need[k]))?' Some of it is used in cooking.':'')+(S.utos?.k==='bring'&&ani.includes(S.utos.item)?' Lola asked you for '+S.utos.n+' '+ITEMS[S.utos.item][0].toLowerCase()+', so you would need to pick more.':'')),{small:true,onclose:bumalik,foot:[btn('Keep it',bumalik,'plain'),btn('Sell it all',()=>{let t=0;for(const k of ani)t+=st.sell(k,S.inv[k]);sfx('coin');dagdag=t;after();bumalik();})]});},'plain'):null],
-   {side:this.pera(),foot:lagay===0?this.pagkainFoot():p.foot});
+   {side:this.pera(),foot:p.foot});
  },
- // the food pocket at the crate (version 56): food is for people. It points to eating, a neighbor and your tindahan
- pagkainDito(){const S=st.S,ks=Object.keys(S.inv).filter(k=>S.inv[k]>0&&st.pagkain(k)).sort((a,b)=>st.info(b).p-st.info(a).p);if(!ks.includes(pagkain))pagkain=ks[0]||'';
-  return[h('p.note',{},'Cooked food does not sell here. The crate is for what you grow and gather. Food and drinks are for people.'),
-   ks.length?this.luto(ks,pagkain,k=>{pagkain=k;this.crate(0);},{off:1}):h('p.empty',{},'No cooked food in your bayong. Cook at the kalan.')];},
- pagkainFoot(){const S=st.S,t=S.tinda||{},k=pagkain,shelf=t.b>1&&S.map==='farm'&&!st.visiting(),tin=btn('Your tindahan',()=>shelf?this.tindahan():this.tindaUsad(()=>this.crate(0)),'plain');
-  if(!k)return h('div.kahera',{},this.bilangan({act:tin}));const i=st.info(k);
-  return this.kahera(i.name,i.stars,['Eat it, bring it to a neighbor for ♥ and a gift back, or '+(shelf?'put it on your tindahan shelf.':t.b>1?'sell it at your tindahan at home.':'sell it from a tindahan of your own'+(t.b===1?': Mang Isko is building it.':st.tindaKaya()?': Mang Isko in the bayan can build it.':': cook '+(st.TINDA.luto-st.tindaLuto())+' more times, then see Mang Isko.'))],
-   this.bilangan({quick:tin,act:this.gawin(i.dish&&DISH[i.dish].inom?'Drink it':'Eat it','',()=>this.bag(k),!i.e)}));},
  // ---- what Aling Puring buys. The three things she wants today come first
  bilihan(again){
   const S=st.S,w=st.wanted(),mine=Object.keys(S.inv).filter(k=>S.inv[k]>0&&st.PRODUCE.includes(k)).sort((a,b)=>st.info(a).name.localeCompare(st.info(b).name)),a=mine.filter(k=>w.includes(k)),b=mine.filter(k=>!w.includes(k));
