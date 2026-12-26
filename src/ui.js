@@ -268,7 +268,7 @@ export const ui={scene:null,closeAll:close,
   panel(name||(who==='lola'?'Lola':who==='me'?'Bayan':who==='ikaw'?'Ikaw (you)':st.person(who).n),[h('div.speech',{},pic(who==='aso'?A.HAYOP('aso',0,false):who==='me'?B.SIMBAHAN():who==='health'?B.HEALTH(false):A.FACE(who==='ikaw'?'me':who),who==='me'?.55:who==='health'?1.2:who==='aso'?2.2:3,'face'),h('div.line',{},words(text,help),wholeHear(text))),help,note||null,body||null],{small:true,locked:!sara,onclose:sara?()=>{close();sara();}:null,side,foot}).classList.add('low',...top?['high']:[]);
  },
  level(text,then,note,en){this.speak({who:'lola',text,en,note,reps:['Not yet. English, please','A little','I understand it'].map((t,i)=>({t,go:()=>{st.S.lang=i;then();}}))});},
- // the first day: you come home from America. version 132: two windows, the mano and the blessing with her first task, and you
+ // the first day: you come home from America. version 133: two windows, the mano and the blessing with her first task, and you
  // stand on the farm. The rest waits for its moment (S.salubong): 1 the meal talk, on your first visit inside the house (kainMuna),
  // 2 how much Tagalog, in that same talk (until then the English shows), 4 the offer to be taught, after the first harvest (gabay.js)
  arrive(){
