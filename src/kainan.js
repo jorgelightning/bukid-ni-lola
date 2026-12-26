@@ -40,7 +40,7 @@ export const saanKuha=k=>{const S=st.S;
  if(k==='tilapia'||k==='hito')return['Mangisda','Catch','Fish at the pier in the bayan.'];
  if(k==='bangus')return['Bumili','Buy','Mang Ben in the bayan.'];
  if(k==='itlog')return['Mamulot','Gather','Feed your hens at the coop.'];
- if(k==='gatas')return['Maggatas','Milk','Pet your kalabaw for milk tomorrow.'];
+ if(k==='gatas')return['Maggatas','Milk',S.pets.kambing?'Pet your kalabaw and feed your kambing for milk tomorrow.':'Pet your kalabaw for milk tomorrow.'];
  if(k==='manok'||k==='baboy'||k==='buntot')return['Bumili','Buy','Aling Nena, or Mang Tonyo in the bayan.'];
  if(st.TINAPAY.some(s=>s[0]===k))return['Bumili','Buy','The panaderya in the bayan sells it.'];
  if(SHELF.some(s=>s[0]===k))return['Bumili','Buy','Aling Nena sells it.'];

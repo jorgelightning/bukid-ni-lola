@@ -17,13 +17,14 @@ export const SUIT={
  barong:{n:'Barong',e:'for the fiesta',how:'Win first place at a fiesta.',of:1,have:S=>S.ribbons.filter(r=>r.place===1).length,t:'[Ang ganda!]',te:'So beautiful!',say:'Lola kept this safe for a day like that.',o:{hat:0,top:5,leg:0,legc:7}},
  handaan:{n:'Panghanda',e:'party clothes',how:'Cook 6 different dishes.',of:6,have:S=>Object.keys(S.best).length,t:'[Kain tayo!]',te:'Let us eat!',say:'Covered in banderitas, like the street at fiesta time.',o:{hat:0,top:7,leg:0,legc:1}},
  simba:{n:'Pansimba',e:'church clothes',how:'Light a candle at the simbahan on 9 days.',of:9,have:S=>S.stat.kandila||0,t:'[Malamig|cold ang umaga.]',te:'The morning is cold.',say:'A warm shawl and a sampaguita flower.',o:{hat:3,hatc:4,top:6,leg:0,legc:7,extra:2}},
- lolo:{n:'Kay Lolo',e:'Lolo’s fishing hat',how:'Find 4 kinds of fish at the pier.',of:4,have:S=>Object.keys(S.baul||{}).length,t:'[Sa Lolo mo iyan.]',te:'That was your Lolo’s.',say:'It still smells a little of the lake.',o:{hat:1,hatc:2,top:2,topc:2,leg:1,legc:7}}};
+ lolo:{n:'Kay Lolo',e:'Lolo’s fishing hat',how:'Find 4 kinds of fish at the pier.',of:4,have:S=>Object.keys(S.baul||{}).length,t:'[Sa Lolo mo iyan.]',te:'That was your Lolo’s.',say:'It still smells a little of the lake.',o:{hat:1,hatc:2,top:2,topc:2,leg:1,legc:7}},
+ panlamig:{n:'Panlamig',e:'wool sweater',how:'Cut 6 lana (wool) from your tupa (sheep).',of:6,have:S=>S.stat.lana||0,t:'[Mainit at malambot.]',te:'Warm and soft.',say:'Aling Puring knitted it with wool from your own sheep.',o:{hat:0,top:8,leg:0,legc:7}}};
 const dark=(c,k=.78)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
 // 26x34, feet at y=32, the same as everyone else in the game
 export const drawMe=(g,R,O,o,dir,fr,pose)=>{
  const b=fr%2,side=dir==='l'||dir==='r',up=dir==='u';if(dir==='l'){g.translate(26,0);g.scale(-1,1);}
  const sk=SKIN[o.skin],hr=HAIRC[o.hairc],c=CLOTH[o.topc],p=o.leg===4?'#8d2c3a':CLOTH[o.legc],H=o.hair,T=o.top,G=o.leg,y=19+b,h=7+b;
- const shirt=[CLOTH[5],c,'#fffaf0',c,'#d8382f','#f7efd8','#8a56ad','#f4efe0'][T],arms=T===0?CLOTH[5]:shirt;
+ const shirt=[CLOTH[5],c,'#fffaf0',c,'#d8382f','#f7efd8','#8a56ad','#f4efe0','#f3e6c8'][T],arms=T===0?CLOTH[5]:shirt;
  if(!up){if(H===3){if(side)R(g,hr,5,h+3,6,16);else{R(g,hr,3,h+3,4,18);R(g,hr,19,h+3,4,18);}}if(H===2){if(side)R(g,hr,5,h+3,6,10);else{R(g,hr,5,h+3,3,8);R(g,hr,18,h+3,3,8);}}}
  const leg=(x,w,l)=>{R(g,G===1?sk:p,x,26,w,l-2);if(G===1)R(g,p,x,26,w,2);R(g,'#6e3b1e',x,24+l,w,2);};
  if(G<2){if(side){if(fr===1){leg(7,4,5);leg(15,4,5);}else if(fr===3){leg(10,4,6);leg(13,3,4);}else{leg(10,3,6);leg(13,3,6);}}else{leg(9,3,fr===3?4:6);leg(14,3,fr===1?4:6);}}
@@ -37,6 +38,7 @@ export const drawMe=(g,R,O,o,dir,fr,pose)=>{
  if(T===5&&!up){R(g,'#cdb174',side?14:12,y,2,6);for(const i of[1,3,5]){R(g,'#cdb174',side?12:10,y+i,1,1);if(!side)R(g,'#cdb174',15,y+i,1,1);}}
  if(T===6){R(g,'#b48ad0',bx,y,bw,1);for(let i=0;i<bw;i+=2)R(g,'#ffd257',bx+i,y+4,1,2);}
  if(T===7)for(let i=0;i<bw;i++)R(g,['#e5503f','#ffd257','#3a9a6c','#3f8fd0'][i%4],bx+i,y+1+(i>>2)%2*2,1,2);
+ if(T===8)for(let i=0;i<bw;i++){R(g,'#b5503a',bx+i,y+2+i%2,1,1);R(g,'#3f7a8a',bx+i,y+5-i%2,1,1);}
  const arm=(x,yy)=>{R(g,arms,x,yy,3,4);R(g,sk,x,yy+4,3,2);};
  if(pose==='lift')for(const x of side?[8,15]:[5,18]){R(g,sk,x,7,3,5);R(g,arms,x,12,3,9);}
  else if(pose==='work'){if(side){R(g,arms,13,y+1,5,3);R(g,sk,18,y+1,3,3);}else if(!up){R(g,arms,7,y+1,3,4);R(g,arms,16,y+1,3,4);R(g,sk,10,y+4,6,3);}else{R(g,arms,6,y,3,3);R(g,arms,17,y,3,3);}}

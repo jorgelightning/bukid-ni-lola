@@ -202,12 +202,13 @@ export const ui={scene:null,closeAll:close,
   this.speak({who:'lola',text,en,body:[h('p.note',{},(n===2?'Lola kept a plate for you, so your lakas is full. ':n?'Nothing withered while you were away. ':'')+'It is still '+petsaText(S.buwan,S.day)+'.'),h('ul.plain',{},n===2?h('li',{},'To play: pick a tool below, then tap'):null,l.length?l.map(t=>h('li',{},t)):h('li',{},'All done for today. Rest in the duyan, or ride to the bayan'))],reps:[{t:'Salamat po!',en:'thank you, with respect',go:()=>{this.scene.part();this.scene.lolaGoes();after();}}]});
  },
  // ---- alaga: the animals you look after
- petPic:(id,s=3)=>pic(id==='kal'?A.KAL(0,true):ALAGA[id]?A.HAYOP(id,0,false):A.HEN(0,false,+id[1]),s),
+ petPic:(id,s=3)=>pic(id==='kal'?A.KAL(0,true):ALAGA[id]?A.HAYOP(id==='tupa'&&st.S.pets.tupa&&!st.handaAni(id)?'tupagupit':id,0,false):A.HEN(0,false,+id[1]),s),
  heartRow:n=>h('p.hearts',{'aria-label':n+' of 10 hearts',role:'img'},'♥'.repeat(n),h('i',{},'♥'.repeat(10-n))),
  hayop(id,back){
   const a=ALAGA[id],hn=st.hen(id),p=st.pet(id),fed=p.f===st.today(),t=st.treat(id),shut=back||close;
   panel(st.petName(id),h('div.served',{},this.petPic(id,4),this.heartRow(p.b),a?h('p',{},a.n+' means '+a.e+'. '+a.does):[h('p',{},hn.say),h('p.note',{},p.b<st.LAMBING?'At '+st.LAMBING+' hearts she sometimes leaves you an extra egg.':'Some mornings she leaves you an extra egg.')],
    a?h('p.note',{},p.b<st.TIWALA?'She starts helping at '+st.TIWALA+' hearts. Pet her and feed her every day.':p.b<st.LAMBING?'At '+st.LAMBING+' hearts she does even more.':'She is as happy as can be.'):null,
+   a?.ani?h('p.note',{},st.handaAni(id)?(id==='tupa'?'Her wool is ready.':'She has milk for you.')+' Tap her on the farm with Kamay.':p.b<st.TIWALA?null:id==='tupa'?'Her wool needs '+(st.LANA-(p.w||0))+' more night'+(st.LANA-(p.w||0)>1?'s':'')+' with a full tummy.':'She has milk tomorrow if she eats today.'):null,
    h('p.note',{},fed?'She has eaten today.':'Likes: '+(a||hn).eat.map(k=>ITEMS[k][0].toLowerCase()).join(', ')+'.')),
    {small:true,onclose:shut,foot:[st.named(id)?null:btn('Name',()=>this.pangalan(id,()=>this.hayop(id,back)),'plain'),btn(fed?'Full':t?'Feed '+ITEMS[t][0].toLowerCase():'No food',()=>{const r=st.feed(id);if(!r){sfx('no');return this.toast(fed?st.petName(id)+' has eaten today.':'You have nothing she likes.');}sfx('pet');after();this.hayop(id,back);this.abot(r.b===st.TIWALA?st.petName(id)+' trusts you now!':'She loves it! '+r.b+' of 10 hearts.',{puso:{[id]:r.gain}});},fed||!t?'plain.dim':'')]});
  },
@@ -227,11 +228,11 @@ export const ui={scene:null,closeAll:close,
   panel('Ano ang pangalan niya?',h('div.served',{},this.petPic(id,3),h('p.note',{},'What is her name?'),inp,h('div.chips',{},l.map(n=>btn(n,()=>{inp.value=n;},'plain')))),{small:true,onclose:then,foot:btn('That is her name',ok)});
  },
  ampon(k,then){ // someone has an animal for you
-  const a=ALAGA[k],[t,e]=AMPON(k);this.speak({who:a.who,text:a.say+' ['+t+']',en:e,body:h('div.served',{},this.petPic(k,3)),reps:[{t:'Salamat po!',en:'thank you',w:['salamat'],go:()=>{const m=st.adopt(k);if(m){sfx('no');return this.toast(m);}st.learn([k]);sfx('goal');after();this.pangalan(k,()=>{close();after();this.toast(st.petName(k)+' is waiting for you at the farm.');});}},{t:'Mamaya na po.',en:'later',go:then}]});
+  const a=ALAGA[k],[t,e]=AMPON(k);this.speak({who:a.who,text:a.say+' ['+t+']',en:e,body:h('div.served',{},k==='tupa'?pic(A.HAYOP('tupagupit',0,false),3):this.petPic(k,3)),reps:[{t:'Salamat po!',en:'thank you',w:['salamat'],go:()=>{const m=st.adopt(k);if(m){sfx('no');return this.toast(m);}st.learn([k]);sfx('goal');after();this.pangalan(k,()=>{close();after();this.toast(st.petName(k)+' is waiting for you at the farm.');});}},{t:'Mamaya na po.',en:'later',go:then}]});
  },
  alaga(){
   const S=st.S,ids=['kal',...Array.from({length:S.hens},(_,i)=>'h'+i)],back=()=>this.alaga(),row=(id,t,b)=>h('li',{},this.petPic(id,id==='kal'?1.1:1.5),h('div.what',{},h('strong',{},st.petName(id)),h('span',{},t)),b);
-  panel('Mga alaga: your animals',h('ul.rows',{},ids.map(id=>row(id,(id==='kal'?S.bond:(S.pets[id]||{b:0}).b)+' of 10 hearts'+(st.hen(id)?' · likes '+ITEMS[st.hen(id).eat[0]][0].toLowerCase():''),st.hen(id)?btn('See',()=>this.hayop(id,back),'plain',{'aria-label':'See '+st.petName(id)}):st.named(id)?null:btn('Name',()=>this.pangalan(id,back),'plain',{'aria-label':'Name '+st.petName(id)}))),Object.keys(ALAGA).map(k=>S.pets[k]?row(k,S.pets[k].b+' of 10 hearts'+(S.pets[k].f===st.today()?' · fed':' · hungry'),btn('See',()=>this.hayop(k,back),'plain')):h('li.locked',{},this.petPic(k,1.5),h('div.what',{},h('strong',{},ALAGA[k].n+' ('+ALAGA[k].e+')'),h('span',{},ALAGA[k].hint))))),{onclose:()=>this.ako()});
+  panel('Mga alaga: your animals',h('ul.rows',{},ids.map(id=>row(id,(id==='kal'?S.bond:(S.pets[id]||{b:0}).b)+' of 10 hearts'+(st.hen(id)?' · likes '+ITEMS[st.hen(id).eat[0]][0].toLowerCase():''),st.hen(id)?btn('See',()=>this.hayop(id,back),'plain',{'aria-label':'See '+st.petName(id)}):st.named(id)?null:btn('Name',()=>this.pangalan(id,back),'plain',{'aria-label':'Name '+st.petName(id)}))),Object.keys(ALAGA).map(k=>S.pets[k]?row(k,S.pets[k].b+' of 10 hearts'+(S.pets[k].f===st.today()?' · fed':' · hungry')+(st.handaAni(k)?k==='tupa'?' · wool is ready':' · has milk':''),btn('See',()=>this.hayop(k,back),'plain')):h('li.locked',{},this.petPic(k,1.5),h('div.what',{},h('strong',{},ALAGA[k].n+' ('+ALAGA[k].e+')'),h('span',{},ALAGA[k].hint))))),{onclose:()=>this.ako()});
  },
  seedReady:()=>chosen&&st.seedList().includes(st.S.seed),
  askSeed(){if(!st.seedList().length){this.toast('No seeds left. Aling Nena sells them down the road.');return false;}chosen=false;wide=true;toolI=2;this.hud();return true;},
