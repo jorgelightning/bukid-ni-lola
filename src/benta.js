@@ -86,10 +86,10 @@ export const benta=({h,pic,icon,item,btn,stars,panel,after,peso,keepScroll,bukas
    p=this.bilihin({saan:'store'+tab,its,again:()=>this.store(tab),bought:i=>{if(i.k!=='hen')return;this.toast(HENS[S.hens-1].n+' is settling in by the coop.');const q=this.scene.p;this.scene.enter('farm',q.x,q.y,'u');}});
   panel('Aling Nena',[this.kausapBtn('nena',()=>this.store(tab)),h('div.tabs.bulsa',{role:'tablist'},[['seeds','Binhi','seeds','s_kangkong'],['kitchen','Sangkap','to cook','toyo'],['farm','Bukid','farm','darak']].map(([k,a,e,i])=>h('button',{type:'button',role:'tab','aria-selected':String(k===tab),onclick:()=>{sfx('tap');this.store(k);}},pic(icon(i),1.9),h('span',{},a),h('small',{},e)))),p.grid],{side:this.pera(),foot:p.foot});
  },
- // ---- the sellers in town. Aling Puring has a goat who needs a home, too
+ // ---- the sellers in town. Aling Puring has a goat and a sheep who need a home, too
  bilihinBayan(id,again){
-  const S=st.S,k=ALAGA.kambing,its=st.tinda(id).map(i=>({...i,sub:ENG[i.k]+'.'}));
-  if(id==='puring'&&!S.pets.kambing)its.push({k:'kambing',p:k.price,nm:'Kambing',img:this.petPic('kambing',1.5),sub:'A goat for your farm. When she is fed, she eats weeds overnight.',act:['Meet her',()=>{if(S.gold<k.price){sfx('no');return this.toast('Not enough money yet. She will wait for you.');}this.ampon('kambing',()=>this.tinda(id,'buy'));}]});
+  const S=st.S,its=st.tinda(id).map(i=>({...i,sub:ENG[i.k]+'.'}));
+  for(const q in ALAGA){const k=ALAGA[q];if(k.who!==id||!k.price||S.pets[q])continue;its.push({k:q,p:k.price,nm:k.n,img:this.petPic(q,1.5),sub:k.sub,act:['Meet her',()=>{if(S.gold<k.price){sfx('no');return this.toast('Not enough money yet. She will wait for you.');}this.ampon(q,()=>this.tinda(id,'buy'));}]});}
   return this.bilihin({saan:'bili'+id,its,again});
  },
  tinapay(){

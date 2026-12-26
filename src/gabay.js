@@ -55,6 +55,7 @@ bahay:{n:'Sa bahay',e:'cooking, guests and sleep',pages:[
 hayop:{n:'Mga hayop',e:'your animals',pages:[
  ['Love them every day','Tap an animal with Kamay to pet it, and feed it once a day. Each one has its own hearts and its own gift.',(g,t)=>{bg(g);put(g,A.HEN(t*3&1,true,1),34,80,1.6);put(g,A.HAYOP('aso',t*4&1,false),92,82,1.6);const y=34-Math.sin(t*3)*3;R(g,'#e5503f',30,y,4,4);R(g,'#e5503f',36,y,4,4);R(g,'#e5503f',31,y+4,8,2);R(g,'#e5503f',33,y+6,4,2);}],
  ['Feed the hens','Tap the coop to give darak. Fed hens lay eggs by morning.',(g,t)=>{bg(g);put(g,A.COOP(),48,84,1.1);put(g,A.HEN(t*3&1,true,0),100,84,1.5);put(g,A.OBJ('itlog'),116,90);}],
+ ['Milk and wool','Aling Puring sells a kambing (goat) and a tupa (sheep). Feed them, and from 3 hearts they give gatas (milk) every day and lana (wool) every 2 days. Tap them with Kamay to collect it.',(g,t)=>{bg(g);put(g,A.HAYOP('kambing',t*3&1,false),34,84,1.5);put(g,A.HAYOP('tupa',t*3&1,true),98,84,1.5);const y=40-Math.sin(t*3)*3;put(g,A.icon('gatas'),34,y,1);put(g,A.icon('lana'),98,y,1);}],
  ['Ride the kalabaw','Pet her and bring kangkong. With 6 hearts you can ride her and plow a whole row.',(g,t)=>{bg(g);const x=t*26%190-30;put(g,A.KAL((t*6|0)%4,true),x,84,1.2);put(g,me('r'),x,64,1.2);}]]}};
 export const gabay=({h,pic,btn,panel,close,after})=>({
  // after the welcome: do you know how to farm?

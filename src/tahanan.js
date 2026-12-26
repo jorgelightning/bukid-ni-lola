@@ -50,7 +50,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  // ---- Mang Isko's karpinterya in the bayan: build the farm bigger, make decorations for the bayong
  isko(tab,back){
   const S=st.S,here=S.map==='bayan';
-  return[h('div.handa',{},pic(A.FACE('isko'),2.4,'face'),h('p',{},'“'+(!here?'I am Mang Isko, the karpintero (carpenter), at the palengke in the bayan. Ride the jeepney and come see me.':tab==='make'?'Pay me, or bring kahoy, kawayan or kabibe. I make anything pretty.':S.gawa?'Your farm looks better every time I pass. What next?':'Your Lolo and I built that house, you know. What shall we add?')+'”')),
+  return[h('div.handa',{},pic(A.FACE('isko'),2.4,'face'),h('p',{},'“'+(!here?'I am Mang Isko, the karpintero (carpenter), at the palengke in the bayan. Ride the jeepney and come see me.':tab==='make'?'Pay me, or bring kahoy, kawayan, kabibe or lana. I make anything pretty.':S.gawa?'Your farm looks better every time I pass. What next?':'Your Lolo and I built that house, you know. What shall we add?')+'”')),
    tabs([['build','Magpatayo: build'],['make','Gumawa: make']],tab,k=>k==='make'?this.gumawa(back):this.pagandahin(back))];
  },
  // version 124: Mang Isko shows you your farm with the thing in your hand (lipat.js). You drag it, or tap a place, and pay when you let it stand

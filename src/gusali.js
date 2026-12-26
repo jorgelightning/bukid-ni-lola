@@ -134,6 +134,7 @@ export const hagis=(g,o)=>{const{e,fly,good,T}=o;R(g,'#2a3560',0,0,132,46);for(l
  R(g,'#2b1a12',95,32,19,3);R(g,'#e0782a',95,32,18,2);};
 // ---- palamuti: the pretty things you can put on the farm
 const PAL={
+kumot:()=>mk(34,16,g=>{R(g,'#f3e6c8',1,2,32,11);for(const[x,c]of[[4,'#b5503a'],[10,'#3f7a8a'],[16,'#e0a93a'],[22,'#3f7a8a'],[28,'#b5503a']])R(g,c,x,2,2,11);R(g,'#fffaf0',1,2,32,1);R(g,'#d8c6a0',1,12,32,1);for(let i=0;i<11;i++)R(g,'#f3e6c8',1+i*3,13,1,2);O(g,'#fffaf0',28,5,4,2);}),
 ginto:()=>mk(48,42,g=>{g.drawImage(A.KAL(0,false),1,0);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,196,40,.58)';g.fillRect(0,0,48,36);g.fillStyle='rgba(255,246,190,.55)';g.fillRect(0,0,48,9);g.globalCompositeOperation='destination-over';R(g,'#6e675a',3,31,42,11);g.globalCompositeOperation='source-over';R(g,'#b9b2a4',4,32,40,3);R(g,'#8d877a',4,35,40,6);R(g,'#2b1a12',17,35,14,6);R(g,'#ffd257',18,36,12,4);R(g,'#8a3d1c',20,37,1,2);R(g,'#8a3d1c',22,37,3,2);R(g,'#ffd257',23,37.5,1,1);R(g,'#8a3d1c',26,37,3,2);R(g,'#ffd257',27,37.5,1,1);for(const[a,b]of[[8,4],[40,8],[30,2]]){R(g,'#fffdf5',a,b,1,3);R(g,'#fffdf5',a-1,b+1,3,1);}}),
 batong:()=>mk(16,16,g=>{for(const[x,y,a,b]of[[4,4,3,2],[11,6,3,2],[5,11,3,2],[12,13,2,2]]){O(g,'#7d7f86',x,y+1,a,b);O(g,'#b3b9c0',x,y,a,b);}}),daang:()=>mk(16,16,g=>{R(g,'#efd196',0,0,16,16);for(const[x,y]of[[3,3],[10,6],[5,11],[12,13]])R(g,'#d9b573',x,y,2,1);}),
 bakod:()=>BAKOD(false,0),pinto:()=>BAKOD(true,0),

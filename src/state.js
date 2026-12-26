@@ -25,7 +25,11 @@ const fresh=()=>({lutoin:[],bayan2:1,bilin:[],handaan:0,hingi:[],kain:{b:0,panga
 // before round 12 the cookbook opened faster. Whatever was open then stays open, and past cooking counts as practice
 const DATI={sinangag:0,adobo:0,tinola:1,torta:1,sinigang:2,paksiw:2,halohalo:3,karekare:4,lechon:5};
 export const REGALO100=150;
+// nights a fed sheep needs to grow her wool back
+export const LANA=2;
 const goodDito=q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite);
+// version 125: g = how much milk or wool waits on her, w = nights her wool has grown. Only the goat and the sheep have them, and a broken value is dropped
+const ayosAni=o=>{if(!o.pets||typeof o.pets!=='object'||Array.isArray(o.pets)){o.pets={};return;}for(const k in ALAGA)if(k in o.pets&&(!o.pets[k]||typeof o.pets[k]!=='object'))delete o.pets[k];for(const k in ALAGA){const p=o.pets[k];if(!p||!ALAGA[k].ani)continue;if(!(Number.isFinite(p.b)&&p.b>=0&&p.b<=10))p.b=0;if('g'in p&&![1,2].includes(p.g))delete p.g;if('w'in p&&!(Number.isInteger(p.w)&&p.w>0&&p.w<LANA))delete p.w;}};
 const upgrade=s=>{if(!s.bayan2&&s.map==='bayan')s={...s,x:MAPS.bayan.start[0],y:MAPS.bayan.start[1]};const o={...fresh(),intro:s.intro===undefined,...s,bayan2:1,hanay:s.hanay?1:0,v100:1,...(s.v100||BERSYON>=REGALO100?{}:{gamit:{...s.gamit,ginto:(s.gamit?.ginto|0)+1},v100msg:1})}, // version 100: a farm from before gets the golden carabao once, until version 150
  b=Object.keys(o.best||(o.best={}));if(!Array.isArray(o.lutoin))o.lutoin=[];
  // before version 65 one switch (mute) turned off music and sound effects together
@@ -42,6 +46,7 @@ const upgrade=s=>{if(!s.bayan2&&s.map==='bayan')s={...s,x:MAPS.bayan.start[0],y:
  // version 121: clothes a farm had already earned before the wardrobe began to announce them stay quiet
  if(!s.damitBago||typeof s.damitBago!=='object'){o.damitBago={};o.suits={...o.suits};for(const k in SUIT)try{if(SUIT[k].have(o)>=SUIT[k].of)o.suits[k]=1;}catch(e){}}
  if(!goodDito(o.asoDito))o.asoDito=null;
+ ayosAni(o);
  // before version 123 a unit had one class. What was finished stays finished: classes 2 and 3 of those units (up to luma) are extra, never in the way
  if(!s.aral3||typeof s.aral3!=='object'||!s.aral3.g||typeof s.aral3.g!=='object')o.aral3={luma:o.aral?.u|0,g:{}};
  // a new tree grows on 1,12: nobody should load the game inside it
@@ -143,7 +148,7 @@ export const bakante=(k,x,y,me='')=>{const l=lapag(k,x,y);if(!l.every(t=>lupa(..
 // made by Mang Isko: they wait in the bayong (S.gamit) until you place them with the Palamuti tool
 export const gamitList=()=>Object.keys(PALAMUTI).filter(k=>k!=='batong'&&(S.gamit?.[k]|0)>0);
 export const mayPalamuti=()=>true; // dirt paths need nothing but lakas, so the tool is always there
-export const gawin=(k,n=1)=>{const p=PALAMUTI[k];if(!p||!Number.isInteger(n)||n<1)return'No such thing.';if(p.mat&&!Object.keys(p.mat).every(q=>has(q,p.mat[q]*n)))return p.n+' needs '+halagaNg(p,n)+'. Find them in the '+saan(p)+'.';
+export const gawin=(k,n=1)=>{const p=PALAMUTI[k];if(!p||!Number.isInteger(n)||n<1)return'No such thing.';if(p.mat&&!Object.keys(p.mat).every(q=>has(q,p.mat[q]*n)))return p.n+' needs '+halagaNg(p,n)+'. '+(p.mat.lana?'Lana (wool) comes from a tupa, a sheep.':'Find them in the '+saan(p)+'.');
  if(S.gold<p.p*n)return'That is ₱'+(p.p*n).toLocaleString('en')+'. You have ₱'+S.gold.toLocaleString('en')+'.';S.gold-=p.p*n;for(const q in p.mat||{})add(q,-p.mat[q]*n);S.gamit={...S.gamit,[k]:(S.gamit?.[k]|0)+n};count('gumawa',n);return'';};
 export const halagaNg=(p,n=1)=>p.mat?Object.keys(p.mat).map(k=>p.mat[k]*n+' '+k).join(', '):'₱'+(p.p*n).toLocaleString('en');
 export const ilapag=(k,x,y,me)=>{const p=PALAMUTI[k];if(!p)return'No such thing.';if(k==='batong')return daanLagay(x,y,'b');if((S.gamit?.[k]|0)<1)return'No '+p.n+' left in your bayong. Mang Isko in the bayan makes more.';{const b=bakod(k),n=S.palamuti.filter(q=>bakod(q[0])===b).length;if(n>=(b?BAKMAX:PALMAX))return b?'That is all the fence one farm can hold: '+BAKMAX+' pieces.':'The farm is full. Put something away first.';}const m=bakante(k,x,y,me);if(m)return m;
@@ -499,6 +504,9 @@ export const adopt=k=>{const a=ALAGA[k];if(S.pets[k])return'';if(a.price){if(S.g
 export const stroke=id=>{const p=pet(id);if(p.p===today())return null;p.p=today();const una=p.b;p.b=Math.min(10,p.b+1);count('lambing');const r={b:p.b,en:0,gain:p.b-una};if(id==='pusa'&&p.b>=TIWALA){r.en=p.b>=LAMBING?25:15;S.en=Math.min(S.max,S.en+r.en);}return r;};
 export const treat=id=>(ALAGA[id]||hen(id)).eat.find(k=>has(k));
 export const feed=id=>{const p=pet(id),k=treat(id);if(p.f===today()||!k)return null;add(k,-1);p.f=today();const una=p.b;p.b=Math.min(10,p.b+1);count('lambing');return{b:p.b,k,gain:p.b-una};};
+// version 125: milk from the goat and wool from the sheep. It waits on her until you tap her, and does not pile up
+export const handaAni=id=>{const k=ALAGA[id]?.ani,n=k&&S.pets[id]?.g;return n?{k,n}:null;};
+export const aniin=id=>{const r=handaAni(id);if(!r)return null;delete S.pets[id].g;add(r.k,r.n);count(r.k,r.n);return r;};
 // ---- games in the bayan
 export const CAST=5,CASTS=6,PRESO=15;
 const ilanHagis=()=>CASTS+(S.kwento.ben?2:0);
@@ -531,8 +539,8 @@ export const ride=()=>{if(rideNote())return null;const free=S.kwento.dong||S.gol
 export const meet=id=>{if(S.met[id])return false;S.met[id]=1;count('kilala');return true;};
 export const marketDay=()=>TIANGGE.includes(S.day);
 // what buyers hope for today: three things you could have in this season
-export const PRODUCE=[...Object.keys(CROPS),'niyog','mangga','sampalok','papaya','malunggay','kalamansi','itlog','gatas'];
-export const wanted=()=>{const l=PRODUCE.filter(k=>CROPS[k]?CROPS[k].in.includes(S.season):k!=='mangga'||S.season===1),o=[];for(let i=0;o.length<3;i++)o.push(l.splice(Math.floor(N(today()+i*7,S.year+i)*l.length),1)[0]);return o;};
+export const PRODUCE=[...Object.keys(CROPS),'niyog','mangga','sampalok','papaya','malunggay','kalamansi','itlog','gatas','lana'];
+export const wanted=()=>{const l=PRODUCE.filter(k=>CROPS[k]?CROPS[k].in.includes(S.season):k==='mangga'?S.season===1:k!=='lana'||S.pets?.tupa),o=[];for(let i=0;o.length<3;i++)o.push(l.splice(Math.floor(N(today()+i*7,S.year+i)*l.length),1)[0]);return o;};
 // the first ten of a kind sell at the market price, the rest at the usual one
 export const MANY=10,many=()=>S.kwento.puring?20:MANY;
 export const offer=(k,more=0)=>{const p=ITEMS[k][1];return(S.mkt[k]||0)+more>=many()?price(k):Math.round(p*(wanted().includes(k)||bida(k)?1.5:1.1)*(marketDay()?1.25:1));};
@@ -654,7 +662,8 @@ export const nextDay=late=>{
   if(k==='aso'){const seed=Object.keys(CROPS).filter(c=>CROPS[c].in.includes(S.season)),l=['kahoy','bato','niyog','luya','s_'+seed[Math.floor(rnd()*seed.length)]],g=l[Math.floor(rnd()*l.length)];add(g,n);note.push('From '+nm+': +'+n+' '+info(g).name.toLowerCase()+'.');}
   if(k==='itik'){add('itlogitik',n);note.push('From '+nm+': +'+n+(n>1?' duck eggs.':' duck egg.'));}
   if(k==='biik'){const g=rnd()<.5?'gabi':'luya';add(g,n);note.push('From '+nm+': +'+n+' '+g+'.');}
-  if(k==='kambing'){let e=0;for(const q of Object.keys(S.grid))if(e<n*3&&S.grid[q].t==='weed'){delete S.grid[q];e++;}if(e)note.push(nm+' ate '+e+' weed'+(e>1?'s':'')+' in the field.');}}
+  if(k==='kambing'){let e=0;for(const q of Object.keys(S.grid))if(e<n*3&&S.grid[q].t==='weed'){delete S.grid[q];e++;}if(e)note.push(nm+' ate '+e+' weed'+(e>1?'s':'')+' in the field.');const p=S.pets[k];if(!p.g){p.g=n;note.push(nm+' has milk.');}}
+  if(k==='tupa'){const p=S.pets[k];if(!p.g&&(p.w=(p.w||0)+1)>=LANA){delete p.w;p.g=n;note.push(nm+' is fluffy again. Her wool is ready to cut.');}}}
  if(S.petted){S.milk=true;note.push((petName('kal')==='Kalabaw'?'The kalabaw':petName('kal'))+' has milk.');}
  for(let i=0;i<3;i++){const k=MAPS.farm.cells[Math.floor(rnd()*220)].join();if(!S.grid[k])S.grid[k]={t:'weed'};}
  S.plowed=0;S.kfed=S.fed=S.petted=S.rest=S.trained=S.served=S.called=false;S.dasal=false;S.trees={};S.soldToday={};S.mkt={};S.tawad={};S.gave={};S.min=360;S.en=late?Math.round(S.max*.6):S.max;S.guest=dar;if(S.guest.length)S.lastGuest=today();S.hilo=0;
