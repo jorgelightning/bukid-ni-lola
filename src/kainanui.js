@@ -66,7 +66,7 @@ export const kainanUI=({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,g
    btn('Orders and what people asked for',()=>this.bilin(()=>this.kainan()),'plain'),tala],
    {side:gold(),onclose:close,foot:f?this.kahera(f.name,f.stars,[(q?q[1]+' on the menu. ':'')+(f.p>P.abot?'Sells by itself for '+peso(P.abot)+'; worth '+peso(f.p)+' at lunch.':peso(f.p)+' each.')+(q?dami<1?q[1]>=P.max?' The place is full.':' You have no more with you.':'':' Up to '+P.max+' in a place.')],
      this.bilangan({n:ilan,top:Math.max(1,dami),num:m=>{sfx('tap');again(lagay,pili,ano,m);},quick:q?btn('Take back',()=>{K.alisinSaMenu(pili);sfx('tap');itago(this.scene);again();},'plain'):null,
-      act:q?this.gawin('Add '+ilan,'',()=>dami<1?sfx('no'):ilagay(pili,x,ilan),dami<1):this.gawin('Put '+ilan,'on the menu',()=>ilagay(lagay,x,ilan))})):
+      act:n=>q?this.gawin('Add '+n,'',()=>dami<1?sfx('no'):ilagay(pili,x,n),dami<1):this.gawin('Put '+n,'on the menu',()=>ilagay(lagay,x,n))})):
     k.kita?btn('Kunin ang kita · '+peso(k.kita),()=>{const g=K.kunin();if(!g)return;sfx('coin');itago(this.scene);this.abot('Kinuha mo ang kita.',{piso:g});again();}):btn('Close',close,'plain')});
  },
  // ---- lunchtime: they order in Tagalog, you pick the dish. A wrong pick only makes them say it again, with English

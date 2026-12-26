@@ -77,12 +77,11 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
   const can=(k,m)=>{const q=PALAMUTI[k];return S.gold>=q.p*m&&Object.keys(q.mat||{}).every(x=>st.has(x,q.mat[x]*m));},again=(k,m)=>keepScroll(()=>this.gumawa(back,k,m));
   // version 110: how many is asked the way the shops ask it: Ilan? with a minus and a plus, as many as you can pay for (10 of a fence or a stepping stone, 5 of anything else)
   const q=pili&&PALAMUTI[pili];let top=1;if(q)for(let m=2;m<=(bakod(pili)||pili==='batong'?10:5)&&can(pili,m);m++)top=m;if(n>top||n<1)n=1;
-  const isa=(t,l,off,m)=>h('button.btn.plain.isa'+(off?'.dim':''),{type:'button','aria-label':l,'aria-disabled':String(off),onclick:()=>{if(off)return;sfx('tap');again(pili,m);}},t);
   panel('Karpinterya ni Mang Isko',[...this.isko('make',back),h('p.note',{},'Pick one. What he makes goes into your bayong. Place it on your farm with the Palamuti tool.'),
    h('div.four.pal',{},ayos.map(k=>{const p=PALAMUTI[k],c=G.PALA(k);return h('button'+(can(k,1)?'':'.kulang'),{type:'button','aria-pressed':String(k===pili),'aria-label':p.n+', '+p.e+', '+cost(p,1)+(S.gamit[k]?', '+S.gamit[k]+' in your bayong':''),onclick:()=>{sfx('tap');again(k,1);}},S.gamit[k]?h('b',{},'×'+S.gamit[k]):null,pic(c,Math.min(2,36/c.height)),h('span',{},p.n),h('small',{},cost(p,1)));})),
    ],
    {side:gold(),onclose:back||close,foot:!here?btn('Got it',back||close):!q?btn('Pick one to make',()=>{},'plain.dim'):h('div.kahera',{},h('div.detail',{},h('div',{},h('strong',{},q.n+' ('+q.e+')'),[q.d,'Ilan? (how many?)',can(pili,1)?'':'You do not have enough for this yet.'].filter(Boolean).map((t,j,l)=>h('span'+(!can(pili,1)&&j===l.length-1?'.red':''),{},t)))),
-    h('div.bilangan',{},isa('−','One less',n<2,n-1),h('output',{'aria-label':'How many'},String(n)),isa('+','One more',n>=top,n+1),btn([h('span',{},'Make '+n),' ',h('span',{},'for '+cost(q,n))],()=>{const m=st.gawin(pili,n);if(m){sfx('no');return this.toast(m);}sfx('coin');after();this.scene.save();this.toast('Gawa na! '+n+' '+q.n+' in your bayong.');again(pili,n);},'bayad'+(can(pili,n)?'':'.dim'))))});
+    this.bilangan({n,top,num:m=>{sfx('tap');again(pili,m);},act:n=>btn([h('span',{},'Make '+n),' ',h('span',{},'for '+cost(q,n))],()=>{const m=st.gawin(pili,n);if(m){sfx('no');return this.toast(m);}sfx('coin');after();this.scene.save();this.toast('Gawa na! '+n+' '+q.n+' in your bayong.');again(pili,n);},'bayad'+(can(pili,n)?'':'.dim'))}))});
  },
  itayo(){
   const u=st.itayo(),sc=this.scene;if(!u)return;const i=st.S.gawa-1,F=MAPS.farm,W=st.balonAt(),at=([x,y])=>i===2?[x+(st.kamaAt()[0]-10)*16,y+(st.kamaAt()[1]-25)*16]:i===1?[x+(W[0]-3)*16,y+(W[1]-9)*16]:[x+F.o.B[0]*16,y+F.o.B[1]*16],[x,y]=at([[30,128],[72,170],[192,396],[104,130]][i]),end=()=>{after();sc.pista(at([[24,96],[56,145],[192,412],[104,96]][i]));sfx('goal');this.say(u.w+' '+u.s,'lola',()=>this.toast(u.b+'. '+u.how));};
@@ -110,7 +109,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
   if(!laman.includes(ano))ano=laman[0]||'';const g=lagay>=0&&ano&&!t.slot[lagay]&&st.info(ano),dami=g?Math.min(T.max,S.inv[ano]):1,ilan=Math.min(n,dami);
   const pick=lagay>=0&&!t.slot[lagay]?[h('h3',{},'Put on the shelf'),laman.length?this.luto(laman,ano,k=>this.tindahan(lagay,-1,k),{em:k=>peso(Math.min(st.info(k).p,st.tindaAbot()))}):h('p.empty',{},'No cooked dishes in your bayong. Cook at the kalan, then come back.')]:[];
   const ilagay=g&&this.kahera(g.name,g.stars,['Up to '+T.max+' of one dish in a place. '+peso(Math.min(g.p,st.tindaAbot()))+' each at the window.'],this.bilangan({n:ilan,top:dami,num:m=>{sfx('tap');again(lagay,-1,ano,m);},
-   act:this.gawin('Put '+ilan,'on the shelf',()=>{const m=st.tindaLagay(lagay,ano,ilan);if(!m)return;sfx('good');after();this.scene.save();sc_ayos(this.scene);this.toast(m+' '+g.name+' on the shelf.');again();})}));
+   act:n=>this.gawin('Put '+n,'on the shelf',()=>{const m=st.tindaLagay(lagay,ano,n);if(!m)return;sfx('good');after();this.scene.save();sc_ayos(this.scene);this.toast(m+' '+g.name+' on the shelf.');again();})}));
   const q=pili>=0&&t.slot[pili],f=q&&st.info(q[0]),e=q&&t.lv&&t.esp===q[0];
   panel('Tindahan',[h('div.handa',{},pic(A.FACE('lola'),2,'face'),h('p',{},h('strong',{},'Lola is your tindera. '),st.lolaTinda()?'“Ako ang bahala sa tindahan, apo.” She sells only what you put here.':t.slot.some(Boolean)?'She sits at the window from 7 am to 6 pm.':'“Walang laman, apo.” Put food on the shelf and she will mind the store.')),
    h('div.laman.benta.tinda',{},t.slot.map(cell)),...pick,

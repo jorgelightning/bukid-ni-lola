@@ -76,8 +76,8 @@ export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScrol
    if(i.seed)note='Ripe in '+CROPS[i.seed].d+' days. Grows in '+CROPS[i.seed].in.map(q=>SEASONS[q]).join(' and ')+'.';
    else if(USE[k])note=USE[k];else if(bag){const d=Object.keys(DISH).filter(q=>DISH[q].need[k]).sort((a,b)=>DISH[a].after-DISH[b].after).map(q=>DISH[q].n);if(d.length)note='Cooks into: '+d.slice(0,2).join(', ')+(d.length>2?' and '+(d.length-2)+' more':'')+'.';}
    const pr=this.paraSa(k);
-   if(i.e){const inom=k==='gatas'||i.dish&&DISH[i.dish].inom,isaE=i.e+(i.dish&&DISH[i.dish].ulam&&S.inv.kanin?20:0),top=Math.max(1,Math.min(S.inv[k],Math.ceil((S.max-S.en)/isaE)));kain=Math.min(Math.max(1,kain),top);const m=kain;
-    act=this.bilangan({n:m,top,num:q=>{sfx('tap');kain=q;keepScroll(()=>this.bag(k));},act:this.gawin((inom?'Drink ':'Eat ')+m,S.en>=S.max?'':'+'+Math.min(Math.ceil(S.max-S.en),isaE*m)+' lakas',()=>{if(S.en>=S.max)return this.toast('You are already full of lakas.');
+   if(i.e){const inom=k==='gatas'||i.dish&&DISH[i.dish].inom,isaE=i.e+(i.dish&&DISH[i.dish].ulam&&S.inv.kanin?20:0),top=Math.max(1,Math.min(S.inv[k],Math.ceil((S.max-S.en)/isaE)));kain=Math.min(Math.max(1,kain),top);
+    act=this.bilangan({n:kain,top,num:q=>{sfx('tap');kain=q;keepScroll(()=>this.bag(k));},act:m=>this.gawin((inom?'Drink ':'Eat ')+m,S.en>=S.max?'':'+'+Math.min(Math.ceil(S.max-S.en),isaE*m)+' lakas',()=>{if(S.en>=S.max)return this.toast('You are already full of lakas.');
      let e=0,may=false,c=0;while(c<m&&S.en<S.max){const r=st.eat(k);if(!r)break;c++;e+=r.e;may=may||r.rice;}sfx('good');after();kain=1;keepScroll(()=>this.bag(S.inv[k]?k:undefined));this.abot(may?'With kanin!':i.dish&&DISH[i.dish].ulam?'With kanin it would fill you more.':'',{lakas:e});},S.en>=S.max)});}
    else if((i.seed||k==='patubig')&&S.map==='farm')act=this.gawin(i.seed?'Plant':'Use','',()=>{close();this.itanim(i.seed||k);});
    note=[eng+(i.e?' · +'+i.e+' lakas each':''),note,i.e&&S.en>=S.max?'You are already full of lakas.':'',pr&&'Marked to cook later: '+pr].flat().filter(Boolean);}

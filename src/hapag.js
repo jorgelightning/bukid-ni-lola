@@ -5,6 +5,8 @@ import*as st from'./state.js';
 import{ITEMS,DISH,ANTAS,LUTO}from'./data.js';
 import{sfx}from'./audio.js';
 const PAKO=()=>A.art('pako',()=>A.mk(14,16,g=>{A.R(g,'#6a1a10',3,0,8,2);A.R(g,'#6a1a10',2,2,10,6);A.R(g,'#6a1a10',1,7,12,3);A.R(g,'#e5503f',4,1,6,1);A.R(g,'#e5503f',4,2,6,5);A.R(g,'#e5503f',2,8,10,1);A.R(g,'#f7a79c',5,2,2,5);A.R(g,'#8a8f98',6,10,2,5);}));
+// version 129: the counter being held down, and when the last hold ended (the tap that comes after a hold does not count)
+let diin=null,bitaw=-1e9;
 export const hapag=({h,pic,item,btn,stars,panel,close,after,peso,keepScroll,gold,where})=>{
  const ulitin=(f,s='tap')=>{sfx(s);keepScroll(f);};
  return{
@@ -17,9 +19,20 @@ export const hapag=({h,pic,item,btn,stars,panel,close,after,peso,keepScroll,gold
  luto(ks,sel,go,o={}){return this.selda_(ks.map(k=>{const f=st.info(k);return this.selda({k,n:f.name,b:st.S.inv[k],star:f.stars,on:k===sel,em:o.em?.(k),tag:o.tag?.(k),off:o.off,go:()=>ulitin(()=>go(k))});}));},
  // what you picked. notes: words, or {red:words} when something is missing. x: a button at the right
  kahera(n,star,notes,row,x){return h('div.kahera',{},h('div.detail',{},h('div',{},h('strong',{},n,star?[' ',stars(star)]:null),notes.filter(Boolean).map(t=>t.nodeType?t:h('span'+(t.red?'.red':''),{},t.red||t))),x||null),row);},
- // minus, how many, plus, a quick button, and the button that does it
- bilangan({n,top,num,quick,act}){const isa=(t,l,off,m)=>h('button.btn.plain.isa'+(off?'.dim':''),{type:'button','aria-label':l,'aria-disabled':String(off),onclick:()=>{if(!off)num(m);}},t);
-  return h('div.bilangan',{},num?[isa('−','One less',n<2,n-1),h('output',{'aria-label':'How many'},String(n)),isa('+','One more',n>=top,n+1)]:null,quick||null,act);},
+ // minus, how many, plus, a quick button, and the button that does it. The same counter in every shop.
+ // version 129: ten at a time when there are 20 or more, Half and All from 4, and − or + held down keeps counting, faster and faster.
+ // act: the button, or n => the button, so its words and price follow while you hold
+ bilangan({n,top,num,quick,act}){
+  if(!num)return h('div.bilangan',{},quick||null,act);
+  const sa=m=>Math.max(1,Math.min(top,m)),gawa=m=>typeof act==='function'?act(m):act,ilan=h('output',{'aria-label':'How many',style:'min-width:calc('+String(top).length+'ch + 8px)'},String(n));let b=gawa(n);
+  const hawak=(e,d)=>{if(diin||e.button)return;let m=n,i=0,t=0,tunog=0;const id=e.pointerId,l=['pointerup','pointercancel','blur'];
+   const tapos=q=>{if(q&&q.type!=='blur'&&q.pointerId!==id)return;clearTimeout(t);diin=null;for(const k of l)removeEventListener(k,tapos,true);if(i){bitaw=performance.now();if(ilan.isConnected)num(m);}};
+   const tik=()=>{if(!ilan.isConnected)return tapos();const q=sa(m+d*(i>40?5:1));if(q!==m){m=q;ilan.textContent=String(m);if(typeof act==='function'){const c=gawa(m);b.replaceWith(c);b=c;}if(performance.now()-tunog>90){tunog=performance.now();sfx('tap');}}i++;t=setTimeout(tik,Math.max(45,180*.9**i));};
+   diin=tapos;for(const k of l)addEventListener(k,tapos,true);t=setTimeout(tik,400);};
+  const isa=(t,l,d)=>{const off=sa(n+d)===n;return h('button.btn.plain.isa'+(off?'.dim':''),{type:'button','aria-label':l,'aria-disabled':String(off),oncontextmenu:e=>e.preventDefault(),onpointerdown:e=>{if(!off&&Math.abs(d)<2)hawak(e,d);},onclick:()=>{if(!off&&performance.now()-bitaw>350)num(sa(n+d));}},t);},
+   agad=(t,l,m)=>btn(t,()=>{if(n!==m)num(m);},n===m?'plain.dim':'plain',{'aria-label':l}),apat=top>3,dami=top>19;
+  return h('div.bilangan',{},h('div.ilang',{},dami?isa('−10','Ten less',-10):null,isa('−','One less',-1),ilan,isa('+','One more',1),dami?isa('+10','Ten more',10):null),
+   apat||quick?h('div.mabilis',{},apat?[agad('Half','Choose half, '+(top>>1),top>>1),agad('All '+top,'Choose all '+top,top)]:null,quick||null):null,b);},
  gawin(a,b,fn,off){return btn([h('span',{},a),b?[' ',h('span',{},b)]:null],fn,'bayad'+(off?'.dim':''));},
  pako(){return h('i.pako',{'aria-hidden':'true'},pic(PAKO(),1.15));},
  // a thing a marked dish needs: the words for it, or nothing
@@ -45,8 +58,8 @@ export const hapag=({h,pic,item,btn,stars,panel,close,after,peso,keepScroll,gold
  kaninFoot(n,go,tab){
   const S=st.S,p=S.inv.palay||0,top=Math.max(1,p);n=Math.min(n,top);
   return this.kahera('Kanin',0,['cooked rice · you have '+(S.inv.kanin||0)+((S.inv.kanin||0)===1?' bowl':' bowls'),this.paraSa('kanin'),p?'One palay makes 4 bowls. You have '+p+' palay.':{red:'You need palay, the rice plant.'}],
-   p?this.bilangan({n,top,num:m=>go('kanin',m),quick:top>1?btn('All '+top,()=>go('kanin',top),n===top?'plain.dim':'plain',{'aria-label':'Choose all '+top}):null,
-     act:this.gawin('Cook '+n,'+'+4*n+' bowls',()=>{let m=0;while(m<n&&st.cookRice())m++;if(!m)return;after();keepScroll(()=>this.kitchen('kanin',tab));sfx('good');this.abot('',{gamit:{kanin:4*m}});})})
+   p?this.bilangan({n,top,num:m=>go('kanin',m),
+     act:n=>this.gawin('Cook '+n,'+'+4*n+' bowls',()=>{let m=0;while(m<n&&st.cookRice())m++;if(!m)return;after();keepScroll(()=>this.kitchen('kanin',tab));sfx('good');this.abot('',{gamit:{kanin:4*m}});})})
     :h('div.bilangan',{},btn('How do I get it?',()=>this.bigas(()=>this.kitchen('kanin',tab)),'bayad')));
  },
  lutoFoot(sel,n,go){
@@ -58,7 +71,7 @@ export const hapag=({h,pic,item,btn,stars,panel,close,after,peso,keepScroll,gold
     m?h('div.galing',{},h('span',{},ANTAS[lv][0]+(lv<3?' · '+(LUTO.at[lv+1]-m)+' more: '+LUTO.p[lv+1].replace(/\.$/,'').toLowerCase().split('. ')[0]:' · '+(t?'your timpla':'choose your timpla'))),this.antasBar(m,LUTO.at,lv)):null,
     h('ul.need',{},Object.keys(d.need).map(k=>{const q=kul.find(a=>a[0]===k),x=d.need[k]*n;return h('li'+(q?'':'.ok'),{},pic(A.icon(k),1.5),h('span',{},ITEMS[k][0]+(x>1?' ×'+x:'')),h('b',{},q?where(k):'✓'));})),
    this.bilangan({n,top,num:q=>go(sel,q),quick:lv>2?btn('Timpla',()=>this.timpla(sel,()=>this.kitchen(sel)),'plain'):null,
-    act:this.gawin('Cook '+n,'',()=>{if(kul.length){sfx('no');return this.toast('You still need '+kul.map(([k,q])=>q+' '+ITEMS[k][0].toLowerCase()).join(' and ')+'.');}const e=st.cookNote(sel);if(e){sfx('no');return this.toast(e);}this.cook(sel,null,n);},!r.ok||pagod)})],
+    act:n=>this.gawin('Cook '+n,'',()=>{if(kul.length){sfx('no');return this.toast('You still need '+kul.map(([k,q])=>q+' '+ITEMS[k][0].toLowerCase()).join(' and ')+'.');}const e=st.cookNote(sel);if(e){sfx('no');return this.toast(e);}this.cook(sel,null,n);},!r.ok||pagod)})],
    h('button.btn.plain.markahan'+(p?'.on':''),{type:'button','aria-pressed':String(p),'aria-label':(p?'Marked to cook later. Tap to take the mark off ':'Mark to cook later: ')+d.n,onclick:()=>{st.markahan(sel);after();ulitin(()=>this.kitchen(sel,'',n),p?'tap':'good');}},pic(PAKO(),1.5),h('small',{},p?'Marked':'Cook later')));
  },
  // your own way to season a dish you know by heart

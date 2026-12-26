@@ -76,8 +76,8 @@ export const kalaro=({h,pic,btn,panel})=>({
   const M=st.ako(),l=K.kaya(M);let pick='',n=1;
   const msg=h('p.kd-kind',{role:'status'},''),grid=h('div.laman.benta.puno'),nums=h('div');pick=l[0]||'';let go=null;
   const draw=()=>{grid.replaceChildren(...l.map(k=>this.selda({k,n:K.ngalanNg(k),b:M.inv[k],star:st.info(k).stars,on:pick===k,go:()=>{sfx('tap');pick=k;n=1;draw();}})));
-   const most=pick?Math.min(K.BIGAY_MAX,M.inv[pick]):1;go=this.gawin('Give '+n,K.ngalanNg(pick),()=>give());
-   nums.replaceChildren(this.kahera(K.ngalanNg(pick),st.info(pick)?.stars,['You can give up to '+most+'.'],this.bilangan({n,top:most,num:m=>{sfx('tap');n=m;draw();},quick:most>1?btn('All '+most,()=>{n=most;draw();},n===most?'plain.dim':'plain',{'aria-label':'Choose all '+most}):null,act:go})));};
+   const most=pick?Math.min(K.BIGAY_MAX,M.inv[pick]):1;
+   nums.replaceChildren(this.kahera(K.ngalanNg(pick),st.info(pick)?.stars,['You can give up to '+most+'.'],this.bilangan({n,top:most,num:m=>{sfx('tap');n=m;draw();},act:m=>go=this.gawin('Give '+m,K.ngalanNg(pick),()=>give())})));};
   const give=async()=>{if(!pick||(M.inv[pick]||0)<n)return;go.disabled=true;const r=await K.bigay(f.online,'gift',pick,n);
    if(r.s!==200){go.disabled=false;sfx('no');if(r.s===400&&n>3){n=3;draw();msg.textContent='The gift road takes only 3 at a time for now. Try 3.';return;}msg.textContent=r.j?.error==='today'?'You already left a gift for '+f.online+' today. Come back tomorrow.':r.s===0?'No internet now. Your gift stays in your bayong.':K.bakit(r);return;}
    M.inv[pick]-=n;if(M.inv[pick]<=0)delete M.inv[pick];this.closeAll();sfx('good');this.toast('Your gift is on its way. '+f.online+' gets it the next time they play.');};
