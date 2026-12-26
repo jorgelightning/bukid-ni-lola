@@ -36,8 +36,8 @@ export const unpack=code=>{try{
  for(const e of Array.isArray(o.e)?o.e.slice(0,12):[])if(Array.isArray(e)&&int(e[0],0,31)&&int(e[1],3,34)&&!st.solidAt('farm',e[0],e[1]))grid[e[0]+','+e[1]]={t:'egg'};
  const pets={};for(const k in o.p||{})if(own(ALAGA,k)||k==='kal'||/^h[0-5]$/.test(k)){const[a,b]=o.p[k];pets[k]={n:st.cleanName(a),b:int(b,0,10)?b:0};}
  const num=v=>int(v,0,999)?v:0;
- // decorations: only known ones, only on open ground, never two on one tile
- const palamuti=[],used=new Set();for(const e of Array.isArray(o.q)?o.q.slice(0,PALMAX+BAKMAX):[]){const k=Array.isArray(e)&&Object.keys(PALAMUTI)[e[0]];if(!k||!int(e[1],0,31)||!int(e[2],3,47))continue;const l=st.lapag(k,e[1],e[2]);if(!l.every(t=>!used.has(t)&&st.lupa(...t.split(',').map(Number))))continue;for(const t of l)used.add(t);palamuti.push([k,e[1],e[2]]);}
+ // decorations: only known ones, only on open ground, a road or a path, never two on one tile
+ const palamuti=[],used=new Set();for(const e of Array.isArray(o.q)?o.q.slice(0,PALMAX+BAKMAX):[]){const k=Array.isArray(e)&&Object.keys(PALAMUTI)[e[0]];if(!k||!int(e[1],0,31)||!int(e[2],3,47))continue;const l=st.lapag(k,e[1],e[2]);if(!l.every(t=>!used.has(t)&&st.lapagan(...t.split(',').map(Number))))continue;for(const t of l)used.add(t);palamuti.push([k,e[1],e[2]]);}
  // the new land: 0 wild, 1 theirs and wild, 2 a clear field, 3 fruit trees, 4 a pond
  const lupa=[0,1,2].map(i=>{const e=Array.isArray(o.w)&&Array.isArray(o.w[i])?o.w[i]:[0],k=int(e[0],0,4)?e[0]:0;return k===3?{k:3,puno:[1,2,3,4,5,6].map(j=>FR[e[j]]||'mangga')}:k===2?{k:1,m:2}:{k};});
  // paths: only on the farm's own open ground

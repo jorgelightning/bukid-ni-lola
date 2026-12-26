@@ -70,7 +70,7 @@ export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScrol
   const dati=pili;if(bulsaNo!=null){bag=bulsaNo;pili='';}else if(sel!==undefined){pili=sel;if(ks.includes(sel))bag=bulsa(sel);}else if(!laman(bag).length)bag=Math.max(0,BULSA.findIndex((_,i)=>laman(i).length));
   const l=laman(bag).sort((a,b)=>(bag?0:inf(b).e-inf(a).e)||inf(a).name.localeCompare(inf(b).name));if(!l.includes(pili)){pili=l[0]||'';kain=1;}if(dati!==pili)kain=1;
   const k=pili,P=k&&pal(k),i=k&&!P&&st.info(k),go=q=>{sfx('tap');keepScroll(()=>this.bag(q));};let note=[],act=null;
-  if(P){note=[P.e,'Made by Mang Isko. Pick Palamuti on your belt on the farm, then tap the grass.'];if(S.map==='farm'&&!st.visiting())act=this.gawin('Place it','',()=>{close();this.palamutiTool(k.slice(4));});}
+  if(P){note=[P.e,'Made by Mang Isko. Pick Palamuti on your belt on the farm, then tap grass or a path.'];if(S.map==='farm'&&!st.visiting())act=this.gawin('Place it','',()=>{close();this.palamutiTool(k.slice(4));});}
   if(i){
    const eng=i.dish?DISH[i.dish].eng:ENG[i.seed||k]||'';
    if(i.seed)note='Ripe in '+CROPS[i.seed].d+' days. Grows in '+CROPS[i.seed].in.map(q=>SEASONS[q]).join(' and ')+'.';
