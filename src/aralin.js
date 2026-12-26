@@ -248,6 +248,8 @@ export const ARALIN=[
 export const KLASE=[['Mga salita','words'],['Pakikinig','listening'],['Pangungusap','build sentences']];
 // the small everyday words an s3 sentence may use besides the unit's own twelve
 export const MALIIT='ang ng sa si ni kay mga ako ka ikaw siya kami tayo kayo ko mo niya namin ito dito may wala marami isa na pa ba po lang at hindi ano ayaw gusto nasa ngayon maganda lola'.split(' ');
+// version 125: a tapped word shows the unit's own meaning first, then the dictionary's. These few mean something else in the sentences that match
+export const LINAW=[['linggo',/ Linggo/,'Sunday'],['bukas',/^Bukas ang/,'open'],['nang',/nang maaga/,'(shows how it is done)'],['kumain',/Kumain (ka pa|ka muna|po tayo)/,'eat'],['mangingisda',/tayo mangingisda/,'will fish'],['susunod',/susunod na/,'next']];
 export const HANDA_NA=ARALIN.filter(u=>u.w).length;
 // ---- Lola's home remedies, the nurse and the movie night. Lines are [Tagalog, English]
 export const SAKIT={sipon:{n:'sipon (a cold)',a:['May sipon po ako.','I have a cold.'],lola:['Halika, apo. Uminom ka ng mainit na salabat.','Come, child. Drink hot ginger tea.'],nars:['Uminom po kayo ng maraming tubig at magpahinga.','Drink plenty of water and rest.']},

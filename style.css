@@ -394,6 +394,9 @@ i.pako{position:absolute;top:2px;left:3px;line-height:0}.laman.benta .mahal i.pa
 .sagutan.mgalugar{flex-wrap:wrap;gap:7px;min-height:84px;padding:9px 6px}.lugarsalita{min-width:62px;min-height:60px;display:flex;border:3px dashed #cdb27c;border-radius:10px}.lugarsalita:not(:empty){border-color:transparent;margin:-3px}.lugarsalita button{min-width:62px;min-height:60px;padding:3px 11px 6px;background:#fff8e6;border:3px solid var(--edge);border-radius:10px;line-height:1}
 .lugarsalita button,.mgalugar~.salita button{touch-action:none;font-size:var(--f25)}.lugarsalita .tama{background:#d8f0c4;border-color:var(--leaf)}.lugarsalita .mali{background:#ffdcc8;border-color:#b8452f}.salita .wala{opacity:.25;border-style:dashed}button.hinihila{position:relative;z-index:5;background:var(--gold)!important;box-shadow:0 6px 0 #0003}
 
+/* version 125: words to tap in the school */
+.tanong.dinig .dinigtl.line{justify-content:center;gap:0 9px}.line.puwang{justify-content:center;font-size:var(--f27)}.pananda .what .line{font-size:var(--f22)}
+
 /* version 122: categories are folder tabs on a line, not cells: the kalan, the bayong, the store and the selling crate all share this */
 .tabs.bulsa,.tabs.bulsa.luto{gap:3px;align-items:flex-end;padding:0 5px;margin-bottom:10px;border-bottom:4px solid var(--edge)}
 .tabs.bulsa button{min-height:64px;border:3px solid var(--edge);border-bottom:0;border-radius:16px 16px 0 0;background:#e6cf9f;color:var(--soft);padding:5px 0 4px}
