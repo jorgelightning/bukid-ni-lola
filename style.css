@@ -396,3 +396,10 @@ i.pako{position:absolute;top:2px;left:3px;line-height:0}.laman.benta .mahal i.pa
 .larawanan{display:grid;grid-template-columns:1fr 1fr;gap:8px}.larawanan button{min-height:112px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;line-height:1.05;background:#fff8e6;border:3px solid var(--edge);border-radius:12px}.larawanan span{font-size:46px;line-height:1.1}.larawanan small{font-size:var(--f22)}.larawanan .tama{background:#d8f0c4;border-color:var(--leaf)}.larawanan .mali{background:#ffdcc8;border-color:#b8452f}
 .sagutan.mgalugar{flex-wrap:wrap;gap:7px;min-height:84px;padding:9px 6px}.lugarsalita{min-width:62px;min-height:60px;display:flex;border:3px dashed #cdb27c;border-radius:10px}.lugarsalita:not(:empty){border-color:transparent;margin:-3px}.lugarsalita button{min-width:62px;min-height:60px;padding:3px 11px 6px;background:#fff8e6;border:3px solid var(--edge);border-radius:10px;line-height:1}
 .lugarsalita button,.mgalugar~.salita button{touch-action:none;font-size:var(--f25)}.lugarsalita .tama{background:#d8f0c4;border-color:var(--leaf)}.lugarsalita .mali{background:#ffdcc8;border-color:#b8452f}.salita .wala{opacity:.25;border-style:dashed}button.hinihila{position:relative;z-index:5;background:var(--gold)!important;box-shadow:0 6px 0 #0003}
+
+/* version 122: categories are folder tabs on a line, not cells: the kalan, the bayong, the store and the selling crate all share this */
+.tabs.bulsa,.tabs.bulsa.luto{gap:3px;align-items:flex-end;padding:0 5px;margin-bottom:10px;border-bottom:4px solid var(--edge)}
+.tabs.bulsa button{min-height:64px;border:3px solid var(--edge);border-bottom:0;border-radius:16px 16px 0 0;background:#e6cf9f;color:var(--soft);padding:5px 0 4px}
+.tabs.bulsa button img{max-height:30px;width:auto}
+.tabs.bulsa [aria-selected=true]{min-height:74px;margin-bottom:-4px;background:var(--gold);color:var(--ink);border-bottom:4px solid var(--gold)}
+@media(max-height:480px){.tabs.bulsa button{min-height:44px}.tabs.bulsa [aria-selected=true]{min-height:50px}}

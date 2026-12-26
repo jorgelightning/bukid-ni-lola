@@ -19,9 +19,14 @@ export const tamaBa=(k,x,y)=>k<3?taasan(y)===k:k===3?x<56:x>100;
 // ---- pictures. KULAY = the colors of the three boards
 export const KULAY=[['#ffd257','#e5503f'],['#3f8fd0','#fffdf5'],['#e5503f','#ffd257']];
 // version 116: the ride begins on the beach (you paddle out) and ends there (you ride the white water in). p goes 0 to 1
-export const dalampasigan=(g,p,uwi,T)=>{const B=148;R(g,'#3f9ed0',0,0,SW,B);R(g,'#58b6e0',0,60,SW,B-60);R(g,'#7fcbe4',0,112,SW,B-112);for(let i=0;i<22;i++)R(g,i%2?'#a9def2':'#2f86c0',(N(i,4)*(SW+20)+T*(6+i%3*3))%(SW+20)-10,8+N(4,i)*130,7,1);
+const tabing=(g,T)=>{const B=148;R(g,'#3f9ed0',0,0,SW,B);R(g,'#58b6e0',0,60,SW,B-60);R(g,'#7fcbe4',0,112,SW,B-112);for(let i=0;i<22;i++)R(g,i%2?'#a9def2':'#2f86c0',(N(i,4)*(SW+20)+T*(6+i%3*3))%(SW+20)-10,8+N(4,i)*130,7,1);
  for(const yy of[34,78])for(let i=0;i<SW;i+=3)R(g,'rgba(255,255,255,.55)',i,yy+Math.round(Math.sin(i/11+T*1.6+yy)*3),3,2);
- R(g,'#ecd29a',0,B,SW,SH-B);for(let i=0;i<40;i++)R(g,i%2?'#d9b877':'#f6e3b4',N(i,9)*SW,B+6+N(9,i)*(SH-B-8),2,1);for(let i=0;i<SW;i+=2){const w=Math.round(Math.sin(i/9+T*2)*3+Math.sin(T*1.3)*3);R(g,'#fffdf5',i,B-3+w,2,5);R(g,'#bfe6f4',i,B-6+w,2,3);}
+ R(g,'#ecd29a',0,B,SW,SH-B);for(let i=0;i<40;i++)R(g,i%2?'#d9b877':'#f6e3b4',N(i,9)*SW,B+6+N(9,i)*(SH-B-8),2,1);for(let i=0;i<SW;i+=2){const w=Math.round(Math.sin(i/9+T*2)*3+Math.sin(T*1.3)*3);R(g,'#fffdf5',i,B-3+w,2,5);R(g,'#bfe6f4',i,B-6+w,2,3);}};
+// version 122: before you say Tara, you stand on the sand and talk with Kai. Nobody is on a wave yet
+export const usapan=(g,T)=>{tabing(g,T);const y=186,tayo=(x,k)=>{R(g,'#2b1a12',x-2,y-31,5,27);R(g,k[0],x-1,y-30,3,25);R(g,k[1],x,y-24,1,12);},sabi=Math.sin(T*3)>0;
+ tayo(46,KULAY[0]);tayo(112,KULAY[1]);const ako=person(WHO.me,'r',0),kai=person(WHO.kai,'l',sabi?1:0);g.drawImage(ako,60-(ako.width>>1),y-ako.height);g.drawImage(kai,98-(kai.width>>1),y-kai.height);
+ const by=y-kai.height-17+(sabi?0:1);R(g,'#2b1a12',85,by-1,28,13);R(g,'#fffdf5',86,by,26,11);R(g,'#2b1a12',96,by+12,3,2);R(g,'#fffdf5',96,by+11,3,2);for(let i=0;i<3;i++)R(g,'#2b1a12',91+i*7,by+4-((T*3|0)%3===i?1:0),3,3);};
+export const dalampasigan=(g,p,uwi,T)=>{const B=148;tabing(g,T);
  const kul=KULAY[0],x=78,board=(y,ry)=>{O(g,'#2b1a12',x,y,7,ry+1);O(g,kul[0],x,y,6,ry);R(g,kul[1],x-1,y-ry+2,2,ry*2-4);};
  if(!uwi){if(p<.22){const y=Math.round(188-(188-B)*(p/.22)),im=person(WHO.me,'u',(T*8|0)%2,'lift');R(g,'#2b1a12',x+9,y-30,5,26);R(g,kul[0],x+10,y-29,3,24);g.drawImage(im,x-(im.width>>1),y-im.height);}
   else{const u=(p-.22)/.78,y=Math.round(B-6-(B-36)*u),s=Math.sin(T*9);board(y,13);const im=person(WHO.me,'u',0,'work');g.save();g.beginPath();g.rect(x-12,y-16,24,18);g.clip();g.drawImage(im,x-(im.width>>1),y-18);g.restore();for(const d of[-1,1]){const on=d*s>0;R(g,'#f2c79a',x+d*9,y-2+(on?3:-3),3,4);if(on)for(let i=0;i<3;i++)R(g,'#fff',x+d*(12+i*2),y+4+i*2,2,2);}}}
@@ -110,6 +115,6 @@ export const surf=({h,pic,btn,stars,panel,close,after})=>({
     if(!call&&i>=l.length&&(tapos+=dt)>1.5){if(mode==='learn'){if(l.length)handa(true);}else{mode='uwi';hawak=null;tawag.hidden=true;step.textContent='Pauwi: riding in';say('The white water carries you back to the beach. '+LAKTAW);sfx('water');an.wakas((g,p,T)=>dalampasigan(g,p,true,T),end);return;}}}
    // the curl closes in while Kai calls Kanan, and falls back after
    const c=call?call.k:null;curl+=((c===4?Math.min(1,call.p*1.15):0)-curl)*Math.min(1,dt*5);
-   fx=fx.filter(q=>T-q[2]<.8);alonan(g,{T,x,y,tx,ty,rows,call:c,wob:T-wob<.9,sc,fx,ilaw:on,curl,liko,vy,bakas});silip();galawPad();
+   fx=fx.filter(q=>T-q[2]<.8);if(mode==='ready'){usapan(g,T);silip();galawPad();if(!tawag.hidden)tawag.hidden=true;return;}alonan(g,{T,x,y,tx,ty,rows,call:c,wob:T-wob<.9,sc,fx,ilaw:on,curl,liko,vy,bakas});silip();galawPad();
    const t=call?TAWAG[c][0]+'!':'';if(tawag.textContent!==t){tawag.textContent=t;tawag.hidden=!t;tawag.classList.toggle('talon',c>2);}};
   raf=requestAnimationFrame(galaw);salin();panel('Surf kasama si Kai',lugar,{small:true,locked:true,foot:[out,more,ing,go]});addEventListener('keydown',key,true);p==='learn'?learn():handa();}});
