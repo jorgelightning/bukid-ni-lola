@@ -87,7 +87,7 @@ export const tulungan=({h,pic,btn,panel,close,after,tabs,hearBtn,wholeHear,words
  return{
  // ---- version 128: the one menu for everyone. Name and hearts on top, what the next hearts bring, the greeting, then up to three
  // folder tabs: Services, Shop, Talk. T: {k,n,p,hot,laman()} for each tab, muli(k) opens another one
- menu({who,name,text,en,note,hint,id,tabs:T,tab,muli,sara}){
+ menuTao({who,name,text,en,note,hint,id,tabs:T,tab,muli,sara}){
   const S=st.S,may=T.filter(Boolean),cur=may.find(q=>q.k===tab)||may[0],show=S.lang<1&&!!en,help=h('p.help',{role:'status'},show?en:''),{body,foot}=cur.laman(),labas=sara||(()=>{close();after();});
   const ano=en&&!show?h('div.anopo',{},btn('Ano po?',()=>{help.textContent=en;help.hidden=false;ano.remove();},'plain',{'aria-label':'Ano po? What was that?'}),hearBtn('Ano po?')):null;
   panel(name,[h('div.speech',{},who,h('div.line',{},words(text,help),wholeHear(text))),ano,help,note||null,
@@ -108,7 +108,7 @@ export const tulungan=({h,pic,btn,panel,close,after,tabs,hearBtn,wholeHear,words
  menuNi(id,tab,sub,sabi){
   const S=st.S,f=st.person(id),q=sabi||this.batiNi(id),muli=(k,s)=>this.menuNi(id,k,s,q),A1=serbisyo(id),C=usapin(id),shop=['puring','ben','tonyo','nena','isko'].includes(id),hot=l=>l.some(r=>r.hot);
   const note=q.note||(f&&st.kaarawan()===id?h('p.new',{},'It is their birthday! A dish today is worth 2 more hearts.'):f&&id!=='dong'&&st.tampok()==='puso'?h('p.new',{},'Hearts day! A dish today is worth 2 more hearts.'):null);
-  this.menu({who:pic(A.FACE(id),3,'face'),name:id==='lola'?'Lola':f?f.n:'Mang Isko',text:q.text,en:q.en,note,id:f?id:'',muli,tab,
+  this.menuTao({who:pic(A.FACE(id),3,'face'),name:id==='lola'?'Lola':f?f.n:'Mang Isko',text:q.text,en:q.en,note,id:f?id:'',muli,tab,
    hint:id==='lola'?S.utos?'Finish her task: +3 seeds, +15 lakas':'She has a new task for you every morning':biyaya(id),
    tabs:[A1.length?{k:'serbisyo',n:'Services',p:A1[0].p,hot:hot(A1),laman:()=>({body:this.hilera(A1,k=>this.gawaNi(id,k,'serbisyo',q))})}:null,
     shop?{k:'tinda',n:'Shop',p:PANINDA[id],laman:()=>this.panindaNi(id,sub,s=>muli('tinda',s))}:null,
