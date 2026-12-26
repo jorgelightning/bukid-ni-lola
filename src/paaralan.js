@@ -14,7 +14,10 @@ const linis=t=>pangalan(t).replace(/[.?!,]/g,'').toLowerCase();
 const susi=w=>w.toLowerCase().replace(/[^a-zñ-]/g,'');
 export const kahulugan=(t,U)=>{const o={};if(t.includes('@'))for(const w of pangalan('@').split(' '))o[susi(w)]='';for(const w of[...U?.w||[],...U?.w2||[]])o[susi(w[1])]=w[2];for(const[w,q,en]of LINAW)if(q.test(t))o[w]=en;return o;};
 const PINDUTIN='Tap a word to see what it means.';
+// version 127: the eight tries of the ang / ng / sa card come in a new order each time: first the ones with ang, ng, sa, then the ones with a name
+export const halongPananda=(mix=halo)=>{const l=PANANDA.q.map((_,i)=>i),una=i=>PANANDA.q[i][2][0]==='ang';return[...mix(l.filter(una)),...mix(l.filter(i=>!una(i)))];};
 export const paaralan=({h,pic,btn,panel,close,after,hearBtn,words})=>{
+ let ayosP=PANANDA.q.map((_,i)=>i);
  const salita=(t,help,U)=>words('['+pangalan(t).replace(/[[\]|]/g,'')+']',help,kahulugan(t,U));
  // a finished sentence: its words can be tapped, as in a conversation
  const linya=(t,U)=>{const e=h('p.help',{role:'status'},PINDUTIN);return h('div.guro.tapos-tl',{},h('div.line.aral-tl',{},salita(t,e,U),hearBtn(pangalan(t))),e);};
@@ -55,9 +58,9 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn,words})=>{
   const out=back||close,go=(a,b=0,c=0,d='')=>this.pananda(back,a,b,c,d),Q=PANANDA.q;
   if(pg<2){const C=pg?PANANDA.b:PANANDA.a,e=h('p.help',{role:'status'},PINDUTIN);
    return panel(C.t+': '+C.e,[h('ul.rows.pananda',{},C.m.map(([w,ano,tl,en])=>h('li',{},h('b.marka',{},w),h('div.what',{},h('span',{},ano),h('div.line',{},salita(tl,e)),h('em',{},en)),hearBtn(tl)))),e,h('p.note',{},C.n)],
-    {small:true,onclose:out,foot:[btn(pg?'Back':'Close',pg?()=>go(0):out,'plain'),btn(pg?'Try 8 sentences':'Next: si, ni, kay',()=>go(pg?2:1))]});}
+    {small:true,onclose:out,foot:[btn(pg?'Back':'Close',pg?()=>go(0):out,'plain'),btn(pg?'Try 8 sentences':'Next: si, ni, kay',()=>{if(pg)ayosP=halongPananda();go(pg?2:1);})]});}
   if(i>=Q.length)return panel('Ang, ng, sa',[h('p.state.ok',{},tama+' of '+Q.length+' right.'),h('p.note',{},tama===Q.length?'Ang galing! You can open this card again any time, from the Kwaderno or the school.':'These little words take time, even for people who grew up hearing them. Open the card again any time.')],{small:true,onclose:out,foot:[btn('Read the cards again',()=>go(0),'plain'),btn('Done',out)]});
-  const[tl,ok,l,bakit,en]=Q[i],buo=tl.replace('___',ok),tapos=!!sagot,e=h('p.help',{role:'status'},en);
+  const[tl,ok,l,bakit,en]=Q[ayosP[i]],buo=tl.replace('___',ok),tapos=!!sagot,e=h('p.help',{role:'status'},en);
   panel('Which little word? '+(i+1)+' of '+Q.length,[tapos?h('div.line.puwang',{},salita(buo,e),hearBtn(buo)):h('p.aral-tl.puwang',{},tl),e,
    h('div.chips.tatlo',{},l.map(w=>btn(w,()=>{if(tapos)return;sfx(w===ok?'good':'no');go(2,i,tama+(w===ok?1:0),w);},'plain.pili-aral'+(tapos&&w===ok?'.tama':tapos&&w===sagot?'.mali':'')))),
    h('p.aral-res',{role:'status'},tapos?(sagot===ok?'Tama! ':'It is “'+ok+'”. ')+bakit:'')],
@@ -80,7 +83,7 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn,words})=>{
  klase(n,k=1,ulit=false,balik=()=>this.paaralan()){
   const U=ARALIN[n-1];if(!ulit){const m=st.klaseHarang(n,k);if(m){sfx('no');return this.toast(m);}}
   // class 2: meet six more words, then hear them and tap the picture. class 3: build sentences, the shortest first
-  const q=k===2?[{k:'bago',w:U.w2},...halo(U.w2).map(w=>({k:'dinig',w})),...halo(U.s3).slice(0,2).map(s=>({k:'dinig',s}))]:k===3?U.s3.slice().sort((a,b)=>tile(a[0]).length-tile(b[0]).length).map(s=>({k:'ayos',s})):[{k:'bago'},...halo(U.w).slice(0,3).map(w=>({k:'salita',w})),...halo(U.s).slice(0,2).map(s=>({k:'ayos',s})),...halo(U.q).map(x=>({k:'sagot',x}))];
+  const q=k===2?[{k:'bago',w:U.w2},...halo(U.w2).map(w=>({k:'dinig',w})),...halo(U.s3).slice(0,2).map(s=>({k:'dinig',s}))]:k===3?halo(U.s3).sort((a,b)=>tile(a[0]).length-tile(b[0]).length).map(s=>({k:'ayos',s})):[{k:'bago'},...halo(U.w).slice(0,3).map(w=>({k:'salita',w})),...halo(U.s).slice(0,2).map(s=>({k:'ayos',s})),...halo(U.q).map(x=>({k:'sagot',x}))];
   this.hakbang(U,q,0,{title:'Aralin '+n+' · '+KLASE[k-1][0],exam:false,balik,end:()=>{
    if(ulit)return balik();
    const r=k===1?st.tapusKlase():st.tapusDagdag(n,k);if(!r)return balik();const susunod=st.sunodKlase(n);sfx('goal');after();this.scene.save();

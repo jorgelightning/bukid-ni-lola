@@ -212,15 +212,15 @@ export class Play extends Phaser.Scene{
   if(this.lipatan)return this.lipatCam(tx,ty,W,H,w,h+this.baba(d),z,d);
   // The view holds still while you work, so the field never slides under your finger.
   // It moves only when the farmer nears the edge, and catches up when you walk somewhere.
-  const job=z=>z&&z.kind,still=this.M.grid&&this.live&&!this.keys.length&&!(this.act&&this.act.plow)&&(job(this.cur)||this.q.some(job)||(this.hold&&this.sw)||(ui.tool()[0]!=='kamay'&&!(this.cur&&!this.cur.kind)));
+  const job=z=>z&&z.kind,still=this.M.grid&&this.live&&!this.keys.length&&!(this.act&&this.act.plow)&&(job(this.cur)||this.q.some(job)||(this.hold&&this.sw)||(this.multo&&!this.multo.tray)||(ui.tool()[0]!=='kamay'&&!(this.cur&&!this.cur.kind)));
   if(this.camW!==W+this.map){this.camW=W+this.map;this.off=null;}let x=tx,y=ty;
   if(this.off){
    if(still){const keep=(v,a,lo,hi)=>a-v<lo?a-lo:a-v>hi?a-hi:v,top=Math.min(90*d,H*.3),low=Math.min(175*d,H*.5);
     // version 100: hold a tool near the edge of the screen and the view slides that way, so you can keep working past what you saw.
     // While it slides the farmer may be off the screen; when you let go the view glides back to the farmer
     const e=this.input.activePointer,dt=this.dt||0;let fx=this.at.x,fy=this.at.y;
-    if(e.isDown&&this.hold&&!this.mode&&ui.tool()[0]!=='kamay'){const ex=e.x/z,ey=e.y/z,m=Math.max(26,W*.15),ax=ex<m?-1:ex>W-m?1:0,ay=ey<top+m*.7?-1:ey>H-low-m*.7?1:0;
-     if(ax||ay){this.panT=(this.panT||0)+dt;if(this.panT>.3){this.pan=true;fx+=ax*72*dt;fy+=ay*72*dt;this.drag(e);}}else this.panT=0;}
+    const dala=this.multo&&!this.multo.tray;/* version 126: a decoration or seedling you are dragging slides the view at the edge too */if(e.isDown&&(dala||(this.hold&&ui.tool()[0]!=='kamay'))&&!this.mode){const ex=e.x/z,ey=e.y/z,m=Math.max(26,W*.15),ax=ex<m?-1:ex>W-m?1:0,ay=ey<top+m*.7?-1:ey>H-low-m*.7?1:0;
+     if(ax||ay){this.panT=(this.panT||0)+dt;if(this.panT>.3){this.pan=true;const v=dala?110:72;fx+=ax*v*dt;fy+=ay*v*dt;if(dala)this.multoGalaw(this.aim(e));else this.drag(e);}}else this.panT=0;}
     else{this.pan=false;this.panT=0;}
     if(this.silipT>0&&!this.pan){this.silipT-=dt;const g=Math.max(1,220*dt);fx+=Math.max(-g,Math.min(g,this.silipX-fx));fy+=Math.max(-g,Math.min(g,this.silipY-fy));}
     else if(!this.pan){const g=Math.max(1,260*dt),mx=Math.max(30,Math.min(96,W*.22)),my=H-low-top-24>200?Math.min(64,H*.12):0,kx=keep(fx,p.x,mx,W-mx),ky=keep(fy,p.y,top+24+my,H-low-my);/* version 110: on a wide screen the view moves sooner, so there is always ground ahead of the farmer */fx+=Math.max(-g,Math.min(g,kx-fx));fy+=Math.max(-g,Math.min(g,ky-fy));}
