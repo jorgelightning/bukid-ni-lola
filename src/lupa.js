@@ -18,7 +18,7 @@ const larawanBukid=(i,look)=>{const F=MAPS.farm,S=st.S,x0=3,y0=F.h0,W=24,H=9,any
  for(let y=y0;y<y0+H;y++)for(let x=x0;x<x0+W;x++)A.drawTile(g,x,y,M,grid,S.season);
  for(const[b,im,x]of l.sort((p,q)=>p[0]-q[0]))g.drawImage(im,Math.round(x-im.width/2),Math.round(b+1-im.height));return c;};
 const piraso=i=>'left:'+(1/24*100).toFixed(2)+'%;top:'+((3+2*i)/9*100).toFixed(2)+'%;width:'+(23/24*100).toFixed(2)+'%;height:'+(2/9*100).toFixed(2)+'%';
-export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
+export const lupa=({h,pic,item,btn,panel,close,after,peso,gold,hearBtn})=>({
  // after anything on the land changes: draw the farm again and save
  lupaBago(){this.scene.muli();after();},
  lote(i){
@@ -29,7 +29,7 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
  palaisdaan(i){
   if(st.visiting())return;const q=st.lawaNg(i);if(!q)return;const sarili=i>=10,out=()=>{close();after();},mali=m=>{sfx('no');this.toast(m);},d=q.isda;
   if(!d){const alis=()=>{sfx('tap');const m=sarili?st.tabunan(i):st.gawingLupa(i,1);if(m)return mali(m);sfx('good');close();this.lupaBago();this.toast(sarili?'The pond is filled in. It is open ground again.':'It is a field again.');};
-   return panel('Palaisdaan: fish pond',[h('div.handa',{},pic(A.person(A.WHO.ben,'d'),2),h('p',{},h('strong',{},'The pond is empty.'),' Mang Ben brings small fish. Ask him at his stall in the bayan: Tungkol po sa palaisdaan.')),
+   return panel('Palaisdaan: fish pond',[h('div.handa',{},pic(A.person(A.WHO.ben,'d'),2),h('p',{},h('strong',{},'The pond is empty.'),' Mang Ben brings small fish. See him at his stall in the bayan and pick New fish for a pond.')),
     h('div.menu',{},h('button.btn.dalawa',{type:'button',onclick:alis},h('strong',{},sarili?'Fill it in again':'Make it a field again'),h('small',{},'The water goes away.')))],{small:true,onclose:out});}
   const big=d.g>=3,fed=d.f===st.today(),nm=ITEMS[d.k][0].toLowerCase(),araw=Math.ceil(3-d.g);
   panel('Palaisdaan: fish pond',[h('p',{},big?'Your '+d.n+' '+nm+' are big!':d.n+' small '+nm+'. About '+araw+(araw>1?' more days':' more day')+' if you feed them every day.'),h('p.note',{},'Fed fish grow in 3 days. Hungry fish take twice as long, but nothing bad happens to them.')],
@@ -37,7 +37,7 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
  },
  // ---- Kapitan Rey: the land is the barangay's, so you ask him. Friends of the town pay less
  usapLupa(){
-  const S=st.S,n=st.ilanLupa(),hp=Math.min(10,S.hearts.rey||0),p=st.presyoLupa(),less=st.buongPresyo()-p,back=()=>this.tao('rey',true);
+  const S=st.S,n=st.ilanLupa(),hp=Math.min(10,S.hearts.rey||0),p=st.presyoLupa(),less=st.buongPresyo()-p,back=()=>this.menuNi('rey','serbisyo');
   if(n>2)return this.speak({who:'rey',text:'All three rows are yours now. I walk past them when I can. It is good to see that land alive again.',reps:[{t:'Salamat po!',en:'thank you',go:back}]});
   this.speak({who:'rey',text:(n?'More land? Good. A full field feeds the whole barangay. ':'The wild land below your Lola’s farm? It belongs to the barangay, and nobody has worked it for years. I would be glad to see it planted. ')+'The barangay asks '+peso(p)+' for '+(n?'the next row.':'the first row.')+(less?' That is '+peso(less)+' less, because you are a friend of this town.':''),
    note:h('p.note',{},hp<10?'Every heart with Kapitan Rey takes 2% off. You have '+hp+' of 10.':'You have all 10 hearts with Kapitan Rey: 20% off.'),
@@ -45,7 +45,7 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
  },
  // ---- before you buy: your farm with the new piece in place, as a field, fruit trees or a fish pond
  lupaLarawan(i,look=1){
-  const S=st.S,p=st.presyoLupa(),back=()=>this.tao('rey',true),libre=S.lupa.map((q,j)=>q.k?-1:j).filter(j=>j>=0),
+  const S=st.S,p=st.presyoLupa(),back=()=>this.menuNi('rey','serbisyo'),libre=S.lupa.map((q,j)=>q.k?-1:j).filter(j=>j>=0),
    SABI={1:'One more row below your farm: 46 tiles to dig and plant. You can plant trees on it too, or ask Mang Ben to dig a small pond.',3:'Fruit trees: Aling Puring gives you 6 seedlings. No watering. Shake them once a day.',4:'A fish pond: Mang Ben digs it with you. Feed the fish darak, then catch them big.'},
    b=(on,a,s,fn)=>h('button.btn.plain',{type:'button','aria-pressed':String(on),onclick:()=>{sfx('tap');fn();}},h('span',{},a),s?h('small',{},s):null);
   panel('Land for sale',h('div.lupapil',{},h('div.lupapic',{},pic(larawanBukid(i,look),1,''),h('span.piraso',{style:piraso(i)})),
@@ -57,22 +57,12 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
    return this.speak({who:'rey',text:'The '+GILID[i]+' row is '+peso(p)+'. You have '+peso(S.gold)+', so '+peso(p-S.gold)+' more. Come back when you have it.',reps:[{t:'Sige po, babalik ako.',en:'okay, I will come back',go:after}]});}
   sfx('fanfare');this.scene.save();after();
   this.speak({who:'rey',text:'Then it is yours! I will write your name in the barangay book.',note:h('p.new',{},'The land is yours, clear and ready to dig.'),reps:[{t:'Salamat po, Kapitan!',en:'thank you, Captain',go:after}]});},
- // version 93: Aling Puring sells tree seedlings, and Mang Ben digs a small pond where you choose
- usapKapit(id){
-  if(id==='puring')return this.punlaan();
-  const S=st.S,back=()=>this.tinda('ben'),ok={t:'Salamat po!',en:'thank you',go:back},lahat=st.mgaLawa(),wala=lahat.filter(i=>!st.lawaNg(i).isda);
-  if(wala.length)return this.isdaNiBen(wala[0]);
-  if(S.lawa.length>=st.LAWA.max)return this.speak({who:'ben',text:'Your fish are still in the pond. Feed them darak every day, and catch them when they are big. Then come back, and I will bring you new ones.',reps:[ok]});
-  if(!st.unaLawa())return this.speak({who:'ben',text:(lahat.length?'Another pond? ':'A fish pond? ')+'I know your farm, and there is no open place big enough for one now. A pond needs clear ground, 4 tiles wide and 3 tall. Clear the weeds and rocks, or put some things away, and ask me again.',reps:[ok]});
-  this.speak({who:'ben',text:(lahat.length?'Another pond? Good! ':'A fish pond? Good! Fish in your own water, a few steps from Lola’s kitchen. ')+'Show me where you want it. I will bring my pala, and we dig it together. It takes about an hour.',note:h('p.note',{},'Mang Ben brings the small fish too. Friends of Mang Ben pay less for them.'),
-   reps:[{t:'Tara po, hukay tayo!',en:'come on, let us dig!',go:()=>this.hukayDito()},{t:'Mamaya na po.',en:'later',go:back}]});
- },
  // version 125: you drag the pond to its place on your farm, the way the big things of Mang Isko are placed (lipat.js)
  hukayDito(){let r;const mura=Math.min(...Object.keys(st.SEMILYA).map(st.presyoSemilya));
-  this.scene.lipatSimula({k:'lawa',tanong:'Dito? Here? The digging is free and takes about an hour. You choose the small fish after, from '+peso(mura)+'.',oo:'Dig it here',balik:()=>this.usapKapit('ben'),
+  this.scene.lipatSimula({k:'lawa',tanong:'Dito? Here? The digging is free and takes about an hour. You choose the small fish after, from '+peso(mura)+'.',oo:'Dig it here',balik:()=>this.menuNi('ben','serbisyo'),
    gawin:(x,y)=>{r=st.hukayLawa(x,y);if(typeof r==='string')return r;sfx('water');after();this.scene.save();return'';},tapos:()=>this.isdaNiBen(r.i,r.puso)});},
  punlaan(){
-  const S=st.S,back=()=>this.tinda('puring'),m=st.punoNote(),hp=Math.min(10,S.hearts.puring||0),y=st.bataAraw();
+  const S=st.S,back=()=>this.menuNi('puring','serbisyo'),m=st.punoNote(),hp=Math.min(10,S.hearts.puring||0),y=st.bataAraw();
   if(m)return this.speak({who:'puring',text:'Tree seedlings? I have them, anak. But planting a tree is heavy work: a deep hole, and water carried from the poso. Come back when you are stronger.',note:h('p.note',{},'You need a top lakas of '+st.PUNO.lakas+'. Yours is '+S.max+'. Pounding rice with Lola makes you stronger.'),reps:[{t:'Sige po, babalik ako.',en:'okay, I will come back',go:back}]});
   // version 110: seedlings are bought like everything else: pick one, Ilan?, minus and plus, one button
   const its=Object.keys(st.PUNO.p).map(k=>({k:'punla_'+k,p:st.presyoPunla(k),nm:ITEMS[FRUIT[k]][0],img:pic(A.tree(k,true),.6),meron:S.punla[k]|0,sub:'A '+ITEMS[FRUIT[k]][0].toLowerCase()+' tree seedling. Fruit after '+y+(y>1?' days.':' day.'),bili:n=>{for(let j=0;j<n;j++){const e=st.biliPunla(k);if(e)return j?'':e;}this.scene.save();return'';}})),p=this.bilihin({saan:'punla',its,again:()=>this.punlaan()});
@@ -93,12 +83,14 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
   const m=st.putolNote(x,y);if(m){sfx('no');return this.toast(m);}const nm=FRUIT[k]?ITEMS[FRUIT[k]][0].toLowerCase()+' tree':'shade tree',n=st.putolKahoy();
   this.ask('Cut down this '+nm+'? You get '+n+' kahoy, and the ground is open again. It uses '+st.PUNO.en+' lakas.','Cut it down',()=>this.scene.putolAnim(x,y,()=>{const r=st.putol(x,y);if(typeof r==='string'){sfx('no');return this.toast(r);}this.scene.muli();this.kuha('kahoy',r.n);this.abot('The '+nm+' is down.',{gamit:{kahoy:r.n}});}));
  },
- // Mang Ben's small fish: 3% less for every heart with him
- isdaNiBen(i,puso){
-  const S=st.S,back=()=>this.tinda('ben'),hp=Math.min(10,S.hearts.ben||0),SABI={tilapia:'Tilapia po.',bangus:'Bangus po.'};
-  this.speak({who:'ben',text:(puso!==undefined?'There! Your pond is full of water. ':'')+'Now the small fish. I have tilapia and bangus. Fed every day, they are big in 3 days.',
-   note:h('div',{},puso?h('div',{},h('p.note',{},'You dug it together.'),this.premyo({puso:['ben']})):null,h('p.note',{},hp<10?'Every heart with Mang Ben takes 3% off the fish. You have '+hp+' of 10.':'You have all 10 hearts with Mang Ben: 30% off the fish.')),
-   reps:[...Object.keys(st.SEMILYA).map(k=>({t:SABI[k],en:st.SEMILYA[k][0]+' small '+ITEMS[k][0].toLowerCase()+', '+peso(st.presyoSemilya(k)),go:()=>{const p=st.presyoSemilya(k),e=st.lagyanIsda(i,k);
+ // Mang Ben's small fish, 3% less for every heart with him. version 128: both kinds on one screen with their prices, like every other shop
+ isdaNiBen(i=st.mgaLawa().find(q=>!st.lawaNg(q).isda),puso){
+  const S=st.S,back=()=>this.menuNi('ben','serbisyo'),hp=Math.min(10,S.hearts.ben||0),SABI={tilapia:'Tilapia po.',bangus:'Bangus po.'};if(i===undefined)return back();
+  const its=Object.keys(st.SEMILYA).map(k=>({k:'semilya_'+k,p:st.presyoSemilya(k),nm:st.SEMILYA[k][0]+' '+ITEMS[k][0].toLowerCase(),img:item(k),sub:'Small ones for your pond. Fed every day, they are big in 3 days.',act:['Buy '+st.SEMILYA[k][0]+' '+ITEMS[k][0].toLowerCase(),()=>{const p=st.presyoSemilya(k),e=st.lagyanIsda(i,k);
      if(e){sfx('no');return this.speak({who:'ben',text:'They are '+peso(p)+', and you have '+peso(S.gold)+'. The pond can wait. Come back after you sell your harvest.',reps:[{t:'Babalik po ako.',en:'I will come back',go:back}]});}
-     sfx('water');this.scene.save();after();this.speak({who:'ben',text:'I will bring them to your farm this afternoon. Feed them darak every morning. Aling Nena sells it. When they are big, tap the pond to catch them.',note:h('p.new',{},'The '+ITEMS[k][0].toLowerCase()+' are in your pond.'),reps:[{t:'Salamat po, Mang Ben!',en:'thank you, Mang Ben',go:back}]});}})),{t:'Mamaya na po.',en:'later',go:back}]});
+     sfx('water');this.scene.save();after();this.speak({who:'ben',text:'I will bring them to your farm this afternoon. Feed them darak every morning. Aling Nena sells it. When they are big, tap the pond to catch them.',note:h('p.new',{},'The '+ITEMS[k][0].toLowerCase()+' are in your pond.'),reps:[{t:'Salamat po, Mang Ben!',en:'thank you, Mang Ben',go:back}]});}]}));
+  const p=this.bilihin({saan:'semilya',its,again:()=>this.isdaNiBen(i,puso)}),sabi=SABI[p.pili.slice(8)];
+  panel('New fish for your pond',[h('div.handa',{},pic(A.FACE('ben'),2.4,'face'),h('p',{},'“'+(puso!==undefined?'There! Your pond is full of water. ':'')+'Now the small fish. I have tilapia and bangus.”')),
+    puso?h('div',{},h('p.note',{},'You dug it together.'),this.premyo({puso:['ben']})):null,p.grid,h('div.sabihan',{},h('span',{},'You say: “'+sabi+'”'),hearBtn(sabi)),
+    h('p.note',{},hp<10?'Every heart with Mang Ben takes 3% off the fish. You have '+hp+' of 10.':'You have all 10 hearts with Mang Ben: 30% off the fish.')],{small:true,side:gold(),onclose:back,foot:p.foot});
  }});

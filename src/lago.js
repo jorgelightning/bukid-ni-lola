@@ -45,5 +45,6 @@ export const lago=({h,pic,btn,panel,close,after,peso})=>{
  aklatan(){const q=st.S.iskolar||{sulat:[]},again=()=>this.aklatan();
   panel('Aklatan: library',[h('div.served',{},pic(B.AKLATAN(),2),h('p',{},'The children read here after school. The letters they wrote to you are kept on the first shelf.')),q.sulat.length?this.mgaSulat(again):h('p.empty',{},'No letters yet. Ask Teacher Joy about the iskolar ng bayan.')],{small:true});},
  // sorbetes from the cart
- sorbetesan(){const S=st.S;this.speak({who:'sorbetero',name:'Mang Karding',text:'[Sorbetes!] Ube, keso, tsokolate. '+peso(st.SORBETES.p)+' a cone.',en:'Ice cream!',reps:[{t:'Isa nga po.',en:'one, please (+'+st.SORBETES.e+' lakas)',go:()=>{const m=st.sorbetes();if(m){sfx('no');this.toast(m);return after();}sfx('good');this.hud();this.abot('Malamig at matamis.',{lakas:st.SORBETES.e});after();this.scene.save();}},{t:'Mamaya na po.',en:'later',go:after}]});}
+ sorbetesan(){const S=st.S,B=st.SORBETES,no=S.gold<B.p?'you need '+peso(B.p):S.en>=S.max?'you are not tired, maybe later':'',muli=()=>this.sorbetesan();
+  this.menu({who:pic(A.FACE('sorbetero'),3,'face'),name:'Mang Karding',text:'[Sorbetes!] Ube, keso, tsokolate. '+peso(B.p)+' a cone.',en:'Ice cream!',muli,tabs:[{k:'tinda',n:'Shop',laman:()=>({body:this.hilera([{p:'🍦',t:'Isa nga po.',en:'one, please',n:'An ice cream cone',sub:peso(B.p)+', +'+B.e+' lakas',no,go:()=>{const m=st.sorbetes();if(m){sfx('no');this.toast(m);return after();}sfx('good');this.hud();this.abot('Malamig at matamis.',{lakas:B.e});after();this.scene.save();}}])})}]});}
  };};

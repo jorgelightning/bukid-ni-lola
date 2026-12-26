@@ -38,11 +38,11 @@ export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>
  },
  // ---- hiring for a month: a short chat with Totoy and Nene at the plaza. The rules are in state.js
  buwanan(){
-  const ids=Object.keys(KATULONG),libre=ids.filter(id=>!st.natitiraBuwan(id)),later={t:'Sa susunod na.',en:'next time',go:after};
+  const ids=Object.keys(KATULONG),libre=ids.filter(id=>!st.natitiraBuwan(id));
   if(!libre.length)return this.say('Totoy and Nene are already working on your farm this month.');
-  this.speak({who:libre[0],name:libre.map(id=>KATULONG[id].n).join(' at '),text:'[Magandang araw po! Naghahanap po kami ng trabaho.]',en:'Good day! We are looking for work.',
+  this.menu({who:pic(A.FACE(libre[0]),3,'face'),name:libre.map(id=>KATULONG[id].n).join(' at '),text:'[Magandang araw po! Naghahanap po kami ng trabaho.]',en:'Good day! We are looking for work.',muli:()=>this.buwanan(),
    note:h('p.note',{},'Hire for a whole month ('+DAYS+' days), and they work on your farm every day.'),
-   reps:[...libre.map(id=>({t:'Si '+KATULONG[id].n+'.',en:KATULONG[id].n+', who '+KATULONG[id].g,go:()=>this.isangBuwan(id)})),later]});
+   tabs:[{k:'serbisyo',n:'Services',laman:()=>({body:this.hilera(libre.map(id=>({p:'mukha:'+id,t:'Si '+KATULONG[id].n+'.',n:'Hire '+KATULONG[id].n+' for a month',sub:(id==='totoy'?'waters every dry plant':'picks every ripe one')+', '+peso(st.presyoBuwan(id)),go:()=>this.isangBuwan(id)})))})}]});
  },
  isangBuwan(id){
   const q=KATULONG[id],p=st.presyoBuwan(id);

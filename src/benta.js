@@ -71,20 +71,21 @@ export const benta=({h,pic,icon,item,btn,stars,panel,after,peso,keepScroll,bukas
    grid=h('div.laman.benta'+(its.length>4?'.puno':''),{},its.map(i=>h('button.cell'+(S.gold<i.p?'.mahal':''),{type:'button','aria-pressed':String(i===it),'aria-label':nm(i)+', '+peso(i.p)+(S.gold<i.p?', not enough money yet':'')+(S.inv[i.k]?', you have '+S.inv[i.k]:''),onclick:()=>go(()=>{sfx('tap');if(pili!==i.k)ilan=1;pili=i.k;})},(i.meron??S.inv[i.k])?h('b',{},String(i.meron??S.inv[i.k])):null,kul[i.k]?this.pako():null,i.img||item(i.k),h('span',{},(i.star?'★ ':'')+nm(i)),h('em',{},peso(i.p)))));
   if(!it)return{grid,foot:null};
   const wala=mats.filter(([m,n])=>(S.inv[m]||0)<n),kulang=S.gold<it.p?'You need '+peso(it.p-S.gold)+' more. Sell something first.':wala.length?'Clear '+wala.map(([m])=>m==='bato'?'rocks':'stumps').join(' and ')+' with the itak to get more.':'',lola=S.utos?.k==='bring'&&S.utos.item===it.k?'Lola asked you for '+S.utos.n+' of these.':'';
-  return{grid,foot:h('div.kahera',{},h('div.detail',{},h('div',{},h('strong',{},nm(it)),[it.sub,mats.length?'Also needs '+mats.map(([m,n])=>n+' '+ITEMS[m][0].toLowerCase()+' (you have '+(S.inv[m]||0)+')').join(' and ')+'.':'',this.paraSa(it.k,true),lola,kulang].filter(Boolean).map((t,j,l)=>h('span'+(kulang&&j===l.length-1?'.red':''),{},t)))),
+  return{grid,pili,foot:h('div.kahera',{},h('div.detail',{},h('div',{},h('strong',{},nm(it)),[it.sub,mats.length?'Also needs '+mats.map(([m,n])=>n+' '+ITEMS[m][0].toLowerCase()+' (you have '+(S.inv[m]||0)+')').join(' and ')+'.':'',this.paraSa(it.k,true),lola,kulang].filter(Boolean).map((t,j,l)=>h('span'+(kulang&&j===l.length-1?'.red':''),{},t)))),
    it.act?h('div.bilangan',{},btn([h('span',{},it.act[0]),' ',h('span',{},'for '+peso(it.p))],it.act[1],'bayad'+(kulang?'.dim':''))):
    this.bilang({top,num,quick:!it.one&&top>1?btn('+5',()=>num(Math.min(top,ilan===1?5:ilan+5)),ilan===top?'plain.dim':'plain',{'aria-label':'Five'}):null,
     act:btn([h('span',{},'Buy '+ilan),' ',h('span',{},'for '+peso(it.p*ilan))],()=>{const n=ilan,e=it.bili?it.bili(n):st.buy(it,n);if(e){sfx('no');return this.toast(e);}sfx('coin');dagdag=-it.p*n;ilan=1;after();bought?.(it);keepScroll(again);},'bayad'+(kulang?'.dim':''))}))};
  },
  // ---- Aling Nena's store
- store(tab='seeds'){
+ store(tab='seeds'){this.menuNi('nena','tinda',tab);},
+ binhian(tab,again){
   const S=st.S,luto=k=>{const d=Object.keys(DISH).filter(q=>DISH[q].need[k]).map(q=>DISH[q].n);return d.length?'For '+d.slice(0,2).join(', ')+(d.length>2?' and '+(d.length-2)+' more':'')+'.':'';},
    its=st.stock()[tab].map(i=>{const c=i.k.slice(2);
     if(i.k==='hen')return{...i,one:true,nm:HENS[S.hens].n,sub:HENS[S.hens].say.split('. ')[0].replace(/\.$/,'')+'. Lays an egg each morning when fed. You have '+S.hens+(S.hens===1?' hen.':' hens.')};
     if(tab==='seeds')return{...i,nm:ITEMS[c][0],img:item(i.k,1.8),star:st.bida(c),sub:ENG[c]+' seeds · ripe in '+i.d+' days'+(i.re?', fruits again':'')+'.'+(i.only?' Grows only in the punlaan now.':st.bida(c)?' ★ Star crop: sells for more this month.':'')};
     return{...i,one:i.k==='litson',sub:[ENG[i.k]+'.',tab==='kitchen'&&i.k!=='litson'?luto(i.k):i.k==='darak'?'Feed your hens with it at the coop.':i.k==='litson'?S.pig===S.year+'-'+S.buwan?'You already had one this month.':'For Lechon. Only one each month.':''].filter(Boolean).join(' ')};}),
-   p=this.bilihin({saan:'store'+tab,its,again:()=>this.store(tab),bought:i=>{if(i.k!=='hen')return;this.toast(HENS[S.hens-1].n+' is settling in by the coop.');const q=this.scene.p;this.scene.enter('farm',q.x,q.y,'u');}});
-  panel('Aling Nena',[this.kausapBtn('nena',()=>this.store(tab)),h('div.tabs.bulsa',{role:'tablist'},[['seeds','Binhi','seeds','s_kangkong'],['kitchen','Sangkap','to cook','toyo'],['farm','Bukid','farm','darak']].map(([k,a,e,i])=>h('button',{type:'button',role:'tab','aria-selected':String(k===tab),onclick:()=>{sfx('tap');this.store(k);}},pic(icon(i),1.9),h('span',{},a),h('small',{},e)))),p.grid],{side:this.pera(),foot:p.foot});
+   p=this.bilihin({saan:'store'+tab,its,again,bought:i=>{if(i.k!=='hen')return;this.toast(HENS[S.hens-1].n+' is settling in by the coop.');const q=this.scene.p;this.scene.enter('farm',q.x,q.y,'u');}});
+  return p;
  },
  // ---- the sellers in town. Aling Puring has a goat and a sheep who need a home, too
  bilihinBayan(id,again){

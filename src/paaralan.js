@@ -166,8 +166,8 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn,words})=>{
   if(!st.healthBukas())return this.speak({who:'health',name:'Health Center',text:'['+NARS.sara[0]+']',en:NARS.sara[1],note:h('p.note',{},'It opens when you pass unit 14, Going to the doctor, at Ma’am Celia’s school.'),reps:[{t:'Sige po.',en:'okay',go:after}]});
   const sakit=SAKIT[st.S.sakit],libre=st.libreSuri(),tapos=(line)=>{const r=st.suri();sfx('good');after();this.scene.save();
    this.speak({who:'tess',name:'Nars Tess',text:'['+line[0]+']',en:line[1],note:r.gain?h('div',{},h('p.note',{},'Free weekly check.'),this.premyo({lakas:r.gain})):h('p.note',{},r.libre?'Your weekly check is done. You were already full of lakas.':'Your next free check with +10 lakas comes a week after the last one.'),reps:[{t:'Salamat po.',en:'thank you',go:after}]});};
-  this.speak({who:'tess',name:'Nars Tess',text:'['+NARS.bati[0]+']',en:NARS.bati[1],note:h('p.note',{},sakit?'You have '+sakit.n+'.':libre?'Your free check of the week is ready.':'You had your free check this week.'),
-   reps:[sakit?{t:sakit.a[0],en:sakit.a[1],go:()=>tapos(sakit.nars)}:{t:NARS.mabuti[0],en:NARS.mabuti[1],go:()=>tapos(NARS.ayos)},{t:'Mamaya na po.',en:'later',plain:true,go:after}]});
+  this.menu({who:pic(A.FACE('tess'),3,'face'),name:'Nars Tess',text:'['+NARS.bati[0]+']',en:NARS.bati[1],muli:()=>this.health(),tabs:[{k:'serbisyo',n:'Services',laman:()=>({body:this.hilera([{p:'💊',t:sakit?sakit.a[0]:NARS.mabuti[0],en:sakit?sakit.a[1]:NARS.mabuti[1],n:sakit?'Tell what is wrong':'Weekly check',
+   sub:sakit?'you have '+sakit.n:libre?'free today, +10 lakas':'you had your free check this week',go:()=>tapos(sakit?sakit.nars:NARS.ayos)}])})}]});
  },
  sine(){
   const m=st.sineNote();if(m)return this.toast(m==='maaga'?'Movie night starts at 5 pm. Come back this evening.':'You saw tonight’s movie. Another one tomorrow.');

@@ -35,11 +35,11 @@ export const kainanUI=({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,g
    {onclose:out,foot:btn(back?'Back':'Got it',out,back?'plain':'')});
  },
  // ---- Kapitan Rey's permit
- permiso(){
+ permiso(back){
   const S=st.S,t=S.tinda,P=K.KAINAN,sr=st.sarap(),ok=K.kayaNa(),kuha=n=>{const e=K.permiso(n);if(e){sfx('no');return this.toast(e);}sfx('goal');itago(this.scene);close();this.say('Heto na ang permiso mo. Si Mang Isko ang magtatayo.','rey');};
   panel('Permiso: a place to eat',[sabi('rey',ok?'Masarap daw ang luto mo! Kainan o kapihan? I will write it on the paper.':'A place to eat in the bayan? Sell well at home first, and let me taste your cooking.'),
    h('ul.plain',{},tik(t.sold>=P.sold,'Sell '+P.sold+' at your tindahan ('+t.sold+' so far)'),tik(sr>=P.sarap,'Sarap '+P.sarap+' or more (now '+(sr||'—')+')'),tik((S.hearts.rey||0)>=P.puso,P.puso+' hearts with Kapitan Rey ('+(S.hearts.rey||0)+' now)'),tik(S.gold>=P.permit,'The permit costs '+peso(P.permit)))],
-   {side:gold(),onclose:close,foot:ok?[btn('Kainan · '+peso(P.permit),()=>kuha('Kainan'),S.gold>=P.permit?'':'plain.dim'),btn('Kapihan · '+peso(P.permit),()=>kuha('Kapihan'),S.gold>=P.permit?'plain':'plain.dim')]:btn('Got it',close)});
+   {side:gold(),onclose:back||close,foot:ok?[btn('Kainan · '+peso(P.permit),()=>kuha('Kainan'),S.gold>=P.permit?'':'plain.dim'),btn('Kapihan · '+peso(P.permit),()=>kuha('Kapihan'),S.gold>=P.permit?'plain':'plain.dim')]:btn('Got it',back||close)});
  },
  // ---- Mang Isko builds it
  iskoKainan(){
