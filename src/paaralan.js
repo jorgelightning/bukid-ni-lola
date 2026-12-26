@@ -172,8 +172,8 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn,words})=>{
  sine(){
   const m=st.sineNote();if(m)return this.toast(m==='maaga'?'Movie night starts at 5 pm. Come back this evening.':'You saw tonight’s movie. Another one tomorrow.');
   const f=SINE[st.today()%SINE.length],L=Math.max(0,st.S.lang);
-  const eksena=i=>{const[tl,en]=f.l[i],e=h('p.help',{hidden:L>0},en),huli=i===f.l.length-1;
-   panel(f.t+' · '+(i+1)+' of '+f.l.length,[h('div.speech',{},h('div.line.aral-tl',{},tl,hearBtn(tl))),e,
+  const eksena=i=>{const[tl,en]=f.l[i],e=h('p.help',{hidden:L>0},en),k=h('p.help.sine-salita',{role:'status'},PINDUTIN),huli=i===f.l.length-1;
+   panel(f.t+' · '+(i+1)+' of '+f.l.length,[h('div.speech',{},h('div.line.aral-tl',{},salita(tl,k),hearBtn(tl))),k,e,
     L===1?h('button.btn.plain.ano',{type:'button',onclick:ev=>{e.hidden=false;ev.currentTarget.remove();}},'Ano po? (in English)'):null,L>1?null:h('p.note',{},f.e),
     btn(huli?'The end':'Next',()=>huli?dulo():eksena(i+1),'sunod')],{small:true,locked:true,x:true,onclose:()=>{close();after();}});};
   const dulo=()=>{const r=st.manood();after();this.scene.save();sfx('goal');
