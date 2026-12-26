@@ -1,4 +1,4 @@
-// Your farm: a picture of the whole place, and rolling another one before the story begins.
+// Your farm: a picture of the whole place, and rolling another one on the first day (from the menu, or from Lola).
 import*as A from'./art.js';
 import*as B from'./bayan.js';
 import*as st from'./state.js';
@@ -17,7 +17,8 @@ export const bukid=({h,btn,panel,close,after})=>({
  bukidMo(then){
   const box=h('div.tanaw',{}),a=h('h3',{role:'status'},''),b=h('p',{},'');
   const draw=()=>{const M=MAPS.farm,c=larawan();c.setAttribute('role','img');c.setAttribute('aria-label','Your farm from above');box.replaceChildren(c);a.textContent=WATER[M.water][0]+': '+WATER[M.water][1];b.textContent=sabihin(M);};draw();
-  const iba=()=>{if(!st.ibangBukid(dice()))return;const S=st.S;this.scene.enter('farm',S.x,S.y,'d');this.scene.save();sfx('good');draw();};
-  panel('Ang bukid ninyo ni Lola',[h('div.sabi',{},a,b),box,h('p.note',{},'Every new player gets a different farm. All of them have the same number of planting tiles and fruit trees.')],
-   {small:true,locked:true,foot:[btn('Roll another',iba,'plain'),btn('Dito ako! (here)',()=>{close();after();then();})]});
+  let lumipat=false; // after a roll you stand on the new farm, so there is no screen to go back to
+  const iba=()=>{if(!st.ibangBukid(dice()))return;lumipat=true;const S=st.S;this.scene.enter('farm',S.x,S.y,'d');this.scene.save();sfx('good');draw();};
+  panel('Ang bukid ninyo ni Lola',[h('div.sabi',{},a,b),box,h('p.note',{},'Every new player gets a different farm. All of them have the same number of planting tiles and fruit trees. You can roll another one today, until you start to work on the land.')],
+   {small:true,locked:true,foot:[btn('Roll another',iba,'plain'),btn('Dito ako! (here)',()=>{close();after();if(!lumipat)then?.();})]});
  }});

@@ -58,17 +58,17 @@ hayop:{n:'Mga hayop',e:'your animals',pages:[
  ['Milk and wool','Aling Puring sells a kambing (goat) and a tupa (sheep). Feed them, and from 3 hearts they give gatas (milk) every day and lana (wool) every 2 days. Tap them with Kamay to collect it.',(g,t)=>{bg(g);put(g,A.HAYOP('kambing',t*3&1,false),34,84,1.5);put(g,A.HAYOP('tupa',t*3&1,true),98,84,1.5);const y=40-Math.sin(t*3)*3;put(g,A.icon('gatas'),34,y,1);put(g,A.icon('lana'),98,y,1);}],
  ['Ride the kalabaw','Pet her and bring kangkong. With 6 hearts you can ride her and plow a whole row.',(g,t)=>{bg(g);const x=t*26%190-30;put(g,A.KAL((t*6|0)%4,true),x,84,1.2);put(g,me('r'),x,64,1.2);}]]}};
 export const gabay=({h,pic,btn,panel,close,after})=>({
- // after the welcome: do you know how to farm?
- tanongGabay(){this.speak({who:'lola',text:'[Marunong ka bang magtanim?]',en:'Do you know how to grow plants?',note:h('p.note',{},'Lola can walk with you and show you each step.'),reps:[
+ // after your first harvest: do you know how to farm?
+ tanongGabay(){this.speak({who:'lola',text:'[Marunong ka bang magtanim?]',en:'Do you know how to grow plants?',note:h('p.note',{},'Lola can walk with you and show you each step.'+(st.puwedeIba()?' If you want a different farm, roll it before you plant: tap ☰, then Roll another.':'')),reps:[
   {t:'Hindi pa po. Turuan ninyo ako!',en:'not yet, teach me',plain:true,go:()=>this.simulaGabay()},
-  {t:'Opo, alam ko po!',en:'yes, I know it',plain:true,go:()=>{after();this.toast('If you forget, tap ☰, then How to play.');}}]});},
- simulaGabay(){st.S.gabay=0;this.susunod();},
+  {t:'Opo, alam ko po!',en:'yes, I know it',plain:true,go:()=>{st.S.gabay=0;st.S.salubong&=~4;this.scene.lolaGoes();after();this.toast('If you forget, tap ☰, then How to play.');}}]});},
+ simulaGabay(){st.S.gabay=0;st.S.salubong&=~4;this.susunod();},
  // go to the next step that still has something to do. Steps you already did are skipped
  susunod(){
-  const S=st.S,s=this.scene;let i=S.gabay;while(i<HAKBANG.length&&(ilan(HAKBANG[i])>=HAKBANG[i].n||(s.map==='farm'&&!HAKBANG[i].at(s))))i++;
+  const S=st.S,s=this.scene;if(S.salubong&4)return this.tanongGabay();let i=S.gabay;while(i<HAKBANG.length&&(ilan(HAKBANG[i])>=HAKBANG[i].n||(s.map==='farm'&&!HAKBANG[i].at(s))))i++;
   if(i>=HAKBANG.length){S.gabay=0;after();sfx('goal');return this.speak({who:'lola',text:st.malaya()?'[Ang galing mo, apo!] You know the farm now. The rest of the day is yours: look around, pick what is ripe. Kuya Dong comes for hapunan at 5 pm, and I will cook. After that, the bed.':'[Ang galing mo, apo!] You know the farm now. When you are tired, go home and tap the bed. What you watered grows while you sleep.',en:'You did so well, dear!',note:h('p.note',{},'Want to see it again? Ask Lola in the house, or tap ☰, then How to play.'),reps:[{t:'Salamat po, Lola!',en:'thank you, Lola',go:()=>{this.scene.lolaGoes();after();}}]});}
   S.gabay=i+1;HAKBANG[i].una?.();after();this.gabaySabi();},
- gabaySabi(){const q=HAKBANG[st.S.gabay-1];if(!q)return;this.speak({who:'lola',text:q.s,note:h('p.note',{},'Step '+st.S.gabay+' of '+HAKBANG.length),top:true,reps:[{t:'Opo, Lola!',en:'yes, Lola!',go:after},{t:'Kaya ko na po.',en:'I can do it alone now',plain:true,go:()=>{st.S.gabay=0;this.scene.lolaGoes();after();this.toast('If you forget, tap ☰, then How to play.');}}]});},
+ gabaySabi(){const q=HAKBANG[st.S.gabay-1];if(!q)return;this.speak({who:'lola',text:q.s,note:h('p.note',{},'Step '+st.S.gabay+' of '+HAKBANG.length),top:true,reps:[{t:'Opo, Lola!',en:'yes, Lola!',go:after},{t:'Kaya ko na po.',en:'I can do it alone now',plain:true,go:()=>{st.S.gabay=0;st.S.salubong&=~4;this.scene.lolaGoes();after();this.toast('If you forget, tap ☰, then How to play.');}}]});},
  gabayBanner(){const q=HAKBANG[st.S.gabay-1];return q?q.t+(q.n>1?'  '+ilan(q)+'/'+q.n:'')+' ›':'';},
  // the tool you need next glows until it is in your hand
  gabayIlaw(){const q=st.S.gabay&&this.scene?.map==='farm'&&!this.scene.sakayan&&HAKBANG[st.S.gabay-1],i=q&&q.tool!==this.tool()[0]?['kamay','asarol','binhi','tubig','itak'].indexOf(q.tool):-1;[...document.getElementById('belt').children].forEach((b,j)=>b.classList.toggle('dito',j===i));},
@@ -92,7 +92,7 @@ export const gabayan={
  tapLola(t){const q=this.lo;if(!st.S.gabay||!this.lola||!q||Math.abs(t.wx-q.x)>11||t.wy>q.y+3||t.wy<q.y-33)return false;this.stop();sfx('tap');const[a,b]=st.S.utos?st.utosDone():[0,1];a>=b?ui.lola():ui.gabaySabi();return true;},
  gabayPaint(v,cx,cy,W,H){
   if(!st.S.gabay||!this.live||ui.busy()||this.fade||!['farm','house'].includes(this.map))return this.pana=null;const a=this.map==='house'?[104,132]:this.dito;if(!a)return this.pana=null;
-  const bob=Math.round(Math.sin(this.T*6)*2),m=22,x0=cx+m,x1=cx+W-m,y0=cy+H*.17,y1=cy+H*.8,on=a[0]>cx+6&&a[0]<cx+W-6&&a[1]>y0-10&&a[1]<y1+20;
+  const bob=Math.round(Math.sin(this.T*6)*2),m=22,x0=cx+m,x1=cx+W-m,y0=cy+H*.23,y1=cy+H*.8,on=a[0]>cx+6&&a[0]<cx+W-6&&a[1]>y0-10&&a[1]<y1+20;
   let x=a[0],y=a[1]-9+bob,dx=0,dy=1;if(!on){x=Math.max(x0,Math.min(x1,a[0]));y=Math.max(y0,Math.min(y1,a[1]));const X=a[0]-this.p.x,Y=a[1]-this.p.y,n=Math.hypot(X,Y)||1;dx=X/n;dy=Y/n;x+=dx*bob;y+=dy*bob;}
   this.pana=[x,y];const ln=(c,a,b,e,f,w)=>L(v,c,a-w/2,b-w/2,e-w/2,f-w/2,w),tri=(c,s)=>{for(let i=0;i<=8+s;i++){const w=(8+s-i)*.95,qx=x+dx*(i-s*.4),qy=y+dy*(i-s*.4);ln(c,qx-dy*w,qy+dx*w,qx+dy*w,qy-dx*w,2);}ln(c,x-dx*(9+s/3),y-dy*(9+s/3),x,y,s?9:5);};tri('#2b1a12',3);tri('#ffd257',0);}
 };

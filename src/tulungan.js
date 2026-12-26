@@ -41,7 +41,8 @@ const susunodGawa=()=>{const S=st.S,l=GAWAAN.map(([b,d])=>[((b-S.buwan)*DAYS+d-S
 export const serbisyo=id=>{const S=st.S,lupa=!st.visiting(),l=[];
  if(id==='lola'){
   if(S.utos){const[a,b]=st.utosDone();l.push({k:'opo',p:ITEMS[S.utos.item]?'item:'+S.utos.item:'🧺',t:'Opo, Lola!',en:'yes, Lola!',n:'Do today’s task',sub:a>=b?'ready':b>1?'you have '+a+' of '+b:'not done yet',hot:1});}
-  l.push({k:'turo',p:'📖',t:'Turuan po ninyo ako.',en:'please teach me',n:'Lessons',sub:'how to do everything'});}
+  l.push({k:'turo',p:'📖',t:'Turuan po ninyo ako.',en:'please teach me',n:'Lessons',sub:'how to do everything'});
+  if(st.puwedeIba())l.push({k:'iba',p:'🌾',t:'Patingin po.',en:'let me see it',n:'Roll another farm',sub:'today only, before you plant'});}
  if(id==='ben'&&lupa){
   const lahat=st.mgaLawa(),wala=lahat.filter(i=>!st.lawaNg(i).isda),malaki=lahat.some(i=>st.lawaNg(i).isda?.g>=3);
   const no=!st.ilanLupa()&&!S.lawa.length?'buy land from Kapitan Rey first':S.lawa.length>=st.LAWA.max?'you have '+st.LAWA.max+' ponds already':!st.unaLawa()?'no open place on your farm, 4 wide and 3 tall':'';
@@ -134,7 +135,7 @@ export const tulungan=({h,pic,btn,panel,close,after,tabs,hearBtn,wholeHear,words
    bato:()=>this.speak({who:'isko',name:'Mang Isko',text:'[Kaya mo na iyan, apo!]',en:'You can do that yourself now, apo!',note:h('p.note',{},'On your farm, pick Palamuti on your belt, then Batong daan, and tap where the path should go: grass, a dirt path or a road. Each piece uses 1 bato (stone) from your bayong.'),reps:[{t:'Salamat po!',en:'thank you',w:['salamat'],go:back}]}),
    opo:()=>{this.grew(st.use(['opo']));after();},turo:()=>this.aralan(back),salamat:()=>{this.grew(st.use(['salamat']));after();},
    tulong:()=>this.tawagTulong(true),aral:()=>this.teach(id,back),usap:()=>this.usapan(id,back),bigay:()=>S.gave[id]||id==='nena'||id==='dong'?this.pasalubong(id,back):this.bigay(id)};
-  G[k]();
+  if(k==='iba')return this.bukidMo(back);G[k]();
  },
  // a neighbor is at the door, or you have found them again to say yes
  tawagTulong(ulit){
