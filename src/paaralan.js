@@ -1,8 +1,8 @@
 // The school screens: Ma'am Celia, the report card with all 24 units, a lesson and an exam. The rules are in state.js
 import*as A from'./art.js';
 import*as st from'./state.js';
-import{ARALIN,SAKIT,NARS,SINE,SINE_TANONG,PANANDA}from'./aralin.js';
-import{sfx}from'./audio.js';
+import{ARALIN,SAKIT,NARS,SINE,SINE_TANONG,PANANDA,KLASE}from'./aralin.js';
+import{sfx,hear,voiceOn,voiceReady,hasVoice}from'./audio.js';
 // what Ma'am Celia says at the door
 export const SIMULA=['Magandang araw! Ako si Ma’am Celia. Dahan-dahan lang tayo.','Good day! I am Ma’am Celia. We will take it slowly.'],TULOY=['Magandang araw, @! Tuloy tayo sa susunod na aralin.','Good day, @! Let us go on to the next lesson.'],TAPOS=['Ang husay mo! Natapos mo ang lahat ng aralin.','Well done! You finished all the lessons.'];
 const halo=l=>{const a=l.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -19,21 +19,26 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn})=>{
  const pili=(ask,o,sagot,{en,exam}={})=>{const L=Math.max(0,st.S.lang),l=halo(o.map((x,i)=>({x,i}))),box=h('div.menu',{});
   box.append(...l.map(({x,i})=>h('button.btn.plain.dalawa.pili-aral',{type:'button','data-tama':i?null:'1',onclick:e=>sagot(!i,e.currentTarget,box)},h('span',{},pangalan(x[0])),!exam&&en&&L<1&&x[1]?h('small',{},pangalan(x[1])):null)));
   return[ask,box];};
+ // version 123: the three classes of a unit, side by side. With pick they are buttons
+ const tatlo=(n,sel,pick)=>h('div.tatlongklase',{},KLASE.map(([tl,en],i)=>{const k=i+1,ok=st.klaseTapos(n,k),sab=k+'. '+tl+' ('+en+'), '+(ok?'done':'not done yet');
+  return h((pick?'button':'div')+(ok?'.tapos':''),pick?{type:'button','aria-pressed':String(k===sel),'aria-label':'Class '+sab,onclick:()=>{sfx('tap');pick(k);}}:{},h('b',{},ok?'✓':k),h('span',{},tl),h('small',{},en));}));
+ const simula=(n,k)=>'Start class '+k+' · '+st.klaseLakas(n,k)+' lakas';
  return{
  paaralan(msg){
-  const S=st.S,a=S.aral,n=a.u>a.p?a.u:Math.min(24,a.u+1),U=ARALIN[n-1],exam=a.u>a.p,may=a.p<24,due=mga();
-  const[tl,en]=may&&msg||(!may?TAPOS:exam?['Handa ka na ba sa pagsusulit?','Are you ready for the exam?']:S.en<st.aralLakas(n)?['Pagod ka yata. Kumain ka muna o magpahinga, tapos bumalik ka.','You look tired. Eat or rest first, then come back.']:a.u?TULOY:SIMULA);
-  const cost=exam?st.pagsusulitLakas():st.aralLakas(n),kulang=may&&S.en<(exam?st.pagsusulitMin():cost);
+  const S=st.S,a=S.aral,n=a.u>a.p?a.u:Math.min(24,a.u+1),U=ARALIN[n-1],exam=st.handaExam(),k=st.sunodKlase(n),may=a.p<24,due=mga(),bago=st.bagongKlase();
+  const[tl,en]=may&&msg||(!may?TAPOS:exam?['Handa ka na ba sa pagsusulit?','Are you ready for the exam?']:S.en<st.klaseLakas(n,k)?['Pagod ka yata. Kumain ka muna o magpahinga, tapos bumalik ka.','You look tired. Eat or rest first, then come back.']:a.u?TULOY:SIMULA);
+  const cost=exam?st.pagsusulitLakas():st.klaseLakas(n,k),kulang=may&&S.en<(exam?st.pagsusulitMin():cost);
   panel('Paaralan',[celia(tl,en),
-   may?h('div.kardo.ngayon',{},h('div.what',{},h('strong',{},'Aralin '+n+': '+U.t),h('span',{},U.e+'. '+U.goal),h('span',{},'When you pass: '+(U.gift||'')),this.premyo({piso:U.pera,puso:U.puso,gamit:U.binhi,max:2}))):null,
+   may?h('div.kardo.ngayon',{},h('div.what',{},h('strong',{},'Aralin '+n+': '+U.t),h('span',{},U.e+'. '+U.goal),tatlo(n),h('span',{},'When you pass: '+(U.gift||'')),this.premyo({piso:U.pera,puso:U.puso,gamit:U.binhi,max:2}))):null,
    h('div.menu',{},
-    may?exam?[btn('Take the exam · '+cost+' lakas',()=>this.pagsusulit(),kulang?'plain.dim.pasulit':'pasulit'),btn('Practice the lesson again · free',()=>this.klase(n,true),'plain')]
-     :btn('Start the lesson · '+cost+' lakas',()=>this.klase(n),kulang?'plain.dim.klase':'klase'):null,
-    btn('My report card: all 24 units',()=>this.kardAral(n),'plain'),
+    may?exam?btn('Take the exam · '+cost+' lakas',()=>this.pagsusulit(),kulang?'plain.dim.pasulit':'pasulit')
+     :btn(simula(n,k)+': '+KLASE[k-1][0],()=>this.klase(n,k),kulang?'plain.dim.klase':'klase'):null,
+    btn(a.u?'My report card: practice any class · free':'My report card: all 24 units',()=>this.kardAral(n),'plain'),
+    bago.length?btn('Bagong aralin: new classes in '+bago.length+(bago.length>1?' units':' unit')+' you know',()=>this.kardAral(bago[0]),'plain.bagoklase'):null,
     btn('Ang, ng, sa: the little words · free',()=>this.pananda(()=>this.paaralan()),'plain'),
     due.length?btn('Balik-aral: review '+due.length+(due.length>1?' words':' word')+' · free',()=>this.review(due),'plain'):null,
     st.tapos('esk')?null:btn('Help rebuild the school garden',()=>this.sigla('esk'),'plain')),
-   may&&exam?h('p.note',{},'The exam costs half your lakas, and never less than '+st.pagsusulitMin()+'. 5 questions, pass with 4. Passing makes your lakas bar 2 bigger.'):may?h('p.note',{},'A class takes 1 hour. Finishing it makes your lakas bar 1 bigger.'):null],
+   may&&exam?h('p.note',{},'The exam costs half your lakas, and never less than '+st.pagsusulitMin()+'. 5 questions, pass with 4. Passing makes your lakas bar 2 bigger.'):may?h('p.note',{},k===1?'Class 1 takes 1 hour. Finishing it makes your lakas bar 1 bigger.':'Class '+k+' takes half an hour. The exam opens after class 3.'):null],
    {onclose:()=>{close();after();}});
  },
  // version 82: the ang / ng / sa card. Two cards to read, then eight gentle tries. Free, any time, nothing to pass
@@ -49,32 +54,36 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn})=>{
    h('p.aral-res',{role:'status'},tapos?(sagot===ok?'Tama! ':'It is “'+ok+'”. ')+bakit:'')],
    {small:true,onclose:out,foot:tapos?btn(i+1<Q.length?'Next':'See how I did',()=>go(2,i+1,tama)):btn('Read the cards again',()=>go(0),'plain')});
  },
- kardAral(sel){
-  const S=st.S,a=S.aral,now=a.u>a.p?a.u:a.u+1,U=ARALIN[sel-1];
-  const state=(i,u)=>i<=a.p?['done','★★']:i<=a.u?['now','★☆']:i===now?['now','open']:['lock','🔒'];
+ // each unit shows three dots, one for each class, and a star once the exam is passed
+ kardAral(sel,k=st.sunodKlase(sel)||1){
+  const S=st.S,a=S.aral,now=a.u>a.p?a.u:a.u+1,U=ARALIN[sel-1],balik=()=>this.kardAral(sel);
+  const state=i=>i<=a.p?'done':i<=now?'now':'lock',ilan=i=>[1,2,3].filter(c=>st.klaseTapos(i,c)).length;
+  const tapos=st.klaseTapos(sel,k),harang=tapos?'':st.klaseHarang(sel,k);
   const det=h('div.kardo.detalye',{},h('div.what',{},h('strong',{},sel+'. '+U.t),h('span',{},U.e+'. '+U.goal),
-   h('span',{},sel<=a.p?'Passed ✓':sel<=a.u?'Lesson done. Pass the exam to move on.':'Class: '+st.aralLakas(sel)+' lakas.'+(sel>now?' Opens after unit '+(sel-1)+'.':'')),
-   h('span',{},'Reward: '+(U.gift||'')),this.premyo({piso:U.pera,puso:U.puso,gamit:U.binhi,max:2})));
+   tatlo(sel,k,c=>{this.kardAral(sel,c);document.querySelector('.panel .detalye').scrollIntoView({block:'nearest'});}),
+   h('span',{},sel<=a.p?'★ Passed.'+(st.sunodKlase(sel)?' The new classes are extra, only if you like.':''):sel>now?'Opens after unit '+(sel-1)+'.':st.handaExam()?'Pass the exam to move on.':'Finish the three classes, then take the exam.'),
+   h('span',{},'Exam reward: '+(U.gift||'')),this.premyo({piso:U.pera,puso:U.puso,gamit:U.binhi,max:2})));
   panel('Kard: '+a.p+' of 24 passed',[h('p.note',{},'Lakas bar '+S.max+'. School has added '+(a.u+2*a.p)+'. Tap a unit.'),
-   h('div.kardgrid',{},ARALIN.map((u,j)=>{const i=j+1,[c,s]=state(i,u);return h('button.sel.'+c,{type:'button','aria-pressed':String(i===sel),'aria-label':'Unit '+i+', '+u.t+', '+s,onclick:()=>{sfx('tap');this.kardAral(i);document.querySelector('.panel .detalye').scrollIntoView({block:'nearest'});}},h('b',{},i),h('small',{},s));})),det],
-   {onclose:()=>this.paaralan(),foot:btn('Back',()=>this.paaralan())});
+   h('div.kardgrid',{},ARALIN.map((u,j)=>{const i=j+1,c=state(i),d=ilan(i),s=c==='lock'?'closed':d+' of 3 classes done'+(i<=a.p?', exam passed':'');return h('button.sel.'+c,{type:'button','aria-pressed':String(i===sel),'aria-label':'Unit '+i+', '+u.t+', '+s,onclick:()=>{sfx('tap');this.kardAral(i);document.querySelector('.panel .detalye').scrollIntoView({block:'nearest'});}},h('b',{},i),h('small',{},c==='lock'?'🔒':h('span.tuldok',{},[1,2,3].map(q=>h('i'+(st.klaseTapos(i,q)?'.on':''),{}))),i<=a.p?'★':null));})),det],
+   {onclose:()=>this.paaralan(),foot:[btn('Back',()=>this.paaralan(),'plain'),tapos?btn('Practice class '+k+' · free',()=>this.klase(sel,k,true,balik)):btn(simula(sel,k),()=>{if(harang){sfx('no');return this.toast(harang);}this.klase(sel,k,false,balik);},harang?'plain.dim':'')]});
  },
  // ---- the lesson: new words, then meanings, sentences and answers. A wrong pick is explained and tried again
- klase(n,ulit){
-  const U=ARALIN[n-1];if(!ulit){const m=st.klaseNote();if(m){sfx('no');return this.toast(m);}}
-  const q=[{k:'bago'},...halo(U.w).slice(0,3).map(w=>({k:'salita',w})),...halo(U.s).slice(0,2).map(s=>({k:'ayos',s})),...halo(U.q).map(x=>({k:'sagot',x}))];
-  this.hakbang(U,q,0,{title:'Aralin '+n,exam:false,end:()=>{
-   if(ulit)return this.paaralan(['Magaling! Puwede ka nang kumuha ng pagsusulit.','Good! You can take the exam now.']);
-   const r=st.tapusKlase();if(!r)return this.paaralan();sfx('goal');after();this.scene.save();
-   panel('Tapos ang klase!',[celia('Magaling, @!','Very good, @!'),h('p.new',{},'★☆ Lesson '+n+' done.'),this.premyo({max:1,pagod:r.lakas}),h('p.note',{},'6 words are in your Kwaderno. Pass the exam to open the next unit.')],
-    {small:true,locked:true,onclose:()=>this.paaralan(),foot:btn('Salamat po, Ma’am!',()=>this.paaralan())});}});
+ klase(n,k=1,ulit=false,balik=()=>this.paaralan()){
+  const U=ARALIN[n-1];if(!ulit){const m=st.klaseHarang(n,k);if(m){sfx('no');return this.toast(m);}}
+  // class 2: meet six more words, then hear them and tap the picture. class 3: build sentences, the shortest first
+  const q=k===2?[{k:'bago',w:U.w2},...halo(U.w2).map(w=>({k:'dinig',w})),...halo(U.s3).slice(0,2).map(s=>({k:'dinig',s}))]:k===3?U.s3.slice().sort((a,b)=>tile(a[0]).length-tile(b[0]).length).map(s=>({k:'ayos',s})):[{k:'bago'},...halo(U.w).slice(0,3).map(w=>({k:'salita',w})),...halo(U.s).slice(0,2).map(s=>({k:'ayos',s})),...halo(U.q).map(x=>({k:'sagot',x}))];
+  this.hakbang(U,q,0,{title:'Aralin '+n+' · '+KLASE[k-1][0],exam:false,balik,end:()=>{
+   if(ulit)return balik();
+   const r=k===1?st.tapusKlase():st.tapusDagdag(n,k);if(!r)return balik();const susunod=st.sunodKlase(n);sfx('goal');after();this.scene.save();
+   panel('Tapos ang klase!',[celia('Magaling, @!','Very good, @!'),h('p.new',{},'✓ Class '+k+' of 3 done: '+KLASE[k-1][0]),this.premyo(k===1?{max:1,pagod:r.lakas}:{piso:r.piso,pagod:r.lakas}),h('p.note',{},(k<3?'6 words are in your Kwaderno. ':'')+(susunod?'Next is class '+susunod+': '+KLASE[susunod-1][0]+' ('+KLASE[susunod-1][1]+').':n<=st.S.aral.p?'All three classes of this unit are done.':'The exam is open now. Pass it to open the next unit.'))],
+    {small:true,locked:true,onclose:balik,foot:btn('Salamat po, Ma’am!',balik)});}});
  },
  pagsusulit(){
   const S=st.S,n=S.aral.u,U=ARALIN[n-1];if(S.en<st.pagsusulitMin()){sfx('no');return this.toast('Too tired for an exam. You need '+st.pagsusulitMin()+' lakas.');}
   const c=st.pagsusulitLakas();
   this.ask('Take the exam for '+c+' lakas?','Start · '+c+' lakas',()=>{
    if(st.simulaPagsusulit()===null)return;after();this.scene.save();
-   const w=halo(U.w),q=halo([{k:'salita',w:w[0]},{k:'salita',w:w[1]},{k:'tagalog',w:w[2]},{k:'ayos',s:halo(U.s)[0]},{k:'sagot',x:halo(U.q)[0]}]);
+   const q=st.tanongPagsusulit(n,halo);
    this.hakbang(U,q,0,{title:'Pagsusulit '+n,exam:true,tama:0,end:o=>{
     const ok=o.tama>=4,r=ok?st.ipasa():null;sfx(ok?'goal':'no');after();this.scene.save();
     panel(ok?'Pasado ka!':'Hindi pa. Not yet',[ok?celia('Binabati kita, @! Ang galing mo!','Congratulations, @! You did so well!'):celia('Ayos lang iyan. Mag-aral at subukan ulit.','That is all right. Study and try again.'),
@@ -92,21 +101,47 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn})=>{
   const sagot=right=>(ok,b,box)=>{if(!next.hidden)return;hatol(ok,right,b,()=>{for(const x of box.children){x.disabled=true;if(x.dataset.tama)x.classList.add('tama');}});};
   const tanong=(t,...e)=>h('div.tanong',{},h('strong',{},t),...e);
   let body;
-  if(s.k==='bago'){next.hidden=false;body=[h('p',{},'Six new words. Listen and say them.'),h('ul.rows',{},U.w.map(([,tl,en])=>h('li',{},h('div.what',{},h('strong',{},tl),h('span',{},en)),hearBtn(tl)))),h('p.note',{},U.gr)];}
+  if(s.k==='bago'){next.hidden=false;body=[h('p',{},'Six new words. Listen and say them.'),h('ul.rows',{},(s.w||U.w).map(([,tl,en,p])=>h('li',{},p?h('span.larawansalita',{'aria-hidden':'true'},p):null,h('div.what',{},h('strong',{},tl),h('span',{},en)),hearBtn(tl)))),h('p.note',{},s.w?'Next you hear them one by one. Tap the picture that matches.':U.gr)];}
   else if(s.k==='salita'){const[,tl,en]=s.w,iba=halo(U.w.filter(w=>w[2]!==en)).slice(0,2);
    body=pili(tanong('What does “'+tl+'” mean?',hearBtn(tl)),[[en],...iba.map(w=>[w[2]])],sagot('“'+tl+'” means '+en+'.'),o);}
+  // listening: the line is played and its words stay hidden. With no recording, or the voice off, the words are shown instead
+  else if(s.k==='dinig'){const[tl,en]=s.s||s.w.slice(1),line=pangalan(tl),titik=h('strong.dinigtl',{},'“'+line+'”'),utos=h('strong',{},s.s?'What does it mean?':'Which one is it?');
+   const ipakita=()=>{titik.hidden=false;basa.hidden=true;},tugtog=async()=>{tainga.classList.add('on');const r=await hear(line);tainga.classList.remove('on');if(r==='none')ipakita();};
+   const tainga=h('button.tainga',{type:'button',hidden:true,'aria-label':'Hear it again',onclick:tugtog},'🔊'),basa=btn('Show the words',ipakita,'plain');basa.hidden=true;
+   voiceReady().then(()=>{if(!voiceOn()||!hasVoice(line))return;tainga.hidden=false;if(next.hidden){titik.hidden=true;basa.hidden=false;}tugtog();});
+   const pasya=(ok,b,box)=>{if(!next.hidden)return;sagot('“'+line+'” means '+en+'.')(ok,b,box);if(!next.hidden)ipakita();};
+   const ulo=h('div.tanong.dinig',{},utos,tainga,titik,basa);
+   if(s.s)body=pili(ulo,[[en],...halo(U.s3.filter(x=>x!==s.s)).slice(0,2).map(x=>[x[1]])],pasya,o);
+   else{const box=h('div.larawanan',{});box.append(...halo([s.w,...halo(U.w2.filter(w=>w!==s.w)).slice(0,3)]).map(w=>h('button.pili-aral',{type:'button','data-tama':w===s.w?'1':null,onclick:e=>pasya(w===s.w,e.currentTarget,box)},h('span',{'aria-hidden':'true'},w[3]),h('small',{},w[2]))));body=[ulo,box];}}
   else if(s.k==='tagalog'){const[,tl,en]=s.w,iba=halo(U.w.filter(w=>w[1]!==tl)).slice(0,2);
    body=pili(tanong('Which word means “'+en+'”?'),[[tl],...iba.map(w=>[w[1]])],sagot('It is “'+tl+'”.'),o);}
   else if(s.k==='sagot'){const[tl,en,a,e]=s.x;
    body=pili(celia(tl,en),a.map((x,j)=>[x,e[j]]),sagot('The answer is “'+pangalan(a[0])+'”'),{en:true,exam:o.exam});}
-  else{const[tl,en,...alt]=s.s,words=tile(tl),tama=[tl,...alt].map(linis);let got=[],order=halo(words.map((_,j)=>j));
+  // build a sentence: drag a word to its place, or tap it to send it to the first empty one. A placed word goes back with a tap.
+  // A full line is checked at once. In a class the right words stay and turn green, the others come back: never a fail
+  else{const[tl,en,...alt]=s.s,words=tile(tl),ayon=[tl,...alt].map(t=>tile(t).map(linis)),lugar=words.map(()=>null),tiyak=new Set(),order=halo(words.map((_,j)=>j));let mali=0,ayos=null;
    if(order.every((v,j)=>v===j))order.reverse();
-   const line=h('div.sagutan',{role:'status'},'Tap the words in order'),tiles=h('div.salita',{});
-   const draw=()=>{line.textContent=got.length?got.map(j=>words[j]).join(' '):'Tap the words in order';
-    tiles.replaceChildren(...order.map(j=>h('button',{type:'button','data-w':words[j].toLowerCase(),disabled:got.includes(j),onclick:()=>{if(!next.hidden)return;got.push(j);sfx('tap');draw();if(got.length<words.length)return;
-      const ok=tama.includes(linis(got.map(k=>words[k]).join(' ')));hatol(ok,'It is “'+pangalan(tl)+'”',null,()=>{for(const b of tiles.children)b.disabled=true;});if(!ok&&!o.exam){got=[];draw();}}},words[j])));};
-   draw();body=[tanong('Say: '+pangalan(en)),line,tiles];}
-  panel(o.title+' · '+(i+1)+' of '+q.length,[...body,res,next],{locked:true,x:true,onclose:()=>{if(o.exam)this.toast('You left the exam. The lakas is spent.');this.paaralan();}});
+   const line=h('div.sagutan.mgalugar',{role:'group','aria-label':'Your sentence'}),tiles=h('div.salita',{});
+   const suri=()=>{let m=[],n=-1;for(const l of ayon){const x=l.map((w,j)=>linis(words[lugar[j]])===w),c=x.filter(Boolean).length;if(c>n){m=x;n=c;}}
+    ayos=m;if(n===words.length||o.exam){hatol(n===words.length,'It is “'+pangalan(tl)+'”',null,()=>{});if(n===words.length)res.append(' ',hearBtn(pangalan(tl)));return;}
+    sfx('tap');mali++;m.forEach((x,j)=>{if(x)tiyak.add(j);else lugar[j]=null;});ayos=null;
+    res.textContent=(n?'Malapit na! The green words are in the right place.':'Hindi pa. It starts with “'+pangalan(tl).split(' ')[0]+'”.')+(mali>1?' The sentence is “'+pangalan(tl)+'”':' Try the others again.');};
+   const ilagay=(j,sa=lugar.indexOf(null))=>{if(sa<0||tiyak.has(sa))sa=lugar.indexOf(null);if(sa<0)return;const mula=lugar.indexOf(j),dati=lugar[sa];if(mula>=0)lugar[mula]=dati;lugar[sa]=j;sfx('tap');if(!lugar.includes(null))suri();draw();};
+   const alisin=j=>{lugar[lugar.indexOf(j)]=null;sfx('tap');draw();};
+   const pindot=j=>lugar.includes(j)?alisin(j):ilagay(j);
+   // a tap counts when the finger lifts: a phone browser can drop the click that comes right after a drag. The click itself is for the keyboard
+   const hila=(b,j)=>b.addEventListener('pointerdown',e=>{if(!next.hidden||e.button)return;let galaw=false;const x=e.clientX,y=e.clientY;try{b.setPointerCapture(e.pointerId);}catch(z){}
+    const sunod=v=>{const dx=v.clientX-x,dy=v.clientY-y;if(!galaw&&Math.hypot(dx,dy)<9)return;galaw=true;b.classList.add('hinihila');b.style.transform='translate('+dx+'px,'+dy+'px)';};
+    const bitaw=v=>{b.removeEventListener('pointermove',sunod);b.removeEventListener('pointerup',bitaw);b.removeEventListener('pointercancel',bitaw);if(v.type!=='pointerup')return draw();if(!galaw)return pindot(j);
+     // the closest place that is not already right, when the finger lets go on or near the line
+     const r=line.getBoundingClientRect(),near=[...line.children].map((c,n)=>{const q=c.getBoundingClientRect();return{n,d:Math.hypot(v.clientX-q.x-q.width/2,(v.clientY-q.y-q.height/2)*2)};}).filter(q=>!tiyak.has(q.n)).sort((q,z)=>q.d-z.d)[0];
+     if(near&&v.clientY>r.top-24&&v.clientY<r.bottom+12)ilagay(j,near.n);else if(lugar.includes(j))alisin(j);else draw();};
+    b.addEventListener('pointermove',sunod);b.addEventListener('pointerup',bitaw);b.addEventListener('pointercancel',bitaw);});
+   const piraso=(j,sa)=>{const ok=sa>=0&&(tiyak.has(sa)||ayos?.[sa]),b=h('button'+(ok?'.tama':sa>=0&&ayos?'.mali':''),{type:'button','data-w':words[j].toLowerCase(),disabled:!next.hidden||tiyak.has(sa),onclick:e=>{if(next.hidden&&!e.detail)pindot(j);}},words[j]);if(!b.disabled)hila(b,j);return b;};
+   const draw=()=>{line.replaceChildren(...lugar.map((j,sa)=>h('div.lugarsalita',{},j===null?null:piraso(j,sa))));
+    tiles.replaceChildren(...order.map(j=>lugar.includes(j)?h('button.wala',{type:'button',disabled:true,'aria-hidden':'true'},words[j]):piraso(j,-1)));};
+   draw();body=[tanong('Say: '+pangalan(en)),line,h('p.note',{},'Drag each word to its place, or tap the words in order.'),tiles];}
+  panel(o.title+' · '+(i+1)+' of '+q.length,[...body,res,next],{locked:true,x:true,onclose:()=>{if(o.exam)this.toast('You left the exam. The lakas is spent.');(o.balik||(()=>this.paaralan()))();}});
  },
  // ---- Lola's home remedy, the health center and movie night
  lunas(){

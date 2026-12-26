@@ -46,7 +46,7 @@ for(const t of['Naririnig ko, nagluluto ka na! Gusto mo ba ng maliit na tindahan
  for(const t of['Ako ang bahala sa tindahan, apo.','Walang laman, apo.','May nagpabilin, apo.','Walang order.','Sige po, sa susunod na lang.','Salamat po! Ang sarap!','Masarap daw ang luto mo!','Heto na ang permiso mo. Si Mang Isko ang magtatayo.','Ginagawa pa namin.','Nasa tindahan si Lola.'])add(2,t);}
 // the school: unit words, sentences and questions, Ma'am Celia, Lola's remedies, the nurse and movie night. Lines with the player's name stay text only
 {const A=await import(pathToFileURL(join(src,'aralin.js')).href),P=[];const isa=(tier,t)=>{if(t&&!t.includes('@'))add(tier,t);};
- for(const u of A.ARALIN){for(const w of u.w)isa(2,w[1]);for(const s of u.s)isa(1,s[0]);for(const q of u.q){isa(2,q[0]);for(const x of q[2])isa(1,x);}}
+ for(const u of A.ARALIN){for(const w of[...u.w,...u.w2])isa(2,w[1]);for(const s of[...u.s,...u.s3])isa(1,s[0]);for(const q of u.q){isa(2,q[0]);for(const x of q[2])isa(1,x);}}
  for(const k in A.SAKIT){const s=A.SAKIT[k];isa(1,s.a[0]);isa(2,s.lola[0]);isa(2,s.nars[0]);}
  for(const k in A.NARS)isa(k==='mabuti'?1:2,A.NARS[k][0]);
  for(const f of A.SINE){for(const l of f.l)isa(2,l[0]);}isa(2,A.SINE_TANONG[0]);for(const r of A.SINE_TANONG[2])isa(1,r[0]);

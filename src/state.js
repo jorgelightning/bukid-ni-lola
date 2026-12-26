@@ -18,7 +18,7 @@ export const rng={f:Math.random};
 const rnd=()=>rng.f(),N=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s);};
 export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1,daan:2};
 // fields added after the first release; old farms get them when they load
-const fresh=()=>({lutoin:[],bayan2:1,bilin:[],handaan:0,hingi:[],kain:{b:0,pangalan:'',araw:0,menu:[null,null,null],kita:0,d:-1,n:0,sold:0,pila:[],mali:0,tanghali:0},aral:{u:0,p:0},iskolar:{n:0,m:'',hintay:null,sulat:[],bago:0},hanay:1,v100:1,puno:[],putol:[],punla:{},lawa:[],pondo:[],sakit:'',suri:-99,sine:0,tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
+const fresh=()=>({lutoin:[],bayan2:1,bilin:[],handaan:0,hingi:[],kain:{b:0,pangalan:'',araw:0,menu:[null,null,null],kita:0,d:-1,n:0,sold:0,pila:[],mali:0,tanghali:0},aral:{u:0,p:0},aral3:{luma:0,g:{}},iskolar:{n:0,m:'',hintay:null,sulat:[],bago:0},hanay:1,v100:1,puno:[],putol:[],punla:{},lawa:[],pondo:[],sakit:'',suri:-99,sine:0,tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
  daan:{},asoDito:null,damitBago:{},bagong:0,ufo:0,iskoBato:0,nagawa:{},laktaw:{},una:'',tabi:{},upa:{},buwanan:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,yari:{},iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},gabiKita:0,gabiN:0,gabiNgayon:{d:-1,lv:0},tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{},tulong:null,dala:{},pasa:{}});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
@@ -42,6 +42,8 @@ const upgrade=s=>{if(!s.bayan2&&s.map==='bayan')s={...s,x:MAPS.bayan.start[0],y:
  // version 121: clothes a farm had already earned before the wardrobe began to announce them stay quiet
  if(!s.damitBago||typeof s.damitBago!=='object'){o.damitBago={};o.suits={...o.suits};for(const k in SUIT)try{if(SUIT[k].have(o)>=SUIT[k].of)o.suits[k]=1;}catch(e){}}
  if(!goodDito(o.asoDito))o.asoDito=null;
+ // before version 123 a unit had one class. What was finished stays finished: classes 2 and 3 of those units (up to luma) are extra, never in the way
+ if(!s.aral3||typeof s.aral3!=='object'||!s.aral3.g||typeof s.aral3.g!=='object')o.aral3={luma:o.aral?.u|0,g:{}};
  // a new tree grows on 1,12: nobody should load the game inside it
  if(!o.bukid&&o.map==='farm'&&o.x<38&&o.y>190&&o.y<216)o.x=40;return o;};
 const make=(bukid=0)=>{
@@ -450,8 +452,24 @@ export const pagsusulitLakas=()=>Math.max(pagsusulitMin(),Math.round(S.en/2));
 export const naipasa=n=>S.aral.p>=n;
 export const klaseNote=()=>S.aral.u>S.aral.p?'Pass the exam first.':!ARALIN[S.aral.u]?'You finished all 24 units.':S.en<aralLakas(S.aral.u+1)?'Pagod ka yata. You are too tired to study. Eat or rest first.':'';
 export const tapusKlase=()=>{if(klaseNote())return null;const n=S.aral.u+1,lakas=aralLakas(n);S.en-=lakas;S.aral={...S.aral,u:n};S.max+=1;pass(60);learn(ARALIN[n-1].w.map(w=>w[0]));count('klase');return{n,lakas,max:S.max};};
+// version 123: classes 2 (listening) and 3 (sentences) of a unit. S.aral3.g[unit] = 1 for class 2 + 2 for class 3.
+// Class 1 is the lesson above and still gives the lakas bar. Classes 2 and 3 take half the lakas and half an hour, and give a few pesos
+export const klaseTapos=(n,k)=>k===1?n<=S.aral.u:!!((S.aral3.g[n]|0)&(k-1));
+export const sunodKlase=n=>[1,2,3].find(k=>!klaseTapos(n,k))||0;
+export const klaseLakas=(n,k)=>k===1?aralLakas(n):Math.round(aralLakas(n)/2);
+export const KLASE_PISO=[0,0,20,30];
+export const handaExam=()=>S.aral.u>S.aral.p&&(S.aral.u<=S.aral3.luma||!sunodKlase(S.aral.u));
+// why a class cannot start yet, or ''
+export const klaseHarang=(n,k)=>k===1&&!klaseTapos(n,1)&&n>S.aral.u+1?'Opens after unit '+(n-1)+'.':k===1&&!klaseTapos(n,1)&&S.aral.u>S.aral.p?'Pass the exam of unit '+S.aral.u+' first.':k>1&&!klaseTapos(n,1)?'Finish class 1 first.':k===3&&!klaseTapos(n,2)?'Finish class 2 first.':S.en<klaseLakas(n,k)?'Pagod ka yata. You are too tired to study. Eat or rest first.':'';
+export const tapusDagdag=(n,k)=>{if(k!==2&&k!==3||klaseTapos(n,k)||klaseHarang(n,k))return null;const lakas=klaseLakas(n,k),piso=KLASE_PISO[k];S.en-=lakas;S.aral3={...S.aral3,g:{...S.aral3.g,[n]:(S.aral3.g[n]|0)|(k-1)}};S.gold+=piso;pass(30);if(k===2)learn(ARALIN[n-1].w2.map(w=>w[0]));count('klase');return{n,lakas,piso};};
+// units finished before version 123 that still have a new class to try
+export const bagongKlase=()=>ARALIN.map((u,i)=>i+1).filter(n=>n<=Math.min(S.aral.u,S.aral3.luma)&&sunodKlase(n));
+// the 5 exam questions: words and an answer from class 1, a listening one from class 2, a sentence from class 3.
+// An older farm that skipped the extra classes is asked only what it was taught. mix shuffles a list
+export const tanongPagsusulit=(n,mix)=>{const U=ARALIN[n-1],w=mix(U.w),d=klaseTapos(n,2),b=klaseTapos(n,3);
+ return mix([{k:'salita',w:w[0]},{k:'tagalog',w:w[1]},{k:'sagot',x:mix(U.q)[0]},d?{k:'dinig',w:mix(U.w2)[0]}:{k:'salita',w:w[2]},{k:'ayos',s:mix(b?U.s3:U.s)[0]}]);};
 // the lakas is spent when the exam starts, pass or fail
-export const simulaPagsusulit=()=>{if(S.aral.u<=S.aral.p||S.en<pagsusulitMin())return null;const c=pagsusulitLakas();S.en=Math.max(0,S.en-c);S.pagsusulit=S.aral.u;pass(30);return c;};
+export const simulaPagsusulit=()=>{if(!handaExam()||S.en<pagsusulitMin())return null;const c=pagsusulitLakas();S.en=Math.max(0,S.en-c);S.pagsusulit=S.aral.u;pass(30);return c;};
 // Lola's home remedy, any time you are sick
 export const lunas=()=>{if(!S.sakit)return null;const was=S.en;S.sakit='';S.en=Math.min(S.max,S.en+15);count('lunas');return{gain:Math.round(S.en-was)};};
 // the health center opens with unit 14: a free check once a week, and the nurse helps any time you are sick

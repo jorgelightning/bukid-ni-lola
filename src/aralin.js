@@ -1,10 +1,14 @@
 // The school's 24 units. Each has 6 words, a grammar note, 3 sentences, 3 questions and a reward.
+// Version 123: three classes a unit. 1 Mga salita: w, gr, s and q. 2 Pakikinig: w2 = six more words, each [id, Tagalog, English, picture].
+// 3 Pangungusap: s3 = sentences to build from the unit's twelve words, each [Tagalog, English, other good orders...].
 // '@' stands for the player's name. All Tagalog here still needs a check by a fluent speaker.
 import{W}from'./lang.js';
 const U=(t,e,goal,more)=>({t,e,goal,...more});
 export const ARALIN=[
  U('Tungkol sa Sarili','About yourself','Say your name, where you are from and your age.',{
   w:[['ako','Ako','I, me'],['pangalan','Pangalan','name'],['taga','Taga-','from (a place)'],['nakatira','Nakatira','living, lives'],['taon','Taon','year'],['magsasaka','Magsasaka','farmer']],
+  w2:[['edad','Edad','age','🎂'],['trabaho','Trabaho','work, job','💼'],['bansa','Bansa','country','🌏'],['babae','Babae','woman, girl','👩'],['lalaki','Lalaki','man, boy','👨'],['estudyante','Estudyante','student','🎒']],
+  s3:[['Ano ang trabaho mo?','What is your work?'],['Magsasaka po ang lalaki.','The man is a farmer.'],['Estudyante pa ang babae.','The young woman is still a student.'],['Nakatira ako sa bansang ito.','I live in this country.','Sa bansang ito ako nakatira.']],
   gr:'Tagalog often says the "what" first: “Magsasaka ako” is “farmer I”. Put “si” before a person’s name.',
   s:[['Ako si @.','I am @.','Si @ ako.'],['Taga-Amerika ako.','I am from America.'],['Dito ako nakatira.','I live here.','Nakatira ako dito.']],
   q:[['Ano ang pangalan mo?','What is your name?',['Ako po si @.','Taga-Amerika po ako.','Magsasaka po ako.'],['I am @.','I am from America.','I am a farmer.']],
@@ -13,6 +17,8 @@ export const ARALIN=[
   gift:'Neighbors in town now greet you by name.',pera:100,puso:['rey']}),
  U('Pagpapakilala','Introductions','Greet people politely and introduce someone.',{
   w:[['kumusta','Kumusta','how are you'],['umaga','Umaga','morning'],['hapon','Hapon','afternoon'],['gabi_oras','Gabi','evening, night'],['kaibigan','Kaibigan','friend'],['kapitbahay','Kapitbahay','neighbor']],
+  w2:[['bisita','Bisita','visitor','🧳'],['bago','Bago','new','✨'],['paalam','Paalam','goodbye','👋'],['tuloy','Tuloy','come in','🚪'],['kasama','Kasama','companion, together with','👫'],['bati','Bati','greeting','💬']],
+  s3:[['Tuloy po kayo.','Please come in.'],['May bisita si Lola.','Lola has a visitor.','Si Lola may bisita.'],['Bago ang kapitbahay namin.','Our neighbor is new.'],['Kasama ko ang kaibigan ko.','My friend is with me.']],
   gr:'“Po” and “opo” show respect to older people. “Kayo” is the polite “you”.',
   s:[['Magandang umaga po.','Good morning.'],['Ito si Lola.','This is Lola.','Si Lola ito.'],['Mabuti naman po.','I am fine, thank you.']],
   q:[['Kumusta po kayo?','How are you?',['Mabuti naman po.','Paalam po.','Ako po si @.'],['I am fine.','Goodbye.','I am @.']],
@@ -21,6 +27,8 @@ export const ARALIN=[
   pera:100,puso:['rey']}),
  U('Gusto at Ayaw','Likes and dislikes','Say what you like and do not like.',{
   w:[['gusto','Gusto','want, like'],['ayaw','Ayaw','do not like'],['paborito','Paborito','favorite'],['masarap','Masarap','delicious'],['matamis','Matamis','sweet'],['mapait','Mapait','bitter']],
+  w2:[['maasim','Maasim','sour','🍋'],['maalat_lasa','Maalat','salty','🧂'],['maanghang','Maanghang','spicy hot','🌶️'],['prutas','Prutas','fruit','🍎'],['tsokolate','Tsokolate','chocolate','🍫'],['kape','Kape','coffee','☕']],
+  s3:[['Mapait pa ang kape.','The coffee is still bitter.'],['Ayaw niya ng maanghang.','She does not like spicy food.'],['Paborito ko ang tsokolate.','Chocolate is my favorite.'],['Gusto ko ng matamis na prutas.','I like sweet fruit.','Gusto ko ng prutas na matamis.']],
   gr:'“Gusto ko ng…” is “I like…”, “Ayaw ko ng…” is “I do not like…”. “Ko” is my or by me, “mo” is your or by you.',
   s:[['Gusto ko ng mangga.','I like mango.'],['Ayaw ko ng ampalaya.','I do not like bitter gourd.'],['Masarap ang adobo.','The adobo is delicious.']],
   q:[['Ano ang gusto mo?','What do you like?',['Gusto ko po ng mangga.','Taga-Amerika po ako.','Magandang umaga po.'],['I like mango.','I am from America.','Good morning.']],
@@ -29,6 +37,8 @@ export const ARALIN=[
   gift:'Every neighbor’s favorite dish now shows when you bring food.'}),
  U('Pamilya','Family','Name your family and say who is who.',{
   w:[['pamilya','Pamilya','family'],['nanay','Nanay','mother'],['tatay','Tatay','father'],['lola_salita','Lola','grandmother'],['lolo','Lolo','grandfather'],['kapatid','Kapatid','brother or sister']],
+  w2:[['ate','Ate','older sister','👧'],['kuya','Kuya','older brother','👦'],['bunso','Bunso','youngest child','👶'],['pinsan','Pinsan','cousin','🧒'],['asawa','Asawa','husband or wife','💍'],['anak','Anak','son or daughter','👪']],
+  s3:[['Wala po akong kapatid.','I have no brother or sister.'],['Bunso siya sa pamilya.','He is the youngest in the family.'],['May asawa na si Kuya.','Older brother is married now.','Si Kuya may asawa na.'],['Anak ni Lola ang nanay ko.','My mother is Lola’s child.']],
   gr:'“Ko” comes after the word: “ang nanay ko” is “my mother”. “May … ako” is “I have …”.',
   s:[['Ito ang nanay ko.','This is my mother.'],['May kapatid ako.','I have a brother or sister.'],['Mabait ang lolo ko.','My grandfather is kind.']],
   q:[['May kapatid ka ba?','Do you have a brother or sister?',['Opo, may kapatid po ako.','Adobo po ang paborito ko.','Magandang hapon po.'],['Yes, I have.','Adobo is my favorite.','Good afternoon.']],
@@ -37,6 +47,8 @@ export const ARALIN=[
   gift:'A bag of seeds from Lola’s cupboard.',pera:150,binhi:{s_kamatis:6,s_kangkong:6}}),
  U('Paglalarawan sa Pamilya','Describing family','Say how someone looks and what they are like.',{
   w:[['matangkad','Matangkad','tall'],['maliit','Maliit','small, short'],['mabait','Mabait','kind'],['masipag','Masipag','hard-working'],['masayahin','Masayahin','cheerful'],['matalino','Matalino','smart']],
+  w2:[['mahiyain','Mahiyain','shy','🙈'],['guwapo','Guwapo','handsome','😎'],['malakas','Malakas','strong','💪'],['kulot','Kulot','curly-haired','👩‍🦱'],['tamad','Tamad','lazy','🥱'],['matapang','Matapang','brave','🦁']],
+  s3:[['Hindi ako tamad.','I am not lazy.'],['Malakas pa si Lola.','Lola is still strong.'],['Ikaw ang matapang.','You are the brave one.'],['Masipag siya at matalino.','She is hard-working and smart.','Masipag at matalino siya.','Matalino siya at masipag.','Matalino at masipag siya.']],
   gr:'Describing words often start with “ma-” and come first: “Mabait si Lola” is “kind is Lola”.',
   s:[['Mabait si Lola.','Lola is kind.'],['Matangkad ang tatay ko.','My father is tall.'],['Masipag ang nanay ko.','My mother is hard-working.']],
   q:[['Ano ang ugali ni Lola?','What is Lola like?',['Mabait po siya.','Nasa bahay po siya.','Gusto ko po ng mangga.'],['She is kind.','She is at home.','I like mango.']],
@@ -45,6 +57,8 @@ export const ARALIN=[
   pera:150,puso:['liza']}),
  U('Pag-uusap Tungkol sa Pamilya','Talking about family','Say where your family is and what they do.',{
   w:[['nasa','Nasa','is in, is at'],['nagtatrabaho','Nagtatrabaho','working'],['nars','Nars','nurse'],['malayo','Malayo','far'],['tumatawag','Tumatawag','is calling, calls'],['balita','Balita','news']],
+  w2:[['telepono','Telepono','telephone','📱'],['sulat','Sulat','letter','✉️'],['opisina','Opisina','office','🏢'],['ospital','Ospital','hospital','🏥'],['ngayon','Ngayon','now, today','⏰'],['guro','Guro','teacher','👩‍🏫']],
+  s3:[['Nasa opisina siya ngayon.','She is at the office now.','Ngayon nasa opisina siya.'],['Tumatawag siya sa telepono.','She is calling on the telephone.','Sa telepono siya tumatawag.'],['Nagtatrabaho siya sa ospital.','She works at the hospital.','Sa ospital siya nagtatrabaho.'],['May balita ba sa sulat?','Is there news in the letter?']],
   gr:'“Nasa” + a place says where someone is. Something happening now repeats a sound: trabaho → nagtatrabaho.',
   s:[['Nasa Amerika ang nanay ko.','My mother is in America.'],['Nars ang nanay ko.','My mother is a nurse.'],['Tumatawag siya tuwing Linggo.','She calls every Sunday.','Tuwing Linggo siya tumatawag.']],
   q:[['Nasaan ang nanay mo?','Where is your mother?',['Nasa Amerika po siya.','Mabait po siya.','Apat po kami.'],['She is in America.','She is kind.','There are four of us.']],
@@ -53,6 +67,8 @@ export const ARALIN=[
   gift:'Nanay sends a package from America.',pera:500,binhi:{s_kamatis:8,s_bawang:8}}),
  U('Pang-araw-araw na Gawain','Daily activities','Tell your day from morning to night.',{
   w:[['gumising','Gumising','to wake up'],['maligo','Maligo','to take a bath'],['magdilig','Magdilig','to water plants'],['matulog','Matulog','to sleep'],['tanghali','Tanghali','noon'],['arawaraw','Araw-araw','every day']],
+  w2:[['magluto','Magluto','to cook','🍳'],['maglinis','Maglinis','to clean','🧹'],['maglaba','Maglaba','to wash clothes','🧺'],['almusal','Almusal','breakfast','🥣'],['hapunan','Hapunan','dinner','🍽️'],['oras','Oras','time, hour','⏰']],
+  s3:[['Maligo ka na.','Take a bath now.'],['Magluto tayo ng almusal.','Let us cook breakfast.'],['Anong oras ang hapunan?','What time is dinner?'],['Gusto kong matulog sa tanghali.','I like to sleep at noon.','Sa tanghali gusto kong matulog.']],
   gr:'Done, doing, will do: kumain (ate), kumakain (is eating), kakain (will eat). Clock hours borrow Spanish numbers: alas-sais is six o’clock.',
   s:[['Gumigising ako nang maaga.','I wake up early.'],['Nagdidilig ako araw-araw.','I water the plants every day.','Araw-araw ako nagdidilig.'],['Matutulog na ako.','I am going to sleep now.']],
   q:[['Anong oras ka gumising?','What time did you wake up?',['Alas-sais po ako gumising.','Sa bahay po.','Opo, masarap.'],['I woke up at six.','At home.','Yes, delicious.']],
@@ -61,6 +77,8 @@ export const ARALIN=[
   gift:'From Lola, for keeping good hours.',pera:200}),
  U('Libangan','Hobbies','Say what you like to do and invite someone.',{
   w:[['libangan','Libangan','hobby'],['magbasa','Magbasa','to read'],['kumanta','Kumanta','to sing'],['maglaro','Maglaro','to play'],['mangisda','Mangisda','to fish'],['tara','Tara','come on, let us go']],
+  w2:[['magpinta','Magpinta','to paint','🎨'],['sumayaw','Sumayaw','to dance','💃'],['lumangoy','Lumangoy','to swim','🏊'],['bola','Bola','ball','⚽'],['libro','Libro','book','📚'],['laruan','Laruan','toy','🧸']],
+  s3:[['Maglaro tayo ng bola.','Let us play ball.'],['Libangan ko ang magpinta.','Painting is my hobby.'],['Gusto kong magbasa ng libro.','I want to read a book.'],['Gusto niyang sumayaw at kumanta.','She likes to dance and sing.','Gusto niyang kumanta at sumayaw.']],
   gr:'“Mahilig akong …” means “I love to …”. “Gusto mo bang sumama?” asks someone to come along.',
   s:[['Mahilig akong mangisda.','I love to fish.'],['Tara maglaro tayo.','Come on, let us play.'],['Gusto mo bang sumama?','Do you want to come along?']],
   q:[['Ano ang libangan mo?','What is your hobby?',['Mahilig po akong magbasa.','Nars po ang nanay ko.','Alas-sais po.'],['I love to read.','My mother is a nurse.','At six.']],
@@ -69,6 +87,8 @@ export const ARALIN=[
   pera:100,puso:['andres','ben']}),
  U('Pamimili','Shopping','Ask the price and pay.',{
   w:[['pabili','Pabili','may I buy'],['magkano','Magkano','how much'],['mahal','Mahal','expensive'],['mura','Mura','cheap'],['bayad','Bayad','payment'],['sukli','Sukli','change (money back)']],
+  w2:[['pera','Pera','money','💵'],['tinapay','Tinapay','bread','🍞'],['sabon','Sabon','soap','🧼'],['supot','Supot','bag (paper or plastic)','🛍️'],['listahan','Listahan','list','📝'],['kulang','Kulang','not enough','➖']],
+  s3:[['Pabili po ng sabon.','May I buy soap, please.'],['Magkano po ang tinapay?','How much is the bread?'],['Nasa supot ang pera.','The money is in the bag.'],['Kulang po ang sukli ko.','My change is not enough.']],
   gr:'“Pabili po ng …” is how you ask to buy. Prices are often said with Spanish numbers: bente is 20, singkuwenta is 50.',
   s:[['Pabili po ng itlog.','May I buy eggs, please.'],['Magkano po ito?','How much is this?'],['Ito po ang bayad.','Here is the payment.','Ang bayad po ito.']],
   q:[['Ano ang bibilhin mo?','What will you buy?',['Pabili po ng asukal.','Opo, mura po.','Sa umaga po.'],['May I buy sugar.','Yes, it is cheap.','In the morning.']],
@@ -77,6 +97,8 @@ export const ARALIN=[
   pera:300,puso:['nena']}),
  U('Ang Bahay Ko','My house','Name the rooms and say where things are.',{
   w:[['sala','Sala','living room'],['kuwarto','Kuwarto','bedroom'],['bintana','Bintana','window'],['pinto','Pinto','door'],['mesa','Mesa','table'],['ilalim','Ilalim','underneath']],
+  w2:[['kusina','Kusina','kitchen','🍳'],['banyo','Banyo','bathroom','🚿'],['kama','Kama','bed','🛏️'],['upuan','Upuan','chair','🪑'],['susi','Susi','key','🔑'],['walis','Walis','broom','🧹']],
+  s3:[['Nasa kusina si Lola.','Lola is in the kitchen.','Si Lola nasa kusina.'],['May upuan sa sala.','There is a chair in the living room.','Sa sala may upuan.'],['Ito ang susi ng pinto.','This is the key to the door.'],['Nasa ilalim ng kama ang walis.','The broom is under the bed.']],
   gr:'“Nasaan ang …?” asks where something is. Answer with “nasa”: nasa ibabaw (on top), nasa ilalim (under), nasa tabi (beside).',
   s:[['Nasa mesa ang susi.','The key is on the table.'],['Bukas ang bintana.','The window is open.'],['Malinis ang kuwarto ko.','My bedroom is clean.']],
   q:[['Nasaan ang pusa?','Where is the cat?',['Nasa ilalim po ng mesa.','Mura lang po.','Opo, may pusa.'],['Under the table.','It is cheap.','Yes, there is a cat.']],
@@ -85,6 +107,8 @@ export const ARALIN=[
   gift:'From Mang Isko.',pera:250,puso:[]}),
  U('Paborito Kong Lugar','My favorite place','Say your favorite place and why.',{
   w:[['lugar','Lugar','place'],['maganda','Maganda','beautiful'],['tahimik','Tahimik','quiet'],['presko','Presko','fresh and cool'],['dagat','Dagat','sea'],['kasi','Kasi','because']],
+  w2:[['ilog','Ilog','river','🏞️'],['buhangin','Buhangin','sand','🏖️'],['hardin','Hardin','garden','🌷'],['parke','Parke','park','🌳'],['langit','Langit','sky','☁️'],['maingay','Maingay','noisy','📢']],
+  s3:[['Presko po sa ilog.','It is cool by the river.','Sa ilog po presko.'],['Maingay ang lugar na ito.','This place is noisy.'],['Maganda ang langit sa dagat.','The sky is beautiful at the sea.','Sa dagat maganda ang langit.'],['Gusto ko sa hardin kasi tahimik.','I like the garden because it is quiet.']],
   gr:'Give a reason with “kasi” (everyday) or “dahil” (a little formal): “Gusto ko sa dagat kasi presko.”',
   s:[['Maganda ang dagat.','The sea is beautiful.'],['Tahimik sa gubat.','It is quiet in the forest.','Sa gubat tahimik.'],['Gusto ko rito kasi presko.','I like it here because it is cool.']],
   q:[['Ano ang paborito mong lugar?','What is your favorite place?',['Ang dagat po.','Ang adobo po.','Si Kai po.'],['The sea.','Adobo.','Kai.']],
@@ -93,6 +117,8 @@ export const ARALIN=[
   pera:200,puso:['kai']}),
  U('Ang Bayan Ko','My hometown','Describe the town and give directions.',{
   w:[['bayan','Bayan','town'],['simbahan','Simbahan','church'],['palengke','Palengke','market'],['malapit','Malapit','near'],['diretso','Diretso','straight ahead'],['kanan','Kanan','right']],
+  w2:[['kaliwa','Kaliwa','left','⬅️'],['paaralan','Paaralan','school','🏫'],['kalye','Kalye','street','🛣️'],['tulay','Tulay','bridge','🌉'],['plaza','Plaza','town square','⛲'],['kanto','Kanto','street corner','🚏']],
+  s3:[['Nasa kanan ang simbahan.','The church is on the right.'],['Kaliwa ka sa kanto.','Go left at the corner.','Sa kanto kaliwa ka.'],['Diretso lang po sa tulay.','Just go straight to the bridge.'],['Malapit sa plaza ang paaralan.','The school is near the plaza.','Malapit ang paaralan sa plaza.']],
   gr:'Directions use command words: kumanan (turn right), kumaliwa (turn left). “Malapit sa …” means near.',
   s:[['Malapit ang palengke.','The market is near.'],['Diretso lang po kayo.','Just go straight.'],['Kumanan ka sa simbahan.','Turn right at the church.','Sa simbahan ka kumanan.']],
   q:[['Saan po ang palengke?','Where is the market?',['Diretso po tapos kanan.','Mura po ang isda.','Bukas po ng umaga.'],['Straight, then right.','The fish is cheap.','Tomorrow morning.']],
@@ -101,6 +127,8 @@ export const ARALIN=[
   pera:250,puso:['dong']}),
  U('Mga Sakit','Illnesses','Say what hurts and how you feel.',{
   w:[['masakit','Masakit','hurting, painful'],['ulo','Ulo','head'],['tiyan','Tiyan','stomach'],['lagnat','Lagnat','fever'],['ubo','Ubo','cough'],['sipon','Sipon','a cold, runny nose']],
+  w2:[['ngipin','Ngipin','tooth','🦷'],['paa','Paa','foot','🦶'],['mata','Mata','eye','👁️'],['tainga','Tainga','ear','👂'],['ilong','Ilong','nose','👃'],['sugat','Sugat','a cut, wound','🩹']],
+  s3:[['Masakit ang ngipin ko.','My tooth hurts.'],['Wala na akong lagnat.','I have no more fever.'],['May sugat ako sa paa.','I have a cut on my foot.','Sa paa may sugat ako.'],['Masakit ba ang tainga mo?','Does your ear hurt?']],
   gr:'“Masakit ang … ko” means “my … hurts”. “May lagnat ako” means “I have a fever”.',
   s:[['Masakit ang ulo ko.','My head hurts.'],['May lagnat ako.','I have a fever.'],['May ubo at sipon siya.','She has a cough and a cold.']],
   q:[['Ano ang masakit sa iyo?','What hurts?',['Masakit po ang tiyan ko.','Mura po ito.','Taga-rito po ako.'],['My stomach hurts.','This is cheap.','I am from here.']],
@@ -109,6 +137,8 @@ export const ARALIN=[
   gift:'A handful of ginger to plant.',puso:['joy'],binhi:{s_luya:6}}),
  U('Sa Doktor','Going to the doctor','Tell a nurse or doctor what is wrong.',{
   w:[['doktor','Doktor','doctor'],['gamot','Gamot','medicine'],['uminom','Uminom','to drink, to take'],['kahapon','Kahapon','yesterday'],['kanina','Kanina','earlier today'],['pakiramdam','Pakiramdam','how you feel']],
+  w2:[['reseta','Reseta','prescription','📝'],['klinika','Klinika','clinic','🏥'],['dugo','Dugo','blood','🩸'],['puso','Puso','heart','❤️'],['termometro','Termometro','thermometer','🌡️'],['iniksyon','Iniksyon','injection','💉']],
+  s3:[['Ayaw ko ng iniksyon.','I do not want an injection.'],['Nasa klinika ako kanina.','I was at the clinic earlier.','Kanina nasa klinika ako.'],['Uminom siya ng gamot kahapon.','She took medicine yesterday.','Kahapon uminom siya ng gamot.','Uminom siya kahapon ng gamot.','Kahapon siya uminom ng gamot.'],['Ito po ang reseta ng doktor.','This is the doctor’s prescription.']],
   gr:'“Kailan pa?” asks since when. Answer with a time word: “kahapon pa” (since yesterday), “kanina pa” (since earlier).',
   s:[['Uminom ka ng gamot.','Take the medicine.'],['Kahapon pa masakit.','It has hurt since yesterday.'],['Pupunta ako sa doktor.','I will go to the doctor.','Sa doktor ako pupunta.']],
   q:[['Ano po ang nararamdaman ninyo?','What are you feeling?',['Masakit po ang lalamunan ko.','Alas-sais po.','Pabili po ng itlog.'],['My throat hurts.','At six.','May I buy eggs.']],
@@ -117,6 +147,8 @@ export const ARALIN=[
   gift:'A health center opens in town, with a free check once a week.',pera:200}),
  U('Mga Lunas','Remedies','Give and follow simple home remedies.',{
   w:[['lunas','Lunas','remedy'],['salabat','Salabat','ginger tea'],['luya','Luya','ginger'],['pulot','Pulot','honey'],['maligamgam','Maligamgam','warm (water)'],['magpahinga','Magpahinga','to rest']],
+  w2:[['kumot','Kumot','blanket','🛏️'],['sopas','Sopas','soup','🍲'],['hilot','Hilot','healing massage','💆'],['dahon','Dahon','leaf','🍃'],['tasa','Tasa','cup','☕'],['mainit','Mainit','hot','🔥']],
+  s3:[['Mainit pa ang sopas.','The soup is still hot.'],['Magpahinga na po kayo.','Please rest now.'],['Isang tasa ng salabat lang.','Just one cup of ginger tea.','Isang tasa lang ng salabat.'],['May luya at pulot ang salabat.','The ginger tea has ginger and honey.','May pulot at luya ang salabat.','Ang salabat may luya at pulot.','Ang salabat may pulot at luya.']],
   gr:'Advice uses command words: “Magpahinga ka.” For “do not”, say “Huwag”: “Huwag kang magpuyat” (do not stay up late).',
   s:[['Uminom ka ng salabat.','Drink ginger tea.'],['Magpahinga ka muna.','Rest for a while.'],['Huwag kang magpuyat.','Do not stay up late.']],
   q:[['May ubo ako. Ano ang gagawin ko?','I have a cough. What should I do?',['Uminom po kayo ng salabat.','Kumanan po kayo.','Bumili po kayo ng parol.'],['Please drink ginger tea.','Please turn right.','Please buy a star lantern.']],
@@ -125,6 +157,8 @@ export const ARALIN=[
   gift:'Ginger from Lola’s garden, to plant.',pera:150,binhi:{s_luya:8}}),
  U('Sa Palengke','At the market','Buy by the kilo and bargain politely.',{
   w:[['gulay','Gulay','vegetables'],['isda','Isda','fish'],['kilo','Kilo','kilo'],['kalahati','Kalahati','half'],['sariwa','Sariwa','fresh'],['tawad','Tawad','a discount']],
+  w2:[['tindera','Tindera','seller (a woman)','👩‍🌾'],['timbang','Timbang','weight','⚖️'],['bigas','Bigas','rice (not cooked)','🍚'],['basket','Basket','basket','🧺'],['hipon','Hipon','shrimp','🦐'],['saging','Saging','banana','🍌']],
+  s3:[['Nasa basket ang gulay.','The vegetables are in the basket.'],['Walang tawad sa saging.','There is no discount on the bananas.','Sa saging walang tawad.'],['Isang kilo po ng bigas.','One kilo of rice, please.','Isang kilo ng bigas po.'],['Sariwa po ba ang hipon?','Is the shrimp fresh?']],
   gr:'“Isang kilo ng kamatis” is a kilo of tomatoes, “kalahating kilo” is half a kilo. “-ng” joins the number to the word.',
   s:[['Sariwa ang isda.','The fish is fresh.'],['Kalahating kilo lang po.','Only half a kilo, please.'],['May tawad po ba?','Is there a discount?']],
   q:[['Ilang kilo po?','How many kilos?',['Isang kilo po.','Alas-dose po.','Dalawampung taon po.'],['One kilo.','Twelve o’clock.','Twenty years.']],
@@ -133,6 +167,8 @@ export const ARALIN=[
   pera:200,puso:['puring','tonyo']}),
  U('Kumain sa Labas','Eating out','Order food and pay.',{
   w:[['ulam','Ulam','a dish eaten with rice'],['kanin','Kanin','cooked rice'],['tubig','Tubig','water'],['pahingi','Pahingi','may I have some'],['busog','Busog','full (after eating)'],['lahat','Lahat','all, everything']],
+  w2:[['gutom','Gutom','hungry','😋'],['kutsara','Kutsara','spoon','🥄'],['tinidor','Tinidor','fork','🍴'],['plato','Plato','plate','🍽️'],['baso','Baso','drinking glass','🥛'],['sabaw','Sabaw','broth, soup','🍲']],
+  s3:[['Gutom na po ako.','I am hungry now.'],['Pahingi po ng kutsara.','May I have a spoon.'],['Isang baso po ng tubig.','One glass of water, please.','Isang baso ng tubig po.'],['Nasa plato ang kanin at ulam.','The rice and the dish are on the plate.','Nasa plato ang ulam at kanin.']],
   gr:'“Pahingi po ng …” asks for something free, like water. Adding “nga po” makes an order polite.',
   s:[['Pahingi po ng tubig.','May I have some water.'],['Isang adobo nga po.','One adobo, please.'],['Busog na busog ako.','I am very full.']],
   q:[['Ano po ang ulam ninyo?','What dishes do you have?',['May sinigang at adobo.','May lagnat at ubo.','May sala at kuwarto.'],['There is sinigang and adobo.','There is fever and cough.','There is a living room and a bedroom.']],
@@ -141,6 +177,8 @@ export const ARALIN=[
   gift:'Treat yourself.',pera:300}),
  U('Pagluluto','Cooking','Follow and give cooking steps.',{
   w:[['hiwain','Hiwain','slice it'],['igisa','Igisa','sauté it'],['pakuluan','Pakuluan','boil it'],['haluin','Haluin','stir it'],['sibuyas','Sibuyas','onion'],['pagkatapos','Pagkatapos','after that']],
+  w2:[['kawali','Kawali','frying pan','🍳'],['kutsilyo','Kutsilyo','knife','🔪'],['asin','Asin','salt','🧂'],['kalan','Kalan','stove','🔥'],['tikman','Tikman','taste it','😋'],['bawang','Bawang','garlic','🧄']],
+  s3:[['Nasa kalan ang kawali.','The pan is on the stove.'],['Pagkatapos haluin mo.','After that, stir it.','Haluin mo pagkatapos.'],['Hiwain mo ang bawang at sibuyas.','Slice the garlic and the onion.','Hiwain mo ang sibuyas at bawang.'],['Igisa mo ang sibuyas sa kawali.','Sauté the onion in the pan.','Igisa mo sa kawali ang sibuyas.']],
   gr:'Cooking orders put the action first and “ang” before the thing: “Hiwain ang sibuyas.” Steps go “Una …, tapos …”.',
   s:[['Hiwain mo ang sibuyas.','Slice the onion.'],['Igisa mo ang bawang.','Sauté the garlic.'],['Haluin mo ang sabaw.','Stir the soup.']],
   q:[['Ano ang una nating gagawin?','What do we do first?',['Hiwain po ang sibuyas.','Kumain po tayo ng kanin.','Kumanan po tayo.'],['Slice the onion.','Let us eat rice.','Let us turn right.']],
@@ -149,6 +187,8 @@ export const ARALIN=[
   gift:'Garlic and onions to plant for Lola’s kitchen.',binhi:{s_bawang:8,s_sibuyas:8}}),
  U('Bakasyon','Vacation','Say where you will go and when you will be back.',{
   w:[['bakasyon','Bakasyon','vacation'],['pupunta','Pupunta','will go'],['sasakay','Sasakay','will ride'],['babalik','Babalik','will come back'],['barko','Barko','ship'],['maleta','Maleta','suitcase']],
+  w2:[['eroplano','Eroplano','airplane','✈️'],['litrato','Litrato','photo','📷'],['mapa','Mapa','map','🗺️'],['tiket','Tiket','ticket','🎫'],['hotel','Hotel','hotel','🏨'],['linggo','Linggo','week; also: Sunday','📅']],
+  s3:[['Nasa maleta ang tiket.','The ticket is in the suitcase.'],['Sasakay kami ng eroplano.','We will ride an airplane.'],['Pupunta kami sa hotel.','We will go to the hotel.','Sa hotel kami pupunta.'],['Babalik ako sa Linggo.','I will come back on Sunday.','Sa Linggo ako babalik.']],
   gr:'“Will do” words repeat the first sound: punta → pupunta, balik → babalik, sakay → sasakay.',
   s:[['Pupunta ako sa Cebu.','I will go to Cebu.','Sa Cebu ako pupunta.'],['Sasakay kami ng barko.','We will ride a ship.'],['Babalik ako sa Lunes.','I will come back on Monday.','Sa Lunes ako babalik.']],
   q:[['Saan ka pupunta?','Where are you going?',['Sa probinsiya po.','Sa Lunes po.','Barko po.'],['To the province.','On Monday.','A ship.']],
@@ -157,6 +197,8 @@ export const ARALIN=[
   pera:300,puso:['ben']}),
  U('Mga Pista','Festivals','Talk about the fiesta and the months.',{
   w:[['pista','Pista','fiesta'],['handaan','Handaan','feast, party'],['parol','Parol','star lantern'],['kakanin','Kakanin','rice cakes'],['pasko','Pasko','Christmas'],['tuwing','Tuwing','every time, every']],
+  w2:[['regalo','Regalo','gift','🎁'],['kandila','Kandila','candle','🕯️'],['paputok','Paputok','fireworks','🎆'],['banda','Banda','music band','🎺'],['parada','Parada','parade','🚩'],['kaarawan','Kaarawan','birthday','🎂']],
+  s3:[['May regalo si Lola.','Lola has a gift.','Si Lola may regalo.'],['May parada tuwing pista.','There is a parade every fiesta.','Tuwing pista may parada.'],['May kakanin sa handaan.','There are rice cakes at the feast.','Sa handaan may kakanin.'],['Kaarawan ni Lola ngayon.','Today is Lola’s birthday.','Ngayon kaarawan ni Lola.']],
   gr:'“Tuwing Disyembre …” means every December. Month names come from Spanish: Enero, Mayo, Disyembre.',
   s:[['Maligayang Pasko po.','Merry Christmas.'],['May handaan sa plaza.','There is a feast at the plaza.','Sa plaza may handaan.'],['Gumagawa kami ng parol.','We are making a star lantern.']],
   q:[['Kailan ang Pasko?','When is Christmas?',['Sa Disyembre po.','Sa plaza po.','Kakanin po.'],['In December.','At the plaza.','Rice cakes.']],
@@ -165,6 +207,8 @@ export const ARALIN=[
   pera:300,puso:['rey']}),
  U('Mga Lugar sa Pilipinas','Places in the Philippines','Name big places and ask if someone has been there.',{
   w:[['pilipinas','Pilipinas','the Philippines'],['isla','Isla','island'],['bulkan','Bulkan','volcano'],['talon','Talon','waterfall'],['bundok','Bundok','mountain'],['nakapunta','Nakapunta','has been to']],
+  w2:[['kuweba','Kuweba','cave','🦇'],['lawa','Lawa','lake','💧'],['lungsod','Lungsod','city','🏙️'],['probinsiya','Probinsiya','province','🌾'],['turista','Turista','tourist','📸'],['tanawin','Tanawin','view, scenery','🌄']],
+  s3:[['May lawa sa bundok.','There is a lake on the mountain.','Sa bundok may lawa.'],['Maraming turista sa isla.','There are many tourists on the island.','Sa isla maraming turista.'],['Nakapunta na siya sa bulkan.','She has been to the volcano.'],['Maganda ang tanawin dito.','The view is beautiful here.','Maganda dito ang tanawin.','Dito maganda ang tanawin.']],
   gr:'“Naka-” says you have done it before: “Nakapunta na ako sa Cebu.” “Hindi pa” means not yet.',
   s:[['Nakapunta na ako sa Maynila.','I have been to Manila.'],['Maraming isla sa Pilipinas.','There are many islands in the Philippines.','Sa Pilipinas maraming isla.'],['Mataas ang bundok.','The mountain is high.']],
   q:[['Nakapunta ka na ba sa Cebu?','Have you been to Cebu?',['Hindi pa po.','Opo, parol po.','Sa Disyembre po.'],['Not yet.','Yes, a lantern.','In December.']],
@@ -173,6 +217,8 @@ export const ARALIN=[
   gift:'For your trip.',pera:400}),
  U('Mga Alamat','Legends','Follow a short legend and retell it.',{
   w:[['alamat','Alamat','legend'],['noon','Noon','long ago, back then'],['diwata','Diwata','a spirit, fairy'],['nagalit','Nagalit','got angry'],['naging','Naging','became'],['bulaklak','Bulaklak','flower']],
+  w2:[['hari','Hari','king','👑'],['prinsesa','Prinsesa','princess','👸'],['higante','Higante','giant','🗿'],['mahika','Mahika','magic','✨'],['puno','Puno','tree','🌳'],['ibon','Ibon','bird','🐦']],
+  s3:[['Naging ibon ang prinsesa.','The princess became a bird.'],['May mahika ang bulaklak.','The flower has magic.','Ang bulaklak may mahika.'],['Nagalit ang hari sa higante.','The king got angry at the giant.','Nagalit sa higante ang hari.'],['Noon may diwata sa puno.','Long ago there was a spirit in the tree.','May diwata noon sa puno.','May diwata sa puno noon.']],
   gr:'Stories use done words: nagalit, naging, tumubo. “Noong unang panahon” means once upon a time.',
   s:[['Noong unang panahon may diwata.','Once upon a time there was a spirit.'],['Nagalit ang diwata.','The spirit got angry.'],['Naging bulaklak ang dalaga.','The young woman became a flower.']],
   q:[['Ano ang alamat?','What is a legend?',['Lumang kuwento po.','Bagong gamot po.','Sariwang gulay po.'],['An old story.','A new medicine.','A fresh vegetable.']],
@@ -181,6 +227,8 @@ export const ARALIN=[
   gift:'Seeds Lola saved for a storyteller.',pera:200,binhi:{s_kamatis:8,s_talong:8}}),
  U('Sine at Telebisyon','Cinema and television','Say what you like to watch.',{
   w:[['pelikula','Pelikula','movie'],['palabas','Palabas','a show'],['manood','Manood','to watch'],['nakakatawa','Nakakatawa','funny'],['nakakatakot','Nakakatakot','scary'],['artista','Artista','actor']],
+  w2:[['telebisyon','Telebisyon','television','📺'],['sinehan','Sinehan','movie theater','🎬'],['bida','Bida','hero of the story','🦸'],['kontrabida','Kontrabida','villain','🦹'],['umiyak','Umiyak','cried','😭'],['tumawa','Tumawa','laughed','😂']],
+  s3:[['Nakakatakot ang kontrabida.','The villain is scary.'],['Manood tayo sa sinehan.','Let us watch at the movie theater.'],['Umiyak ako sa pelikula.','I cried at the movie.','Sa pelikula ako umiyak.'],['Tumawa kami sa palabas.','We laughed at the show.','Sa palabas kami tumawa.']],
   gr:'“Nakaka-” + a feeling is something that makes you feel it: nakakatawa (funny), nakakaiyak (makes you cry).',
   s:[['Manood tayo ng pelikula.','Let us watch a movie.'],['Nakakatawa ang palabas.','The show is funny.'],['Magaling ang artista.','The actor is very good.']],
   q:[['Anong oras ang palabas?','What time is the show?',['Alas-singko po.','Sa plaza po.','Nakakatawa po.'],['At five o’clock.','At the plaza.','It is funny.']],
@@ -189,12 +237,17 @@ export const ARALIN=[
   gift:'A movie night opens at the plaza, from 5 pm.',pera:200}),
  U('Musika at Sayaw','Music and dance','Talk about songs and dances.',{
   w:[['musika','Musika','music'],['kanta','Kanta','song'],['sayaw','Sayaw','dance'],['gitara','Gitara','guitar'],['tambol','Tambol','drum'],['marunong','Marunong','knows how to']],
+  w2:[['boses','Boses','voice','🎤'],['mangaawit','Mang-aawit','singer','👩‍🎤'],['radyo','Radyo','radio','📻'],['piyano','Piyano','piano','🎹'],['palakpak','Palakpak','clapping','👏'],['makinig','Makinig','to listen','🎧']],
+  s3:[['Makinig tayo sa radyo.','Let us listen to the radio.'],['May gitara at piyano dito.','There is a guitar and a piano here.','May piyano at gitara dito.','Dito may gitara at piyano.','Dito may piyano at gitara.'],['Maganda ang boses ng mang-aawit.','The singer’s voice is beautiful.'],['Marunong ka ba ng sayaw na ito?','Do you know this dance?']],
   gr:'“Marunong” is “know how to”. Link it to the action with “-ng”: “Marunong akong kumanta.” Answer “kaunti lang” (just a little).',
   s:[['Marunong akong kumanta.','I know how to sing.'],['Sumayaw tayo sa pista.','Let us dance at the fiesta.','Sa pista sumayaw tayo.'],['Maganda ang kanta mo.','Your song is beautiful.']],
   q:[['Marunong ka bang sumayaw?','Do you know how to dance?',['Kaunti lang po.','Alas-singko po.','Bulkan po.'],['Just a little.','At five.','A volcano.']],
    ['Ano ang tinutugtog ni Kai?','What is Kai playing?',['Gitara po.','Pelikula po.','Kakanin po.'],['A guitar.','A movie.','Rice cakes.']],
    ['Kumanta ka naman.','Sing for us.',['Sige po, kakanta ako.','Hindi pa po ako nakapunta.','Pahingi po ng kanin.'],['All right, I will sing.','I have not been there yet.','May I have rice.']]],
   gift:'You finished all 24 units.',pera:500,puso:['rey','liza','kai']})];
+export const KLASE=[['Mga salita','words'],['Pakikinig','listening'],['Pangungusap','build sentences']];
+// the small everyday words an s3 sentence may use besides the unit's own twelve
+export const MALIIT='ang ng sa si ni kay mga ako ka ikaw siya kami tayo kayo ko mo niya namin ito dito may wala marami isa na pa ba po lang at hindi ano ayaw gusto nasa ngayon maganda lola'.split(' ');
 export const HANDA_NA=ARALIN.filter(u=>u.w).length;
 // ---- Lola's home remedies, the nurse and the movie night. Lines are [Tagalog, English]
 export const SAKIT={sipon:{n:'sipon (a cold)',a:['May sipon po ako.','I have a cold.'],lola:['Halika, apo. Uminom ka ng mainit na salabat.','Come, child. Drink hot ginger tea.'],nars:['Uminom po kayo ng maraming tubig at magpahinga.','Drink plenty of water and rest.']},
@@ -207,7 +260,7 @@ export const SINE=[
  {t:'Harana sa Bintana',e:'A serenade at the window',l:[['Isang gabi may kumanta sa labas.','One night, someone sang outside.'],['Binuksan niya ang bintana at ngumiti.','She opened the window and smiled.'],['Pero ang tatay niya ang unang lumabas.','But her father came out first.']]}];
 export const SINE_TANONG=['Kumusta ang pelikula?','How was the movie?',[['Nakakatawa po!','It was funny!'],['Maganda po!','It was lovely!']]];
 // the unit words join the Kwaderno. A word the farm already had keeps its first teacher
-for(const u of ARALIN)for(const[id,tl,en]of u.w||[])W[id]||=[tl,en,'celia'];
+for(const u of ARALIN)for(const[id,tl,en]of[...u.w||[],...u.w2||[]])W[id]||=[tl,en,'celia'];
 
 // ---- version 82: the little marker words, taught through cooking. A card to open any time, never a test.
 // m = the three markers of one card: [word, what it does, a sentence, its English]. q = practice: [sentence with ___, answer, choices, why]
