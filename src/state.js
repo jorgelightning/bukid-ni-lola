@@ -274,16 +274,26 @@ export const putol=(x,y)=>{const m=putolNote(x,y);if(m)return m;const k=x+','+y,
  delete S.trees[k];S.en-=PUNO.en;add('kahoy',n);count('putol');pass(30);ayosLupa();return{item:'kahoy',n,puno:t};};
 // the kalabaw's resting place and shade stay free
 const kalLugar=()=>{const[px,py]=MAPS.farm.o.P,o=[];for(let y=5+py;y<=9+py;y++)for(let x=18+px;x<=24+px;x++)o.push(x+','+y);return o;};
-// where a pond could go: clear ground LW by LH, a place to stand below it, and nothing cut off. Up to six spots, far from each other
-export const lawaMga=()=>{const F=MAPS.farm,no=new Set([...F.mesa,...F.paradahan,...(F.dyip?.tiles||[]),...F.ugnay,F.pinto.join(),...F.spots.map(s=>s.at.join()),...kalLugar()]),g=(x,y)=>bakanteLupa(x,y)&&!no.has(x+','+y),base=lakad(harang()),l=[];
- for(let y=4;y<F.h-LH-1;y++)for(let x=1;x<F.w-LW;x++){const ts=[];for(let j=0;j<LH;j++)for(let i=0;i<LW;i++)if(g(x+i,y+j))ts.push((x+i)+','+(y+j));if(ts.length<LW*LH||F.trees.some(t=>t[1]>=x-1&&t[1]<=x+LW&&t[2]>=y+LH&&t[2]<=y+LH+2))continue; // never behind a tree
-  
-  const a=[1,2].find(a=>base.has((x+a)+','+(y+LH)))||-[1,2].find(a=>base.has((x+a)+','+(y-1)))||0; // a place to stand below it, or else above it
-  if(!a||!abot(ts))continue;l.push([x,y,a]);}
- const d=(a,b)=>Math.hypot(a[0]-b[0],(a[1]-b[1])*1.2),[px,py]=F.spots[0].at,out=[];l.sort((a,b)=>d(a,[px,py])-d(b,[px,py]));if(l.length)out.push(l[0]);
- while(out.length&&out.length<6){let best=null,bd=0;for(const c of l){const m=Math.min(...out.map(o=>d(o,c)));if(m>bd){bd=m;best=c;}}if(!best||bd<5)break;out.push(best);}return out;};
-export const hukayLawa=(x,y)=>{if(S.lawa.length>=LAWA.max)return'Your farm already has '+LAWA.max+' ponds like this.';const c=lawaMga().find(q=>q[0]===x&&q[1]===y);if(!c)return'A pond cannot go there.';
- S.lawa=[...S.lawa,{x,y,a:c[2],isda:null}];count('hukay');pass(60);ayosLupa();return{i:9+S.lawa.length,puso:salamatPuso('ben')};};
+// version 125: a pond goes anywhere you drag it, like the big things of Mang Isko. One tile: '' when it can be dug, or why not
+const sagabalLawa=(x,y)=>{const F=MAPS.farm,t=x+','+y,i=saLote(F,x,y);if(x<0||x>=F.w||y<4||y>=F.h-1)return'That is outside your farm.';if(i>=0&&!S.lupa[i].k)return'That land is not yours yet.';
+ if(F.lupaLang(x,y)==='w')return'There is water there already.';if(F.trees.some(q=>q[1]===x&&q[2]===y))return'A tree stands there.';
+ for(const q in LAKI)if(tilesNg(q,...saanNa(q)).includes(t))return gawaNa(q)?'The '+TAWAG[q]+' stands there.':'Keep that spot free. The '+TAWAG[q]+' goes there when you build it.';
+ if(i<0&&F.field(x,y))return'The field is for plants. Try the grass around it.';const n=naroon(x,y);if(n>=0)return'Your '+PALAMUTI[S.palamuti[n][0]].n.toLowerCase()+' stands there. Put it away first.';if(daanDito(x,y))return'Your path is there. Clear it first.';
+ const o=S.grid[t];if(o)return o.t==='egg'?'Pick up the egg there first.':o.t==='patubig'?'The patubig stands there. Pick it up first.':o.t!=='soil'?'Clear the weeds and rocks there first.':o.k?'Something is growing there.':'That soil is dug. Cover it with grass first.';
+ if(F.solid.has(t))return'Something already stands there.';if(F.mesa.includes(t))return'Keep that spot free for the fiesta table.';if(F.ground(x,y)!=='g')return'That is the road.';if(kalLugar().includes(t))return'The kalabaw rests there.';
+ if(S.tinda?.b>0&&tindaAt().at.join()===t)return'Keep the front of the tindahan open.';
+ if(F.spots.some(s=>s.id.startsWith('lote')&&s.at.join()===t))return'Keep that spot free. It is the way to the wild land below.';
+ return!bakanteLupa(x,y)||[...F.paradahan,...(F.dyip?.tiles||[]),...F.ugnay,F.pinto.join(),...F.spots.map(s=>s.at.join())].includes(t)?'Keep that spot free. People walk and stand there.':'';};
+// where you stand to feed the fish: 1 or 2 = that many tiles from its left end, on the ground below it, minus = above it, 0 = you cannot get to it
+const tabiLawa=(x,y)=>{const R=lakad(harang());return[1,2].find(a=>R.has((x+a)+','+(y+LH)))||-[1,2].find(a=>R.has((x+a)+','+(y-1)))||0;};
+// can a pond go with its top left tile here? true, or a short reason
+export const kasyaLawa=(x,y)=>{if(!Number.isInteger(x)||!Number.isInteger(y))return'A pond cannot go there.';const ts=lawaTiles({x,y});for(const t of ts){const m=sagabalLawa(...t.split(',').map(Number));if(m)return m;}
+ if(MAPS.farm.trees.some(t=>t[1]>=x-1&&t[1]<=x+LW&&t[2]>=y+LH&&t[2]<=y+LH+2))return'The tree in front would hide it.';
+ return!tabiLawa(x,y)?'You could not walk to it there.':abot(ts)?true:'That would block the way.';};
+// the open place closest to the house, where the pond is first shown; null when the farm has no room for one
+export const unaLawa=()=>{const F=MAPS.farm,[px,py]=F.spots[0].at,l=[];for(let y=4;y<F.h-LH;y++)for(let x=0;x<=F.w-LW;x++)l.push([x,y,Math.hypot(x+1-px,(y+1-py)*1.2)]);const c=l.sort((a,b)=>a[2]-b[2]).find(q=>kasyaLawa(q[0],q[1])===true);return c?[c[0],c[1]]:null;};
+export const hukayLawa=(x,y)=>{if(S.lawa.length>=LAWA.max)return'Your farm already has '+LAWA.max+' ponds like this.';const m=kasyaLawa(x,y);if(m!==true)return m;
+ S.lawa=[...S.lawa,{x,y,a:tabiLawa(x,y),isda:null}];count('hukay');pass(60);ayosLupa();return{i:9+S.lawa.length,puso:salamatPuso('ben')};};
 export const tabunan=i=>{const q=i>=10&&S.lawa[i-10];if(!q)return'There is no pond here.';if(q.isda)return'Catch the fish first.';S.lawa=S.lawa.filter(o=>o!==q);ayosLupa();return'';};
 // the patubig waters the 8 tiles around it: at once when you set it up, anything you plant there later, and every morning
 export const around=(x,y)=>[-1,0,1].flatMap(a=>[-1,0,1].map(b=>[x+a,y+b])).filter(([a,b])=>a!==x||b!==y);
@@ -791,6 +801,9 @@ export const kasya=(k,x,y)=>{const F=MAPS.farm;if(!LAKI[k]||!Number.isInteger(x)
  for(const q of R0)if(!R.has(q)&&!ts.includes(q))return'That would block the way.';
  return[...F.spots.filter(q=>q.id!==k).map(q=>q.at),...F.trees.filter(q=>FRUIT[q[0]]).map(q=>[q[1],q[2]])].every(([a,b])=>!beside(R0,a,b)||beside(R,a,b))?true:'That would block the way.';};
 export const puwestoPili=(k,x,y)=>{if(kasya(k,x,y)!==true)return false;S.puwesto={...S.puwesto,[k]:[x,y]};if(k==='poso'||k==='balon')ayosLupa();return true;};
+// what the hand can hold (lipat.js): the four big things, and a new pond
+export const HAWAK={...Object.fromEntries(Object.keys(LAKI).map(k=>[k,{laki:LAKI[k],n:TAWAG[k],una:()=>saanNa(k),dati:()=>gawaNa(k)?saanNa(k):null,tile:(x,y)=>sagabal(k,x,y),kasya:(x,y)=>kasya(k,x,y)}])),
+ lawa:{laki:[LW,LH],n:'pond',una:unaLawa,dati:()=>null,tile:sagabalLawa,kasya:kasyaLawa}};
 // what lay on those tiles moves: a decoration back to the bayong, an egg into it, a path is lifted, weeds and rocks are cleared
 const linisin=ts=>{const back=[];S.palamuti=S.palamuti.filter(q=>{const on=lapag(...q).some(k=>ts.has(k));if(on){S.gamit={...S.gamit,[q[0]]:(S.gamit?.[q[0]]|0)+1};back.push(q[0]);}return!on;});
  for(const k of ts){if(daanDito(...k.split(',').map(Number)))daanAlis(...k.split(',').map(Number));const o=S.grid[k];if(!o)continue;if(o.t==='egg')add('itlog');delete S.grid[k];}return back;};

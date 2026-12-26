@@ -4,7 +4,6 @@ import*as st from'./state.js';
 import{FRUIT,MAPS,loteRect,saLote,punoNg}from'./maps.js';
 import{ITEMS}from'./data.js';
 import{sfx}from'./audio.js';
-import{larawan as buongBukid}from'./bukid.js';
 const GILID=['first','second','third'],TANIM=['mangga','kalamansi','papaya','kalamansi','niyog','sampalok'].map(k=>FRUIT[k]?k:'mangga');
 // your farm's new land as a picture: every piece as it is now, and piece i as it would look (look 1 field, 3 trees, 4 pond; 0 as it is)
 const larawanBukid=(i,look)=>{const F=MAPS.farm,S=st.S,x0=3,y0=F.h0,W=24,H=9,anyo=j=>j===i&&look?look:S.lupa[j].k,l=[],put=(c,x,b)=>l.push([b,c,x]),grid={};
@@ -64,20 +63,14 @@ export const lupa=({h,pic,btn,panel,close,after,peso,gold,hearBtn})=>({
   const S=st.S,back=()=>this.tinda('ben'),ok={t:'Salamat po!',en:'thank you',go:back},lahat=st.mgaLawa(),wala=lahat.filter(i=>!st.lawaNg(i).isda);
   if(wala.length)return this.isdaNiBen(wala[0]);
   if(S.lawa.length>=st.LAWA.max)return this.speak({who:'ben',text:'Your fish are still in the pond. Feed them darak every day, and catch them when they are big. Then come back, and I will bring you new ones.',reps:[ok]});
-  const l=st.lawaMga();
-  if(!l.length)return this.speak({who:'ben',text:(lahat.length?'Another pond? ':'A fish pond? ')+'I know your farm, and there is no open place big enough for one now. A pond needs clear ground, 4 tiles wide and 3 tall. Clear the weeds and rocks, or put some things away, and ask me again.',reps:[ok]});
+  if(!st.unaLawa())return this.speak({who:'ben',text:(lahat.length?'Another pond? ':'A fish pond? ')+'I know your farm, and there is no open place big enough for one now. A pond needs clear ground, 4 tiles wide and 3 tall. Clear the weeds and rocks, or put some things away, and ask me again.',reps:[ok]});
   this.speak({who:'ben',text:(lahat.length?'Another pond? Good! ':'A fish pond? Good! Fish in your own water, a few steps from Lola’s kitchen. ')+'Show me where you want it. I will bring my pala, and we dig it together. It takes about an hour.',note:h('p.note',{},'Mang Ben brings the small fish too. Friends of Mang Ben pay less for them.'),
-   reps:[{t:'Tara po, hukay tayo!',en:'come on, let us dig!',go:()=>this.saanLawa((x,y)=>{const r=st.hukayLawa(x,y);if(typeof r==='string'){sfx('no');return this.toast(r);}sfx('fanfare');close();this.scene.save();after();this.isdaNiBen(r.i,r.puso);},()=>{close();this.usapKapit('ben');},l)},{t:'Mamaya na po.',en:'later',go:back}]});
+   reps:[{t:'Tara po, hukay tayo!',en:'come on, let us dig!',go:()=>this.hukayDito()},{t:'Mamaya na po.',en:'later',go:back}]});
  },
- // where should the pond go? Your farm from above with the free places marked; tap one
- saanLawa(then,back,l,pili=0){
-  const F=MAPS.farm,c=buongBukid(),g=c.getContext('2d'),W=st.LAWA.w*16,H=st.LAWA.h*16;
-  l.forEach(([x,y],i)=>{g.fillStyle=i===pili?'rgba(74,163,223,.85)':'rgba(255,253,245,.5)';g.fillRect(x*16,y*16,W,H);g.strokeStyle=i===pili?'#fffdf5':'#4a2d1a';g.lineWidth=2;g.strokeRect(x*16+1,y*16+1,W-2,H-2);});
-  c.setAttribute('role','img');c.setAttribute('aria-label','Your farm from above, with the free places for a pond marked');
-  const box=h('div.puwesto',{},c,...l.map(([x,y],i)=>h('button',{type:'button','aria-pressed':String(i===pili),'aria-label':'Place '+(i+1),style:'left:clamp(19px,'+((x+st.LAWA.w/2)/F.w*100)+'%,calc(100% - 19px));top:clamp(19px,'+((y+st.LAWA.h/2)/F.h*100)+'%,calc(100% - 19px))',onclick:()=>{sfx('tap');this.saanLawa(then,back,l,i);}},String(i+1))));
-  panel('Saan? Where should the pond go?',[h('p.note',{},'Tap a numbered place on your farm. The pond is 4 tiles wide and 3 tall. You can fill it in again later, when it is empty.'),box],
-   {small:true,onclose:back,foot:[btn('Back',back,'plain'),btn('Dig it here',()=>then(l[pili][0],l[pili][1]))]});
- },
+ // version 125: you drag the pond to its place on your farm, the way the big things of Mang Isko are placed (lipat.js)
+ hukayDito(){let r;const mura=Math.min(...Object.keys(st.SEMILYA).map(st.presyoSemilya));
+  this.scene.lipatSimula({k:'lawa',tanong:'Dito? Here? The digging is free and takes about an hour. You choose the small fish after, from '+peso(mura)+'.',oo:'Dig it here',balik:()=>this.usapKapit('ben'),
+   gawin:(x,y)=>{r=st.hukayLawa(x,y);if(typeof r==='string')return r;sfx('water');after();this.scene.save();return'';},tapos:()=>this.isdaNiBen(r.i,r.puso)});},
  punlaan(){
   const S=st.S,back=()=>this.tinda('puring'),m=st.punoNote(),hp=Math.min(10,S.hearts.puring||0),y=st.bataAraw();
   if(m)return this.speak({who:'puring',text:'Tree seedlings? I have them, anak. But planting a tree is heavy work: a deep hole, and water carried from the poso. Come back when you are stronger.',note:h('p.note',{},'You need a top lakas of '+st.PUNO.lakas+'. Yours is '+S.max+'. Pounding rice with Lola makes you stronger.'),reps:[{t:'Sige po, babalik ako.',en:'okay, I will come back',go:back}]});
