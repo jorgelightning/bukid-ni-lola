@@ -243,7 +243,7 @@ export class Play extends Phaser.Scene{
    q.img.setPosition(q.x,q.y+1).setDepth(q.y).setTexture(this.tex(A.person(A.WHO[q.who],q.y<=141&&Math.abs(q.x-66)>1?(q.x<66?'r':'l'):'u',[1,0,3,2][Math.floor(P.t*8+i)%4])));});
   if(!left){this.martsa=st.today();this.pila=null;}}
  go(map,x,y,d,then){if(this.fade)return;this.stop();sfx('door');this.fade={t:0,mid:()=>{const r=then&&then(),q=this.fade.at;this.enter(map,...(q||[x,y]),d);this.save();return r;}};}
- sleep(late){let note;const una=st.S.goal<6;this.go('house',52,74,'d',()=>{note=st.nextDay(late);});this.fade.end=()=>{sfx('morning');if(una)this.goal();const l=st.singil();if(l.length){ui.kuha('piso',40*l.length);ui.ibalita({k:'singil',p:'flag',t:'Lola saw what you already did',s:l.map(q=>'• '+q).join('\n')+'\n+₱'+40*l.length},true);}const t=ui.umaga(note,paikliin);ui.hud();ui.say(t||'A new morning on the farm.','',una&&st.S.goal>5?()=>ui.listahan():null);};}
+ sleep(late){let note;const una=st.S.goal<6;this.go('house',52,74,'d',()=>{note=st.nextDay(late);});this.fade.end=()=>{sfx('morning');if(una)this.goal();const l=st.singil();if(l.length){ui.kuha('piso',st.gantimpala()*l.length);ui.ibalita({k:'singil',p:'flag',t:'Lola saw what you already did',s:l.map(q=>'• '+q).join('\n')+'\n+₱'+st.gantimpala()*l.length},true);}const t=ui.umaga(note,paikliin);ui.hud();ui.say(t||'A new morning on the farm.','',una&&st.S.goal>5?()=>ui.listahan():null);};}
  save(){if(st.visiting())return;const S=st.S,[,x,y]=this.lipatan?this.lipatan.mula:['',this.p.x,this.p.y];S.x=Math.round(x);S.y=Math.round(y);if(!st.save())ui.warnSave();}
  stop(){this.q=[];this.cur=null;this.sw=null;}
  // ---- resting
@@ -458,7 +458,7 @@ export class Play extends Phaser.Scene{
   if(S.hilo>=st.HILO)this.himatay(0);}
  // n = wood you dropped on the way, only in the gubat
  himatay(n){if(this.mode)this.plowMode(false);this.bumaba();this.hindiNa();this.stop();sfx('hilo');if(n)ui.ibalita({k:'nahulog',p:'kahoy',t:'You dropped '+n+' kahoy in the gubat',s:'Half of what you picked today. Everything else is safe.'},true);this.act={p:'',fall:1,t:0,d:1.9,hit:()=>{if(!st.faint())return this.sleep('hilo');this.go('house',52,74,'d',()=>{this.act=null;});this.fade.end=()=>{this.after();ui.nahimatay(n);};}};}
- goal(){if(this.live&&st.S.asked){const k=st.newSuit();if(k)ui.ibalita({k:'damit'+k,p:'mukha:me',t:'Bagong damit! New clothes: '+SUIT[k].n+' ('+SUIT[k].e+')',s:'Go home and tap the aparador to wear them.',g:'damit'},true);}const g=st.checkGoal();if(g){sfx('goal');ui.ibalita({k:'tapos:'+g,p:'flag',t:'Done: '+g,s:'+₱40'+(st.goalNow()||!st.mayGoal()?'':'. More from Lola tomorrow.')},true);ui.abot('Done! '+g,{piso:40});return;}}
+ goal(){if(this.live&&st.S.asked){const k=st.newSuit();if(k)ui.ibalita({k:'damit'+k,p:'mukha:me',t:'Bagong damit! New clothes: '+SUIT[k].n+' ('+SUIT[k].e+')',s:'Go home and tap the aparador to wear them.',g:'damit'},true);}const g=st.checkGoal();if(g){sfx('goal');ui.ibalita({k:'tapos:'+g,p:'flag',t:'Done: '+g,s:'+₱'+st.gantimpala()+(st.goalNow()||!st.mayGoal()?'':'. More from Lola tomorrow.')},true);ui.abot('Done! '+g,{piso:st.gantimpala()});return;}}
  after(){this.goal();ui.hud();this.saveT=.8;if(!this.up)this.up=st.newLevel();}
  // ---- every frame
  update(t){const dt=Math.min(.05,Math.max(0,(t-(this.t0||t))/1000));this.t0=t;const b=this.bantay||(this.bantay=bantay(this));b('step',()=>this.step(dt));b('paint',()=>this.paint());b('tago',()=>this.tago());}

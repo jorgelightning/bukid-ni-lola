@@ -6,7 +6,7 @@ import{petsaText}from'./petsa.js';
 import{MAPS,WATER,bukid}from'./maps.js';
 import{sfx}from'./audio.js';
 import*as K from'./kaibigan.js';
-import{saan,kailan,ngalan,goodAcc,ipadala,Z}from'./kodigo.js';
+import{saan,kailan,ngalan,goodAcc,ipadala,Z,bakitWala}from'./kodigo.js';
 export const when=at=>{const d=Math.round((new Date().setHours(0,0,0,0)-new Date(at).setHours(0,0,0,0))/864e5);return d<1?'sent today':d<2?'sent yesterday':'sent '+d+' days ago';};
 export const HELLO=['Tuloy ka! = Come in!','Kumain ka na ba? = Have you eaten?','Salamat sa dalaw! = Thank you for visiting!'];
 let koreoT=0,regalo=null; // when the gifts were last asked for, and the ones not shown yet
@@ -35,7 +35,7 @@ export const kalaro=({h,pic,btn,panel})=>({
   const fill=async()=>{const r=await K.listahan();if(!box.isConnected)return;
    if(r.s!==200){box.replaceChildren(h('p.note',{},K.bakit(r)));return;}
    const l=r.j.list,asked=l.filter(x=>x.asked),ok=l.filter(x=>x.ok),sent=l.filter(x=>x.sent);
-   const ans=(n,yes)=>async()=>{const q=await K.sagot(n,yes);if(q.s!==200){sfx('no');return say(K.bakit(q));}sfx(yes?'good':'tap');say(yes?'You and '+n+' are friends now.':'Request removed. '+n+' is not told.');fill();};
+   const ans=(n,yes)=>async()=>{const q=await K.sagot(n,yes);if(q.s!==200){sfx('no');return say(K.bakit(q));}sfx(yes?'good':'tap');say(yes?'You and '+n+' are friends now.':'Request removed. '+n+' is not told. If you change your mind, add them by name.');fill();};
    box.replaceChildren(...[
     asked.length?h('ul.rows.kb-ask',{},asked.map(x=>h('li',{},h('div.what',{},h('strong',{},x.name+' wants to be friends'),h('span',{},'they can visit your farm and leave gifts')),btn('Accept',ans(x.name,true),'',{'aria-label':'Accept '+x.name}),btn('No',ans(x.name,false),'plain',{'aria-label':'Say no to '+x.name})))):null,
     ok.length?h('ul.rows',{},ok.map(x=>h('li',{},h('div.what',{},h('strong',{},x.name),h('span',{},(x.day?petsaText(x.buwan,x.day)+' · ':'')+(x.t?'saved online '+kailan(x.t):'not online yet'))),
@@ -80,7 +80,7 @@ export const kalaro=({h,pic,btn,panel})=>({
    const most=pick?Math.min(K.BIGAY_MAX,M.inv[pick]):1;
    nums.replaceChildren(this.kahera(K.ngalanNg(pick),st.info(pick)?.stars,['You can give up to '+most+'.'],this.bilangan({n,top:most,num:m=>{sfx('tap');n=m;draw();},act:m=>go=this.gawin('Give '+m,K.ngalanNg(pick),()=>give())})));};
   const give=async()=>{if(!pick||(M.inv[pick]||0)<n)return;go.disabled=true;const r=await K.bigay(f.online,'gift',pick,n);
-   if(r.s!==200){go.disabled=false;sfx('no');if(r.s===400&&n>3){n=3;draw();msg.textContent='The gift road takes only 3 at a time for now. Try 3.';return;}msg.textContent=r.j?.error==='today'?'You already left a gift for '+f.online+' today. Come back tomorrow.':r.s===0?'No internet now. Your gift stays in your bayong.':K.bakit(r);return;}
+   if(r.s!==200){go.disabled=false;sfx('no');if(r.s===400&&n>3){n=3;draw();msg.textContent='The gift road takes only 3 at a time for now. Try 3.';return;}msg.textContent=r.j?.error==='today'?'You already left a gift for '+f.online+' today. Come back tomorrow.':r.s===0?bakitWala(r)+' Your gift stays in your bayong.':K.bakit(r);return;}
    M.inv[pick]-=n;if(M.inv[pick]<=0)delete M.inv[pick];st.saveAko();this.closeAll();sfx('good');this.toast('Your gift is on its way. '+f.online+' gets it the next time they play.');};
   if(l.length)draw();
   panel('Leave a gift',[h('p.note',{},'One gift a day for each friend, from your own bayong. As many of one thing as you like.'),l.length?grid:h('p.note',{},'Your bayong has nothing to give yet.'),msg],{onclose:()=>this.dalawMenu(f),foot:l.length?nums:btn('Back',()=>this.dalawMenu(f),'plain')});

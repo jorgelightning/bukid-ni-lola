@@ -51,7 +51,7 @@ export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScrol
   if(this.bagoV)l.push([G.tanda('ayos'),'Version '+this.bagoV+' is ready','Tap to see what is new. Your farm stays the same.',()=>this.bersyon()]);
   if(S.guest.length&&!S.served&&S.min<st.CLOSE)l.push([A.FACE(S.guest[0]),st.sinoBisita()+(S.min<st.OPEN?' at 5 pm':S.guest.length>1?' are here':' is here'),'Hapunan. '+(st.unaPa()?'Lola is cooking tonight. Just be home.':st.ulam().length?'Your ulam is ready ✓':'You still need an ulam.'),st.unaPa()?null:()=>this.handa()]);
   if(S.utos&&S.lang>=0){const q=st.utosDone();l.push([A.FACE('lola'),st.utosText().t+(q[1]>1?' '+q[0]+'/'+q[1]:''),q[0]>=q[1]?'Done ✓ Go to Lola':'Lola asked you',()=>this.askLola()]);}
-  if(g){const n=Math.min(g[2],S.stat[g[1]]||0),to=S.goal>5?'listahan':BUKSAN[g[1]];l.push([G.tanda('flag'),st.maikli(g)+(g[2]>1?' '+n+'/'+g[2]:''),'Your goal, +₱40'+(S.goal>5?' · '+(S.listahan[0]===st.today()?S.listahan[1]:0)+' of 3 today':''),to?()=>this[to]():null]);}
+  if(g){const n=Math.min(g[2],S.stat[g[1]]||0),to=S.goal>5?'listahan':BUKSAN[g[1]];l.push([G.tanda('flag'),st.maikli(g)+(g[2]>1?' '+n+'/'+g[2]:''),'Your goal, +₱'+st.gantimpala()+(S.goal>5?' · '+(S.listahan[0]===st.today()?S.listahan[1]:0)+' of 3 today':''),to?()=>this[to]():null]);}
   else if(st.pahingaLista())l.push([G.tanda('flag'),'All three of Lola’s tasks are done ✓','More from Lola tomorrow.',null]);
   return l;},
  balita(){

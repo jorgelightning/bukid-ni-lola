@@ -2,7 +2,7 @@
 // The service (../bukid-imbakan) keeps who is friends with whom and the gifts waiting to arrive.
 // A phone proves who it is with its save code, so only phones with an account can use this.
 import*as st from'./state.js';
-import{tawag,naka}from'./kodigo.js';
+import{tawag,naka,bakitWala}from'./kodigo.js';
 export const MAX=30;
 const ako=()=>{const k=naka();return k?.acc&&k.code?k:null;};
 export const may=()=>!!ako();
@@ -46,5 +46,5 @@ export const tanggap=mail=>{
   else if(m.kind==='salamat')out.push([m.from,m.from+' says salamat!','for your visit']);if(id&&out.length>was){na.push(id);bago=true;}}
  if(bago)S.koreo=na.slice(-120);if(out.length)st.saveAko();return out;};
 export const SAGOT={noname:'No player has that name. Check each letter.',self:'That is your own name.',already:'You are already friends.',sent:'You already asked. They can accept it next time they play.',
- full:'You have '+MAX+' friends, the most. Remove one to add another.',today:'You sent 10 requests today. Try again tomorrow.',notfriend:'You are not friends any more.',acc:'Friends by name need an account.'};
-export const bakit=r=>r.s===0?'No internet now. Nothing was sent.':r.s===503?'Online saving rests until tomorrow. Try again then.':r.s===429&&r.j?.error==='wait'?'Too many tries. Wait a little.':SAGOT[r.j?.error]||'That did not work. Try again later.';
+ full:'You have '+MAX+' friends, the most. Remove one to add another.',today:'You sent 10 requests today. Try again tomorrow.',notfriend:'You are not friends any more.',acc:'Friends by name need an account.',many:'That is enough for one day. Try again tomorrow.'};
+export const bakit=r=>r.s===0?bakitWala(r)+' Nothing was sent.':r.s===503?'Online saving rests until tomorrow. Try again then.':r.s===429&&r.j?.error==='wait'?'Too many tries. Wait a little.':SAGOT[r.j?.error]||'That did not work. Try again later.';

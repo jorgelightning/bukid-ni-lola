@@ -18,11 +18,13 @@ writeFileSync('sw.js',`// Made by tools/build.mjs. Do not edit by hand.
 const BERSYON=${n},CACHE='bukid-${v}',FILES=${JSON.stringify(['./',...files.slice(1).map(f=>'./'+f)])};
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('bukid-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+// Voices that were made again or are no longer used leave the phone when the fresh list comes in.
+const linis=async(c,n)=>{try{const l=await n.json();if(!l||Array.isArray(l))return;for(const q of await c.keys()){const u=new URL(q.url),id=decodeURIComponent(u.pathname.split('/').pop());if(id==='list.json')continue;const v=l[id.replace('.mp3','')];if(v===undefined||(u.searchParams.get('v')||'')!==v)await c.delete(q);}}catch(x){}};
 // The saved copy answers first, so the game opens the same with or without internet.
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
  // Spoken Tagalog (audio/tl) is not in the first install. Each file is fetched when first played and kept in its own cache, so it works offline afterwards. The list is fetched fresh when online.
  if(u.pathname.includes('/audio/tl/'))return e.respondWith(caches.open('boses').then(async c=>{const fresh=u.pathname.endsWith('list.json');if(!fresh){const k=await c.match(r);if(k)return k;}
-  try{const n=await fetch(r);if(n.ok)c.put(r,n.clone());return n;}catch(x){return(await c.match(r))||Response.error();}}));
+  try{const n=await fetch(r);if(n.ok){if(fresh)e.waitUntil(linis(c,n.clone()));c.put(r,n.clone());}return n;}catch(x){return(await c.match(r))||Response.error();}}));
  e.respondWith(caches.open(CACHE).then(async c=>(r.mode==='navigate'?await c.match('./'):await c.match(r,{ignoreSearch:true}))||fetch(r)));});
 `);
 console.log('version '+n+', sw.js '+v+', '+files.length+' files');

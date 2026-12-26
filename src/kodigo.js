@@ -16,6 +16,13 @@ const TS_TEST='1x00000000000000000000AA';
 // account names: 3 to 12 small letters or numbers, never a real name. Typing is cleaned as you go
 export const ngalan=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12);
 export const goodAcc=n=>/^[a-z0-9]{3,12}$/.test(n);
+// the passwords everybody tries first (the service has the same rule). Only for a new password: an old one still signs in
+const COMMON='password passw0rd qwerty qwertyui qwertyuiop asdfghjkl iloveyou sunshine princess football baseball superman welcome letmein trustno1 dragon monkey master admin computer internet whatever pokemon starwars mahalkita mahalko pilipinas philippines bukidnilola kalabaw lola'.split(' ');
+export const madali=(p,name)=>{const t=p.toLowerCase(),w=t.replace(/[^a-z]+$/,''),step=[...t].slice(1).map((c,i)=>c.charCodeAt(0)-t.charCodeAt(i));
+ return new Set(t).size<4||step.every(d=>d===1||d===-9)||step.every(d=>d===-1||d===9)||COMMON.includes(t)||COMMON.includes(w)||(!!name&&(t===name||w===name||t===name+name));};
+const MADALI='That password is too easy to guess. Try two words and a number.';
+// version 130: only blame the internet when it is the internet
+export const bakitWala=r=>globalThis.navigator?.onLine===false?'No internet now.':r?.s?'The online save had a problem.':'The online save does not answer now.';
 let store=null;try{store=globalThis.localStorage;}catch(e){}
 const lokal=()=>{try{return['localhost','127.0.0.1'].includes(location.hostname);}catch(e){return false;}};
 // on this computer only, a play test may point the game at a local copy of the service
@@ -40,6 +47,10 @@ export const pareho=(S,k)=>!!(S&&k?.h)&&(bakas(S)===k.h||bakasLuma(S)===k.h);
 // one-step undo: the farm this phone had before the last quiet update from online
 export const DATI='bukid-kodigo-dati';
 export const dati=()=>{try{const d=JSON.parse(store.getItem(DATI));return d&&st.goodFarm(d.farm)?d:null;}catch(e){return null;}};
+// version 130: the two spare farms before that one are kept too, so a second swap does not erase the first
+const DATI2='bukid-kodigo-dati2',luma2=()=>{try{const l=JSON.parse(store.getItem(DATI2));return Array.isArray(l)?l.filter(d=>d&&st.goodFarm(d.farm)):[];}catch(e){return[];}};
+export const datis=()=>[dati(),...luma2()].filter(Boolean);
+export const itago=o=>{const was=dati();if(was&&bakas(was.farm)!==bakas(o.farm))try{store.setItem(DATI2,JSON.stringify([was,...luma2()].slice(0,2)));}catch(e){}try{store.setItem(DATI,JSON.stringify(o));}catch(e){}};
 export const basa=()=>{try{const k=JSON.parse(store.getItem(KEY));return k&&tama(k.code)?k:null;}catch(e){return null;}};
 export const sulat=k=>{try{if(k)store.setItem(KEY,JSON.stringify(k));else store.removeItem(KEY);}catch(e){}};
 const NGALAN='bukid-kodigo-ngalan';
@@ -117,7 +128,7 @@ export const kunin=async(ligtas=()=>true)=>{
  if(!ligtas())return false; // not a safe moment now: the next open takes it
  const old=JSON.parse(JSON.stringify(st.S));
  if(!ilagay(k.code,r.j,q))return false;
- try{store.setItem(DATI,JSON.stringify({t:Date.now(),n:q.n,code:k.code,farm:old}));}catch(e){}
+ itago({t:Date.now(),n:q.n,code:k.code,farm:old});
  return true;};
 // ---- both devices played (version 76): no question. The farm with more play stays, and the other is kept in DATI for an undo.
 // Play is what the player did (every counted action), never how long the game was open: the clock, sleeping and fainting do not count
@@ -131,15 +142,20 @@ export const pumili=async(ligtas=()=>true)=>{
  const r=await tawag('get',{code:k.code}),q=basa();
  if(r.s!==200||!q?.two||q.code!==k.code||st.visiting()||!st.goodFarm(r.j.farm)||!r.j.meta||!ligtas())return null;
  const F=r.j.farm,o=r.j.meta,w=alin(st.S,F,o,q.i),a=iskor(st.S),b=iskor(F),tahimik=Number.isFinite(q.i)&&(a-q.i<=0||b-q.i<=0),da=araw(st.S),db=araw(F),sa=petsaT(st.S.buwan||0,st.S.day),sb=petsaT(F.buwan||0,F.day);
- if(w==='dito'){try{store.setItem(DATI,JSON.stringify({t:Date.now(),n:o.n,code:k.code,farm:F,mula:'online'}));}catch(e){}q.n=o.n;q.force=true;q.h='';delete q.two;delete q.newer;sulat(q);ipadala('now');}
- else{const old=JSON.parse(JSON.stringify(st.S));if(!ilagay(k.code,r.j,q))return null;try{store.setItem(DATI,JSON.stringify({t:Date.now(),n:q.n,code:k.code,farm:old,mula:'dito'}));}catch(e){}}
+ if(w==='dito'){itago({t:Date.now(),n:o.n,code:k.code,farm:F,mula:'online'});q.n=o.n;q.force=true;q.h='';delete q.two;delete q.newer;sulat(q);ipadala('now');}
+ else{const old=JSON.parse(JSON.stringify(st.S));if(!ilagay(k.code,r.j,q))return null;itago({t:Date.now(),n:q.n,code:k.code,farm:old,mula:'dito'});}
  return{w,a,b,da,db,sa,sb,tahimik};};
 // version 120: a game update changes the saved farm a little as it loads (new things get their starting values). That is not play:
 // if the farm on this device matched its online copy before loading, it still does after
 export const hilaw=()=>{try{return JSON.parse(store.getItem('bukid-ni-lola-1'));}catch(e){return null;}};
 export const gising=raw=>{const k=basa();if(!k||!raw||!st.S||!pareho(raw,k)||pareho(st.S,k))return false;k.h=bakas(st.S);sulat(k);return true;};
 // undo the last quiet update: this phone's farm from before comes back, and goes online from here
-export const ibalik=()=>{const d=dati();if(!d||!st.fromFarm(d.farm))return false;try{store.removeItem(DATI);}catch(e){}const q=basa();if(q){delete q.newer;delete q.two;sulat(q);}return true;};
+// version 130: a new password; iba: with a new save code in the same step, kept on this phone right away. half: the password is new, the code is not
+export const palitPw=async(code,pw,iba)=>{const to=iba?gawaKodigo():'';let r=await tawag('repass',{code,pw,...(to?{to}:{})});
+ if(to&&r.s===400&&r.j?.error!=='easy'){r=await tawag('repass',{code,pw});if(r.s===200){const q=await tawag('rotate',{code,to,pw});if(q.s!==200&&(q.s||(await tawag('peek',{code:to})).s!==200))return{r,to:'',half:true};}} // a service from before version 130: two steps
+ else if(to&&!r.s&&(await tawag('peek',{code:to})).s===200)r={s:200,j:{}}; // it was done, only the answer got lost
+ if(to&&r.s===200)sulat({...basa(),code:to});return{r,to};};
+export const ibalik=(i=0)=>{const l=datis(),d=l[i];if(!d||!st.fromFarm(d.farm))return false;try{if(i||!dati())store.setItem(DATI2,JSON.stringify(luma2().filter(z=>z.t!==d.t)));else store.removeItem(DATI);}catch(e){}const q=basa();if(q){delete q.newer;delete q.two;sulat(q);}return true;};
 export const simula=()=>{if(!saan())return;const go=w=>()=>{ipadala(w);};setInterval(go('timer'),6e4);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){tago=Date.now();ipadala('hide');}});addEventListener('pagehide',go('hide'));addEventListener('online',go('online'));addEventListener('blur',go('blur'));};
 // version 122: signed in, and the farm here is not the one online yet
@@ -220,7 +236,7 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
    const sb=h('button.btn.plain.dalawa.kodigo',{type:'button','aria-label':'Show my code, tap twice or hold',
     onclick:()=>{if(held){held=false;return;}if(shown)return show(false);if(once&&Date.now()-once<2000){once=0;return show(true);}once=Date.now();b.textContent='tap once more to see it';},
     onpointerdown:()=>{held=false;clearTimeout(th);th=setTimeout(()=>{held=true;show(true);},600);},onpointerup:()=>clearTimeout(th),onpointerleave:()=>clearTimeout(th)},a,b);
-   const d=dati(),undo=d?row(d.mula==='online'?'Bring back the other farm':'Undo the update from online',(d.mula==='online'?'the farm from your other device, ':'bring back this phone’s farm from ')+where(d.farm),()=>this.kodigoIbalik()):null;
+   const ds=datis(),d=ds[0],undo=ds.length>1?row('Bring back an older farm',ds.length+' farms from your devices are kept',()=>this.kodigoIbalik()):d?row(d.mula==='online'?'Bring back the other farm':'Undo the update from online',(d.mula==='online'?'the farm from your other device, ':'bring back this phone’s farm from ')+where(d.farm),()=>this.kodigoIbalik()):null;
    const more=h('div.menu',{hidden:true},undo,sb,row('Make a new code','if someone saw your code',()=>this.kodigoBago()),row('Turn off and delete the online copy','the farm stays on this phone',()=>this.kodigoPatay()));
    const mb=row('More about my online farm',d?'undo the update, save code, new code':'save code, new code, delete',()=>{mb.remove();more.hidden=false;});mb.classList.add('kd-more');
    out.push(menu(on.acc?row('Change my password','choose a new one',()=>this.kodigoPalit()):gold('Sign in','I already have an account',()=>this.kodigoPasok()),
@@ -230,9 +246,9 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
   if(said){out.push(kind(said));said='';}
   return out;},
  // a new code (Make a new code): shown once
- kodigoIpakita(c){
+ kodigoIpakita(c,sabi){
   const bk=()=>{said='New code ready. The old one does not work anymore.';this.kodigoBalik();},m=h('p.note',{role:'status',style:'text-align:center'},'');
-  panel('Your new save code',[malaki(c),h('p.kd-keep',{},'Write this down or take a photo. Anyone with this code can open your farm. Lola cannot find it for you. The old code no longer works.'),m],{small:true,onclose:bk,foot:menu(
+  panel('Your new save code',[sabi?h('p',{},sabi):null,malaki(c),h('p.kd-keep',{},'Write this down or take a photo. Anyone with this code can open your farm. Lola cannot find it for you. The old code no longer works.'),m],{small:true,onclose:bk,foot:menu(
    btn('I wrote it down',bk,'big'),
    btn('Copy',async()=>{try{await navigator.clipboard.writeText(pangkat(c).join('-'));m.textContent='Copied. Paste it in a safe place, like a note to your parent.';}catch(e){m.textContent='Could not copy on this phone. Write the code down on paper instead.';}},'plain'))});},
  kodigoBago(){
@@ -244,13 +260,13 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
    else if(r.s===404&&acc)m.replaceChildren(kind(r.j.wait?'Please wait a minute, then try again.':'That password is not right. Your code is the same.'));
    else if(r.s===429)m.replaceChildren(kind('Please wait a minute, then try again. Your code is the same.'));
    else if(r.s===404){sulat({gone:1,code:'',n:0});bk();}
-   else{said=r.s===503?'Online saving rests until tomorrow. Your code is the same.':'No internet now. Your code is the same; try again later.';bk();}},'plain'))});},
+   else{said=r.s===503?'Online saving rests until tomorrow. Your code is the same.':bakitWala(r)+' Your code is the same; try again later.';bk();}},'plain'))});},
  kodigoPatay(){
   const bk=()=>this.kodigoBalik();
   panel('Turn off and delete?',[h('p',{},'Your farm stays on this phone. The online copy and its code are deleted. This cannot be undone.')],{small:true,onclose:bk,foot:menu(btn('Keep it online',bk,'big'),btn('Turn off and delete',async()=>{
    const k=naka();if(!k)return bk();const r=await tawag('delete',{code:k.code});
    if(r.s===200||r.s===404){sulat(null);said='The online copy is deleted. Your farm is still on this phone.';}
-   else said=r.s===503?'Online saving rests until tomorrow. Nothing was deleted yet.':'No internet now. Nothing was deleted; try again later.';
+   else said=r.s===503?'Online saving rests until tomorrow. Nothing was deleted yet.':bakitWala(r)+' Nothing was deleted; try again later.';
    bk();},'plain'))});},
  // 2. a new phone: "Sign in", or "Save my farm offline" for a save code or a backup code
  // first screen: one way in for a farm that lives somewhere else
@@ -273,7 +289,7 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
   const bk=from==='pasok'?()=>this.kodigoPasok():()=>this.kodigoBalik(),k=naka(),n=this.kdName(),[p,e]=this.kdPw('new-password'),m=h('div',{}),rb=robot();let busy=false;
   const go=async()=>{if(busy)return;const name=ngalan(n.value),pw=p.value;
    if(!goodAcc(name))return m.replaceChildren(kind('Account name: 3 to 12 small letters or numbers.'));
-   if(pw.length<8)return m.replaceChildren(kind('Password: at least 8 letters or numbers.'));
+   if(pw.length<8)return m.replaceChildren(kind('Password: at least 8 letters or numbers.'));if(madali(pw,name))return m.replaceChildren(kind(MADALI));
    const code=k?.code||gawaKodigo(),body={code,name,pw,farm:bukidKo()};
    if(rb){body.ts=robotToken(rb);if(!body.ts)return m.replaceChildren(kind('Wait for the robot check, then try again.'));}
    busy=true;m.replaceChildren(note('Making your account…'));const r=await tawag('join',body);busy=false;if(r.s===200)last=Date.now(); // it was a save: the next one keeps the usual gap
@@ -281,7 +297,7 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
     sulat({code,n:r.j.n,h:bakas(bukidKo()),t:Date.now(),st:'ok',acc:name});this.scene.save();return this.kodigoIpakita2(code,name);}
    if(r.s===409&&r.j.error==='has'){const q=basa();if(q){q.acc=r.j.name;sulat(q);}said='This farm already has an account: '+r.j.name+'.';return bk();}
    try{if(rb)globalThis.turnstile.reset(rb.dataset.w);}catch(q){}
-   m.replaceChildren(kind(r.s===409?'That name is taken. Try another, like adding a number.':r.s===403&&r.j.error==='full'?'Lola’s online save is full for now: 50 farms already. Your farm is safe on this phone, and “Save my farm offline” still works.':r.s===403?'The robot check did not pass. Try again.':r.s===429&&r.j.error==='many'?'Too many new accounts from this internet today. Try again tomorrow. Your farm is safe on this phone.':r.s===429?'Please wait a minute, then try again.':r.s===503&&r.j.error==='rest'?'Online saving rests until tomorrow. Nothing was made.':r.s===400?'Check the name and password, then try again.':'No internet now. Nothing was made. Try again when you have internet.'));};
+   m.replaceChildren(kind(r.s===409?'That name is taken. Try another, like adding a number.':r.s===403&&r.j.error==='full'?'Lola’s online save is full for now: 50 farms already. Your farm is safe on this phone, and “Save my farm offline” still works.':r.s===403?'The robot check did not pass. Try again.':r.s===429&&r.j.error==='many'?'Too many new accounts from this internet today. Try again tomorrow. Your farm is safe on this phone.':r.s===429?'Please wait a minute, then try again.':r.s===503&&r.j.error==='rest'?'Online saving rests until tomorrow. Nothing was made.':r.s===400&&r.j.error==='easy'?MADALI:r.s===400?'Check the name and password, then try again.':bakitWala(r)+' Nothing was made. Try again later.'));};
   p.addEventListener('keydown',ev=>{if(ev.key==='Enter')go();});
   panel(k?'Add a name and password':'Make an account',[note('With a name and password, your farm comes back on any phone. No email, no real name.'),this.kdFld('Account name',n,'Not your real name. Small letters and numbers, like kit2026.'),this.kdFld('Password',p,'At least 8. Not the same as your other passwords.',e),rb,note('Lola never keeps your password. She keeps only a scrambled check of it, so nobody can read it, not even us.'),m],{small:true,onclose:bk,foot:menu(btn(k?'Save my name and password':'Make my account',go,'big'),btn(from==='pasok'?'Back':'Not now',bk,'plain'))});
   setTimeout(()=>n.focus(),0);},
@@ -294,11 +310,15 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
   panel('Saved online',[lola('“Ayos na, apo! Salamat po.”'),note('Your farm is saved online under '+name+'. On another phone or computer, tap “Sign in” on the first screen.')],{small:true,onclose:()=>this.kodigoBalik(),foot:menu(btn('OK',()=>this.kodigoBalik(),'big'))});},
  kodigoPalit(){
   const bk=()=>this.kodigoBalik(),[p,e]=this.kdPw('new-password'),m=h('div',{});
-  panel('Change my password',[this.kdFld('New password',p,'At least 8.',e),m],{small:true,onclose:bk,foot:menu(btn('Save new password',async()=>{
-   const k=naka();if(!k)return bk();if(p.value.length<8)return m.replaceChildren(kind('Password: at least 8 letters or numbers.'));
-   const r=await tawag('repass',{code:k.code,pw:p.value});
+  // iba: someone else may know the old password. The save code changes too, so every other device has to sign in again
+  let busy=false;const go=async iba=>{
+   const k=naka(),pw=p.value;if(!k)return bk();if(busy)return;if(pw.length<8)return m.replaceChildren(kind('Password: at least 8 letters or numbers.'));if(madali(pw,k.acc))return m.replaceChildren(kind(MADALI));
+   busy=true;const{r,to,half}=await palitPw(k.code,pw,iba);
+   if(half){busy=false;said='Your password is changed, but your other devices are still signed in. Tap “Make a new code” to sign them out.';return bk();}
+   busy=false;if(r.s===200&&to){return this.kodigoIpakita(to,'Your password is changed. Your other devices need to sign in again with the new one.');}
    if(r.s===200){said='Your password is changed. Use it next time you sign in.';return bk();}
-   m.replaceChildren(kind(r.s===429?'Please wait a minute, then try again.':r.s===503?'Online saving rests until tomorrow. Nothing changed.':r.s===404?'This farm has no account online now. Nothing changed.':'No internet now. Nothing changed; try again later.'));},'big'),btn('Back',bk,'plain'))});},
+   m.replaceChildren(kind(r.s===400&&r.j.error==='easy'?MADALI:r.s===429?'Please wait a minute, then try again.':r.s===503?'Online saving rests until tomorrow. Nothing changed.':r.s===404?'This farm has no account online now. Nothing changed.':bakitWala(r)+' Nothing changed; try again later.'));};
+  panel('Change my password',[this.kdFld('New password',p,'At least 8.',e),m,note('Does someone else know the old one? Then sign out your other devices too. You get a new save code to write down.')],{small:true,onclose:bk,foot:menu(btn('Save new password',()=>go(false),'big'),row('Save and sign out other devices','with a new save code',()=>go(true)),btn('Back',bk,'plain'))});},
  kodigoLabas(){
   const bk=()=>this.kodigoBalik();
   panel('Sign out on this phone?',[h('p',{},'Your farm stays on this phone and online. This phone stops saving it online until you sign in again.'),note('This phone remembers your account name, so next time you only type your password.')],{small:true,onclose:bk,foot:menu(btn('Stay signed in',bk,'big'),btn('Sign out',()=>{tandaan(naka()?.acc);sulat(null);said='Signed out on this phone. Your farm is still here and online.';bk();},'plain'))});},
@@ -310,19 +330,19 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
    if(r.s===200&&st.goodFarm(r.j.farm)&&tama(r.j.code)){found={code:r.j.code,farm:r.j.farm,meta:r.j.meta,acc:name};return this.kodigoNakita();}
    if(r.s===404||r.s===429){if(r.s===429||r.j.wait){restUntil=Date.now()+Math.max(60,r.j.wait||0)*1000;return m.replaceChildren(kind('Please wait a minute, then try again. Your farm is not going anywhere.'));}
     return m.replaceChildren(kind('The name or password is not right. Check small letters and numbers.'));}
-   m.replaceChildren(kind(r.s===503?'Online saving rests until tomorrow. Try again tomorrow.':'No internet now. Try again later.'));};
+   m.replaceChildren(kind(r.s===503?'Online saving rests until tomorrow. Try again tomorrow.':bakitWala(r)+' Try again later.'));};
   p.addEventListener('keydown',ev=>{if(ev.key==='Enter')go();});
   panel('Sign in',[note('Your account name and password bring your farm to this phone.'),this.kdFld('Account name',n,nm?'Filled in from last time. Not you? Type your own name.':''),this.kdFld('Password',p,'',e),m,menu(btn('Sign in',go,'big'),btn('Forgot my password',()=>this.kodigoLimot(),'plain'),btn('Back',back,'plain')),h('h3.kd-nag',{},'No account yet?'),menu(row('Make an account','free, no email, about a minute',()=>this.kodigoGawa('pasok')))],{small:true,locked:false,onclose:back});
   setTimeout(()=>(nm?p:n).focus(),0);},
  // forgot the password: the save code and a new password
  kodigoLimot(){
   const c=h('input.kd-text',{type:'text',maxlength:'40',autocomplete:'off',autocapitalize:'characters',spellcheck:'false',placeholder:'XXXX-XXXX-XXXX-XXXX-XXXX'}),[p,e]=this.kdPw('new-password'),m=h('div',{});
-  const go=async()=>{const code=ayusin(c.value);if(!tama(code))return m.replaceChildren(kind('The save code has 20 letters and numbers. Check each one.'));if(p.value.length<8)return m.replaceChildren(kind('Password: at least 8 letters or numbers.'));
+  const go=async()=>{const code=ayusin(c.value);if(!tama(code))return m.replaceChildren(kind('The save code has 20 letters and numbers. Check each one.'));if(p.value.length<8)return m.replaceChildren(kind('Password: at least 8 letters or numbers.'));if(madali(p.value))return m.replaceChildren(kind(MADALI));
    if(Date.now()<restUntil)return m.replaceChildren(kind('Please wait a minute, then try again.'));
    const r=await tawag('repass',{code,pw:p.value});
    if(r.s===200){const g=await tawag('get',{code});if(g.s===200&&st.goodFarm(g.j.farm)){found={code,farm:g.j.farm,meta:g.j.meta,acc:r.j.name};said='';return this.kodigoNakita();}}
    if(r.s===404||r.s===429){if(r.s===429||r.j.wait){restUntil=Date.now()+Math.max(60,r.j.wait||0)*1000;return m.replaceChildren(kind('Please wait a minute, then try again.'));}return m.replaceChildren(kind('No account has this save code. Check each letter.'));}
-   m.replaceChildren(kind(r.s===503?'Online saving rests until tomorrow.':'No internet now. Try again later.'));};
+   m.replaceChildren(kind(r.s===400&&r.j.error==='easy'?MADALI:r.s===503?'Online saving rests until tomorrow.':bakitWala(r)+' Try again later.'));};
   panel('Forgot my password',[h('p',{},'Type the save code you wrote down when you made your account. Then choose a new password.'),this.kdFld('Save code',c),this.kdFld('New password',p,'At least 8.',e),note('No save code? If another phone is still signed in, open Settings there and tap “Change my password”.'),m],{small:true,onclose:()=>this.kodigoPasok(),foot:menu(btn('Save new password',go,'big'),btn('Back',()=>this.kodigoPasok(),'plain'))});
   setTimeout(()=>c.focus(),0);},
  kodigoTipa(msg){
@@ -347,18 +367,18 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
   if(r.s===404||r.s===429){tries++;if(r.s===429||r.j.wait||tries>=3){restUntil=Date.now()+Math.max(60,(r.j.wait||0))*1000;tries=0;return this.kodigoTipa('Please wait a minute, then try again. Your farm is not going anywhere.');}return this.kodigoTipa('No farm has this code. Check each letter.');}
   if(r.s===503&&r.j.error==='rest')return this.kodigoTipa('Online saving rests until tomorrow. Your code is fine, try again tomorrow.');
   if(r.s===400)return this.kodigoTipa('No farm has this code. Check each letter.');
-  panel('No internet',[kind('No internet now. Your code is fine, try again later.')],{small:true,onclose:()=>this.kodigoBalik(),foot:menu(btn('Try again',()=>this.kodigoHanap(),'big'),btn('Back',()=>this.kodigoBalik(),'plain'))});},
+  panel(globalThis.navigator?.onLine===false?'No internet':'Not now',[kind(bakitWala(r)+' Your code is fine, try again later.')],{small:true,onclose:()=>this.kodigoBalik(),foot:menu(btn('Try again',()=>this.kodigoHanap(),'big'),btn('Back',()=>this.kodigoBalik(),'plain'))});},
  kodigoCard(f,head,when,here,go,newer){return h('div.kd-card'+(here?'.kd-here':''),{},h('h3',{},head),newer?h('strong.kd-new',{},'Further along'):null,this.face(f),h('span',{},(f.name||'Farmer')+' · '+where(f)),h('span',{},peso(Math.round(f.gold))),h('span',{},when),go?btn('Keep this one',go):null);},
  kodigoNakita(){
   const f=found.farm,has=!!st.S.stat.begun;
-  panel('Is this your farm?',[h('div.kd-farm',{},this.face(f),h('div.what',{},h('strong',{},(f.name||'Your')+'’s farm'),h('span',{},where(f)+' · '+peso(Math.round(f.gold))),h('span',{},'saved '+kailan(found.meta.t))))],{small:true,onclose:()=>this.kodigoBalik(),foot:menu(btn('This is my farm',()=>has&&bakas(st.S)!==bakas(f)?this.kodigoAlin():this.kodigoKuha(),'big'),btn('Not mine, go back',()=>this.kodigoTipa(),'plain'))});},
+  panel('Is this your farm?',[h('div.kd-farm',{},this.face(f),h('div.what',{},h('strong',{},(f.name||'Your')+'’s farm'),h('span',{},where(f)+' · '+peso(Math.round(f.gold))),h('span',{},'saved '+kailan(found.meta.t))))],{small:true,onclose:()=>this.kodigoBalik(),foot:menu(btn('This is my farm',()=>has&&bakas(st.S)!==bakas(f)?this.kodigoAlin():this.kodigoKuha(),'big'),btn('Not mine, go back',()=>found?.acc?this.kodigoPasok():this.kodigoTipa(),'plain'))});},
  kodigoAlin(sure){
   const S=st.S,f=found.farm,acc=found.acc,mine=araw(S)!==araw(f)?araw(S)>araw(f):(S.seen||0)>(found.meta.t||0),up=!acc||mine,keep=btn('Keep this phone’s farm',()=>this.kodigoTapos(false),up?'big':'plain');
   if(sure)return panel('Which farm?',[h('h3.red',{},'Are you sure?'),h('p',{},'The farm on this phone ('+where(S)+', '+peso(S.gold)+') will be gone for good. The online farm ('+where(f)+') comes in its place.')],{small:true,onclose:()=>this.kodigoBalik(),foot:menu(keep,btn('Yes, replace it',()=>this.kodigoKuha(),'plain'))});
   const take=btn(acc?'Use the online farm':'Replace it with the online farm',()=>this.kodigoAlin(true),up?'plain':'big');
   panel('Which farm?',[h('h3.red',{},'This phone already has a farm'),h('p',{},acc?'Either way, this phone signs in as '+acc+'. Which farm do you keep? The other one is replaced.'+(naka()&&!naka().acc?' The copy saved online with this phone’s save code stays online; it just stops updating.':''):'If you open the online farm, the farm on this phone will be replaced.'),h('div.kd-two',{},this.kodigoCard(S,'On this phone','played '+kailan(S.seen),true,null,acc&&mine),this.kodigoCard(f,'Online','saved '+kailan(found.meta.t),false,null,acc&&!mine))],{small:true,onclose:()=>this.kodigoBalik(),foot:menu(...(up?[keep,take]:[take,keep]))});},
  kodigoKuha(){
-  if(!ilagay(found.code,found))return this.kodigoTipa('That farm could not be opened. Your farm was not changed.');
+  if(!ilagay(found.code,found)){const t=(st.masBago(found.farm)?'That farm was saved by a newer version of the game. Get the newest version first.':'That farm could not be opened.')+' Your farm was not changed.';if(!found.acc)return this.kodigoTipa(t);said=t;return this.kodigoBalik();}
   if(found.acc){const q=basa();if(q){q.acc=found.acc;q.shown=1;sulat(q);}}
   typed=['','','','',''];const S=st.S;this.scene.enter(S.map,S.x,S.y,'d');this.kodigoTapos(true);},
  kodigoTapos(got){
@@ -408,15 +428,16 @@ export const kodigo=({h,pic,btn,panel,close,peso,A,petsaText})=>{
   if(!dito){this.scene.save?.();const q=basa();if(q){q.h=bakas(st.S);sulat(q);}}bago();return true;},
  kodigoDalawa(laro){
   const k=naka();if(!k?.two)return laro?this.kdTapos():this.kodigoBalik();const S=st.S,o=k.two,O={...S,...o,me:S.me,suit:S.suit},una=araw(S)!==araw(O)?araw(S)>araw(O):(S.seen||0)>(o.t||0);
-  const phone=async()=>{const q=naka();if(!q)return this.kodigoBalik();const r=await tawag('get',{code:k.code});if(r.s===200&&st.goodFarm(r.j.farm))try{store.setItem(DATI,JSON.stringify({t:Date.now(),n:o.n,code:k.code,farm:r.j.farm}));}catch(e){}
+  const phone=async()=>{const q=naka();if(!q)return this.kodigoBalik();const r=await tawag('get',{code:k.code});if(r.s===200&&st.goodFarm(r.j.farm))itago({t:Date.now(),n:o.n,code:k.code,farm:r.j.farm});
    q.n=o.n;q.force=true;q.h='';delete q.two;sulat(q);ipadala('now');this.kodigoPinili('You kept the farm from this phone ('+where(S)+'). The online copy now matches it.');};
   const online=async()=>{const r=await tawag('get',{code:k.code});
    const old=JSON.parse(JSON.stringify(st.S));
-   if(r.s===200&&ilagay(k.code,r.j,k)){try{store.setItem(DATI,JSON.stringify({t:Date.now(),n:k.n,code:k.code,farm:old}));}catch(e){}const N=st.S;this.scene.enter(N.map,N.x,N.y,'d');return this.kodigoPinili('This phone now has the farm from your other phone ('+where(N)+'). It keeps saving online.');}
-   panel('Two farms',[kind(r.s===503?'Online saving rests until tomorrow. Nothing was replaced.':'No internet now. Nothing was replaced; try again later.')],{small:true,onclose:()=>this.kodigoBalik(),foot:menu(btn('Back',()=>this.kodigoBalik(),'big'))});};
+   if(r.s===200&&ilagay(k.code,r.j,k)){itago({t:Date.now(),n:k.n,code:k.code,farm:old});const N=st.S;this.scene.enter(N.map,N.x,N.y,'d');return this.kodigoPinili('This phone now has the farm from your other phone ('+where(N)+'). It keeps saving online.');}
+   panel('Two farms',[kind(r.s===503?'Online saving rests until tomorrow. Nothing was replaced.':bakitWala(r)+' Nothing was replaced; try again later.')],{small:true,onclose:()=>this.kodigoBalik(),foot:menu(btn('Back',()=>this.kodigoBalik(),'big'))});};
   panel('Two farms',[h('p',{},'Your farm on this phone and your online farm are different. Maybe you played on another phone. Which one do you keep?'),h('div.kd-two',{},this.kodigoCard(S,'This phone','played '+kailan(S.seen),true,phone,una),this.kodigoCard(O,'Online','saved '+kailan(o.t),false,online,!una)),note('Nothing is replaced until you choose. The farm you do not keep is saved on this device as a backup (Settings, then More about my online farm).')],{small:true,onclose:()=>laro?this.kdTapos():this.kodigoBalik()});},
- kodigoIbalik(){const d=dati(),bk=()=>this.kodigoBalik();if(!d)return bk();
+ kodigoIbalik(i){const l=datis(),d=l[i||0],bk=()=>this.kodigoBalik();if(!d)return bk();
+  if(l.length>1&&i===undefined)return panel('Which farm?',[note('These farms were here, or on your other device, before a newer one took their place.'),menu(l.map((q,j)=>row(where(q.farm)+' · '+peso(Math.round(q.farm.gold)),(q.mula==='online'?'from your other device':'from this phone')+', kept '+kailan(q.t),()=>this.kodigoIbalik(j))))],{small:true,onclose:bk,foot:menu(btn('Back',bk,'big'))});
   panel('Undo the update?',[h('p',{},(d.mula==='online'?'This phone kept its own farm '+kailan(d.t)+' because it was further along. This brings back the farm from your other device (':'This phone took the farm from online '+kailan(d.t)+'. Undo brings back the farm this phone had then (')+where(d.farm)+', '+peso(Math.round(d.farm.gold))+'), and it goes online from here. The farm on this phone now ('+where(st.S)+') will be replaced.')],{small:true,onclose:bk,foot:menu(btn('Keep it as it is',bk,'big'),btn('Undo the update',()=>{
-   if(!ibalik()){said='That did not work. Nothing changed.';return bk();}const N=st.S;this.scene.enter(N.map,N.x,N.y,'d');this.scene.save();ipadala('now');said=d.mula==='online'?'The farm from your other device is here now.':'This phone’s farm from before is back.';bk();},'plain'))});},
+   if(!ibalik(i||0)){said='That did not work. Nothing changed.';return bk();}const N=st.S;this.scene.enter(N.map,N.x,N.y,'d');this.scene.save();ipadala('now');said=d.mula==='online'?'The farm from your other device is here now.':'This phone’s farm from before is back.';bk();},'plain'))});},
  kodigoPinili(t){panel('Saved online',[lola('“Ayos na, apo! Salamat po.”'),note(t)],{small:true,onclose:()=>this.kdTapos(),foot:menu(btn('Play',()=>this.kdTapos(),'big'))});},
  };};
