@@ -30,7 +30,7 @@ for(const[f,s]of files)for(const m of s.matchAll(/\[([^\]\[']{2,90})\]/g))if(/^[
 const{ITEMS}=await import(pathToFileURL(join(src,'data.js')).href);
 for(const m of[0,800,1200]){const g=L.greet(m);add(2,g);add(2,g.replace(', apo',''));}
 for(const a of L.ASK)for(const n of[1,2,3])for(const k of L.BRING)add(2,a[0]+' '+L.NUM[n]+' '+ITEMS[k][0].toLowerCase()+'.');
-for(const k of['aso','pusa','itik','biik','kambing'])add(2,L.AMPON(k)[0]);
+for(const k of['aso','pusa','itik','biik','kambing','tupa'])add(2,L.AMPON(k)[0]);add(2,'Pabili po ng');
 // whole sentences a neighbor says that are shown with [Tagalog] parts inside (the speaker plays the whole sentence)
 for(const t of['Naririnig ko, nagluluto ka na! Gusto mo ba ng maliit na tindahan sa bahay ni Lola?'])add(2,t);
 // cooking: Lola asks for each ingredient ("Ilagay ang bawang.", the player taps it) and corrects a wrong pick ("Hindi iyan. Ito ang sibuyas.")
