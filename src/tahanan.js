@@ -220,15 +220,10 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  // ---- baul ni Lola: fish, photos and what you made
  baul(sel,tab='isda',back){
   const S=st.S,n=st.nahuli(),again=(q,t=tab)=>keepScroll(()=>this.baul(q,t,back)),out=back||close;
-  if(tab==='larawan'){
+  {// version 146: the fish moved to the Aklat ng Bukid, so the baul always opens on the photos
    const ids=[...Object.keys(KUWENTO),'salo'],has=k=>k==='salo'?!!S.salo:!!S.kwento[k],q=ids.includes(sel)&&has(sel)?sel:ids.find(has),cap=k=>k==='salo'?'One table. Everybody.':KUWENTO[k].photo;
-   return panel('Baul ni Lola',[tabs([['isda','Isda: fish'],['larawan','Larawan: photos']],tab,t=>this.baul('',t,back)),q?h('div.served',{},pic(G.LARAWAN(q),3),h('p',{},cap(q))):h('p',{},'No photos yet. Reach 10 hearts with someone, and they will have something to tell you.'),
+   return panel('Baul ni Lola',[btn('Isda: the fish are in the Aklat ng Bukid',()=>this.aklat('isda',null,()=>this.baul('','larawan',back)),'plain'),q?h('div.served',{},pic(G.LARAWAN(q),3),h('p',{},cap(q))):h('p',{},'No photos yet. Reach 10 hearts with someone, and they will have something to tell you.'),
     h('div.isda',{},ids.map(k=>h('button'+(has(k)?'':'.wala'),{type:'button','aria-pressed':String(k===q),'aria-label':has(k)?cap(k):'Not yet',onclick:()=>{sfx('tap');if(has(k))return again(k);this.toast(k==='salo'?'From the long table in the plaza.':st.person(k).n+': '+(S.hearts[k]||0)+' of 10 hearts.');}},has(k)?pic(G.LARAWAN(k),.72):h('span.tanong',{},'?'),h('small',{},k==='salo'?'Salu-salo':st.person(k).n.split(' ').pop()))))],{side:h('span',{},ids.filter(has).length+' of '+ids.length),onclose:out});}
-  const ks=Object.keys(ISDA);if(!ISDA[sel])sel=ks.find(k=>!S.baul[k])||ks[0];const got=S.baul[sel],now=st.kagat().includes(sel);
-  panel('Baul ni Lola',[tabs([['isda','Isda: fish'],['larawan','Larawan: photos']],tab,t=>this.baul('',t,back)),h('p.note',{},'Every fish comes to the pier in the bayan at its own hour and weather. Lolo wrote it all down.'),
-   h('div.isda',{},ks.map(k=>h('button'+(S.baul[k]?'.ok':'.wala'),{type:'button','aria-pressed':String(k===sel),'aria-label':S.baul[k]?ITEMS[k][0]:'Not found yet',onclick:()=>{sfx('tap');again(k);}},pic(A.icon(k),2.5),h('small',{},S.baul[k]?ITEMS[k][0]:'?')))),
-   h('div.served',{},h('h3',{},got?ITEMS[sel][0]+' · caught '+got:'Lolo’s note'),h('p',{},'“'+ISDA[sel].w+'”'),h('p.state'+(now?'.ok':''),{},now?'It can bite right now.':'Not at this hour and weather.')),
-   h('ul.rows',{},row(pic(A.person({...A.WHO.me,av:{...A.WHO.me.av,hat:1,hatc:2},code:A.WHO.me.code+'sal'},'d'),1.2),'4 kinds: Lolo’s hat',n>3?'Yours! It is in the aparador at home.':(4-n)+' more to find'),row(pic(A.icon('pamingwit'),2),'8 kinds: Lolo’s fishing rod',n>7?'Yours! Two fish every cast.':'Two fish every cast. '+(8-n)+' more to find'))],{side:h('span',{},n+' of 8'),onclose:out});
  },
  // ---- a scene at 10 hearts
  kuwento(id,then){

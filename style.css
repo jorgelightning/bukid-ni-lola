@@ -382,6 +382,7 @@ ul.ngayon small b{font-weight:400;padding:0 7px 1px;border-radius:9px;background
 
 /* version 121: rewards as short lines, each with its small picture. The same list in every panel, talk and short note */
 .premyo{list-style:none;display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;margin:2px auto;padding:6px 12px;border:3px solid #cfe0b4;border-radius:10px;background:#f7fbe9;color:var(--leaf);text-align:left;line-height:1.15}
+.aklat button{min-height:78px;padding:4px 1px}.aklat .kuha{height:42px;display:grid;place-items:center}.aklat small{font-size:var(--f17);line-height:1;overflow-wrap:anywhere}.aklat .nakita img,.aklat1.nakita>img{filter:grayscale(1) contrast(.85) brightness(1.08)}.aklat .wala img,.aklat1.wala>img{filter:brightness(0);opacity:.28}.aklat .alam{background:#eaf2cc}.aklat1 .ok{color:var(--leaf)}.aklat1 .stars{display:inline}
 .pabaon{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0}.pabaon img{flex:none}.pabaon .premyo{margin:0}
 .premyo li{display:flex;align-items:center;gap:8px}.premyo li img{flex:none}.premyo .pagod{color:var(--soft)}
 .abot{display:flex;flex-direction:column;align-items:center;gap:3px}.abot .premyo{padding:2px 8px;border-width:2px}

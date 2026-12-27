@@ -888,4 +888,29 @@ t('v145: pabaon ni Lola: one small thing each real day, never twice the same day
  // never while you visit a friend
  const f=D.unpack(D.pack({...S(),id:'friend145',name:'Kit',day:7}));st.visit(f);assert(!st.pabaonHanda(T+99*DAY));st.uwi();assert(st.pabaonHanda(T+99*DAY));
  const fs=await import('node:fs'),rd=n=>fs.readFileSync(new URL('../src/'+n,import.meta.url),'utf8');assert(rd('ui.js').includes('pabaonSilip(then){'));assert(rd('ui.js').includes('if(this.pabaonSilip(hours>=336?()=>this.balik(hours):null))return;'));assert(rd('play.js').includes('ui.pabaonSilip()'));});
+const PG146=await import('../src/pangarap.js'),fs146=await import('node:fs');
+t('v146: ang Aklat ng Bukid: every crop, fruit, fish, shell, animal and dish has one entry with a name and a picture, an older farm gets credit, and naming colors it in',()=>{
+ const all=st.aklatLahat(),PG=PG146,fs=fs146,rd=n=>fs.readFileSync(new URL('../'+n,import.meta.url),'utf8'),ak=rd('src/aklat.js');
+ assert.equal(new Set(all).size,all.length,'something is listed twice');assert.deepEqual(st.AKLAT.map(q=>q[0]),['ani','isda','hayop','ulam']);
+ const need=[...Object.keys(CROPS).map(k=>'i:'+k),...['niyog','mangga','sampalok','papaya','malunggay','kalamansi'].map(k=>'i:'+k),...Object.keys(PG.ISDA).map(k=>'i:'+k),'i:kabibe','h:manok','h:kalabaw',...Object.keys(ALAGA).map(k=>'h:'+k),...Object.keys(L5.LIGAW).map(k=>'l:'+k),...Object.keys(L5.NILALANG).map(k=>'n:'+k),...Object.keys(DISH).map(k=>'u:'+k)];
+ for(const id of need)assert(all.includes(id),id+' has no page in the book');assert.equal(all.length,need.length,'the book has a page for something that is not in the game');
+ // a name in two languages for every page (the pictures are checked in the browser test, they need a canvas)
+ for(const id of all){const c=id[0],k=id.slice(2),n=c==='i'?[ITEMS[k]?.[0],L5.W[k]?.[1]||ENG[k]]:c==='u'?[DISH[k].n,DISH[k].eng]:c==='l'?L5.LIGAW[k]:c==='n'?L5.NILALANG[k]:ALAGA[k]?[ALAGA[k].n,ALAGA[k].e]:['x','y'];assert(n[0]&&n[1],id+' has no name');}
+ for(const t of["c==='i'?A.icon(k)","c==='u'?A.plate(","H.HAY[k](0)","A.HAYOP(k,0,false)","A.HEN(0,false,0)","A.KAL(0,true)"])assert(ak.includes(t),'no picture for '+t);
+ // a new farm: only what it starts with. Finding draws it, naming colors it, and nothing is ever taken out
+ const found=()=>all.filter(st.aklatNakita).sort().join();assert.equal(found(),'h:kalabaw,h:manok,i:bawang,i:palay');assert(!all.some(st.aklatAlam));
+ st.add('s_kamatis',2);assert(!st.aklatNakita('i:kamatis'),'a seed is not the crop');st.add('kamatis');assert(st.aklatNakita('i:kamatis')&&!st.aklatAlam('i:kamatis'));st.add('kamatis',-1);assert(st.aklatNakita('i:kamatis'),'selling it took it out of the book');
+ assert(!st.aklatPangalanan('i:talong'),'named before it was found');assert(!st.aklatPangalanan('i:wala'));assert(st.aklatPangalanan('i:kamatis'));assert(st.aklatAlam('i:kamatis'));assert(S().words.kamatis,'naming it puts the word in the Kwaderno');
+ S().words.palay={n:3,d:0,r:0,b:0};assert(st.aklatAlam('i:palay'),'a ripe word colors its page');S().words.talong={n:3,d:0};assert(!st.aklatAlam('i:talong'),'known but never found');
+ S().best.adobo=2;assert(st.aklatNakita('u:adobo')&&!st.aklatAlam('u:adobo'));S().baul.hito=1;assert(st.aklatNakita('i:hito'));S().ligaw.usa=1;assert(st.aklatNakita('l:usa'));S().pets.aso={b:0};assert(st.aklatNakita('h:aso'));assert(!st.aklatNakita('n:duw'));S().gabiKita=1;assert(st.aklatNakita('n:duw'));
+ // an older farm (no book in the save): credit for the bayong, the market, what it brought home and what went into its dishes
+ st.newGame();const o=JSON.parse(JSON.stringify(S()));delete o.aklat;o.inv={mangga:2,s_sitaw:3,kahoy:5};o.mkt={labanos:4};o.dala={kabibe:1};o.best={sinigang:3};o.baul={tilapia:2};o.ligaw={kalaw:1};o.pets={pusa:{b:1}};o.words={mangga:{n:3,d:0}};assert(st.fromFarm(o));
+ const nd=Object.keys(DISH.sinigang.need).filter(k=>all.includes('i:'+k));assert(nd.length>0);for(const id of['i:mangga','i:labanos','i:kabibe','u:sinigang','i:tilapia','l:kalaw','h:pusa',...nd.map(k=>'i:'+k)])assert(st.aklatNakita(id),'no credit for '+id);
+ assert(!st.aklatNakita('i:sitaw')&&!st.aklatNakita('i:talong'));assert(st.aklatAlam('i:mangga'),'a word that was ripe before is colored at once');
+ // it is saved, and a broken book in a save is made again instead of breaking the farm
+ st.add('talong');st.aklatPangalanan('i:talong');st.save();st.load();assert(st.aklatAlam('i:talong'));const b=JSON.parse(JSON.stringify(S()));b.aklat=7;assert(st.fromFarm(b));assert(st.aklatNakita('i:talong')&&typeof S().aklat.nakita==='object');
+ // visiting a friend: their farm has no book, and nothing breaks
+ const fr=D.unpack(D.pack({...S(),id:'friend146',name:'Kit',day:7}));const wala=Object.keys(CROPS).find(k=>!st.aklatNakita('i:'+k));assert(wala);st.visit(fr);st.add(wala);assert.equal(typeof st.aklatNakita('i:'+wala),'boolean');assert(!st.aklatPangalanan('i:'+wala));st.uwi();assert(!st.aklatNakita('i:'+wala));
+ // one place: the old books lead into it
+ const u=rd('src/ui.js'),lg=rd('src/ligaw.js'),th=rd('src/tahanan.js');assert(u.includes("book(){this.aklat('ulam'")&&!u.includes("panel('Cookbook'"));assert(lg.includes("libro(back,sel){return this.aklat('hayop'")&&!lg.includes("panel('Mga hayop sa gubat'"));assert(th.includes("this.aklat('isda'")&&!th.includes("'Isda: fish'"));assert(rd('tools/build.mjs').includes("'aklat'"));});
 console.log(ran+' passed');

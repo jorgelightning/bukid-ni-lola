@@ -1,9 +1,9 @@
 // Rules and saving. No drawing here, so it can be tested on its own.
 import{N as BERSYON}from'./bersyon.js';
-import{CROPS,ITEMS,DISH,SEASONS,SEASON_SABI,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA,HENS,HUSAY,LUTO,PARAMI,DATING,GRUPO,MAIKLI}from'./data.js';
+import{CROPS,ITEMS,DISH,SEASONS,SEASON_SABI,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA,HENS,HUSAY,LUTO,PARAMI,DATING,GRUPO,MAIKLI,TIER}from'./data.js';
 import{DAYS,TAON,BUWAN,TAMPOK,TIANGGE,LIGA,GAWAAN,KAARAWAN,BIDA,lumangPetsa}from'./petsa.js';
 import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,ARAW_TINDA,PALMAX,BAKMAX,DAANMAX,bakod,KATULONG,saan}from'./pangarap.js';
-import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG,PABAON}from'./lang.js';
+import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG,PABAON,NILALANG}from'./lang.js';
 import{MAPS,FRUIT,itakdaDaan,ilatag,itakda,loteRect,lumangLote,saLote,PRESYO,LW,LH}from'./maps.js';
 import{CLASSIC,SUIT,goodLook}from'./anyo.js';
 import{ARALIN,SAKIT}from'./aralin.js';
@@ -78,7 +78,7 @@ const make=(bukid=0)=>{
 // a new farm: 3 ripe kangkong and 4 dug tiles in the row closest to the house, and wild things further away
 const simula=(g,F)=>{const[a,b]=F.simula,n=F.n%89;for(let i=0;i<3;i++)g[(a+1+i)+','+b]={t:'soil',k:'kangkong',age:2};for(let i=0;i<4;i++)g[(a+5+i)+','+b]={t:'soil'};
  for(const[x,y]of F.cells){const k=x+','+y;let r=N(x+3+n,y+9+n*2);if(g[k]||Math.abs(y-b)<3||(x<a+11&&x>=a-3&&Math.abs(y-b)<4))continue;const m=N((x/3|0)+n,(y/3|0)+n*3)<.5?1.7:.3;r/=m;if(r<.2)g[k]={t:'weed'};else if(r<.29)g[k]={t:'rock'};else if(r<.36)g[k]={t:'stump'};}};
-export const newGame=bukid=>{S=make(bukid);Object.assign(S,{bagong:1,ufo:1,pabaon:arawTotoo()});ayosLupa();return S;};
+export const newGame=bukid=>{S=make(bukid);Object.assign(S,{bagong:1,ufo:1,pabaon:arawTotoo()});aklatAyos(S);ayosLupa();return S;};
 // ---- paths, version 64. S.daan['x,y'] = 'l' a dirt path (lakas), 'b' stepping stones (bato from your bayong, version 121)
 export const ayosDaan=()=>{if(!S.daan||typeof S.daan!=='object')S.daan={};itakdaDaan(S.daan,S.bagong);
  // version 121: a stone path is laid straight from your bato. Pieces Mang Isko made before turn back into the one bato each of them cost
@@ -110,7 +110,7 @@ export const puwedeIba=()=>!S.dalaw&&['farm','house','taas'].includes(S.map)&&(!
 export const ibangBukid=n=>{if(!puwedeIba())return false;const dati=Object.values(S.grid).filter(o=>o.k);ilatag(n);const F=MAPS.farm;Object.assign(S,{bukid:F.n,grid:unangGrid(),x:F.start[0],y:F.start[1],asoDito:null});Object.values(S.grid).filter(o=>o.k).forEach((o,i)=>{if(dati[i])o.age=dati[i].age;});ayosLupa();return true;};
 export const visit=f=>{if(!HOME)HOME=S;S={...make(f.bukid),id:f.id,name:f.name,me:f.me,suit:f.suit,season:f.season,buwan:f.buwan,day:f.day,hens:f.hens,bond:f.bond,grid:{...f.grid},lupa:(f.lupa||[]).length===3?f.lupa.map(q=>({k:q.k,puno:q.puno,araw:-99,m:q.m,isda:q.k===4?{k:'tilapia',n:6,g:1,f:0}:null})):fresh().lupa,gawa:f.gawa||0,tinda:{...fresh().tinda,b:Array.isArray(f.tinda)?2:0},puno:(f.puno||[]).map(q=>[...q,-99]),putol:f.putol||[],lawa:(f.lawa||[]).map(([x,y,a])=>({x,y,a,isda:{k:'tilapia',n:6,g:1,f:0}})),puwesto:f.puwesto||null,pets:f.pets,inv:{},gold:0,min:600,goal:999,intro:true,asked:true,palamuti:f.palamuti||[],daan:f.daan||{},bagong:f.bagong|0,ufo:1,malaki:HOME.malaki,tanda:HOME.tanda,maikli:HOME.maikli,walaMusika:HOME.walaMusika,walaEpekto:HOME.walaEpekto,dalaw:f};ayosLupa();S.lupa.forEach((q,i)=>{if(q.k!==1)return;if(f.hanay){for(const c of sakop(i)){const o=f.hanay[c.join()];if(o&&(o.t!=='soil'||MAPS.farm.field(...c)))S.grid[c.join()]={...o};}}else if(q.m===2){for(const c of sakop(i))if(MAPS.farm.field(...c))S.grid[c.join()]={t:'soil'};}else for(const[t,x,y]of ligawLote(i))S.grid[x+','+y]={t};});if(S.gawa>2)kama();};
 export const uwi=()=>{if(HOME){S=HOME;HOME=null;ilatag(S.bukid);ayosLupa();}};
-export const add=(k,n=1)=>{S.inv[k]=(S.inv[k]||0)+n;if(S.inv[k]<=0)delete S.inv[k];};
+export const add=(k,n=1)=>{if(n>0&&S.aklat&&SA_AKLAT.has(k))S.aklat.nakita[k]=1;S.inv[k]=(S.inv[k]||0)+n;if(S.inv[k]<=0)delete S.inv[k];};
 export const has=(k,n=1)=>(S.inv[k]||0)>=n;
 export const count=(k,n=1)=>{S.stat[k]=(S.stat[k]||0)+n;};
 // an item id may be a crop, a seed (s_kamatis) or a cooked dish (d_sinigang_3)
@@ -139,6 +139,24 @@ export const pitasin=i=>{if(!naryan(i))return{};const k=MAPS.gubat.things[i][0],
  S.en-=c;S.gubat[i]=today()+b.g;const n=b.n*(b.kind&&antas('itak')>2?2:1);add(k,n);count('tipon');if(b.kind)count('clear');if(k==='kahoy'){if(S.tabla?.[0]!==today())S.tabla=[today(),0];S.tabla[1]+=n;}return{item:k,n};};
 // ---- wild animals. ligaw[k] = how many times you have met it
 const ARAW_H=['unggoy','usa','kalaw','palaka','bayawak'],GABI_H=['tarsier','kuwago','paniki'];
+// ---- ang aklat ng bukid (version 146): one book of everything. [tab, its name, [[heading, English, kind, keys]]]
+// kinds: i = a thing for the bayong, h = an animal of the farm, l = a wild animal, n = a creature of the night, u = a dish. An entry is kind:key
+const PRUTAS=['niyog','mangga','sampalok','papaya','malunggay','kalamansi'];
+export const AKLAT=[['ani','Ani: harvest',[['Mga tanim','crops','i',Object.keys(CROPS)],['Mga prutas','fruit','i',PRUTAS]]],
+ ['isda','Isda: fish',[['Mga isda','fish','i',Object.keys(ISDA)],['Sa dagat','from the sea','i',['kabibe']]]],
+ ['hayop','Hayop: animals',[['Sa bukid','on the farm','h',['manok','kalabaw',...Object.keys(ALAGA)]],['Sa gubat','in the forest','l',[...ARAW_H,...GABI_H]],['Sa gabi','at night','n',Object.keys(NILALANG)]]],
+ ['ulam','Ulam: dishes',TIER.map(q=>[q.n,q.e,'u',Object.keys(DISH).filter(k=>DISH[k].after===q.at)])]];
+const SA_AKLAT=new Set(AKLAT.flatMap(q=>q[2]).filter(q=>q[2]==='i').flatMap(q=>q[3]));
+export const aklatLahat=()=>AKLAT.flatMap(q=>q[2].flatMap(z=>z[3].map(k=>z[2]+':'+k)));
+// a farm from before version 146 gets credit for what it shows it once had: what is in the bayong, what it sold at the market or brought home,
+// and what went into the dishes it cooked. Fish, dishes, animals and wild animals are read from the records the farm always kept
+const aklatMula=o=>{const n={},put=k=>{if(SA_AKLAT.has(k))n[k]=1;};for(const m of[o.inv,o.mkt,o.dala])for(const k in m||{})if(m[k]>0)put(k);for(const d in o.best||{})for(const k in DISH[d]?.need||{})put(k);return{nakita:n,alam:{}};};
+const aklatAyos=o=>{const a=o.aklat,ok=q=>q&&typeof q==='object'&&!Array.isArray(q);if(!ok(a)||!ok(a.nakita)||!ok(a.alam))o.aklat=aklatMula(o);return o;};
+// found: its picture is drawn. Known: you named it in the book, or its word is ripe in the Kwaderno
+const aklatSalita=id=>id[0]==='u'||id[0]==='n'?'':id.slice(2);
+export const aklatNakita=id=>{const c=id[0],k=id.slice(2);return c==='i'?!!(S.aklat?.nakita[k]||S.baul[k]):c==='u'?!!S.best[k]:c==='l'?kilala(k):c==='n'?!!S.gabiKita:k==='manok'?S.hens>0:k==='kalabaw'?true:!!S.pets[k];};
+export const aklatAlam=id=>aklatNakita(id)&&!!(S.aklat?.alam[id]||isRipe(aklatSalita(id)));
+export const aklatPangalanan=id=>{if(!S.aklat||!aklatLahat().includes(id)||!aklatNakita(id))return false;S.aklat.alam[id]=1;const k=aklatSalita(id);if(W[k])use([k]);count('aklat');return true;};
 export const GABI=1080,gabiNa=()=>S.min>=GABI,kilala=k=>!!S.ligaw[k],kilalaLahat=()=>[...ARAW_H,...GABI_H].filter(kilala).length;
 // who is out now, and where: [animal, x, y]. One you have not met is always somewhere, so there is always something to find
 export const mgaLigaw=()=>{const t=today(),l=gabiNa()?GABI_H:ARAW_H,bago=l.filter(k=>!kilala(k)),una=bago.length?bago[t%bago.length]:l[t%l.length];return l.filter((k,i)=>k===una||N(t,i+l.length)<.66).map((k,i)=>[k,...MAPS.gubat.hayop[k][(t+i)%2]]);};
@@ -981,7 +999,7 @@ const BINTANA='bukid-bintana';let bintana='';
 export const angkinin=()=>{const b=Math.random().toString(36).slice(2);try{store.setItem(BINTANA,b);bintana=b;}catch(e){}};
 export const nasaIba=()=>{if(!bintana)return false;try{const b=store.getItem(BINTANA);return!!b&&b!==bintana;}catch(e){return false;}};
 // version 130: all or nothing. If anything in the new farm fails, the farm that was here stays
-const palitan=o=>{const was=S;try{S=ayosBago(upgrade(o));ilatag(S.bukid);ayosLupa();return true;}catch(e){S=was;try{if(was){ilatag(was.bukid);ayosLupa();}}catch(q){}return false;}};
+const palitan=o=>{const was=S;try{S=aklatAyos(ayosBago(upgrade(o)));ilatag(S.bukid);ayosLupa();return true;}catch(e){S=was;try{if(was){ilatag(was.bukid);ayosLupa();}}catch(q){}return false;}};
 // money that was once not a number was saved as nothing: the rest of the farm is still fine
 const basahin=s=>{if(s&&s.v===1&&s.gold===null)s.gold=0;return!!good(s)&&palitan(s);};
 // version 130: a farm this game cannot open is put aside as it is, never written over. sira: '' none, 'luma' it was saved by a newer version, 'sira' anything else, 'puno' it could not even be put aside
