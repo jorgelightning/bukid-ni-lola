@@ -165,6 +165,11 @@ APARADOR2=()=>art('aparador2',()=>mk(26,54,g=>{R(g,'#5a3419',0,3,26,4);R(g,'#8a5
  R(g,'#6e4526',1,7,24,43);R(g,'#2b1a12',3,9,9,29);for(const[x,c,l]of[[4,'#f7efd8',19],[6,'#e5503f',23],[8,'#3f74b5',17],[10,'#ffd257',21]])R(g,c,x,11,2,l);R(g,'#d9ae6c',3,10,9,1);
  R(g,'#b5763a',13,9,10,29);R(g,'#5a3419',14,10,8,19);R(g,'#bfe6ee',15,11,6,17);R(g,'#e9f7fa',16,12,2,8);R(g,'#c98d52',15,31,6,5);R(g,'#f2cf6a',13,22,1,4);
  R(g,'#8a5a35',3,39,20,10);R(g,'#b5763a',4,40,18,3);R(g,'#b5763a',4,45,18,3);R(g,'#f2cf6a',12,41,2,1);R(g,'#f2cf6a',12,46,2,1);R(g,'#5a3419',2,50,4,4);R(g,'#5a3419',20,50,4,4);})),
+// version 144: the outdoor kitchen beside the stone house: stone posts, a clay-tile roof like the house, and a tiled stove like the one inside
+KUSINA2=()=>art('kus2',()=>mk(44,44,g=>{for(const x of[3,36]){R(g,'#cfc8b8',x,16,5,27);R(g,'#a89c84',x+4,16,1,27);for(let y=20;y<43;y+=6)R(g,'#a89c84',x,y,5,1);}
+ for(let i=0;i<12;i++){const w=20+i*2;R(g,i%3===2?'#8f3527':'#c9503a',22-w/2,5+i,w,1);if(i%3===0)for(let x=22-w/2+2;x<22+w/2-2;x+=5)R(g,'#e06a52',x,5+i,2,1);}R(g,'#8f3527',0,16,44,1);
+ R(g,'#e9e2d0',9,31,26,11);for(let x=9;x<35;x+=5)R(g,'#cfc6b2',x,31,1,11);R(g,'#cfc6b2',9,36,26,1);R(g,'#c9744a',9,32,26,1);R(g,'#4a4f58',8,28,28,4);R(g,'#6b717c',8,28,28,1);
+ for(const x of[12,24]){R(g,'#2b1a12',x,35,8,7);R(g,'#e5503f',x+2,38,4,4);R(g,'#ffc857',x+3,39,2,3);}O(g,'#a9552f',16,25,5,3);O(g,'#6b301a',16,22,4,1);R(g,'#d98a3d',25,23,7,5);R(g,'#b56a26',24,22,9,1);})),
 // the long table of the stone house: a runner, a place set for six, flowers, and a chair at each end
 MESA2=()=>art('mesa2',()=>mk(118,30,g=>{for(const x of[2,104]){R(g,'#6e4526',x,2,12,6);R(g,'#8a5a35',x+1,8,10,12);R(g,'#6e4526',x+1,20,2,6);R(g,'#6e4526',x+9,20,2,6);}
  R(g,'#8a5a35',12,6,94,13);R(g,'#b5763a',12,6,94,10);R(g,'#d9a05c',12,6,94,3);R(g,'#fdf6e3',20,7,78,8);R(g,'#c9404a',20,7,78,1);R(g,'#c9404a',20,14,78,1);for(const x of[15,57,100])R(g,'#5a3419',x,19,3,9);

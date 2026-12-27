@@ -50,7 +50,8 @@ const KLASE=()=>art('klase',()=>mk(192,160,g=>{
  R(g,'#7a5a3a',24,10,28,32);R(g,'#8fd3ee',26,12,24,28);for(const[x,y,w,h]of[[29,14,8,6],[31,19,5,6],[34,24,4,3],[29,27,4,3],[34,29,6,3],[33,33,10,5],[25,27,2,6]])R(g,'#5cb83f',x+4,y,w,h);
  // bulletin board and electric fan
  R(g,'#7a5a3a',142,20,30,22);R(g,'#d9b070',144,22,26,18);for(const[x,y,c]of[[146,24,'#fff'],[155,25,'#f8a8b8'],[163,23,'#ffd257'],[149,32,'#8fd3ee'],[160,33,'#fff']])R(g,c,x,y,6,6);
- R(g,'#5a6068',162,6,8,3);O(g,'#8a9298',158,11,7,7);O(g,'#dfe6ea',158,11,5,5);R(g,'#5a6068',157,6,2,11);R(g,'#5a6068',153,10,11,2);O(g,'#2b3238',158,11,1,1);
+ R(g,'#5a6068',155,7,6,1);O(g,'#8a9298',158,13,6,6);O(g,'#dfe6ea',158,13,4,4);R(g,'#5a6068',157,8,2,10);R(g,'#5a6068',153,12,10,2);O(g,'#2b3238',158,13,1,1);
+ R(g,'#7a5a3a',14,4,164,3);for(const x of[14,175]){R(g,'#7a5a3a',x,6,3,38);R(g,'#8a6a48',x+1,6,1,38);}
  // jalousie windows in the side walls
  for(const y of[60,92,120])for(const x of[6,178]){R(g,'#7a5a3a',x,y,8,20);for(let j=1;j<19;j+=3)R(g,'#bfeaff',x+1,y+j,6,2);}
  R(g,'#8a5a35',94,144,20,16);R(g,'#c99a63',96,144,16,16);R(g,'#8f3527',96,146,16,6);
@@ -59,7 +60,10 @@ const KLASE=()=>art('klase',()=>mk(192,160,g=>{
 const UPUAN=()=>art('upuan',()=>mk(18,18,g=>{R(g,'#8a5a35',2,2,11,6);R(g,'#a9743f',2,3,11,2);R(g,'#8a5a35',2,9,11,3);R(g,'#c98d52',9,7,8,3);for(const x of[2,11])R(g,'#5a3419',x,12,2,5);R(g,'#5a3419',15,10,2,7);}));
 const LAMESA=()=>art('lamesa',()=>mk(32,20,g=>{R(g,'#c98d52',1,2,30,5);R(g,'#8a5a35',2,7,28,9);R(g,'#5a3419',3,16,3,4);R(g,'#5a3419',26,16,3,4);R(g,'#d0392e',5,0,8,3);R(g,'#fff6df',20,1,7,2);}));
 // the health center (shut until unit 14) and the white sheet for movie night
-const HEALTH=open=>art('health'+open,()=>mk(52,48,g=>{R(g,open?'#f4f8f4':'#cfd3cc',3,16,46,32);R(g,open?'#4fb3a0':'#8a9a94',3,41,46,7);roof(g,0,1,52,16,open?['#3f9a88','#2f7f70','#5cbca9']:['#8d9a94','#74807b','#9ba8a2']);R(g,'#7a5a3a',21,26,11,22);R(g,open?'#a86f3a':'#6a4a34',22,27,9,21);for(const x of[7,37]){R(g,'#7a5a3a',x,23,10,11);R(g,open?'#8fd3ee':'#5a6a70',x+1,24,8,9);}R(g,'#fff',21,8,11,11);R(g,'#d0392e',25,9,3,9);R(g,'#d0392e',22,12,9,3);}));
+const HEALTH=open=>art('health2'+open,()=>mk(56,60,g=>{R(g,open?'#f4f8f4':'#cfd3cc',3,22,50,38);for(let y=28;y<52;y+=6)R(g,open?'#e3ebe5':'#bfc4bc',3,y,50,1);R(g,open?'#4fb3a0':'#8a9a94',3,52,50,8);roof(g,0,2,56,21,open?['#3f9a88','#2f7f70','#5cbca9']:['#8d9a94','#74807b','#9ba8a2']);
+ R(g,'#7a5a3a',36,26,14,34);R(g,open?'#a86f3a':'#6a4a34',37,27,12,33);R(g,open?'#c98d52':'#7d5a44',39,30,8,11);R(g,open?'#c98d52':'#7d5a44',39,44,8,12);R(g,'#ffd257',38,43,1,3);R(g,'#b9b2a4',34,58,18,2);
+ R(g,'#7a5a3a',7,30,22,16);R(g,open?'#8fd3ee':'#5a6a70',8,31,20,14);R(g,'#7a5a3a',17,31,2,14);R(g,'#7a5a3a',8,37,20,1);R(g,open?'#c9404a':'#8a8f88',6,46,24,2);
+ R(g,'#fff',22,6,13,13);R(g,'#d0392e',27,7,3,11);R(g,'#d0392e',23,11,11,3);}));
 const TABING=()=>art('tabing',()=>mk(64,42,g=>{for(const x of[0,61]){R(g,'#6b4630',x,2,3,40);}R(g,'#4a3322',0,3,64,2);R(g,'#f4f4ee',5,7,54,27);R(g,'#dfe0d8',5,31,54,3);for(const x of[5,56]){R(g,'#4a3322',x,4,1,4);R(g,'#4a3322',x+2,4,1,4);}R(g,'#8fd3ee',10,11,44,12);R(g,'#5cb83f',10,23,44,6);O(g,'#ffd257',46,16,4,4);R(g,'#6f5a4a',18,21,13,7);O(g,'#6f5a4a',31,20,4,4);R(g,'#2b1a12',20,27,2,3);R(g,'#2b1a12',27,27,2,3);}));
 const MERKADO=()=>art('merk',()=>mk(188,74,g=>{R(g,'#5a3e2a',8,36,172,36);for(let i=0;i<172;i+=10)R(g,'#4c3322',8+i,36,1,36);for(const x of[6,62,120,177])R(g,'#8f9aa1',x,32,5,40);for(let j=0;j<32;j++)R(g,j%8===7?'#7d9a8f':'#9dbbae',2+(32-j)*.35,4+j,184-(32-j)*.7,1);for(let i=8;i<182;i+=6)R(g,'#86a498',i,5,1,30);R(g,'#b5563a',30,14,14,4);R(g,'#b5563a',118,22,18,5);for(let i=0;i<18;i++)R(g,['#e5503f','#ffd257','#3f8fd0','#5cb83f'][i%4],8+i*10,38,6,5);}));
 const MESA=k=>art('mes'+k,()=>mk(52,26,g=>{R(g,k==='isda'?'#c9dbe2':'#b5763a',2,8,48,5);R(g,k==='isda'?'#9cb6c0':'#8f5732',2,13,48,11);
@@ -139,7 +143,7 @@ const KARPINTERYA=()=>art('karp',()=>mk(76,72,g=>{
  R(g,'#b5763a',16,38,26,4);R(g,'#8a5a35',18,42,3,4);R(g,'#8a5a35',37,42,3,4);
 }));
 // the front counter, drawn over Mang Isko so he stands behind it
-const KARP_HARAP=()=>art('karph',()=>mk(76,24,g=>{R(g,'#c98d52',4,4,68,20);for(let i=0;i<68;i+=8)R(g,'#a86f3a',4+i,6,1,18);R(g,'#e8c586',2,1,72,4);for(let i=0;i<5;i++)R(g,'#f6e6c4',44+i*3,0,2,1);}));
+const KARP_HARAP=()=>art('karph',()=>mk(76,24,g=>{R(g,'#c98d52',4,4,68,20);for(let i=0;i<68;i+=8)R(g,'#a86f3a',4+i,6,1,18);R(g,'#e8c586',2,1,72,4);for(let i=0;i<5;i++)R(g,'#f6e6c4',44+i*3,0,2,1);R(g,'#8a5a35',3,20,70,3);R(g,'#5a3419',3,23,70,1);}));
 // your own place to eat, at the foot of the market: posts and a half roof while Mang Isko builds, then the counter and its sign
 const KAINAN=(bukas,ngalan)=>art('kainan'+(bukas?ngalan:''),()=>mk(96,60,g=>{for(const x of[4,46,89])R(g,'#8a5a35',x,16,3,42);
  if(!bukas){R(g,'#b5763a',4,16,88,3);roof(g,2,4,48,12,['#c98a4a','#965d2b','#e8b06a']);for(let j=0;j<3;j++)R(g,'#b98a54',14+j*3,50-j*4,40,3);R(g,'#8a8f98',68,50,18,8);R(g,'#b3b9c0',71,46,12,5);return;}

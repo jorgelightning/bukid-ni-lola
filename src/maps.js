@@ -26,7 +26,7 @@ house:{},
 taas:TAAS,
 // the classroom in the school. You come in at the door at the bottom
 klase:{w:12,h:10,ground:()=>'f',field:()=>false,trees:[],
- solid:set(['7,3','8,3','9,3',...['2,5','3,5','8,5','9,5','2,7','3,7','8,7','9,7']]),inside:(x,y)=>x>=1&&x<=10&&y>=3&&(y<9||(y===9&&x===6)),
+ upuan:[[2,5],[4,5],[7,5],[9,5],[2,8],[4,8],[7,8],[9,8]],solid:set(['7,3','8,3','9,3','2,5','4,5','7,5','9,5','2,8','4,8','7,8','9,8']),inside:(x,y)=>x>=1&&x<=10&&y>=3&&(y<9||(y===9&&x===6)),
  spots:[{id:'eskwela',at:[7,4],hit:[6,1,8,3]},{id:'exit',walk:[6,9],hit:[5,9,7,12]}],
  start:[104,134]},
 // who = a person, at pixel x,y. They are easy to tap: the closest one within a finger's width
