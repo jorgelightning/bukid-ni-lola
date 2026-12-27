@@ -2,7 +2,7 @@
 import*as A from'./art.js';
 import*as st from'./state.js';
 import{FOLK,TAO,ALAGA,ITEMS}from'./data.js';
-import{PAKI,SAGOT_TULONG as S_T,PASA,LESSON,USAP,greet}from'./lang.js';
+import{PAKI,SAGOT_TULONG as S_T,PASA,LESSON,USAP,greet,KUMUSTA_SAGOT,KUMUSTA_TUGON}from'./lang.js';
 import{GAWAAN,BUWAN,DAYS}from'./petsa.js';
 import{KAINAN}from'./kainan.js';
 import{PALA}from'./gusali.js';
@@ -75,9 +75,10 @@ export const serbisyo=id=>{const S=st.S,lupa=!st.visiting(),l=[];
 // what you can do now first, and what needs you today before that. The grey ones wait at the end
 const ayusin=l=>l.map(r=>r.no?{...r,hot:0}:r).map((r,i)=>[r,(r.no?2:r.hot?0:1)*100+i]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);
 // Talk: help today, a lesson, a sentence, something to give
-export const usapin=id=>{const S=st.S,l=[],f=st.person(id);if(id==='lola')return[{k:'salamat',p:'🙏',t:'Salamat po!',en:'thank you',n:'Say thank you',sub:'say it often and the word grows'}];if(!f)return id==='isko'?[{k:'bato',p:'🪨',t:'Paano po ang batong daan?',en:'how do I make a stone path?',n:'How to make a stone path',sub:'you can do it yourself'}]:l;
+const KUM={k:'kumusta',p:'👋',t:'Kumusta po kayo?',en:'how are you?',n:'Ask how they are',sub:'something new each day'};
+export const usapin=id=>{const S=st.S,l=[],f=st.person(id);if(id==='lola')return[{k:'salamat',p:'🙏',t:'Salamat po!',en:'thank you',n:'Say thank you',sub:'say it often and the word grows'},KUM];if(!f)return id==='isko'?[KUM,{k:'bato',p:'🪨',t:'Paano po ang batong daan?',en:'how do I make a stone path?',n:'How to make a stone path',sub:'you can do it yourself'}]:l;
  const q=st.tulongNgayon();if(q&&st.TULONG[q.k].who===id)l.push({k:'tulong',p:'🤝',t:'Opo, tutulong po ako.',en:'yes, I will help',n:'Help '+f.n+' today',sub:'until 2 pm',hot:1});
- if(st.lessonFor(id))l.push({k:'aral',p:'📖',t:'Turuan po ninyo ako.',en:'please teach me',n:'Learn a new phrase',sub:'one a day'});
+ l.push(KUM);if(st.lessonFor(id))l.push({k:'aral',p:'📖',t:'Turuan po ninyo ako.',en:'please teach me',n:'Learn a new phrase',sub:'one a day'});
  if(USAP[id]){const kulang=LESSON[id].length-(S.lesson[id]||0);l.push({k:'usap',p:'💬',t:'Usap po tayo.',en:'let us talk',n:'Talk: make a sentence',sub:pusoNg(id)<10?'+1 heart, once a day':'once a day',no:st.usapFor(id)?'':S.lang<0?'tell Lola how much Tagalog you know first':kulang>0?'learn '+ilan(kulang,'more phrase')+' first, one a day':S.usapDay[id]===st.today()?'you talked today, again tomorrow':'you had a lesson today, again tomorrow'});}
  const pasa=st.pasaKaya(id),hapunan=id==='nena'||id==='dong';
  l.push({k:'bigay',p:'🎁',t:'Para po sa inyo.',en:'this is for you',n:'Give something',sub:hapunan||S.gave[id]?'from your trip':'a dish or something from a trip',no:pasa||!hapunan&&!S.gave[id]?'':hapunan?'cook for '+f.n+' at a dinner at home':'you gave food today, again tomorrow'});
@@ -136,9 +137,13 @@ export const tulungan=({h,pic,btn,panel,close,after,tabs,hearBtn,sabiKo=()=>{},w
    /* version 137: these two only closed the menu, so they looked broken. Now the task is handed in when it is ready, or named when it is not, and Lola answers a thank you */
    opo:()=>{const r=st.use(['opo']),u=S.utos;if(u){const[a,b]=st.utosDone();if(a>=b){this.grew(r);return u.k==='bring'?this.give():this.thanks();}}this.grew(r);after();if(u)this.toast('Today’s task: '+st.utosText().e);},turo:()=>this.aralan(back),
    salamat:()=>{const r=st.use(['salamat']);if(id!=='lola'){this.grew(r);return after();}this.speak({who:'lola',text:'[Walang anuman, apo!]',en:'You are welcome, dear!',reps:[{t:'Opo, Lola!',en:'yes, Lola!',w:['opo'],go:()=>{this.grew(r);after();}}]});},
-   tulong:()=>this.tawagTulong(true),aral:()=>this.teach(id,back),usap:()=>this.usapan(id,back),bigay:()=>S.gave[id]||id==='nena'||id==='dong'?this.pasalubong(id,back):this.bigay(id)};
+   kumusta:()=>this.kumusta(id,back),tulong:()=>this.tawagTulong(true),aral:()=>this.teach(id,back),usap:()=>this.usapan(id,back),bigay:()=>S.gave[id]||id==='nena'||id==='dong'?this.pasalubong(id,back):this.bigay(id)};
   if(k==='iba')return this.bukidMo(back);G[k]();
  },
+ // version 147: kumusta ngayon. They tell you one thing that fits today, you choose an answer, and they answer back
+ kumusta(id,back){
+  const q=st.kumusta(id),name=id==='lola'?'Lola':id==='isko'?'Mang Isko':ngalan(id),tapos=()=>{this.grew(q.hinog);back?back():after();};this.scene.saveT=.8;
+  this.speak({who:id,name,text:q.tl,en:q.en,sara:tapos,reps:q.sagot.map(([s,t])=>({t:KUMUSTA_SAGOT[s][0],en:KUMUSTA_SAGOT[s][1],go:()=>this.speak({who:id,name,text:KUMUSTA_TUGON[t][0],en:KUMUSTA_TUGON[t][1],sara:tapos,reps:[{t:'Sige po!',en:'all right',go:tapos}]})}))});},
  // a neighbor is at the door, or you have found them again to say yes
  tawagTulong(ulit){
   const q=st.tulongNgayon();if(!q)return;const J=st.TULONG[q.k],m=st.tulongKulang(),una=!q.kita;st.tulongKita();if(una){sfx('door');this.scene.stop();this.scene.save();}

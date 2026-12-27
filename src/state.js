@@ -3,7 +3,7 @@ import{N as BERSYON}from'./bersyon.js';
 import{CROPS,ITEMS,DISH,SEASONS,SEASON_SABI,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA,HENS,HUSAY,LUTO,PARAMI,DATING,GRUPO,MAIKLI,TIER}from'./data.js';
 import{DAYS,TAON,BUWAN,TAMPOK,TIANGGE,LIGA,GAWAAN,KAARAWAN,BIDA,lumangPetsa}from'./petsa.js';
 import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,ARAW_TINDA,PALMAX,BAKMAX,DAANMAX,bakod,KATULONG,saan}from'./pangarap.js';
-import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG,PABAON,NILALANG}from'./lang.js';
+import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG,PABAON,NILALANG,KUMUSTA}from'./lang.js';
 import{MAPS,FRUIT,itakdaDaan,ilatag,itakda,loteRect,lumangLote,saLote,PRESYO,LW,LH}from'./maps.js';
 import{CLASSIC,SUIT,goodLook}from'./anyo.js';
 import{ARALIN,SAKIT}from'./aralin.js';
@@ -608,7 +608,7 @@ export const offers=(k,n)=>{let g=0;for(let i=0;i<n;i++)g+=offer(k,i);return g;}
 export const trade=(k,n)=>{n=Math.min(n,S.inv[k]||0);if(!n||!PRODUCE.includes(k))return 0;const g=offers(k,n);add(k,-n);S.mkt[k]=(S.mkt[k]||0)+n;S.gold+=g;count('sold',n);count('palengke',n);count('earned',g);return g;};
 // what each seller has. A polite tawad takes 10% off for the rest of the day
 export const tinda=id=>{const l=id==='puring'?Object.keys(CROPS).filter(k=>!CROPS[k].in.includes(S.season)).concat(S.season===1?[]:['mangga']).map(k=>[k,ITEMS[k][1]*2.2]):id==='ben'?[['bangus',95]]:id==='tonyo'?[['manok',65],['baboy',82],['buntot',115]]:[];return l.map(([k,p])=>({k,p:Math.round(p*(S.tawad[id]?.9:1)*(id==='tonyo'&&S.kwento.tonyo?.8:1))}));};
-export const give=(id,k)=>{const f=person(id);if(!f||S.gave[id]||!has(k)||!k.startsWith('d_'))return null;const i=info(k),love=f.love.includes(i.dish),was=S.hearts[id]||0,now=Math.min(10,was+(love?2:1)+(i.stars===3?1:0)+(i.mine?1:0)+(kaarawan()===id?2:0)+(tampok()==='puso'?2:0));add(k,-1);S.gave[id]=true;S.hearts[id]=now;count('bigay');
+export const give=(id,k)=>{const f=person(id);if(!f||S.gave[id]||!has(k)||!k.startsWith('d_'))return null;S.bigayAraw={...S.bigayAraw,[id]:today()};const i=info(k),love=f.love.includes(i.dish),was=S.hearts[id]||0,now=Math.min(10,was+(love?2:1)+(i.stars===3?1:0)+(i.mine?1:0)+(kaarawan()===id?2:0)+(tampok()==='puso'?2:0));add(k,-1);S.gave[id]=true;S.hearts[id]=now;count('bigay');
  const seed=Object.keys(CROPS).filter(c=>CROPS[c].in.includes(S.season)),gift=f.gift.map(g=>g==='seeds'?'s_'+seed[Math.floor(rnd()*seed.length)]:g),n=f.gift[0]==='seeds'?3:1;for(const g of gift)add(g,n);
  const t=S.told[id]||0,story=t<3&&now>=(t+1)*3?f.story[t]:null;if(story)S.told[id]=t+1;return{love,hearts:now,gain:now-was,gift,n,story,bday:kaarawan()===id,line:love?f.yes:f.ok};};
 // ---- words. Each is a plant: it grows one step a day when used, and is ripe after three
@@ -748,6 +748,19 @@ export const NAP=[['tanghali',720],['merienda',900],['gabi',1080]],SWING=8;
 export const naps=()=>NAP.filter(n=>n[1]>S.min+10);
 export const doze=m=>{S.min+=m;S.en=Math.min(S.max,S.en+m*SWING/60);};
 // ---- coming back after time away. Nothing on the farm changes while the game is closed
+// ---- kumusta ngayon (version 147): what a neighbor has to say today. The same person says the same thing all day; tomorrow, or when the rain
+// starts or evening comes, it is something else. They remember the dish you brought (S.bigayAraw) and what was built (S.gawaAraw). Nothing is counted,
+// and a day without asking loses nothing. It prefers a line with at most one word that is not in your Kwaderno yet
+const kumustaSalita=tl=>tl.replace(/[\[\]]/g,'').split(' ').map(x=>x.split('|')[0].toLowerCase().replace(/[^a-zñ-]/g,'')).filter(k=>W[k]);
+export const kumustaNi=id=>{const t=today(),g=S.bigayAraw?.[id],[b,d]=[S.buwan,S.day],bukas=petsa(t+1),T=TAMPOK[bukas[0]];let ks;
+ if(kaarawan()===id)ks=['kaarawan'];else if(g===t)ks=['kanina'];else if(g===t-1)ks=['kahapon'];else if(S.gawaAraw>0&&t-S.gawaAraw<3&&id!=='lola'&&N(t,id.length)<.6)ks=['gawa'];
+ else if(TAMPOK[b].d===d)ks=['tampok'];else if(T.d===bukas[1])ks=[T.k==='pasko'?'pasko':T.k==='pista'?'pista':T.mesa?'handaan':'kahit'];
+ else ks=[...(S.rain?['ulan','ulan']:S.season===1?['init']:S.season===0?['lamig']:['tagulan']),S.min<540?'umaga':S.min>=1080?'gabi':S.min>=660&&S.min<810?'tanghali':'kahit','kahit'];
+ const m=S.kumusta?.[id];if(Array.isArray(m)&&m[0]===t&&ks.includes(m[1])&&KUMUSTA[m[1]][m[2]]){const q=KUMUSTA[m[1]][m[2]];return{k:m[1],i:m[2],tl:q[0],en:q[1],sagot:q[2]};}   // what they already told you today stays
+ let l=ks.flatMap(k=>KUMUSTA[k].map((q,i)=>[k,i,kumustaSalita(q[0]).filter(w=>!S.words[w]).length]));const konti=l.filter(q=>q[2]<2);if(konti.length)l=konti;
+ let h=t*7+3;for(const c of id)h+=c.charCodeAt(0);const[k,i]=l[h%l.length],q=KUMUSTA[k][i];return{k,i,tl:q[0],en:q[1],sagot:q[2]};};
+// you asked: the words of their line join the Kwaderno and grow like any word you use
+export const kumusta=id=>{const q=kumustaNi(id);S.kumusta={...S.kumusta,[id]:[today(),q.k,q.i]};count('kumusta');return{...q,hinog:use(kumustaSalita(q.tl))};};
 // ---- pabaon ni Lola (version 145): one small thing from Lola on each real day you open the game. S.pabaon is the real date of the last one,
 // S.pabaonN only picks the next note. Nothing counts the days away: a missed day changes nothing. A new farm gets its first one the day after it starts
 export const arawTotoo=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
@@ -812,7 +825,7 @@ export const kailan=n=>n<2?'tomorrow':'in '+n+' days';
 const tawag=k=>k==='gawa'?susunod().n.toLowerCase():k==='tinda'?'tindahan':'longer shelf';
 export const ginagawa=()=>['gawa','tinda','laki'].filter(binayaran).map(k=>({k,id:k==='gawa'?susunod()?.id:k,n:tawag(k),d:natitira(k)}));
 // the one Mang Isko was paid for is finished on its day, and shows when you are home
-export const itayo=()=>{const u=susunod();if(!u||!yariNa('gawa'))return null;S.ipatayo=0;delete S.yari?.gawa;S.gawa++;count('gawa');if(S.gawa===3){const[a,b,c,d]=kamaAt(),ts=new Set();for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)if(S.grid[x+','+y]?.t!=='soil')ts.add(x+','+y);linisin(ts);kama();}return u;};
+export const itayo=()=>{const u=susunod();if(!u||!yariNa('gawa'))return null;S.ipatayo=0;delete S.yari?.gawa;S.gawa++;S.gawaAraw=today();count('gawa');if(S.gawa===3){const[a,b,c,d]=kamaAt(),ts=new Set();for(let y=b;y<=d;y++)for(let x=a;x<=c;x++)if(S.grid[x+','+y]?.t!=='soil')ts.add(x+','+y);linisin(ts);kama();}return u;};
 // ---- the tindahan (version 52): a window store on the side of Lola's house. b: 0 none, 1 paid (Mang Isko builds it when you are home), 2 open.
 // Neighbors buy at set hours, 7 am to 6 pm, at the dish's star price every time (no 20% drop like the crate). sold, st and ds are kept for later steps
 // version 83, abot: the most a neighbor at the window pays for one portion. Dearer dishes are for guests, orders, the liga and the kainan

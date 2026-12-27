@@ -51,6 +51,29 @@ export const TOOLS=[['kamay','Kamay','hand',['pick','egg','lift']],['asarol','As
 Object.assign(D,{'mag-basketbol':'to play basketball',marunong:'know how',nandiyan:'there',pala:'(surprise)','na-miss':'missed',tagal:'long time',tanghalian:'lunch',tanghali:'noon',merienda:'afternoon snack',hanggang:'until',pahinga:'rest',duyan:'hammock',init:'hot'});
 // what is said when you rest in the duyan, and when you come back: [Tagalog, English]
 export const DUYAN={ask:['[Ang init! Pahinga muna.]','So hot! Rest for now.'],cool:['[Pahinga muna.]','Rest for now.'],tanghali:['[Tanghalian na!]','Lunch is ready!','Lola brings rice and fried fish.'],merienda:['[Merienda na!]','Snack time!','Lola brings turon, still warm.'],gabi:['[Gabi|evening na, apo.]','It is evening, dear.','Lola is lighting the kalan for hapunan.']};
+// version 147: kumusta ngayon. What a neighbor says when you ask how they are. It fits today: a birthday, the dish you brought, what was built,
+// a big day, the rain, the season, the hour. situation: [[Tagalog, English, [[your reply, their answer], ...]], ...]
+export const KUMUSTA={
+kaarawan:[['[Kaarawan ko ngayon!]','It is my birthday today!',[['maligaya','salamat'],['talaga','oo']]]],
+kanina:[['[Salamat sa ulam kanina!]','Thank you for the dish earlier!',[['walang','luto'],['mabuti','luto']]]],
+kahapon:[['[Ang sarap ng ulam mo kahapon!]','Your dish yesterday was delicious!',[['salamat','luto'],['talaga','oo']]]],
+gawa:[['[Ang ganda na ng bukid mo!]','Your farm is beautiful now!',[['salamat','sipag'],['talaga','oo']]]],
+tampok:[['[Masaya ang araw na ito!]','This is a happy day!',[['oonga','kita'],['masaya','kita']]]],
+handaan:[['[May handaan bukas!]','There is a feast tomorrow!',[['oonga','kita'],['talaga','oo']]]],
+pista:[['[Malapit na ang pista!]','The fiesta is near!',[['oonga','kita'],['masaya','kita']]]],
+pasko:[['[Malapit na ang Pasko!]','Christmas is near!',[['oonga','kita'],['masaya','kita']]]],
+ulan:[['[Umuulan na naman!]','It is raining again!',[['oonga','payong'],['ingat','ingat']]],['[Ang lakas ng ulan!]','The rain is so strong!',[['oonga','payong'],['ingat','ingat']]],['[Basa ang daan ngayon.]','The road is wet today.',[['oonga','ingat'],['ingat','ingat']]]],
+init:[['[Ang init ngayon!]','It is so hot today!',[['oonga','tubig'],['pahinga','salamat']]],['[Mainit ang araw ngayon.]','The sun is hot today.',[['oonga','tubig'],['pahinga','salamat']]]],
+lamig:[['[Malamig ang hangin ngayon.]','The wind is cool today.',[['oonga','oo'],['ingat','ingat']]]],
+tagulan:[['[Baka umulan mamaya.]','It might rain later.',[['oonga','payong'],['ingat','ingat']]]],
+umaga:[['[Maaga ka ngayon!]','You are early today!',[['opo','sipag'],['salamat','sipag']]]],
+tanghali:[['[Kumain ka na ba?]','Have you eaten yet?',[['kumain','mabuti'],['hindipa','kain']]]],
+gabi:[['[Gabi na. Umuwi ka na.]','It is late. Go home now.',[['opo','bukas'],['ingat','ingat']]]],
+kahit:[['[Mabuti naman ako.]','I am fine.',[['mabuti','salamat'],['masaya','salamat']]],['[Medyo pagod ako ngayon.]','I am a little tired today.',[['pahinga','salamat'],['ingat','ingat']]],['[Masaya ako ngayon!]','I am happy today!',[['mabuti','salamat'],['talaga','oo']]]]};
+// what you can answer, and what they say back: [Tagalog, English]
+export const KUMUSTA_SAGOT={maligaya:['Maligayang kaarawan po!','happy birthday'],talaga:['Talaga po?','really?'],salamat:['Salamat po!','thank you'],walang:['Walang anuman po!','you are welcome'],oonga:['Oo nga po!','yes, it is true'],masaya:['Masaya po ako!','I am happy'],ingat:['Ingat po kayo!','take care'],pahinga:['Magpahinga po kayo.','please rest'],opo:['Opo!','yes'],kumain:['Opo, kumain na po.','yes, I have eaten'],hindipa:['Hindi pa po.','not yet'],mabuti:['Mabuti naman po!','that is good']};
+export const KUMUSTA_TUGON={salamat:['[Salamat, ha!]','Thank you!'],oo:['[Oo, totoo!]','Yes, it is true!'],luto:['[Magluto ka ulit, ha!]','Cook again, okay!'],sipag:['[Ang sipag mo talaga!]','You really work hard!'],kita:['[Magkita tayo doon!]','Let us see each other there!'],payong:['[Magdala ka ng payong!]','Bring an umbrella!'],ingat:['[Ingat ka rin!]','You take care too!'],tubig:['[Uminom ka ng tubig!]','Drink some water!'],kain:['[Kumain ka muna!]','Eat first!'],mabuti:['[Mabuti kung ganoon!]','That is good, then!'],bukas:['[Sige, hanggang bukas!]','Okay, until tomorrow!']};
+Object.assign(D,{kaarawan:'birthday',sarap:'delicious, so good',kahapon:'yesterday',handaan:'feast',pasko:'Christmas',ulan:'rain',basa:'wet',umulan:'to rain',mamaya:'later',medyo:'a little, somewhat',totoo:'true',sipag:'hard work',talaga:'really',magkita:'to see each other',doon:'there',magdala:'to bring',payong:'umbrella',uminom:'to drink',magpahinga:'to rest'});
 // version 145: pabaon ni Lola. One small thing and one sentence each real day: [what, how many, Tagalog, English]. No day is counted, and a day away costs nothing
 export const PABAON=[
 ['pandesal',2,'[Kumain ka muna, apo.]','Eat first, grandchild.'],
