@@ -75,7 +75,7 @@ export class Play extends Phaser.Scene{
    // the new land: young trees are small, and a piece nobody bought is wild. No sign: you tap the land itself
    for(const[,x,y]of M.trees)if(st.bataPa(x,y))this.treeImg[x+','+y].setScale(.55);
    S.lupa.forEach((q,i)=>{if(!q.k)for(const[t,x,y]of st.ligawLote(i))put(A.OBJ(t),x*16+8,y*16+16);});
-   const up=S.gawa>3?16:0;if(up)sa('B',G.BATO(),104,113).setDepth(ky);sa('B',A.KUBO(),104,113-up,up?0:40).setDepth(ky+1);if(up)this.still.push(this.add.image(kx,ky,this.tex(A.SHADE(44,9))).setDepth(1));
+   const up=S.gawa>3?16:0;sa('B',up?G.BAHAY2():A.KUBO(),104,113,up?0:40).setDepth(ky+1);if(up)this.still.push(this.add.image(kx,ky,this.tex(A.SHADE(44,9))).setDepth(1));
    this.tnd=null;this.malaki={};if(S.tinda?.b>1){const T=st.tindaAt();this.tnd=put(this.tindaPic(),T.x*16+(T.x-M.o.B[0]===9&&T.y-M.o.B[1]===4?10:16),T.y*16+31,16);this.malaki.tinda=this.tnd;}
    if(S.gawa>0)sa('B',G.KUSINA(),24,111,18);if(S.gawa>1){const[bx,by]=st.balonAt();this.malaki.balon=put(G.BALON(),bx*16+8,by*16+15,10);}if(S.gawa>2){const K=st.kamaAt();this.malaki.punla=put(G.PUNLAAN(),K[0]*16+32,K[3]*16+18).setDepth(K[1]*16-1);}this.jars=sa('B',G.SALANSAN(S.banga||[]),176,127,12);
    {const k=S.likha||{};this.boat=null;if(k.parol)sa('B',G.LIKHANG('parol',k.parol),62,94-up).setDepth(ky+2);if(k.saranggola)sa('K',G.LIKHANG('saranggola',k.saranggola),262,62).setDepth(ky-18);if(k.bangka)this.boat=put(G.LIKHANG('bangka',k.bangka),...M.bangka).setDepth(2);}

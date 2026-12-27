@@ -5,7 +5,7 @@ import*as B from'./bayan.js';
 import*as st from'./state.js';
 import{CROPS,ITEMS,ENG,DISH,SEASONS,SEASON_NOTE,LOLA,WISH,FOLK,TAO,ALAGA,KAL_NAMES,HEN_NAMES,HUSAY,ANTAS,LUTO,TIER,GRUPO}from'./data.js';
 import{TOOLS,D,W,TEACH,LEVEL,RIDE,SIGN,HAGGLE,AMPON,DUYAN,BALIK,greet,ILAGAY,HINDI}from'./lang.js';
-import{sfx,hear,voiceOn,setVoice,voiceReady,hasVoice,anyVoice,autoOn,setAuto,hearSunod,tinigPa}from'./audio.js';
+import{sfx,hear,voiceOn,setVoice,voiceReady,hasVoice,anyVoice,autoOn,setAuto,hearSunod,tinigPa,sabiKusa,limotKusa}from'./audio.js';
 import{say}from'./boses.js';
 import{games,awit}from'./laro.js';
 import{tanghal,LAKTAW,bayoSimula,bayoWakas,lutoSimula,lutoWakas}from'./bungad.js';
@@ -328,8 +328,8 @@ export const ui={scene:null,closeAll:close,
  arriveAt(home){const sc=this.scene;sc.hatid=home;home?sc.go('farm',MAPS.farm.J(360),414+MAPS.farm.o.J[1]*16,'u'):sc.go('bayan',...MAPS.bayan.start,'d');sc.fade.end=()=>{sc.after();if(!home&&st.marketDay())this.toast('It is market day! Better prices at the palengke.');};},
  ride(home){
   const S=st.S,cv=h('canvas',{width:156,height:214,role:'img','aria-label':'Inside the jeepney'}),g=cv.getContext('2d'),line=h('div.line',{}),who=h('strong',{}),face=h('div',{}),help=h('p.help',{role:'status'}),foot=h('div.menu',{}),t0=performance.now();let k=0,last=t0,d=0,coin=null,paid=false,leg=0,stop=false,raf=0,msg='';
-  const tell=(id,key)=>{msg=key;const[t,e]=RIDE[key];who.textContent=st.person(id).n;face.replaceChildren(pic(A.FACE(id),2.4,'face'));line.replaceChildren(...words('['+t+']',help));help.textContent=S.lang<1?e:'Tap a word to see what it means.';};
-  const opt=(t,e,fn,hot)=>withHear(btn([h('span',{},t),h('small',{},S.lang>1?'':e)],fn,'reply'+(hot?'':'.plain')),t);
+  const tell=(id,key)=>{msg=key;const[t,e]=RIDE[key];who.textContent=st.person(id).n;face.replaceChildren(pic(A.FACE(id),2.4,'face'));line.replaceChildren(...words('['+t+']',help));help.textContent=S.lang<1?e:'Tap a word to see what it means.';limotKusa();voiceReady().then(()=>{if(msg===key)setTimeout(()=>{if(msg===key)sabiKusa(t);},Math.min(1500,tinigPa()+120));});};
+  const opt=(t,e,fn,hot)=>withHear(btn([h('span',{},t),h('small',{},S.lang>1?'':e)],()=>{sabiKo(t);fn();},'reply'+(hot?'':'.plain')),t);
   const out=()=>{cancelAnimationFrame(raf);close();this.grew(st.use(['para','bayad','bayan']));this.arriveAt(home);};
   const para=()=>{if(leg<2)return tell('dong','malayo');stop=true;tell('dong','ingat');foot.replaceChildren(opt('Salamat po!','thank you, get off',out,true));};
   const pay=()=>{const r=st.ride();paid=true;st.learn(['bayad','sukli','para','bayan']);this.hud();if(r.free)tell('dong','libre');else{coin=0;sfx('coin');tell('puring','abot');}foot.replaceChildren(opt('Para po!','stop here, please',para));};

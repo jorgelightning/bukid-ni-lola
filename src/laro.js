@@ -5,7 +5,7 @@ import*as A from'./art.js';
 import*as st from'./state.js';
 import{ITEMS}from'./data.js';
 import{ISDA}from'./pangarap.js';
-import{sfx}from'./audio.js';
+import{sfx,sabiKusa}from'./audio.js';
 import{tanghal,tagpo,LAKTAW,TIMBA,isdaSimula,isdaWakas,presoSimula,presoWakas,sungkaSimula,sungkaWakas}from'./bungad.js';
 const{R,O,L,N}=A;
 // ---- the fight on the line. The fish swims up and down a tall bar; you hold to lift your green box and let go to drop it.
@@ -13,7 +13,7 @@ const{R,O,L,N}=A;
 export const BOX=.32;
 // version 108: every mini game is played with the hand, not a button. A swipe up is a throw, a cast or a pull. The swipe is measured from the lowest point, so moving down first is fine. One swipe for each touch
 // version 109: in every mini game somebody calls the move in Tagalog, like Lola (Hintay, Bayo!) and Kai. sigaw(h) gives the line and a way to set it
-export const sigaw=h=>{const el=h('p.res',{style:'font-size:1.35em;font-weight:700;margin:.1em 0;min-height:1.5em'},'');let was=null;return[el,(t,hot)=>{if(t!==was){was=t;el.textContent=t;}el.style.color=hot?'#b3471d':'';el.style.transform=hot?'scale(1.12)':'';}];};
+export const sigaw=h=>{const el=h('p.res',{style:'font-size:1.35em;font-weight:700;margin:.1em 0;min-height:1.5em'},'');let was=null;return[el,(t,hot)=>{if(t!==was){was=t;el.textContent=t;sabiKusa(t);}el.style.color=hot?'#b3471d':'';el.style.transform=hot?'scale(1.12)':'';}];};
 // and every game has a trick now and then, like the wrong shapes in the pounding game. dalawa() picks the two throws of five that get one (never the first)
 export const dalawa=()=>{const l=[1,2,3,4],a=l.splice(Math.random()*4|0,1)[0];return new Set([a,l[Math.random()*3|0]]);};
 // version 127: a round is never the same twice.

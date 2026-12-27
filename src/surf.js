@@ -3,7 +3,7 @@
 import*as A from'./art.js';
 import*as st from'./state.js';
 import{TAWAG,ALON}from'./lang.js';
-import{sfx}from'./audio.js';
+import{sfx,sabiKusa}from'./audio.js';
 import{tanghal,LAKTAW}from'./bungad.js';
 const{R,O,N,mk,art,tree,person,WHO}=A;
 // version 110: the wave curls behind you (on the left) and you ride up and down its face. The calls: 0 Taas (up), 1 Gitna (middle), 2 Baba (down),
@@ -120,5 +120,5 @@ export const surf=({h,pic,btn,stars,panel,close,after})=>({
    // the curl closes in while Kai calls Kanan, and falls back after
    const c=call?call.k:null;curl+=((c===4?Math.min(1,call.p*1.15):0)-curl)*Math.min(1,dt*5);
    fx=fx.filter(q=>T-q[2]<.8);if(mode==='ready'){usapan(g,T);silip();galawPad();if(!tawag.hidden)tawag.hidden=true;return;}alonan(g,{T,x,y,tx,ty,rows,call:c,wob:T-wob<.9,sc,fx,ilaw:on,curl,liko,vy,bakas});silip();galawPad();
-   const t=call?TAWAG[c][0]+'!':'';if(tawag.textContent!==t){tawag.textContent=t;tawag.hidden=!t;tawag.classList.toggle('talon',c>2);}};
+   const t=call?TAWAG[c][0]+'!':'';if(tawag.textContent!==t){tawag.textContent=t;sabiKusa(t);tawag.hidden=!t;tawag.classList.toggle('talon',c>2);}};
   raf=requestAnimationFrame(galaw);salin();panel('Surf kasama si Kai',lugar,{small:true,locked:true,side:tabi,foot:[out,more,ing,go]});addEventListener('keydown',key,true);p==='learn'?learn():handa();}});
