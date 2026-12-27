@@ -211,9 +211,16 @@ export const ui={scene:null,closeAll:close,
  },
  gising(id,gain,then){const[tl,en,l]=DUYAN[id],S=st.S,text=(S.name&&id!=='gabi'?S.name+'! ':'')+tl,g=id==='gabi'&&st.guestsHere();this.speak({who:'lola',text,en,note:h('p.note',{},(g?S.guest.map(k=>FOLK[k].n).join(' and ')+(S.guest.length>1?' are':' is')+' at the house. ':l+' ')+(gain?'+'+gain+' lakas':'You were already full of lakas.')),reps:[{t:'Salamat po!',en:'thank you, with respect',go:then}]});},
  balik(hours){
+  // version 145: on a new real day the bundle comes in place of the short welcome; after two weeks away the long welcome follows it
+  if(this.pabaonSilip(hours>=336?()=>this.balik(hours):null))return;
   const S=st.S;if(hours<1||!S.intro||S.lang<0||this.busy())return;const n=hours<20?0:hours<336?1:2,[tl,en]=BALIK[n],text=(S.name?S.name+'! ':'')+tl,l=st.todo();if(n===2)S.en=S.max;this.scene.greet();
   this.speak({who:'lola',text,en,body:[h('p.note',{},(n===2?'Lola kept a plate for you, so your lakas is full. ':n?'Nothing withered while you were away. ':'')+'It is still '+petsaText(S.buwan,S.day)+'.'),h('ul.plain',{},n===2?h('li',{},'To play: pick a tool below, then tap'):null,l.length?l.map(t=>h('li',{},t)):h('li',{},'All done for today. Rest in the duyan, or ride to the bayan'))],reps:[{t:'Salamat po!',en:'thank you, with respect',go:()=>{this.scene.part();this.scene.lolaGoes();after();}}]});
  },
+ // version 145: pabaon ni Lola. Once each real day, at home, Lola hands you a small bundle with one sentence. Given the moment it shows, so closing it loses nothing
+ pabaonSilip(then){
+  const s=this.scene;if(!s?.live||s.fade||s.nap||this.busy()||!['farm','house','taas'].includes(s.map))return false;const r=st.pabaon();if(!r)return false;
+  s.saveT=.8;sfx('goal');s.greet();const wakas=()=>{if(s.map==='farm'){s.part();s.lolaGoes();}after();this.kuha(r.k,r.n);then&&then();};
+  this.speak({who:'lola',name:'Pabaon ni Lola',text:r.tl,en:r.en,sara:wakas,body:[h('div.pabaon',{},pic(tanda('pabaon'),3),this.premyo(r.k==='piso'?{piso:r.n}:{gamit:{[r.k]:r.n}})),h('p.note',{},'Pabaon is something packed for you to take along. Lola has one for you today.')],reps:[{t:'Salamat po!',en:'thank you, with respect',go:wakas}]});return true;},
  // ---- alaga: the animals you look after
  petPic:(id,s=3)=>pic(id==='kal'?A.KAL(0,true):ALAGA[id]?A.HAYOP(id==='tupa'&&st.S.pets.tupa&&!st.handaAni(id)?'tupagupit':id,0,false):A.HEN(0,false,+id[1]),s),
  heartRow:n=>h('p.hearts',{'aria-label':n+' of 10 hearts',role:'img'},'♥'.repeat(n),h('i',{},'♥'.repeat(10-n))),

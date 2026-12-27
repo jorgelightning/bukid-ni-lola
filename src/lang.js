@@ -51,6 +51,23 @@ export const TOOLS=[['kamay','Kamay','hand',['pick','egg','lift']],['asarol','As
 Object.assign(D,{'mag-basketbol':'to play basketball',marunong:'know how',nandiyan:'there',pala:'(surprise)','na-miss':'missed',tagal:'long time',tanghalian:'lunch',tanghali:'noon',merienda:'afternoon snack',hanggang:'until',pahinga:'rest',duyan:'hammock',init:'hot'});
 // what is said when you rest in the duyan, and when you come back: [Tagalog, English]
 export const DUYAN={ask:['[Ang init! Pahinga muna.]','So hot! Rest for now.'],cool:['[Pahinga muna.]','Rest for now.'],tanghali:['[Tanghalian na!]','Lunch is ready!','Lola brings rice and fried fish.'],merienda:['[Merienda na!]','Snack time!','Lola brings turon, still warm.'],gabi:['[Gabi|evening na, apo.]','It is evening, dear.','Lola is lighting the kalan for hapunan.']};
+// version 145: pabaon ni Lola. One small thing and one sentence each real day: [what, how many, Tagalog, English]. No day is counted, and a day away costs nothing
+export const PABAON=[
+['pandesal',2,'[Kumain ka muna, apo.]','Eat first, grandchild.'],
+['s_kamatis',2,'[Magtanim tayo ngayon, apo.]','Let us plant today, grandchild.'],
+['itlog',2,'[Sariwa ang itlog ngayon.]','The eggs are fresh today.'],
+['piso',20,'[Pambili mo ng merienda.]','For you to buy a snack.'],
+['kanin',1,'[Mainit pa ang kanin.]','The rice is still warm.'],
+['s_kangkong',2,'[Diligan mo ang mga halaman.]','Water the plants.'],
+['mangga',1,'[Matamis ang mangga ngayon.]','The mango is sweet today.'],
+['s_bawang',2,'[Mahal kita, apo.]','I love you, grandchild.'],
+['darak',2,'[Pakainin mo ang mga manok.]','Feed the chickens.'],
+['niyog',1,'[Mag-ingat ka sa daan.]','Take care on the road.'],
+['pandesal',2,'[Masaya ako at nandito ka.]','I am happy that you are here.'],
+['kamatis',2,'[Salamat sa tulong mo, apo.]','Thank you for your help, grandchild.'],
+['itlog',1,'[Dahan-dahan lang, apo.]','Take it slowly, grandchild.'],
+['kanin',1,'[Magandang araw sa iyo, apo.]','A good day to you, grandchild.']];
+Object.assign(D,{pabaon:'something packed for you to take along',diligan:'to water',pambili:'money to buy with',matamis:'sweet','mag-ingat':'take care'});
 export const BALIK=[['[Nandiyan ka na pala!]','Oh, there you are!'],['[Na-miss ka namin!]','We missed you!'],['[Ang tagal mo, apo!]','You took so long, dear!']];
 Object.assign(W,{kamay:['Kamay','hand','lola'],asarol:['Asarol','hoe','lola'],binhi:['Binhi','seeds','lola'],tubig:['Tubig','water','lola'],itak:['Itak','big farm knife','lola']});
 export const TEACH={celia:'Ma’am Celia taught you at school',gubat:'You learned it in the gubat',lola:'Lola teaches food, work and respect',nena:'Aling Nena teaches buying and money',dong:'Kuya Dong teaches getting around',ben:'Mang Ben teaches fish and time',liza:'Ate Liza teaches family and feelings',puring:'Aling Puring teaches the market',tonyo:'Mang Tonyo teaches amounts',rey:'Kapitan Rey teaches how to greet',andres:'Lolo Andres teaches time and memory',joy:'Teacher Joy teaches school words',kai:'Kai teaches the sea, colors and left and right'};

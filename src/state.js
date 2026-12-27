@@ -3,7 +3,7 @@ import{N as BERSYON}from'./bersyon.js';
 import{CROPS,ITEMS,DISH,SEASONS,SEASON_SABI,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA,HENS,HUSAY,LUTO,PARAMI,DATING,GRUPO,MAIKLI}from'./data.js';
 import{DAYS,TAON,BUWAN,TAMPOK,TIANGGE,LIGA,GAWAAN,KAARAWAN,BIDA,lumangPetsa}from'./petsa.js';
 import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,ARAW_TINDA,PALMAX,BAKMAX,DAANMAX,bakod,KATULONG,saan}from'./pangarap.js';
-import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG}from'./lang.js';
+import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG,PABAON}from'./lang.js';
 import{MAPS,FRUIT,itakdaDaan,ilatag,itakda,loteRect,lumangLote,saLote,PRESYO,LW,LH}from'./maps.js';
 import{CLASSIC,SUIT,goodLook}from'./anyo.js';
 import{ARALIN,SAKIT}from'./aralin.js';
@@ -18,7 +18,7 @@ export const rng={f:Math.random};
 const rnd=()=>rng.f(),N=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s);};
 export const COST={cut:1,chop:4,break:4,dig:2,plant:1,water:1,daan:2};
 // fields added after the first release; old farms get them when they load
-const fresh=()=>({lutoin:[],bayan2:1,bilin:[],handaan:0,hingi:[],kain:{b:0,pangalan:'',araw:0,menu:[null,null,null],kita:0,d:-1,n:0,sold:0,pila:[],mali:0,tanghali:0},aral:{u:0,p:0},aral3:{luma:0,g:{}},iskolar:{n:0,m:'',hintay:null,sulat:[],bago:0},hanay:1,v100:1,puno:[],putol:[],punla:{},lawa:[],pondo:[],sakit:'',suri:-99,sine:0,tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
+const fresh=()=>({pabaon:'',pabaonN:0,lutoin:[],bayan2:1,bilin:[],handaan:0,hingi:[],kain:{b:0,pangalan:'',araw:0,menu:[null,null,null],kita:0,d:-1,n:0,sold:0,pila:[],mali:0,tanghali:0},aral:{u:0,p:0},aral3:{luma:0,g:{}},iskolar:{n:0,m:'',hintay:null,sulat:[],bago:0},hanay:1,v100:1,puno:[],putol:[],punla:{},lawa:[],pondo:[],sakit:'',suri:-99,sine:0,tinda:{b:0,slot:[null,null,null],tin:0,d:-1,n:0,sold:0,st:[],ds:{}},lupaKulang:-1,max:100,trained:false,guest:[],served:false,called:false,hearts:{},told:{},soldToday:{},pig:'',bond:0,kfed:false,plowed:0,intro:false,lang:-1,words:{},utos:null,utosDay:0,lesson:{},lessonDay:{},mkt:{},tawad:{},gave:{},met:{},dasal:false,pets:{},isda:[0,0],presoDay:0,sungkaDay:0,seen:0,me:null,suit:'',suits:{},asked:false,alam:{},hilo:0,lastGuest:0,bukas:[],luto:{},timpla:{},husay:{},swipe:false,yaman:[0,0],
  gawa:0,proy:{},kwento:{},banga:[null,null,null],baul:{},ulan:null,darating:null,likha:{},likhaDay:0,liga:[0,0],larongLiga:0,salo:null,listahan:[0,0],
  daan:{},asoDito:null,damitBago:{},bagong:0,ufo:0,iskoBato:0,nagawa:{},laktaw:{},una:'',tabi:{},upa:{},buwanan:{},palamuti:[],gamit:{},palPili:'',ipatayo:0,yari:{},iskoKilala:0,sindi:0,hilingDay:-1,hilingN:0,usap:{},usapDay:{},gubat:{},ligaw:{},ligawDay:{},gabiKita:0,gabiN:0,gabiNgayon:{d:-1,lv:0},tabla:null,alon:{kulay:0,araw:0},dagat:{},gabay:0,salubong:0,unangAraw:0,ngalan:-1,malaki:false,tanda:false,maikli:false,bukid:0,buwan:0,lipat:0,balita:[],bago:0,lupa:[{k:0},{k:0},{k:0}],tulongLupa:{},tulong:null,dala:{},pasa:{}});
 // farms from before the Tagalog story skip the arrival and only choose how much Tagalog to use
@@ -78,7 +78,7 @@ const make=(bukid=0)=>{
 // a new farm: 3 ripe kangkong and 4 dug tiles in the row closest to the house, and wild things further away
 const simula=(g,F)=>{const[a,b]=F.simula,n=F.n%89;for(let i=0;i<3;i++)g[(a+1+i)+','+b]={t:'soil',k:'kangkong',age:2};for(let i=0;i<4;i++)g[(a+5+i)+','+b]={t:'soil'};
  for(const[x,y]of F.cells){const k=x+','+y;let r=N(x+3+n,y+9+n*2);if(g[k]||Math.abs(y-b)<3||(x<a+11&&x>=a-3&&Math.abs(y-b)<4))continue;const m=N((x/3|0)+n,(y/3|0)+n*3)<.5?1.7:.3;r/=m;if(r<.2)g[k]={t:'weed'};else if(r<.29)g[k]={t:'rock'};else if(r<.36)g[k]={t:'stump'};}};
-export const newGame=bukid=>{S=make(bukid);Object.assign(S,{bagong:1,ufo:1});ayosLupa();return S;};
+export const newGame=bukid=>{S=make(bukid);Object.assign(S,{bagong:1,ufo:1,pabaon:arawTotoo()});ayosLupa();return S;};
 // ---- paths, version 64. S.daan['x,y'] = 'l' a dirt path (lakas), 'b' stepping stones (bato from your bayong, version 121)
 export const ayosDaan=()=>{if(!S.daan||typeof S.daan!=='object')S.daan={};itakdaDaan(S.daan,S.bagong);
  // version 121: a stone path is laid straight from your bato. Pieces Mang Isko made before turn back into the one bato each of them cost
@@ -730,6 +730,11 @@ export const NAP=[['tanghali',720],['merienda',900],['gabi',1080]],SWING=8;
 export const naps=()=>NAP.filter(n=>n[1]>S.min+10);
 export const doze=m=>{S.min+=m;S.en=Math.min(S.max,S.en+m*SWING/60);};
 // ---- coming back after time away. Nothing on the farm changes while the game is closed
+// ---- pabaon ni Lola (version 145): one small thing from Lola on each real day you open the game. S.pabaon is the real date of the last one,
+// S.pabaonN only picks the next note. Nothing counts the days away: a missed day changes nothing. A new farm gets its first one the day after it starts
+export const arawTotoo=(t=Date.now())=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+export const pabaonHanda=t=>!HOME&&!!S.intro&&S.lang>=0&&arawTotoo(t)>(typeof S.pabaon==='string'?S.pabaon:'');
+export const pabaon=t=>{if(!pabaonHanda(t))return null;const i=((S.pabaonN|0)%PABAON.length+PABAON.length)%PABAON.length,[k,n,tl,en]=PABAON[i];S.pabaon=arawTotoo(t);S.pabaonN=i+1;if(k==='piso')S.gold+=n;else add(k,n);return{k,n,tl,en};};
 export const away=()=>S.seen?Math.max(0,Date.now()-S.seen)/36e5:0; // hours
 export const todo=()=>{const g=Object.values(S.grid).filter(o=>o.k),n=(l,a,b)=>a+' '+l+' '+b+(l>1?'s':''),a=[],r=g.filter(ripe).length,d=g.filter(o=>!ripe(o)&&!o.wet).length;
  if(S.utos&&S.lang>=0)a.push(lolaWaits()?'Lola is waiting for you inside':'Lola asked: '+utosText().e);if(r)a.push(n(r,'Pick','ripe plant'));if(d)a.push(n(d,'Water','dry plant'));

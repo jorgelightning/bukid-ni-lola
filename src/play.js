@@ -63,7 +63,7 @@ export class Play extends Phaser.Scene{
  enter(map,x,y,d){
   A.wear(st.look(),st.ako().name);bahayLaki(st.S.gawa>3);   // version 142: the stone house is bigger inside
   if(this.sarado(map,Math.floor(x/16),Math.floor((y-4)/16)))[x,y]=MAPS[map].start; // something new was built where you stood
-  if(this.map==='farm'&&map!=='farm'&&!st.visiting())st.tapusinNila();this.sakayan=this.tawag=null;this.came=false;if(this.mode)this.plowMode(false);ui.hint('');for(const q of this.kids||[]){q.img.destroy();q.sh.destroy();}this.kids=[];for(const i of this.pal||[])i.destroy();this.pal=[];
+  if(this.map==='farm'&&map!=='farm'&&!st.visiting())st.tapusinNila();this.sakayan=this.tawag=null;this.came=false;if(this.live&&st.pabaonHanda())setTimeout(()=>ui.pabaonSilip(),1200);if(this.mode)this.plowMode(false);ui.hint('');for(const q of this.kids||[]){q.img.destroy();q.sh.destroy();}this.kids=[];for(const i of this.pal||[])i.destroy();this.pal=[];
   const S=st.S,M=this.M=MAPS[map];this.gawaan=[];this.map=map;S.map=this.lipatan?this.lipatan.mula[0]:map;/* placing a big thing: you only look at the farm, you are still in the bayan */Object.assign(this.p,{x,y,d,mv:false});this.stop();this.off=null;
   for(const i of this.still)i.destroy();this.still=[];for(const k in this.objs)this.objs[k].destroy();this.objs={};this.pets=[];this.treeImg={};this.pend=[];this.cr=[];this.siga=this.habol=null;this.bula=null;this.tabiT.setVisible(false);this.me.setAlpha(1);if(map!=='gubat')this.nakita.clear();
   const put=(c,x,y,sh)=>{const i=this.add.image(x,y+1,this.tex(c)).setOrigin(.5,1).setDepth(y);this.still.push(i);if(sh)this.still.push(this.add.image(x,y-1,this.tex(A.SHADE(sh,Math.max(1,sh/4|0)))).setDepth(1));return i;};

@@ -868,4 +868,24 @@ t('v143: the stone house has an upstairs: stairs both ways, every spot reachable
  const big=bahayLaki(true),ids=big.spots.map(q=>q.id);assert(ids.includes('hagdan')&&!ids.includes('bed'),'downstairs: stairs, and the bed is upstairs: '+ids);assert(abot(big,...t(big.start)).has('7,4'),'the foot of the stairs cannot be reached');assert(!big.solid.has('7,4')&&big.inside(7,4),'you come down into something');
  assert.deepEqual(tulugan(true),['taas',...T.higa]);const hut=bahayLaki(false);assert(!hut.spots.some(q=>q.id==='hagdan')&&hut.spots.some(q=>q.id==='bed'));assert.deepEqual(tulugan(false),['house',...hut.higa]);
  const P=(await import('node:fs')).readFileSync(new URL('../src/play.js',import.meta.url),'utf8');assert(P.includes("id==='hagdan')return this.go('taas'")&&P.includes("id==='baba')return this.go('house',120,74"));});
+t('v145: pabaon ni Lola: one small thing each real day, never twice the same day, a new farm waits a day, an older farm gets one, and days away change nothing',async()=>{const{PABAON,D:DD,W:WW}=L5,T=Date.UTC(2027,0,10,4),DAY=864e5,d0=st.arawTotoo(T);
+ assert.match(d0,/^2027-01-\d\d$/);assert(st.arawTotoo(T+DAY)>d0);assert(PABAON.length>=7);
+ for(const[k,n,tl,en]of PABAON){assert(k==='piso'||st.info(k).name,k);assert(n>0&&n<=(k==='piso'?50:3),'small: '+k+' '+n);assert(/^\[[^\[\]]+[.!]\]$/.test(tl),tl);assert(en&&!/\d|miss|streak/i.test(tl+en),en);for(const x of tl.slice(1,-1).split(' ')){const q=x.toLowerCase().replace(/[^a-zñ-]/g,'');assert(DD[q]||WW[q],'no meaning for '+q);}}
+ assert.equal(new Set(PABAON.map(q=>q[2])).size,PABAON.length);
+ // a new farm: nothing on the day it starts, and nothing before the first talk with Lola
+ S().intro=true;S().lang=1;assert.equal(S().pabaon,st.arawTotoo());assert(!st.pabaonHanda());assert.equal(st.pabaon(),null);
+ // an older farm has no such field: it gets one, once
+ const o=JSON.parse(JSON.stringify(S()));delete o.pabaon;delete o.pabaonN;assert(st.fromFarm(o));assert.equal(S().pabaon,'');assert.equal(S().pabaonN,0);
+ S().intro=false;assert(!st.pabaonHanda(T));S().intro=true;S().lang=-1;assert(!st.pabaonHanda(T));S().lang=1;assert(st.pabaonHanda(T));
+ const inv=k=>S().inv[k]||0,a=inv(PABAON[0][0]),g=S().gold,r1=st.pabaon(T);assert.deepEqual([r1.k,r1.n,r1.tl],PABAON[0].slice(0,3));assert.equal(inv(r1.k),a+r1.n);assert.equal(S().pabaon,d0);
+ assert.equal(st.pabaon(T),null);assert.equal(st.pabaon(T+3600e3),null);assert.equal(inv(r1.k),a+r1.n);
+ // the next real day: the next note
+ const r2=st.pabaon(T+DAY);assert.equal(r2.tl,PABAON[1][2]);assert.equal(st.pabaon(T+DAY),null);
+ // ten days away: one bundle, the next note in line, and nothing else about the farm changes
+ const keep=()=>{const c=JSON.parse(JSON.stringify(S()));delete c.pabaon;delete c.pabaonN;delete c.inv;delete c.gold;return JSON.stringify(c);},was=keep(),r3=st.pabaon(T+11*DAY);assert.equal(r3.tl,PABAON[2][2]);assert.equal(keep(),was);assert.equal(S().pabaonN,3);assert.equal(st.pabaon(T+11*DAY),null);
+ // the clock set back gives nothing; every note comes around, the pesos too
+ assert.equal(st.pabaon(T+5*DAY),null);let piso=0;for(let i=0;i<PABAON.length;i++){const q=st.pabaon(T+(12+i)*DAY);assert(q);if(q.k==='piso')piso+=q.n;}assert(piso>0&&S().gold===g+piso);
+ // never while you visit a friend
+ const f=D.unpack(D.pack({...S(),id:'friend145',name:'Kit',day:7}));st.visit(f);assert(!st.pabaonHanda(T+99*DAY));st.uwi();assert(st.pabaonHanda(T+99*DAY));
+ const fs=await import('node:fs'),rd=n=>fs.readFileSync(new URL('../src/'+n,import.meta.url),'utf8');assert(rd('ui.js').includes('pabaonSilip(then){'));assert(rd('ui.js').includes('if(this.pabaonSilip(hours>=336?()=>this.balik(hours):null))return;'));assert(rd('play.js').includes('ui.pabaonSilip()'));});
 console.log(ran+' passed');
