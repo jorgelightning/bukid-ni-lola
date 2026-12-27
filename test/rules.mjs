@@ -848,4 +848,10 @@ t('v133: no two screens share a name, or the later one would replace the earlier
 }
 t('v134: the jeep is drawn on its own stop on every farm, also the mirrored ones',()=>{for(let n=0;n<=60;n++){st.newGame(n);const M=MAPS.farm,sp=M.spots.find(q=>q.id==='sakay');assert(Math.abs(M.J(368)-(sp.hit[0]+sp.hit[2]+1)*8)<=8,'farm '+n+': '+M.J(368)+' '+sp.hit);}});
 t('v134: on a friend farm the jeep is there, a plain yes, so it does not drive in and out for ever',()=>{S().name='Me';st.save();const fr=D.unpack(D.pack({...S(),id:'friend134',name:'Kit'}));st.visit(fr);assert.strictEqual(st.dyipDito(),true);st.uwi();S().min=600;assert.strictEqual(st.dyipDito(),true);S().min=1300;assert.strictEqual(st.dyipDito(),false);});
+t('v135: where the jeep or Kuya Dong stand in front of the notice board, the board is one tile up; its tile and its tap go with it',()=>{let lipat=0;for(let n=0;n<=80;n++){st.newGame(n);const M=MAPS.farm,b=M.spots.find(q=>q.id==='board'),J=(M.dyip?.tiles||[...M.paradahan]).map(k=>k.split(',').map(Number)),x=5+M.o.S[0],y=22+M.o.S[1]-(M.pisara||0);
+ assert.deepStrictEqual(b.at,[x,y],'farm '+n);assert.deepStrictEqual(b.hit,[x,y-1,x,y]);assert(M.solid.has(x+','+y),'farm '+n+': the board tile is solid');
+ if(M.pisara){lipat++;assert(!M.solid.has(x+','+(y+1)),'farm '+n+': the old board tile is free');assert(M.bawal.has(x+','+y));}
+ assert(!J.some(([a,c])=>c===y+1&&Math.abs(a-x)<=1)||!M.pisara&&n>0,'farm '+n+': the jeep is right under the board');}
+ assert(lipat>=4&&lipat<=14,'moved on '+lipat);});
+t('v135: a decoration that stood where the notice board moved to goes back into your things when the farm is opened',()=>{st.newGame(0);const F=MAPS.farm;assert(F.pisaraDito,'farm 0 moved its board');const[x,y]=F.pisaraDito.split(',').map(Number),s=S();s.palamuti=[['paso',x,y]];s.gamit={...(s.gamit||{})};delete s.gamit.paso;st.save();assert(st.load());assert(!S().palamuti.some(q=>q[1]===x&&q[2]===y),'the paso left the tile');assert.strictEqual(S().gamit.paso|0,1);});
 console.log(ran+' passed');

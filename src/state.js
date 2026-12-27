@@ -84,7 +84,7 @@ export const ayosDaan=()=>{if(!S.daan||typeof S.daan!=='object')S.daan={};itakda
  // version 121: a stone path is laid straight from your bato. Pieces Mang Isko made before turn back into the one bato each of them cost
  if((S.gamit?.batong|0)>0)add('bato',S.gamit.batong|0);if(S.gamit&&'batong'in S.gamit){const{batong:_,...g}=S.gamit;S.gamit=g;}
  // the jeep stop moved: whatever stood where it now waits goes into your bayong
- const F=MAPS.farm;if(!F.dyip&&!F.inilipat)return;const ts=new Set([...(F.dyip?.tiles||[]),...(F.inilipat||[])]); // version 85: the same where Aling Nena's stall moved
+ const F=MAPS.farm;if(!F.dyip&&!F.inilipat&&!F.pisaraDito)return;const ts=new Set([...(F.dyip?.tiles||[]),...(F.inilipat||[]),...(F.pisaraDito?[F.pisaraDito]:[])]);/* version 135: and where the notice board moved */ // version 85: the same where Aling Nena's stall moved
  if(S.palamuti?.some(q=>lapag(...q).some(k=>ts.has(k))))S.palamuti=S.palamuti.filter(q=>{const on=lapag(...q).some(k=>ts.has(k));if(on)S.gamit={...S.gamit,[q[0]]:(S.gamit?.[q[0]]|0)+1};return!on;});
  for(const k of ts){if(S.daan[k]==='b'||S.daan[k]==='d')add('bato');delete S.daan[k];const o=S.grid[k];if(o){if(o.t==='egg')add('itlog');delete S.grid[k];}}};
 export const daanDito=(x,y)=>{const q=S.daan?.[x+','+y];return q==='l'||q==='b'?q:q==='d'?'b':'';};

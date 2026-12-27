@@ -6,7 +6,7 @@ import*as st from'./state.js';
 import*as kainan from'./kainan.js';
 import{CROPS,FOLK,HUSAY,ANTAS}from'./data.js';
 import{PALAMUTI,KATULONG,bakod,GAMIT_NG,KATABI}from'./pangarap.js';
-import{MAPS,FRUIT,loteRect}from'./maps.js';
+import{MAPS,FRUIT,loteRect,tagoTanda}from'./maps.js';
 import{ui,paikliin}from'./ui.js';
 import{sfx,hush}from'./audio.js';
 import{W}from'./lang.js';
@@ -25,8 +25,6 @@ const TOOL={cut:'itak',dig:'asarol',chop:'palakol',break:'maso',water:'regadera'
 // [block of the farm, x, y]: the block moves on a random farm
 const HOME={aso:['B',128,152],pusa:['B',72,150],kambing:['T',222,334],tupa:['T',284,334],biik:['J',352,334],kal:['P',340,118]};
 const dito=(b,x,y)=>{const F=MAPS.farm,o=F.o[b];return[b==='J'?F.J(x):x+o[0]*16,y+o[1]*16];},
-// version 134: the jeep's arrow sign is not drawn where it would be off the map or where it would sit on the sign of the gubat gate
-tagoTanda=()=>{const F=MAPS.farm,g=F.gate,[x,y]=dito('J',408,367);return x<4||x>F.w*16-4||(!!g&&Math.abs((g.kanan?g.x*16-1:g.x*16+17)-x)<28&&Math.abs(g.y*16-1-y)<30);},
  // your friend waits by the table, but never hidden behind a tree
  kaibigan=()=>{const l=[232,248,216,264,200].map(x=>dito('T',x,350));return l.find(([x,y])=>!MAPS.farm.trees.some(([,a,b])=>Math.abs(a*16+8-x)<26&&b*16+15>y&&b*16-30<y))||l[0];},bahayNg=k=>k==='itik'?MAPS.farm.itik:dito(...HOME[k]);
 // the goat and the sheep graze around the farm like the kalabaw
@@ -82,7 +80,7 @@ export class Play extends Phaser.Scene{
    if(S.gawa>0)sa('B',G.KUSINA(),24,111,18);if(S.gawa>1){const[bx,by]=st.balonAt();this.malaki.balon=put(G.BALON(),bx*16+8,by*16+15,10);}if(S.gawa>2){const K=st.kamaAt();this.malaki.punla=put(G.PUNLAAN(),K[0]*16+32,K[3]*16+18).setDepth(K[1]*16-1);}this.jars=sa('B',G.SALANSAN(S.banga||[]),176,127,12);
    {const k=S.likha||{};this.boat=null;if(k.parol)sa('B',G.LIKHANG('parol',k.parol),62,94-up).setDepth(ky+2);if(k.saranggola)sa('K',G.LIKHANG('saranggola',k.saranggola),262,62).setDepth(ky-18);if(k.bangka)this.boat=put(G.LIKHANG('bangka',k.bangka),...M.bangka).setDepth(2);}
    sa('K',A.COOP(),216,96,22);sa('B',A.LUSONG(),56,111,8);sa('K',A.POST(),248,95,4);{const[hx,hy]=dito('K',310,95);if(!M.trees.some(([,x,y])=>Math.abs(x*16+8-hx)<=14&&Math.abs(y*16+16-hy)<=24))sa('K',A.POST(),310,95,4);} // the other end of the duyan: a second post when there is no tree there, so it never hangs from nothing
-   this.duyan=sa('K',A.DUYAN(false),280,102).setDepth(ky-16);this.still.push(this.add.image(...dito('K',280,102),this.tex(A.SHADE(20,2))).setDepth(1));sa('B',A.OBJ('crate'),152,127);{const[px,py]=st.posoAt();this.malaki.poso=put(A.OBJ('poso'),px*16+8,py*16+15);}sa('S',A.person(A.WHO.nena,'d'),160,354);sa('S',A.STALL(),160,367,24);sa('S',A.OBJ('board'),88,367,8);if(!tagoTanda())sa('J',A.OBJ('sign'),408,367,6);this.jeepImg=sa('J',B.JEEP(!!M.dyip?.flip),368,384,0);this.dongImg=[];if(!(st.guestsHere()&&S.guest.includes('dong'))){const d=sa('J',A.person(A.WHO.dong,'d'),328,382,7);this.dongImg=[d,this.still[this.still.length-1]];}this.dyipSimula();
+   this.duyan=sa('K',A.DUYAN(false),280,102).setDepth(ky-16);this.still.push(this.add.image(...dito('K',280,102),this.tex(A.SHADE(20,2))).setDepth(1));sa('B',A.OBJ('crate'),152,127);{const[px,py]=st.posoAt();this.malaki.poso=put(A.OBJ('poso'),px*16+8,py*16+15);}sa('S',A.person(A.WHO.nena,'d'),160,354);sa('S',A.STALL(),160,367,24);sa('S',A.OBJ('board'),88,367-(M.pisara||0)*16,8);if(!tagoTanda())sa('J',A.OBJ('sign'),408,367,6);this.jeepImg=sa('J',B.JEEP(!!M.dyip?.flip),368,384,0);this.dongImg=[];if(!(st.guestsHere()&&S.guest.includes('dong'))){const d=sa('J',A.person(A.WHO.dong,'d'),328,382,7);this.dongImg=[d,this.still[this.still.length-1]];}this.dyipSimula();
    if(!S.intro){sa('B',A.BAGAHE(),72,132,18);sa('B',A.person(A.WHO.lola,'l'),126,127,7);}
    if(st.isFiesta()){sa('T',A.OBJ('table'),272,367,28);sa('T',A.person(A.WHO.dong,'d'),250,350,7);sa('T',A.person(A.WHO.liza,'d'),272,348,7);sa('T',A.person(A.WHO.ben,'d'),295,350,7);}
    if(!st.visiting())this.tayuan(put,dito);

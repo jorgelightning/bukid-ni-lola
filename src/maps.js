@@ -220,8 +220,14 @@ const hiwalay=M0=>{const q=M0.q,M=hintuan(tarangkahan(M0));M.inilipat=null;M.q=q
    const o={...q.o,S:[X,sY],T:[Y,ty]},N=hintuan(tarangkahan(buo({...q,o}),pin==null?null:M.gate),pin);if(tanda(N)!==k0||agwat(N)<3||!ayos(N,[...(N.gate?[N.gate.x+','+N.gate.y]:[]),(18+Y)+','+(23+ty)]))continue;
    N.q=q;N.inilipat=move(SOLID.S,o.S);return N;}}
  return M;};
+// ---- version 135: where the jeep or Kuya Dong stand right in front of the notice board, the board stands one tile further up,
+// on the ground that was always kept free for it, so it shows over the jeep's roof. Its tile and where you tap it go with it
+const pisara=M=>{const[sx,sy]=M.o.S,y=22+sy,x=5+sx,c=x+','+(y-1),J=(M.dyip?.tiles||[...M.paradahan]).map(k=>k.split(',').map(Number));M.pisara=0;M.pisaraDito=null;
+ if(!J.some(([a,b])=>b>y&&b<=y+2&&Math.abs(a-x)<=1)||y-2<3||M.ground(x,y-1)==='w'||M.field(x,y-1)||M.solid.has(c))return M;
+ const solid=new Set([...M.solid].filter(k=>k!==x+','+y));solid.add(c);const spots=M.spots.map(q=>q.id==='board'?{...q,at:[x,y-1],hit:[x,y-2,x,y-1]}:q);if(!ayos({...M,solid,spots},M.gate?[M.gate.x+','+M.gate.y]:[]))return M;
+ M.solid=solid;M.spots=spots;M.bawal.add(c);M.pisara=1;M.pisaraDito=c;if(M.inilipat)M.inilipat=M.inilipat.map(k=>k===x+','+y?c:k);return M;};
 const memo=new Map();
-export const bukid=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!memo.has(n)){if(memo.size>60)memo.clear();memo.set(n,palawak(bakod(ugnay(hiwalay(n?bago(n)||DATI():DATI())))));}return memo.get(n);};
+export const bukid=n=>{n=Number.isInteger(n)&&n>0&&n<1e6?n:0;if(!memo.has(n)){if(memo.size>60)memo.clear();memo.set(n,palawak(bakod(ugnay(pisara(hiwalay(n?bago(n)||DATI():DATI()))))));}return memo.get(n);};
 // ---- the gubat behind each farm. The same number always grows the same forest.
 // From the top: the cave and its rocks, the deep forest, the river with one bridge, the edge of the forest, and the road home
 export const SONA={kweba:[7,12],loob:[13,20],gilid:[23,33]};
@@ -254,3 +260,5 @@ export const sa=(n,f)=>{const was=MAPS.farm.n;ilatag(n);try{return f();}finally{
 export const layo=n=>agwat(bukid(n));export const dikit=n=>layo(n)<2;
 export const dice=(rnd=Math.random)=>{let n=1+Math.floor(rnd()*99999);for(let i=0;i<20&&dikit(n);i++)n=1+Math.floor(rnd()*99999);return n;};
 ilatag(0);
+// version 134: the jeep's arrow sign is not drawn where it would be off the map, on the notice board, or on the sign of the gubat gate
+export const tagoTanda=()=>{const F=MAPS.farm,g=F.gate,x=F.J(408),y=367+F.o.J[1]*16,bx=88+F.o.S[0]*16,by=367+(F.o.S[1]-(F.pisara||0))*16;return x<4||x>F.w*16-4||(Math.abs(bx-x)<20&&Math.abs(by-y)<20)||(!!g&&Math.abs((g.kanan?g.x*16-1:g.x*16+17)-x)<28&&Math.abs(g.y*16-1-y)<30);};
