@@ -14,9 +14,15 @@ export const sfx=k=>{try{if(!ac){ac=new(globalThis.AudioContext||globalThis.webk
 let list=null,wait=null,vnow=null;const heard=new Map();
 export const voiceOn=()=>{try{return localStorage.getItem('bukid-boses')!=='off';}catch(e){return true;}};
 export const setVoice=on=>{try{localStorage.setItem('bukid-boses',on?'on':'off');}catch(e){}};
+// version 138: a person's line is spoken by itself when it comes up, unless this is switched off in the menu
+export const autoOn=()=>{try{return localStorage.getItem('bukid-kusa')!=='off';}catch(e){return true;}};
+export const setAuto=on=>{try{localStorage.setItem('bukid-kusa',on?'on':'off');}catch(e){}};
 export const voiceReady=()=>wait||(wait=fetch('audio/tl/list.json').then(r=>r.ok?r.json():[]).then(a=>{list=new Map(Array.isArray(a)?a.map(i=>[i,'']):Object.entries(a));}).catch(()=>{list=new Map();wait=null;}));
 export const hasVoice=t=>!!list&&list.has(vid(t));
 export const anyVoice=()=>!!list&&list.size>0;
 // plays one line; says what happened: 'ok' or 'none' (no file, or it will not load). Voice follows only the Voice switch, never Music or Sound effects: sfx('') only starts the audio context, and makes no sound
-export const hear=async t=>{sfx('');const id=vid(t);try{let b=heard.get(id);if(!b){const v=list&&list.get(id),r=await fetch('audio/tl/'+id+'.mp3'+(v?'?v='+v:''));if(!r.ok)return'none';b=await ac.decodeAudioData(await r.arrayBuffer());heard.set(id,b);}
- if(vnow){try{vnow.stop();}catch(e){}}const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();vnow=s;return'ok';}catch(e){return'none';}};
+const kuhaTinig=async t=>{const id=vid(t);let b=heard.get(id);if(!b){const v=list&&list.get(id),r=await fetch('audio/tl/'+id+'.mp3'+(v?'?v='+v:''));if(!r.ok)return null;b=await ac.decodeAudioData(await r.arrayBuffer());heard.set(id,b);}return b;};
+const tigil=()=>{for(const s of vnow||[]){try{s.stop();}catch(e){}}vnow=[];};
+export const hear=async t=>{sfx('');try{const b=await kuhaTinig(t);if(!b)return'none';tigil();const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();vnow=[s];return'ok';}catch(e){return'none';}};
+// version 138: several lines one after the other, with a short breath between them. A line that will not load is left out
+export const hearSunod=async l=>{sfx('');try{const bs=(await Promise.all(l.map(t=>kuhaTinig(t).catch(()=>null)))).filter(Boolean);if(!bs.length)return'none';tigil();let at=ac.currentTime+.03;for(const b of bs){const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(at);vnow.push(s);at+=b.duration+.18;}return'ok';}catch(e){return'none';}};

@@ -5,7 +5,7 @@ import*as B from'./bayan.js';
 import*as st from'./state.js';
 import{CROPS,ITEMS,ENG,DISH,SEASONS,SEASON_NOTE,LOLA,WISH,FOLK,TAO,ALAGA,KAL_NAMES,HEN_NAMES,HUSAY,ANTAS,LUTO,TIER,GRUPO}from'./data.js';
 import{TOOLS,D,W,TEACH,LEVEL,RIDE,SIGN,HAGGLE,AMPON,DUYAN,BALIK,greet,ILAGAY,HINDI}from'./lang.js';
-import{sfx,hear,voiceOn,setVoice,voiceReady,hasVoice,anyVoice}from'./audio.js';
+import{sfx,hear,voiceOn,setVoice,voiceReady,hasVoice,anyVoice,autoOn,setAuto,hearSunod}from'./audio.js';
 import{say}from'./boses.js';
 import{games,awit}from'./laro.js';
 import{tanghal,LAKTAW,bayoSimula,bayoWakas,lutoSimula,lutoWakas}from'./bungad.js';
@@ -51,7 +51,11 @@ const at=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1]
 let walaNa=false;const walaNet=()=>{if(navigator.onLine!==false)return false;if(!walaNa){walaNa=true;ui.toast('No internet: this voice line is not saved on this phone yet. It will play when you are online.');}return true;};
 const hearBtn=text=>{const b=h('button.hear',{type:'button',hidden:true,'aria-label':'Hear it: '+say(text),onclick:async e=>{e.stopPropagation();b.classList.add('on');const r=await hear(text);b.classList.remove('on');if(r==='none'&&!walaNet())b.hidden=true;}},'🔊');voiceReady().then(()=>{b.hidden=!(voiceOn()&&hasVoice(text));});return b;};
 // the speaker for a line: the whole sentence when it has a voice file, else each [Tagalog] part that has one
-const wholeHear=text=>{const whole=say(text),all=hearBtn(whole),parts=[...text.matchAll(/\[([^\]]*)\]/g)].map(m=>hearBtn(m[1]));voiceReady().then(()=>{if(hasVoice(whole))parts.forEach(b=>b.hidden=true);});return[all,parts];};
+const wholeHear=text=>{const whole=say(text),all=hearBtn(whole),parts=[...text.matchAll(/\[([^\]]*)\]/g)].map(m=>hearBtn(m[1]));voiceReady().then(()=>{if(hasVoice(whole))parts.forEach(b=>b.hidden=true);kusaSabi(text,whole,all,parts);});return[all,parts];};
+// version 138: the line speaks by itself a moment after it comes up: the whole sentence, or its Tagalog parts that have a voice, one after the other.
+// The same line is not said again within half a minute, so going from tab to tab in a menu does not repeat the greeting
+let huliKusa=['',-1e9];
+const kusaSabi=(text,whole,all,parts)=>setTimeout(()=>{if(!voiceOn()||!autoOn()||!all.isConnected)return;const l=hasVoice(whole)?[whole]:[...text.matchAll(/\[([^\]]*)\]/g)].map(m=>m[1]).filter(hasVoice),now=performance.now();if(!l.length||(huliKusa[0]===text&&now-huliKusa[1]<30000))return;huliKusa=[text,now];hearSunod(l);document.dispatchEvent(new CustomEvent('kusa-sabi',{detail:l}));},350);
 const withHear=(b,text)=>h('div.vrow',{},b,hearBtn(text));
 const peso=n=>'₱'+n.toLocaleString('en');
 const btn=(label,fn,cls='',o={})=>h('button.btn'+(cls?'.'+cls:''),{type:'button',...o,onclick:()=>{sfx('tap');fn();}},label);
@@ -564,6 +568,7 @@ export const ui={scene:null,closeAll:close,
    // three sound switches, each on its own. Music and effects travel with the farm; the voice is kept on this phone
    h('div.dalawahan',{},[['Music','walaMusika'],['Sound effects','walaEpekto']].map(([n,k])=>btn(n+(S[k]?': off':': on'),()=>{S[k]=!S[k];this.scene.save();this.menu();},'plain',{'aria-pressed':String(!S[k])}))),
    h('div.dalawahan',{},anyVoice()?btn(voiceOn()?'Tagalog voice: on':'Tagalog voice: off',()=>{setVoice(!voiceOn());this.menu();},'plain',{'aria-pressed':String(voiceOn())}):null,btn(this.bagoV?'Get version '+this.bagoV:'Version '+ber.N,()=>this.bersyon(),this.bagoV?'':'plain')),
+   anyVoice()&&voiceOn()?btn(autoOn()?'People speak by themselves: on':'People speak by themselves: off',()=>{setAuto(!autoOn());this.menu();},'plain',{'aria-pressed':String(autoOn())}):null,
    anyVoice()&&voiceOn()?h('p.note',{},'A voice line needs internet the first time you hear it.'):null],{small:true});
  },
  // something went wrong: text to copy and send to a friend who can help
