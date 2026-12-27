@@ -11,12 +11,19 @@ const BAHAY_MALIIT=Object.assign({w:12,h:9,ground:()=>'f',field:()=>false,trees:
  spots:[{id:'bed',at:[2,4],hit:[1,2,2,4]},{id:'aparador',at:[10,3],hit:[9,0,10,3]},{id:'kalan',at:[6,3],hit:[5,1,7,3]},{id:'larawan',at:[6,3],hit:[5,0,7,0]},{id:'kalendaryo',at:[4,2],hit:[4,0,4,2]},{id:'baul',at:[1,6],hit:[1,5,1,6]},{id:'mesa',at:[4,6],hit:[4,5,5,6]},{id:'lola',at:[9,5],hit:[9,4,9,5]},{id:'exit',walk:[6,8],hit:[5,8,7,12]}],
  start:[104,126]},{higa:[52,74],lola:[152,92],mesa:[80,100,21]}),
 BAHAY_MALAKI={malaki:1,w:18,h:12,ground:()=>'f',field:()=>false,trees:[],
- solid:set([...block(1,3,2,4),...block(4,3,5,4),'3,3','6,3','6,4','7,3','8,3',...block(11,3,13,3),'14,3','16,3','14,5','16,5','1,6',...block(8,7,14,7),'1,9','1,10','3,8','4,8',...block(2,10,5,10),'6,10','16,7','16,8','16,10']),inside:(x,y)=>x>=1&&x<=16&&y>=3&&(y<11||(y===11&&x===9)),
- spots:[{id:'bed',at:[2,4],hit:[1,2,2,4]},{id:'aparador',at:[16,3],hit:[16,0,16,3]},{id:'kalan',at:[12,3],hit:[11,1,13,3]},{id:'larawan',at:[12,3],hit:[11,0,13,0]},{id:'kalendaryo',at:[9,2],hit:[9,0,9,2]},{id:'baul',at:[1,6],hit:[1,5,1,6]},{id:'mesa',at:[11,7],hit:[8,6,14,7]},{id:'lola',at:[14,5],hit:[14,4,14,5]},{id:'exit',walk:[9,11],hit:[8,11,10,15]}],
+ solid:set([...block(1,3,2,4),'5,3','3,3','6,3','6,4','7,3','8,3',...block(11,3,13,3),'14,3','16,3','14,5','16,5','1,6',...block(8,7,14,7),'1,9','1,10','3,8','4,8',...block(2,10,5,10),'6,10','16,7','16,8','16,10']),inside:(x,y)=>x>=1&&x<=16&&y>=3&&(y<11||(y===11&&x===9)),
+ spots:[{id:'hagdan',at:[7,3],hit:[7,0,8,3]},{id:'aparador',at:[16,3],hit:[16,0,16,3]},{id:'kalan',at:[12,3],hit:[11,1,13,3]},{id:'larawan',at:[12,3],hit:[11,0,13,0]},{id:'kalendaryo',at:[9,2],hit:[9,0,9,2]},{id:'baul',at:[1,6],hit:[1,5,1,6]},{id:'mesa',at:[11,7],hit:[8,6,14,7]},{id:'lola',at:[14,5],hit:[14,4,14,5]},{id:'exit',walk:[9,11],hit:[8,11,10,15]}],
  start:[152,174],higa:[52,74],lola:[232,92],mesa:[188,116,22]};
+// version 143: upstairs in the stone house: your own room, with a big bed, a wardrobe, a desk, and the azotea (a stone terrace) that looks out over the farm.
+// The stairs of the room below lead here (spot hagdan), and the stairwell here leads back down (spot baba). You sleep and wake up here.
+const TAAS={w:14,h:10,ground:()=>'f',field:()=>false,trees:[],
+ solid:set([...block(1,3,3,4),'6,3','7,3','9,3','10,3','12,3','1,7','1,8','5,8','12,8']),inside:(x,y)=>x>=1&&x<=12&&y>=3&&y<=8,
+ spots:[{id:'bed',at:[2,4],hit:[1,2,3,4]},{id:'aparador',at:[12,3],hit:[12,0,12,3]},{id:'baba',at:[6,3],hit:[6,1,7,3]}],
+ start:[112,74],higa:[72,74]};
 export const MAPS={
 farm:{},
 house:{},
+taas:TAAS,
 // the classroom in the school. You come in at the door at the bottom
 klase:{w:12,h:10,ground:()=>'f',field:()=>false,trees:[],
  solid:set(['7,3','8,3','9,3',...['2,5','3,5','8,5','9,5','2,7','3,7','8,7','9,7']]),inside:(x,y)=>x>=1&&x<=10&&y>=3&&(y<9||(y===9&&x===6)),
@@ -271,4 +278,6 @@ ilatag(0);
 export const tagoTanda=()=>{const F=MAPS.farm,g=F.gate,x=F.J(408),y=367+F.o.J[1]*16,bx=88+F.o.S[0]*16,by=367+(F.o.S[1]-(F.pisara||0))*16;return x<4||x>F.w*16-4||(Math.abs(bx-x)<20&&Math.abs(by-y)<20)||(!!g&&Math.abs((g.kanan?g.x*16-1:g.x*16+17)-x)<28&&Math.abs(g.y*16-1-y)<30);};
 
 // which room is inside the house: the hut, or the stone house once it is built
+// where you sleep and wake up: upstairs in the stone house, beside the bed in the hut
+export const tulugan=b=>b?['taas',...TAAS.higa]:['house',...BAHAY_MALIIT.higa];
 export const bahayLaki=b=>{const M=MAPS.house;for(const k in M)delete M[k];return Object.assign(M,b?BAHAY_MALAKI:BAHAY_MALIIT);};bahayLaki(false);

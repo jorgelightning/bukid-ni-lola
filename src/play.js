@@ -6,7 +6,7 @@ import*as st from'./state.js';
 import*as kainan from'./kainan.js';
 import{CROPS,FOLK,HUSAY,ANTAS}from'./data.js';
 import{PALAMUTI,KATULONG,bakod,GAMIT_NG,KATABI}from'./pangarap.js';
-import{MAPS,FRUIT,loteRect,tagoTanda,bahayLaki}from'./maps.js';
+import{MAPS,FRUIT,loteRect,tagoTanda,bahayLaki,tulugan}from'./maps.js';
 import{ui,paikliin}from'./ui.js';
 import{sfx,hush}from'./audio.js';
 import{W}from'./lang.js';
@@ -95,13 +95,15 @@ export class Play extends Phaser.Scene{
    if(!kort)put(A.OBJ('rock'),56,606);if(!kort)for(const[x,y]of[[30,500],[58,512],[80,498],[104,520],[126,506],[70,546],[112,556],[44,562]])put(A.OBJ('weed'),x+16,y+80);
    // Totoy and Nene wait at the plaza to be hired for a month; other children then play at the old court
    const sa=st.maySama();put(A.person(A.WHO[sa?'bata0':'totoy'],'r'),114,628,7);put(A.person(A.WHO[sa?'bata1':'nene'],'l'),138,628,7);this.sila={};if(sa)for(const[id,x]of[['totoy',102],['nene',124]])if(!st.natitiraBuwan(id))this.sila[id]=put(A.person(A.WHO[id],'d'),x,247,7);for(const s of M.spots)if(s.who&&s.x&&!(st.guestsHere()&&S.guest.includes(s.who)))put(A.person(A.WHO[s.who],s.who==='liza'?'l':s.who==='andres'?'r':'d'),s.x,s.y,s.y>458&&s.y<478?0:7);
+  }else if(map==='taas'){
+   this.still.push(this.add.image(0,0,this.tex(G.ROOM3())).setOrigin(0).setDepth(0));put(G.BED2(),41,78);put(G.APARADOR2(),197,66);
   }else if(map==='klase'){
    this.still.push(this.add.image(0,0,this.tex(B.KLASE())).setOrigin(0).setDepth(0));put(A.person(A.WHO.celia,'d'),120,62,7);put(B.LAMESA(),150,64);
    // some pupils are already in their seats
    [[2,5],[3,5],[8,5],[9,5],[2,7],[3,7],[8,7],[9,7]].forEach(([x,y],i)=>{if(i%3!==2)put(A.person(A.WHO[(i%2?'dalaga':'bata')+(i>3?1:0)],'u'),x*16+7,y*16+9);put(B.UPUAN(),x*16+9,y*16+15);});
   }else if(map==='gubat')this.pintaGubat(put);else if(map==='dagat')this.pintaDagat(put);
   else{
-   const B=M.malaki,[mx,my,ms]=M.mesa;this.still.push(this.add.image(0,0,this.tex(B?G.ROOM2():A.ROOM())).setOrigin(0).setDepth(0));put(A.BED(),33,78);if(B)put(A.BED(),83,78);put(A.KALAN(),B?200:104,64);put(A.APARADOR(),B?264:165,66);put(G.PADER(),B?156:75,26).setDepth(1);put(G.BAUL(),25,110,11);for(let i=0;i<Math.min(3,Object.keys(S.kwento||{}).length+(S.salo?1:0));i++)put(G.KUWADRO(i),(B?188:90)+i*13,19).setDepth(1);B?put(G.MESA2(),188,128):put(A.TABLE(),80,111);this.lolaLabas=st.lolaTinda();if(!this.lolaLabas)put(A.person(A.WHO.lola,'d'),...M.lola,7);if(st.guestsHere())S.guest.forEach((id,i)=>put(A.person(A.WHO[id],'d'),mx-(S.guest.length-1)*ms/2+i*ms,my));
+   const B=M.malaki,[mx,my,ms]=M.mesa;this.still.push(this.add.image(0,0,this.tex(B?G.ROOM2():A.ROOM())).setOrigin(0).setDepth(0));put(A.BED(),33,78);put(B?G.KALAN2():A.KALAN(),B?200:104,64);put(B?G.APARADOR2():A.APARADOR(),B?262:165,66);put(G.PADER(),B?156:75,26).setDepth(1);put(G.BAUL(),25,110,11);for(let i=0;i<Math.min(3,Object.keys(S.kwento||{}).length+(S.salo?1:0));i++)put(G.KUWADRO(i),(B?188:90)+i*13,19).setDepth(1);B?put(G.MESA2(),188,128):put(A.TABLE(),80,111);this.lolaLabas=st.lolaTinda();if(!this.lolaLabas)put(A.person(A.WHO.lola,'d'),...M.lola,7);if(st.guestsHere())S.guest.forEach((id,i)=>put(A.person(A.WHO[id],'d'),mx-(S.guest.length-1)*ms/2+i*ms,my));
   }
   this.ligawin();this.cam();ui.hud();
   // Mang Isko was paid: the new part goes up as soon as you are home
@@ -245,7 +247,7 @@ export class Play extends Phaser.Scene{
    q.img.setPosition(q.x,q.y+1).setDepth(q.y).setTexture(this.tex(A.person(A.WHO[q.who],q.y<=141&&Math.abs(q.x-66)>1?(q.x<66?'r':'l'):'u',[1,0,3,2][Math.floor(P.t*8+i)%4])));});
   if(!left){this.martsa=st.today();this.pila=null;}}
  go(map,x,y,d,then){if(this.fade)return;this.stop();sfx('door');this.fade={t:0,mid:()=>{const r=then&&then(),q=this.fade.at;this.enter(map,...(q||[x,y]),d);this.save();return r;}};}
- sleep(late){let note;const una=st.S.goal<6;this.go('house',...bahayLaki(st.S.gawa>3).higa,'d',()=>{note=st.nextDay(late);});this.fade.end=()=>{sfx('morning');if(una)this.goal();const l=st.singil();if(l.length){ui.kuha('piso',st.gantimpala()*l.length);ui.ibalita({k:'singil',p:'flag',t:'Lola saw what you already did',s:l.map(q=>'• '+q).join('\n')+'\n+₱'+st.gantimpala()*l.length},true);}const t=ui.umaga(note,paikliin);ui.hud();ui.say(t||'A new morning on the farm.','',una&&st.S.goal>5?()=>ui.listahan():null);};}
+ sleep(late){let note;const una=st.S.goal<6;this.go(...tulugan(st.S.gawa>3),'d',()=>{note=st.nextDay(late);});this.fade.end=()=>{sfx('morning');if(una)this.goal();const l=st.singil();if(l.length){ui.kuha('piso',st.gantimpala()*l.length);ui.ibalita({k:'singil',p:'flag',t:'Lola saw what you already did',s:l.map(q=>'• '+q).join('\n')+'\n+₱'+st.gantimpala()*l.length},true);}const t=ui.umaga(note,paikliin);ui.hud();ui.say(t||'A new morning on the farm.','',una&&st.S.goal>5?()=>ui.listahan():null);};}
  save(){if(st.visiting())return;const S=st.S,[,x,y]=this.lipatan?this.lipatan.mula:['',this.p.x,this.p.y];S.x=Math.round(x);S.y=Math.round(y);if(!st.save())ui.warnSave();}
  stop(){this.q=[];this.cur=null;this.sw=null;}
  // ---- resting
@@ -425,7 +427,7 @@ export class Play extends Phaser.Scene{
   if(id.startsWith('lote'))return ui.lote(+id.slice(4));if(id.startsWith('lawa'))return ui.palaisdaan(10+ +id.slice(4));
   if(id==='door')return this.go('house',...bahayLaki(st.S.gawa>3).start,'u');
   if(id==='tinda')return st.visiting()?ui.toast((S.name||'Your friend')+' sells cooked food from this window. Lola minds the tindahan.'):ui.tindahan();
-  if(id==='bed')return ui.tulog(()=>this.sleep(false));
+  if(id==='bed')return ui.tulog(()=>this.sleep(false));if(id==='hagdan')return this.go('taas',...MAPS.taas.start,'d');if(id==='baba')return this.go('house',120,74,'d');
   if(id==='kalendaryo')return ui.kalendaryo();if(id==='baul')return ui.baul();if(id==='larawan')return ui.baul('','larawan');if(id==='kusina')return ui.kitchen();if(id==='banga')return ui.mgaBanga();
   if(id==='balon'){sfx('water');return ui.toast('Cold, clean water. Watering plants takes no lakas now.');}
   if(id==='duyan')return ui.duyan();if(id==='lusong'){const m=st.canTrain();return m?ui.toast(m):ui.train();}if(id==='mesa')return ui.mesa();
@@ -459,7 +461,7 @@ export class Play extends Phaser.Scene{
   if(!o){sfx('no');ui.toast('No lakas left. Eat something, rest in the duyan, or go to bed.');ui.hud();}else if(o<st.HILO/2&&S.hilo>=st.HILO/2){sfx('no');ui.toast('You feel dizzy. Eat or rest now, or you will faint.');}
   if(S.hilo>=st.HILO)this.himatay(0);}
  // n = wood you dropped on the way, only in the gubat
- himatay(n){if(this.mode)this.plowMode(false);this.bumaba();this.hindiNa();this.stop();sfx('hilo');if(n)ui.ibalita({k:'nahulog',p:'kahoy',t:'You dropped '+n+' kahoy in the gubat',s:'Half of what you picked today. Everything else is safe.'},true);this.act={p:'',fall:1,t:0,d:1.9,hit:()=>{if(!st.faint())return this.sleep('hilo');this.go('house',...bahayLaki(st.S.gawa>3).higa,'d',()=>{this.act=null;});this.fade.end=()=>{this.after();ui.nahimatay(n);};}};}
+ himatay(n){if(this.mode)this.plowMode(false);this.bumaba();this.hindiNa();this.stop();sfx('hilo');if(n)ui.ibalita({k:'nahulog',p:'kahoy',t:'You dropped '+n+' kahoy in the gubat',s:'Half of what you picked today. Everything else is safe.'},true);this.act={p:'',fall:1,t:0,d:1.9,hit:()=>{if(!st.faint())return this.sleep('hilo');this.go(...tulugan(st.S.gawa>3),'d',()=>{this.act=null;});this.fade.end=()=>{this.after();ui.nahimatay(n);};}};}
  goal(){if(this.live&&st.S.asked){const k=st.newSuit();if(k)ui.ibalita({k:'damit'+k,p:'mukha:me',t:'Bagong damit! New clothes: '+SUIT[k].n+' ('+SUIT[k].e+')',s:'Go home and tap the aparador to wear them.',g:'damit'},true);}const g=st.checkGoal();if(g){sfx('goal');ui.ibalita({k:'tapos:'+g,p:'flag',t:'Done: '+g,s:'+₱'+st.gantimpala()+(st.goalNow()||!st.mayGoal()?'':'. More from Lola tomorrow.')},true);ui.abot('Done! '+g,{piso:st.gantimpala()});return;}}
  after(){this.goal();ui.hud();this.saveT=.8;if(!this.up)this.up=st.newLevel();}
  // ---- every frame
@@ -482,7 +484,7 @@ export class Play extends Phaser.Scene{
    }
    if(vx||vy){const s=Math.min(lim,(this.sakayan?(run?165:118):st.ubos()?38:run?122:82)*(this.map==='farm'&&!this.sakayan?st.bilis(Math.floor(p.x/16),Math.floor((p.y-4)/16)):1)*dt),ox=p.x,oy=p.y;if(this.free(p.x+vx*s,p.y))p.x+=vx*s;if(this.free(p.x,p.y+vy*s))p.y+=vy*s;const m=Math.hypot(p.x-ox,p.y-oy);if(this.cur&&m<s*.3&&(this.st+=dt)>.3)this.cur=null;p.mv=true;p.t+=dt*(st.ubos()?4:run?13:9);
     if(this.map==='farm'&&!st.visiting()&&this.keys.length&&vy<0&&m<s*.5&&Math.floor(p.x/16)===this.M.pinto[0]&&Math.floor((p.y-4)/16)===this.M.pinto[1])this.go('house',...bahayLaki(st.S.gawa>3).start,'u');
-    if(this.keys.length&&!st.visiting()&&this.map!=='house'&&this.map!=='klase')this.sagilid();if(this.map==='house'&&p.y>this.M.h*16-7)this.go('farm',...MAPS.farm.start,'d');if(this.map==='klase'&&p.y>153)this.go('bayan',72,142,'d');}else p.t=0;
+    if(this.keys.length&&!st.visiting()&&this.map!=='house'&&this.map!=='taas'&&this.map!=='klase')this.sagilid();if(this.map==='house'&&p.y>this.M.h*16-7)this.go('farm',...MAPS.farm.start,'d');if(this.map==='klase'&&p.y>153)this.go('bayan',72,142,'d');}else p.t=0;
   }
   if(!busy&&!this.fade&&!this.sit&&!st.visiting()){const o=S.min;S.min+=dt*1.8;this.pagod(dt*1.8);if((o/10|0)!==(S.min/10|0)){ui.hud();this.tindaTick();}if(!S.called&&st.guestsHere()){S.called=true;sfx('goal');ui.toast(st.sinoBisita()+(S.guest.length>1?' are':' is')+' at the house for hapunan.');if(this.map==='house')this.enter('house',p.x,p.y,p.d);}
    if(this.map==='house'&&this.live&&!this.act&&S.salubong&1){this.stop();ui.kainMuna();}else if(this.map==='house'&&this.una!==st.today()&&st.niLola()&&st.guestsHere()&&!S.served){this.una=st.today();this.stop();ui.unang();}if(S.min>=1440&&!this.act){S.min=1439;this.sleep(true);}}
@@ -548,7 +550,7 @@ export class Play extends Phaser.Scene{
   this.gabayPaint(v,cx,cy,W,H);this.silip();this.ligawPaint();if(this.map==='gubat')this.gubatPaint(u,v,cx,cy,W,H);if(this.map==='dagat')this.dagatPaint(v,cx,cy,W,H);
   for(const q of this.parts)R(v,q.c,q.x,q.y,2,2);
   const m=S.min,k=this.sky,n=(a,b)=>Math.max(0,Math.min(1,(m-a)/b)),dusk=n(990,90),night=n(1080,90);
-  if(this.map!=='house'&&this.map!=='klase'){
+  if(this.map!=='house'&&this.map!=='taas'&&this.map!=='klase'){
    if(S.rain){R(k,'rgba(50,70,110,.22)',0,0,W,H);for(let i=0;i<70;i++){const x=(A.N(i,1)*W+this.T*-40+9999)%W,y=(A.N(i,2)*H+this.T*(230+i%5*20))%H;R(k,'rgba(205,232,255,.65)',x,y,1,5);}}
    if(dusk&&night<1)R(k,`rgba(240,120,40,${(.24*dusk*(1-night)).toFixed(3)})`,0,0,W,H);
    if(night&&this.map==='gubat')this.dilim(k,cx,cy,W,H,night);else if(night){const up=S.gawa>3?16:0;R(k,`rgba(24,28,92,${(.5*night).toFixed(3)})`,0,0,W,H);if(this.map==='bayan'&&st.tapos('kort'))for(const x of[24,168]){R(k,`rgba(255,240,180,${night.toFixed(2)})`,x-5-cx,546-cy,4,3);R(k,`rgba(255,240,180,${night.toFixed(2)})`,x+1-cx,546-cy,4,3);O(k,`rgba(255,230,150,${(.13*night).toFixed(3)})`,x-cx,580-cy,46,40);}if(up&&this.map==='farm')for(const x of[78,130])R(k,`rgba(255,224,138,${night.toFixed(2)})`,x-5-cx,91-cy,10,10);if(this.map==='bayan')for(const x of[120,312]){R(k,`rgba(255,240,180,${night.toFixed(2)})`,x-3-cx,251-cy,7,7);O(k,`rgba(255,220,120,${(.2*night).toFixed(3)})`,x-cx,256-cy,20,18);}else if(this.map==='farm'){for(const[q,x,y]of S.palamuti||[])if(q==='parol'||q==='sulo'){const X=x*16+8-cx,Y=y*16-(q==='sulo'?12:8)-cy,on=st.sindi(),b=on?1+Math.sin(this.T*3+x)*.06:.35,r=on?34:22;O(k,`rgba(255,220,120,${(.16*night*b).toFixed(3)})`,X,Y,r,r);O(k,`rgba(255,220,120,${(.24*night*b).toFixed(3)})`,X,Y,r*.6,r*.6);O(k,`rgba(255,240,190,${(.8*night*(on?1:.5)).toFixed(2)})`,X,Y,3,3);}for(const x of[81,127]){R(k,`rgba(255,224,138,${night.toFixed(2)})`,x-4-cx,73-up-cy,11,10);O(k,`rgba(255,210,87,${(.16*night).toFixed(3)})`,x+1-cx,80-up-cy,16,14);}}}

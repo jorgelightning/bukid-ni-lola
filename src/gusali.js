@@ -101,6 +101,8 @@ ROOM2=()=>art('room2',()=>mk(288,192,g=>{
  R(g,'#5a3419',104,4,7,76);R(g,'#8a5a35',106,4,2,76);R(g,'#6e4526',103,78,9,3);
  R(g,'#6e4526',55,52,7,11);R(g,'#8a5a35',56,53,5,2);R(g,'#f2cf6a',58,58,1,2);R(g,'#8a5a35',58,47,1,5);R(g,'#ffe9a8',55,41,7,6);R(g,'#ffd257',56,42,5,4);R(g,'#fff6d8',57,43,3,2);
  R(g,'#3f7f8c',44,84,56,10);R(g,'#5fa7b3',46,86,52,6);for(let i=0;i<6;i++)R(g,'#fdf6e3',49+i*8,88,4,2);
+ // a rocking chair beside the bed of Lola
+ R(g,'#5a3419',81,44,14,4);R(g,'#8a5a35',82,48,12,10);for(let i=0;i<3;i++)R(g,'#6e4526',84+i*4,49,1,8);R(g,'#b5763a',81,57,14,5);R(g,'#5a3419',80,62,2,3);R(g,'#5a3419',94,62,2,3);L(g,'#5a3419',79,65,96,65,1);
  // the stairs go up to the right, with a banister
  R(g,'#2b1a12',132,6,14,18);for(let i=0;i<7;i++){R(g,i%2?'#b5763a':'#c98d52',114+i*3,59-i*6,30-i*3,6);R(g,'#6e4526',114+i*3,64-i*6,30-i*3,1);}L(g,'#5a3419',113,50,132,12,2);for(let i=0;i<5;i++)R(g,'#5a3419',114+i*4,52-i*8,1,10);R(g,'#5a3419',112,48,3,16);
  // a clock on the wall
@@ -122,6 +124,47 @@ ROOM2=()=>art('room2',()=>mk(288,192,g=>{
  for(const[x,y]of[[264,172],[104,172]]){R(g,'#a9552f',x-5,y-9,10,8);R(g,'#c9744a',x-6,y-10,12,2);O(g,'#2c7a34',x,y-16,7,6);O(g,'#4fae3f',x-3,y-18,3);O(g,'#4fae3f',x+3,y-15,3);O(g,'#7fd05a',x,y-20,2);}
  // the platera, the cabinet of plates and glasses, beside the dining table
  R(g,'#5a3419',256,108,16,36);R(g,'#bfe9f7',257,110,14,14);R(g,'#6e4526',257,116,14,1);for(let i=0;i<3;i++){O(g,'#fdf6e3',260+i*4,113,1,2);O(g,'#fdf6e3',260+i*4,120,1,2);}R(g,'#6e4526',263,110,1,14);R(g,'#8a5a35',257,126,14,16);R(g,'#f2cf6a',263,133,2,2);R(g,'#6e4526',254,106,20,3);O(g,'#b98535',264,104,5,2);for(const[x,c]of[[261,'#ffd257'],[264,'#e5503f'],[267,'#ffd257']])O(g,c,x,102,1);},null)),
+// version 143: upstairs: your own room. Plaster above wood panels, capiz windows, the stairwell with its railing, a desk under the window, shelves of books, a rug,
+// and the azotea: a stone terrace with a balustrade, open to the sky and the trees of the farm
+ROOM3=()=>art('room3',()=>mk(224,160,g=>{
+ R(g,'#1c120c',0,0,224,160);
+ R(g,'#f1e3c4',16,6,192,26);for(let i=0;i<192;i+=4)R(g,'#e8d6b0',16+i,8+(i/4%3)*8,3,1);R(g,'#b5763a',16,32,192,13);for(let x=16;x<208;x+=12){R(g,'#8a5a35',x,32,1,13);R(g,'#c98d52',x+3,35,6,7);}
+ R(g,'#5a3419',16,4,192,4);R(g,'#8a5a35',16,30,192,2);R(g,'#5a3419',16,44,192,4);for(const x of[16,76,138,205]){R(g,'#6e4526',x,6,3,38);R(g,'#8a5a35',x+1,6,1,38);}
+ for(let y=48;y<144;y+=6){R(g,y/6%2<1?'#a8653a':'#9c5a32',16,y,192,6);R(g,'#7d4526',16,y+5,192,1);}for(let i=0;i<24;i++){const x=16+N(i,5)*176,y=48+(N(5,i)*16|0)*6;R(g,'#7d4526',x,y,1,5);R(g,'#bd7a4a',x+6,y+1,9,1);}
+ // capiz windows with curtains: over the bed and over the desk
+ for(const x of[26,146]){R(g,'#5a3419',x,8,28,21);for(let a=0;a<4;a++)for(let b=0;b<3;b++)R(g,(a+b)%2?'#fffaf0':'#f4ecd8',x+2+a*6,10+b*6,5,5);R(g,'#2f6f7c',x-3,7,5,23);R(g,'#5fa7b3',x-2,7,1,23);R(g,'#2f6f7c',x+26,7,5,23);R(g,'#5fa7b3',x+29,7,1,23);R(g,'#5a3419',x-4,6,36,2);}
+ // the stairwell: the steps go down into the dark, a railing on each side
+ R(g,'#2b1a12',97,34,30,30);for(let i=0;i<5;i++){const w=Math.max(6,26-i*5);R(g,i%2?'#b5763a':'#c98d52',99+i*3,58-i*5,w,5);R(g,'#6e4526',99+i*3,62-i*5,w,1);}
+ for(const x of[94,127]){R(g,'#5a3419',x,36,3,30);R(g,'#8a5a35',x+1,36,1,30);R(g,'#6e4526',x-1,34,5,3);}R(g,'#5a3419',94,44,36,2);
+ // the desk under the window: books, a lamp, a notebook
+ R(g,'#8a5a35',146,48,28,14);R(g,'#d9a05c',145,46,30,4);R(g,'#fdf6e3',145,46,30,1);R(g,'#5a3419',147,62,2,3);R(g,'#5a3419',171,62,2,3);
+ for(const[x,c]of[[148,'#c9404a'],[151,'#3f74b5'],[154,'#3a9a6c']])R(g,c,x,38,3,8);R(g,'#fdf6e3',160,43,8,3);R(g,'#c9404a',160,43,8,1);R(g,'#8a5a35',171,40,1,6);R(g,'#ffe9a8',168,35,7,6);R(g,'#ffd257',169,36,5,4);
+ // a rug in the middle of the room
+ O(g,'#7a2f3a',88,104,34,13);O(g,'#f2cf6a',88,104,31,11);O(g,'#9c3f4b',88,104,28,9);O(g,'#7a2f3a',88,104,18,5);O(g,'#f2cf6a',88,104,8,2);
+ // shelves of books against the left wall, a plant in a clay pot
+ R(g,'#5a3419',16,104,16,40);for(let j=0;j<3;j++){R(g,'#8a5a35',17,106+j*12,14,10);for(let i=0;i<4;i++)R(g,['#c9404a','#3f74b5','#ffd257','#3a9a6c'][(i+j)%4],18+i*3,108+j*12,2,8);}R(g,'#6e4526',15,102,19,3);
+ {const x=88,y=142;R(g,'#a9552f',x-5,y-9,10,8);R(g,'#c9744a',x-6,y-10,12,2);O(g,'#2c7a34',x,y-16,7,6);O(g,'#4fae3f',x-3,y-18,3);O(g,'#4fae3f',x+3,y-15,3);O(g,'#7fd05a',x,y-20,2);}
+ // the azotea: stone tiles, open to the outside. Beyond the balustrade, the sky and the tops of the trees
+ for(let j=0;j<4;j++)for(let i=0;i<10;i++)R(g,(i+j)%2?'#ddd5c3':'#c4baa3',128+i*8,112+j*8,8,8);R(g,'#5a3419',126,110,82,2);R(g,'#5a3419',126,108,3,36);
+ R(g,'#9fd6ef',128,144,80,16);R(g,'#c8ecf9',128,144,80,5);for(const[x,r]of[[136,7],[152,9],[170,7],[186,10],[202,7]]){O(g,'#2f8a3e',x,160,r,r);O(g,'#4fae3f',x-2,158,r-3,r-3);}R(g,'#1c120c',208,144,16,16);R(g,'#1c120c',112,144,16,16);
+ R(g,'#e8e1d1',126,137,82,3);R(g,'#a89c84',126,140,82,1);for(let x=131;x<205;x+=6){R(g,'#ddd5c3',x,141,2,5);R(g,'#bdb29a',x+2,141,1,5);}R(g,'#cfc6b2',126,146,82,2);
+ {const x=199,y=134;R(g,'#a9552f',x-5,y-9,10,8);R(g,'#c9744a',x-6,y-10,12,2);O(g,'#2c7a34',x,y-15,6,5);for(const[a,b,c]of[[-3,-18,'#f08ab0'],[2,-19,'#ffd257'],[0,-15,'#f08ab0']])O(g,c,x+a,y+b,1);}},null)),
+// your own bed upstairs: wide, with a carved headboard, two pillows and a woven blanket
+BED2=()=>art('bed2',()=>mk(50,44,g=>{R(g,'#5a3419',1,1,48,10);R(g,'#8a5a35',3,3,44,6);for(let i=0;i<5;i++)R(g,'#6e4526',6+i*9,4,5,4);R(g,'#8a5a35',1,9,48,33);R(g,'#fff6ec',3,11,44,10);R(g,'#f2e3bd',6,12,16,7);R(g,'#f2e3bd',28,12,16,7);R(g,'#c9404a',3,21,44,18);for(let i=0;i<8;i++)R(g,i%2?'#e5606a':'#ffd257',3+i*5.5,21,3,18);R(g,'#fdf6e3',3,21,44,2);R(g,'#5a3419',1,39,48,3);})),
+// version 143: the kitchen and the wardrobe of the stone house are of the stone house too.
+// The stove: glazed tiles under a dark stone top, an oven with its fire in the middle, a cupboard on each side, a clay pot, a copper pot and a pan on top
+KALAN2=()=>art('kalan2',()=>mk(54,42,g=>{R(g,'#e9e2d0',2,16,50,24);for(let x=2;x<52;x+=6)R(g,'#cfc6b2',x,16,1,24);for(let y=22;y<40;y+=6)R(g,'#cfc6b2',2,y,50,1);R(g,'#c9744a',2,17,50,2);
+ R(g,'#4a4f58',1,12,52,5);R(g,'#6b717c',1,12,52,1);R(g,'#a89c84',2,40,50,2);
+ for(const x of[4,37]){R(g,'#8a5a35',x,23,13,15);R(g,'#b5763a',x+1,24,11,13);R(g,'#c98d52',x+3,26,7,9);R(g,'#f2cf6a',x+(x<20?10:2),30,1,3);}
+ R(g,'#3b4048',19,21,16,18);R(g,'#2b1a12',21,24,12,14);R(g,'#2b1a12',23,22,8,2);R(g,'#e5503f',23,30,8,8);R(g,'#ff8a3d',24,32,6,6);R(g,'#ffd257',25,34,4,4);
+ O(g,'#a9552f',11,8,8,5);O(g,'#c9744a',9,7,3,2);O(g,'#6b301a',11,3,6,2);R(g,'#6b301a',10,1,2,2);
+ R(g,'#d98a3d',22,5,10,7);R(g,'#f2b266',23,6,2,5);R(g,'#b56a26',21,4,12,2);R(g,'#b56a26',20,7,2,2);R(g,'#b56a26',32,7,2,2);
+ O(g,'#3b4048',43,10,8,3);O(g,'#23272d',43,9,6,1);R(g,'#8a5a35',49,7,5,2);})),
+// The wardrobe: tall narra with a carved crown, a mirror on one door, clothes showing through the open one, drawers below
+APARADOR2=()=>art('aparador2',()=>mk(26,54,g=>{R(g,'#5a3419',0,3,26,4);R(g,'#8a5a35',2,1,22,3);O(g,'#b5763a',13,2,6,2);O(g,'#f2cf6a',13,2,2,1);
+ R(g,'#6e4526',1,7,24,43);R(g,'#2b1a12',3,9,9,29);for(const[x,c,l]of[[4,'#f7efd8',19],[6,'#e5503f',23],[8,'#3f74b5',17],[10,'#ffd257',21]])R(g,c,x,11,2,l);R(g,'#d9ae6c',3,10,9,1);
+ R(g,'#b5763a',13,9,10,29);R(g,'#5a3419',14,10,8,19);R(g,'#bfe6ee',15,11,6,17);R(g,'#e9f7fa',16,12,2,8);R(g,'#c98d52',15,31,6,5);R(g,'#f2cf6a',13,22,1,4);
+ R(g,'#8a5a35',3,39,20,10);R(g,'#b5763a',4,40,18,3);R(g,'#b5763a',4,45,18,3);R(g,'#f2cf6a',12,41,2,1);R(g,'#f2cf6a',12,46,2,1);R(g,'#5a3419',2,50,4,4);R(g,'#5a3419',20,50,4,4);})),
 // the long table of the stone house: a runner, a place set for six, flowers, and a chair at each end
 MESA2=()=>art('mesa2',()=>mk(118,30,g=>{for(const x of[2,104]){R(g,'#6e4526',x,2,12,6);R(g,'#8a5a35',x+1,8,10,12);R(g,'#6e4526',x+1,20,2,6);R(g,'#6e4526',x+9,20,2,6);}
  R(g,'#8a5a35',12,6,94,13);R(g,'#b5763a',12,6,94,10);R(g,'#d9a05c',12,6,94,3);R(g,'#fdf6e3',20,7,78,8);R(g,'#c9404a',20,7,78,1);R(g,'#c9404a',20,14,78,1);for(const x of[15,57,100])R(g,'#5a3419',x,19,3,9);

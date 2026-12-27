@@ -39,7 +39,7 @@ export const mirror=({h,pic,btn,panel,close,after,words})=>{
   let tapos=false;const alis=()=>{if(tapos)return;tapos=true;clearTimeout(tm);e.remove();kita();},tm=setTimeout(()=>{const b=e.getBoundingClientRect(),q=me.getBoundingClientRect();if(matchMedia('(prefers-reduced-motion: reduce)').matches||!e.animate)return alis();const a=e.animate([{transform:'none',opacity:1},{transform:`translate(${Math.round(q.x+q.width/2-b.x-b.width/2)}px,${Math.round(q.y+q.height/2-b.y-b.height/2)}px) scale(.15)`,opacity:.5}],{duration:420,easing:'ease-in'});a.onfinish=a.oncancel=alis;setTimeout(alis,900);},4200);
   e.style.left=Math.round(Math.max(8,r.left))+'px';e.style.top=Math.round(r.bottom+12)+'px';ui.append(e);sfx('goal');},
  // where the news and the pop-up lead: the wardrobe when you are home, your own page when you are not
- damitPunta(){if(!this.scene.live||st.visiting())return;return st.S.map==='house'?this.aparador(st.S.suit):this.ako();},
+ damitPunta(){if(!this.scene.live||st.visiting())return;return st.S.map==='house'||st.S.map==='taas'?this.aparador(st.S.suit):this.ako();},
  // the wardrobe at home: your own clothes, and the ones you earned
  aparador(k=st.S.suit,shut=close){
   const S=st.S,bago=Object.keys(S.damitBago).filter(q=>q!==k);if(Object.keys(S.damitBago).length){st.damitNakita(k);this.hud();this.scene.saveT=.8;}const u=SUIT[k],own={...READY[0],...S.me},on=S.suit===k,has=!k||st.earned(k),help=h('p.help',{role:'status'},u&&has?(S.lang>0?'Tap a word to see what it means.':u.te):'');
