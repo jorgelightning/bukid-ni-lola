@@ -4,12 +4,19 @@ const set=a=>new Set(a),block=(x0,y0,x1,y1)=>{const o=[];for(let y=y0;y<=y1;y++)
 const TREES=[['puno',1,3],['puno',10,3],['puno',16,3],['sampalok',19,5],['mangga',23,5],['papaya',26,6],['niyog',26,12],['niyog',26,18],['malunggay',1,16],['kalamansi',1,12],['puno',0,10],['puno',4,27],['puno',7,27],['puno',16,27],['puno',19,27],['puno',24,27]];
 export const FRUIT={sampalok:'sampalok',mangga:'mangga',papaya:'papaya',niyog:'niyog',malunggay:'malunggay',kalamansi:'kalamansi'};
 // hit = the tiles you can tap for a spot; at = the tile the farmer stands beside
-export const MAPS={
-farm:{},
-house:{w:12,h:9,ground:()=>'f',field:()=>false,trees:[],
+// version 142: the room inside the house. MALIIT is the hut; MALAKI is the stone house, laid out like a Filipino home: you come in at the sala (sitting room, with the altar of the family), the komedor (dining table) is beside the kusina (kitchen) at the back, and the kuwarto (bedroom) is behind a partition.
+// higa = where you wake up, lola = where Lola stands, mesa = the middle of the table (the guests stand behind it)
+const BAHAY_MALIIT=Object.assign({w:12,h:9,ground:()=>'f',field:()=>false,trees:[],
  solid:set([...block(1,3,2,4),...block(5,3,7,3),'9,5','4,6','5,6','10,3','1,6']),inside:(x,y)=>x>=1&&x<=10&&y>=3&&(y<8||(y===8&&x===6)),
  spots:[{id:'bed',at:[2,4],hit:[1,2,2,4]},{id:'aparador',at:[10,3],hit:[9,0,10,3]},{id:'kalan',at:[6,3],hit:[5,1,7,3]},{id:'larawan',at:[6,3],hit:[5,0,7,0]},{id:'kalendaryo',at:[4,2],hit:[4,0,4,2]},{id:'baul',at:[1,6],hit:[1,5,1,6]},{id:'mesa',at:[4,6],hit:[4,5,5,6]},{id:'lola',at:[9,5],hit:[9,4,9,5]},{id:'exit',walk:[6,8],hit:[5,8,7,12]}],
- start:[104,126]},
+ start:[104,126]},{higa:[52,74],lola:[152,92],mesa:[80,100,21]}),
+BAHAY_MALAKI={malaki:1,w:18,h:12,ground:()=>'f',field:()=>false,trees:[],
+ solid:set([...block(1,3,2,4),...block(4,3,5,4),'3,3','6,3','6,4','7,3','8,3',...block(11,3,13,3),'14,3','16,3','14,5','16,5','1,6',...block(8,7,14,7),'1,9','1,10','3,8','4,8',...block(2,10,5,10),'6,10','16,7','16,8','16,10']),inside:(x,y)=>x>=1&&x<=16&&y>=3&&(y<11||(y===11&&x===9)),
+ spots:[{id:'bed',at:[2,4],hit:[1,2,2,4]},{id:'aparador',at:[16,3],hit:[16,0,16,3]},{id:'kalan',at:[12,3],hit:[11,1,13,3]},{id:'larawan',at:[12,3],hit:[11,0,13,0]},{id:'kalendaryo',at:[9,2],hit:[9,0,9,2]},{id:'baul',at:[1,6],hit:[1,5,1,6]},{id:'mesa',at:[11,7],hit:[8,6,14,7]},{id:'lola',at:[14,5],hit:[14,4,14,5]},{id:'exit',walk:[9,11],hit:[8,11,10,15]}],
+ start:[152,174],higa:[52,74],lola:[232,92],mesa:[188,116,22]};
+export const MAPS={
+farm:{},
+house:{},
 // the classroom in the school. You come in at the door at the bottom
 klase:{w:12,h:10,ground:()=>'f',field:()=>false,trees:[],
  solid:set(['7,3','8,3','9,3',...['2,5','3,5','8,5','9,5','2,7','3,7','8,7','9,7']]),inside:(x,y)=>x>=1&&x<=10&&y>=3&&(y<9||(y===9&&x===6)),
@@ -262,3 +269,6 @@ export const dice=(rnd=Math.random)=>{let n=1+Math.floor(rnd()*99999);for(let i=
 ilatag(0);
 // version 134: the jeep's arrow sign is not drawn where it would be off the map, on the notice board, or on the sign of the gubat gate
 export const tagoTanda=()=>{const F=MAPS.farm,g=F.gate,x=F.J(408),y=367+F.o.J[1]*16,bx=88+F.o.S[0]*16,by=367+(F.o.S[1]-(F.pisara||0))*16;return x<4||x>F.w*16-4||(Math.abs(bx-x)<20&&Math.abs(by-y)<20)||(!!g&&Math.abs((g.kanan?g.x*16-1:g.x*16+17)-x)<28&&Math.abs(g.y*16-1-y)<30);};
+
+// which room is inside the house: the hut, or the stone house once it is built
+export const bahayLaki=b=>{const M=MAPS.house;for(const k in M)delete M[k];return Object.assign(M,b?BAHAY_MALAKI:BAHAY_MALIIT);};bahayLaki(false);

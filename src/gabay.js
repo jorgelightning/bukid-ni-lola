@@ -91,7 +91,7 @@ export const gabayan={
  saPana(t){const a=this.pana,d=this.dito;if(!st.S.gabay||!a||!d||this.map!=='farm'||this.sakayan||Math.abs(t.wx-a[0])>13||Math.abs(t.wy-a[1])>14)return t;return{x:Math.floor(d[0]/16),y:Math.floor(d[2]/16),wx:d[0],wy:d[2]};},
  tapLola(t){const q=this.lo;if(!st.S.gabay||!this.lola||!q||Math.abs(t.wx-q.x)>11||t.wy>q.y+3||t.wy<q.y-33)return false;this.stop();sfx('tap');const[a,b]=st.S.utos?st.utosDone():[0,1];a>=b?ui.lola():ui.gabaySabi();return true;},
  gabayPaint(v,cx,cy,W,H){
-  if(!st.S.gabay||!this.live||ui.busy()||this.fade||!['farm','house'].includes(this.map))return this.pana=null;const a=this.map==='house'?[104,132]:this.dito;if(!a)return this.pana=null;
+  if(!st.S.gabay||!this.live||ui.busy()||this.fade||!['farm','house'].includes(this.map))return this.pana=null;const a=this.map==='house'?[MAPS.house.start[0],MAPS.house.start[1]+6]:this.dito;if(!a)return this.pana=null;
   const bob=Math.round(Math.sin(this.T*6)*2),m=22,x0=cx+m,x1=cx+W-m,y0=cy+H*.23,y1=cy+H*.8,on=a[0]>cx+6&&a[0]<cx+W-6&&a[1]>y0-10&&a[1]<y1+20;
   let x=a[0],y=a[1]-9+bob,dx=0,dy=1;if(!on){x=Math.max(x0,Math.min(x1,a[0]));y=Math.max(y0,Math.min(y1,a[1]));const X=a[0]-this.p.x,Y=a[1]-this.p.y,n=Math.hypot(X,Y)||1;dx=X/n;dy=Y/n;x+=dx*bob;y+=dy*bob;}
   this.pana=[x,y];const ln=(c,a,b,e,f,w)=>L(v,c,a-w/2,b-w/2,e-w/2,f-w/2,w),tri=(c,s)=>{for(let i=0;i<=8+s;i++){const w=(8+s-i)*.95,qx=x+dx*(i-s*.4),qy=y+dy*(i-s*.4);ln(c,qx-dy*w,qy+dx*w,qx+dy*w,qy-dx*w,2);}ln(c,x-dx*(9+s/3),y-dy*(9+s/3),x,y,s?9:5);};tri('#2b1a12',3);tri('#ffd257',0);}

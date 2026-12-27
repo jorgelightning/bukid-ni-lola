@@ -32,7 +32,18 @@ export const BALON=()=>art('balon',()=>mk(30,40,g=>{R(g,'#8a5a35',4,8,3,24);R(g,
 // the plant house stands over 4 by 2 beds
 export const PUNLAAN=()=>art('punlaan',()=>mk(74,54,g=>{for(const x of[2,36,69])R(g,'#8a5a35',x,14,3,39);R(g,'#b5763a',2,14,70,2);for(let j=0;j<13;j++)R(g,j%4?'rgba(246,252,255,.9)':'#cfe3ea',4+(12-j)*.8,2+j,66-(12-j)*1.6,1);for(let x=10;x<70;x+=13)R(g,'#a9c5cf',x,2,1,13);R(g,'#8a5a35',2,50,70,2);}));
 export const // version 140: the stone house is one picture: the hut without its stilts and stairs, standing on the stone floor (before, the floor was drawn under the hut and the stilts and stairs lay over the stone wall)
-BAHAY2=()=>art('bahay2',()=>mk(104,110,g=>{const k=A.KUBO(),b=BATO();g.drawImage(b,8,78);g.drawImage(k,0,0,104,76,0,0,104,76);/* upstairs the door of the hut becomes a wide window */R(g,'#d9ae6c',43,50,18,25);for(let j=0;j<24;j+=3)for(let i=0;i<18;i+=6)R(g,(i/6+j/3)%2?'#c4954f':'#e8c586',43+i,51+j,6,2);R(g,'#8a5a35',44,54,16,14);R(g,'#6fb7d6',46,56,12,10);R(g,'#bfe9f7',47,57,4,4);R(g,'#8a5a35',51,56,2,10);R(g,'#b5763a',42,67,20,3);R(g,'#8a5a35',13,75,78,3);R(g,'#6e4526',13,78,78,1);R(g,'#b5763a',9,79,86,2);},null)),
+BAHAY2=()=>art('bahay2',()=>mk(104,110,g=>{
+ // the roof: clay tiles, a ridge on top, a chimney
+ R(g,'#8f9aa1',70,2,9,12);R(g,'#6f7a81',70,2,9,3);R(g,'#b3b9c0',71,5,2,8);
+ for(let j=0;j<38;j++){const w=40+j*1.6|0,x=52-w/2;R(g,j%6===5?'#8f3423':j%6===0?'#e07a55':j%6<3?'#c9553a':'#b5452e',x,6+j,w,1);}
+ for(let j=0;j<6;j++)for(let i=0;i<20;i++){const w=40+(j*6+5)*1.6,x=52-w/2+i*6+(j%2)*3;if(x<52+w/2-2)R(g,'#8f3423',x,7+j*6,1,4);}
+ R(g,'#8f3423',30,3,44,4);R(g,'#e07a55',31,3,42,1);R(g,'#7a2c1e',2,44,100,2);R(g,'#c9553a',1,42,102,2);
+ // the upper floor: stone, three windows with shutters and flower boxes
+ R(g,'#ddd5c3',16,46,72,31);for(let j=0;j<31;j+=5)for(let i=0;i<72;i+=10){const x=16+i+(j%10?5:0);if(x<87)R(g,(i/10+j/5)%2?'#cfc6b2':'#e8e1d1',x,46+j,Math.min(9,88-x),4);}R(g,'#a89c84',16,46,2,31);R(g,'#a89c84',86,46,2,31);
+ for(const x of[21,44,67]){R(g,'#5a3419',x,51,16,16);R(g,'#8fd3ee',x+2,53,12,12);R(g,'#bfe9f7',x+3,54,4,4);R(g,'#5a3419',x+7,53,2,12);R(g,'#2f6f7c',x-3,52,3,14);R(g,'#2f6f7c',x+16,52,3,14);R(g,'#b5763a',x-2,67,20,3);for(let i=0;i<4;i++){R(g,'#4fae3f',x+1+i*4,66,2,1);R(g,i%2?'#f08ab0':'#ffd257',x+1+i*4,64,2,2);}}
+ // a stone band between the floors, then the ground floor
+ R(g,'#cfc6b2',16,79,72,30);for(let j=0;j<30;j+=6)for(let i=0;i<72;i+=12){const x=16+i+(j%12?4:0);R(g,(i/12+j/6)%2?'#bdb29a':'#ddd5c3',x,79+j,Math.min(11,88-x),5);}R(g,'#a89c84',16,79,2,30);R(g,'#a89c84',86,79,2,30);
+ for(const x of[22,68]){R(g,'#5a3419',x,85,14,14);R(g,'#8fd3ee',x+2,87,10,10);R(g,'#5a3419',x+6,87,2,10);}R(g,'#5a3419',43,84,18,25);R(g,'#7a4a26',45,86,6,23);R(g,'#7a4a26',53,86,6,23);R(g,'#f2cf6a',55,97,2,2);R(g,'#a89c84',15,76,74,3);R(g,'#c9c0aa',15,76,74,1);})),
 BATO=()=>art('bato1',()=>mk(88,32,g=>{R(g,'#cfc6b2',2,2,84,29);for(let j=0;j<29;j+=6)for(let i=0;i<84;i+=12){const x=2+i+(j%12?4:0);R(g,(i/12+j/6)%2?'#bdb29a':'#ddd5c3',x,2+j,Math.min(11,86-x),5);}for(const x of[11,63]){R(g,'#5a3419',x,8,14,14);R(g,'#8fd3ee',x+2,10,10,10);R(g,'#5a3419',x+6,10,2,10);}R(g,'#5a3419',36,7,16,24);R(g,'#7a4a26',38,9,6,22);R(g,'#7a4a26',45,9,5,22);R(g,'#f2cf6a',47,20,2,2);}));
 const LAMAN={atsara:'#f2b93f',maalat:'#d8574b',daing:'#c98a3e',sukaniyog:'#eef6fa'};
 // one jar. q = {r, n} or null
@@ -72,7 +83,50 @@ araw:g=>{O(g,'#ffd257',9,9,4);for(let i=0;i<8;i++){const a=i*.785;R(g,'#e0913a',
 larawan:g=>{R(g,'#fffdf5',2,2,14,14);R(g,'#8fd3ee',4,4,10,7);R(g,'#5cb83f',4,9,10,2);O(g,'#e5503f',9,8,2);},
 piso:g=>{O(g,'#b98535',9,9,7);O(g,'#ffd257',9,9,5);R(g,'#8a5a1a',7,5,1,8);R(g,'#8a5a1a',8,5,3,1);R(g,'#8a5a1a',11,6,1,2);R(g,'#8a5a1a',8,8,3,1);R(g,'#8a5a1a',5,7,8,1);}};
 export const tanda=k=>k.startsWith('mukha:')?A.FACE(k.slice(6)):k.startsWith('hayop:')?HAY[k.slice(6)](0):k==='banga'?BANGA1({r:'atsara',n:0}):k==='weed'?A.OBJ('weed'):k==='tubig'?A.icon('regadera'):PIX[k]?art('tn'+k,()=>mk(18,18,PIX[k])):A.icon(k);
-export const BAUL=()=>art('baulni',()=>mk(30,24,g=>{R(g,'#8a5a35',2,9,26,14);R(g,'#a86f42',2,3,26,7);R(g,'#c98d52',3,3,24,2);R(g,'#5a3419',2,9,26,2);for(const x of[6,22]){R(g,'#d9ae3c',x,3,2,20);}R(g,'#ffd257',13,8,4,6);R(g,'#5a3419',14,10,2,2);}));
+export const // version 142: inside the stone house: plaster and dark posts above a stone base, capiz windows with curtains, a bedroom behind a partition,
+// a tiled kitchen with a counter and shelves, a sitting corner, an altar cabinet, plants, stairs at the back, and a long rug for the dining table
+ROOM2=()=>art('room2',()=>mk(288,192,g=>{
+ R(g,'#1c120c',0,0,288,192);
+ // the wall
+ R(g,'#f1e3c4',16,6,256,26);for(let i=0;i<256;i+=4)R(g,'#e8d6b0',16+i,8+(i/4%3)*8,3,1);R(g,'#cfc6b2',16,32,256,13);for(let j=0;j<12;j+=4)for(let i=0;i<256;i+=12){const x=16+i+(j%8?6:0);R(g,(i/12+j/4)%2?'#bdb29a':'#ddd5c3',x,33+j,Math.min(11,272-x),3);}
+ R(g,'#5a3419',16,4,256,4);R(g,'#8a5a35',16,30,256,2);R(g,'#5a3419',16,44,256,4);for(let x=16;x<272;x+=51)if(x<100||x>150){R(g,'#6e4526',x,6,3,38);R(g,'#8a5a35',x+1,6,1,38);}
+ // the floor: polished narra
+ for(let y=48;y<176;y+=6){R(g,y/6%2<1?'#a8653a':'#9c5a32',16,y,256,6);R(g,'#7d4526',16,y+5,256,1);}for(let i=0;i<34;i++){const x=16+N(i,3)*238,y=48+(N(3,i)*21|0)*6;R(g,'#7d4526',x,y,1,5);R(g,'#bd7a4a',x+6,y+1,9,1);}
+ R(g,'#a8653a',144,176,16,16);R(g,'#5a3419',142,176,2,16);R(g,'#5a3419',160,176,2,16);
+ // the kitchen: floor tiles
+ for(let j=0;j<6;j++)for(let i=0;i<14;i++)R(g,(i+j)%2?'#f3e7cf':'#d98f5c',160+i*8,48+j*8,8,8);R(g,'#8a5a35',160,96,112,1);R(g,'#8a5a35',159,48,1,49);
+ // capiz windows with curtains, over the beds
+ for(const x of[22,70]){R(g,'#5a3419',x,8,28,21);for(let a=0;a<4;a++)for(let b=0;b<3;b++)R(g,(a+b)%2?'#fffaf0':'#f4ecd8',x+2+a*6,10+b*6,5,5);R(g,'#c9404a',x-3,7,5,23);R(g,'#e5606a',x-2,7,1,23);R(g,'#c9404a',x+26,7,5,23);R(g,'#e5606a',x+29,7,1,23);R(g,'#5a3419',x-4,6,36,2);}
+ // the partition of the bedroom, and a night table with a lamp between the beds
+ R(g,'#5a3419',104,4,7,76);R(g,'#8a5a35',106,4,2,76);R(g,'#6e4526',103,78,9,3);
+ R(g,'#6e4526',55,52,7,11);R(g,'#8a5a35',56,53,5,2);R(g,'#f2cf6a',58,58,1,2);R(g,'#8a5a35',58,47,1,5);R(g,'#ffe9a8',55,41,7,6);R(g,'#ffd257',56,42,5,4);R(g,'#fff6d8',57,43,3,2);
+ R(g,'#3f7f8c',44,84,56,10);R(g,'#5fa7b3',46,86,52,6);for(let i=0;i<6;i++)R(g,'#fdf6e3',49+i*8,88,4,2);
+ // the stairs go up to the right, with a banister
+ R(g,'#2b1a12',132,6,14,18);for(let i=0;i<7;i++){R(g,i%2?'#b5763a':'#c98d52',114+i*3,59-i*6,30-i*3,6);R(g,'#6e4526',114+i*3,64-i*6,30-i*3,1);}L(g,'#5a3419',113,50,132,12,2);for(let i=0;i<5;i++)R(g,'#5a3419',114+i*4,52-i*8,1,10);R(g,'#5a3419',112,48,3,16);
+ // a clock on the wall
+ O(g,'#5a3419',171,17,5);O(g,'#fdf6e3',171,17,3);R(g,'#2b1a12',171,15,1,3);R(g,'#2b1a12',171,17,2,1);
+ // the kitchen counter, with shelves of plates and jars above it
+ for(const y of[12,22])R(g,'#6e4526',231,y+6,16,2);for(let i=0;i<2;i++){O(g,'#f4f8f8',235+i*8,15,2,3);R(g,i%2?'#a9552f':'#3a9a6c',233+i*8,23,4,5);R(g,'#f2cf6a',233+i*8,22,4,1);}
+ R(g,'#8a5a35',230,46,18,18);R(g,'#6e4526',230,62,18,2);R(g,'#e8d6b0',229,43,20,5);R(g,'#fdf6e3',229,43,20,2);R(g,'#f2cf6a',238,54,2,2);O(g,'#b98535',239,41,4,2);for(const[x,c]of[[237,'#e5503f'],[239,'#ffd257'],[241,'#3a9a6c']])O(g,c,x,39,1);
+ // the long rug under the dining table
+ R(g,'#7a2f3a',122,102,132,40);R(g,'#f2cf6a',124,104,128,36);R(g,'#7a2f3a',126,106,124,32);R(g,'#9c3f4b',129,109,118,26);for(let i=0;i<14;i++){R(g,'#f2cf6a',134+i*8,111,3,3);R(g,'#f2cf6a',134+i*8,130,3,3);}for(let i=0;i<33;i++){R(g,'#f4ecd8',122+i*4,100,2,2);R(g,'#f4ecd8',122+i*4,142,2,2);}
+ // the sala, where you come in: a round rug, the sala set with cushions, a low table with flowers
+ O(g,'#2f6f7c',66,140,28,10);O(g,'#5fa7b3',66,140,24,8);O(g,'#2f6f7c',66,140,18,5);O(g,'#f2cf6a',66,140,10,2);
+ R(g,'#5a3419',40,153,50,7);R(g,'#8a5a35',41,154,48,2);R(g,'#6e4526',40,160,50,15);R(g,'#8a5a35',43,161,44,11);for(const[i,c,d]of[[0,'#e5503f','#c9404a'],[1,'#ffd257','#d9a93a'],[2,'#3a9a6c','#2c7a54']]){R(g,c,44+i*14,156,13,11);R(g,d,44+i*14,165,13,2);R(g,'#fff6d8',46+i*14,158,3,2);}R(g,'#5a3419',40,158,4,17);R(g,'#5a3419',86,158,4,17);
+ R(g,'#8a5a35',54,131,24,8);R(g,'#d9a05c',54,131,24,2);R(g,'#5a3419',55,139,2,3);R(g,'#5a3419',75,139,2,3);O(g,'#f4f8f8',62,133,3,1);R(g,'#3f74b5',70,129,3,4);O(g,'#e5606a',71,127,2);
+ // the altar of the family in the sala, against the left wall: a santo, a candle on each side, flowers
+ R(g,'#5a3419',16,140,16,36);R(g,'#8a5a35',17,142,14,14);R(g,'#8a5a35',17,158,14,16);R(g,'#f2cf6a',23,165,2,2);R(g,'#6e4526',15,138,19,3);R(g,'#fdf6e3',22,127,4,10);R(g,'#3f74b5',21,131,6,6);O(g,'#f0c9a0',24,126,2);for(const x of[17,29]){R(g,'#fdf6e3',x,132,2,6);R(g,'#ffd257',x,129,2,2);R(g,'#e5503f',x,130,2,1);}
+ // the tapayan, the clay jar of drinking water, in the corner of the kitchen
+ O(g,'#8f4a2c',262,88,7,7);O(g,'#a9552f',261,87,6,6);O(g,'#c9744a',259,85,2,3);R(g,'#6b301a',257,79,10,3);R(g,'#8a5a35',258,77,8,2);
+ // plants in clay pots
+ for(const[x,y]of[[264,172],[104,172]]){R(g,'#a9552f',x-5,y-9,10,8);R(g,'#c9744a',x-6,y-10,12,2);O(g,'#2c7a34',x,y-16,7,6);O(g,'#4fae3f',x-3,y-18,3);O(g,'#4fae3f',x+3,y-15,3);O(g,'#7fd05a',x,y-20,2);}
+ // the platera, the cabinet of plates and glasses, beside the dining table
+ R(g,'#5a3419',256,108,16,36);R(g,'#bfe9f7',257,110,14,14);R(g,'#6e4526',257,116,14,1);for(let i=0;i<3;i++){O(g,'#fdf6e3',260+i*4,113,1,2);O(g,'#fdf6e3',260+i*4,120,1,2);}R(g,'#6e4526',263,110,1,14);R(g,'#8a5a35',257,126,14,16);R(g,'#f2cf6a',263,133,2,2);R(g,'#6e4526',254,106,20,3);O(g,'#b98535',264,104,5,2);for(const[x,c]of[[261,'#ffd257'],[264,'#e5503f'],[267,'#ffd257']])O(g,c,x,102,1);},null)),
+// the long table of the stone house: a runner, a place set for six, flowers, and a chair at each end
+MESA2=()=>art('mesa2',()=>mk(118,30,g=>{for(const x of[2,104]){R(g,'#6e4526',x,2,12,6);R(g,'#8a5a35',x+1,8,10,12);R(g,'#6e4526',x+1,20,2,6);R(g,'#6e4526',x+9,20,2,6);}
+ R(g,'#8a5a35',12,6,94,13);R(g,'#b5763a',12,6,94,10);R(g,'#d9a05c',12,6,94,3);R(g,'#fdf6e3',20,7,78,8);R(g,'#c9404a',20,7,78,1);R(g,'#c9404a',20,14,78,1);for(const x of[15,57,100])R(g,'#5a3419',x,19,3,9);
+ for(let i=0;i<6;i++){if(i===2||i===3)continue;O(g,'#f4f8f8',26+i*13.2,11,5,2);O(g,'#c98f4a',26+i*13.2,10,3,1);}O(g,'#f4f8f8',52,11,4,2);O(g,'#e0a24a',52,10,2,1);O(g,'#f4f8f8',66,11,4,2);O(g,'#7fb04a',66,10,2,1);R(g,'#3f74b5',57,6,4,6);O(g,'#e5606a',57,4,2);O(g,'#ffd257',61,3,2);O(g,'#4fae3f',59,6,1);})),
+BAUL=()=>art('baulni',()=>mk(30,24,g=>{R(g,'#8a5a35',2,9,26,14);R(g,'#a86f42',2,3,26,7);R(g,'#c98d52',3,3,24,2);R(g,'#5a3419',2,9,26,2);for(const x of[6,22]){R(g,'#d9ae3c',x,3,2,20);}R(g,'#ffd257',13,8,4,6);R(g,'#5a3419',14,10,2,2);}));
 export const PADER=()=>art('kalwall',()=>mk(16,18,g=>{R(g,'#fffdf5',1,2,14,15);R(g,'#e5503f',1,2,14,4);R(g,'#5a3419',7,0,2,3);for(let j=0;j<3;j++)for(let i=0;i<4;i++)R(g,(i+j)%5===3?'#e5503f':'#c9b48a',3+i*3,8+j*3,2,1);}));
 export const KUWADRO=n=>art('kuw'+n,()=>mk(14,13,g=>{R(g,'#8a5a35',0,0,14,13);R(g,'#f0dcb0',2,2,10,9);R(g,['#8fb35a','#f2a65a','#8fd3ee'][n%3],3,3,8,7);O(g,'#5a3419',7,7,2);}));
 // ---- story scenes, 156 by 112. who = people from left to right, o = what else is going on
