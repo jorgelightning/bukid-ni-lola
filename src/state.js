@@ -642,8 +642,10 @@ export const hanapan=k=>{const n=ITEMS[k][0],g=Object.values(S.grid).filter(o=>o
  if(k==='bato')return'Break a rock with the Itak (farm knife), or look in the gubat (forest).';
  const t=MAPS.farm.trees.filter(q=>q[0]===k);return!t.length?'Look for it in the bayan.':t.some(q=>treeReady(...q))?n+' is ready on a tree on your farm. Tap the tree with Kamay (hand).':t.some(q=>bataPa(q[1],q[2]))?'It grows on a tree on your farm, but the tree is still young. Look again in a few days.':k==='mangga'&&S.season!==1?'It grows on the mangga tree on your farm, but mangga ripens only in Marso, Abril and Mayo.':'It grows on a tree on your farm, but you already shook it today. Look again tomorrow.';};
 // a few things to choose from: the right one and others from your bayong, the same ones until Lola asks for something else
-export const pagpipilian=(u=S.utos,max=6)=>{let a=today()*31+u.item.length*7+u.n;const r=()=>(a=(a*1103515245+12345)%2147483648)/2147483648,
-  l=Object.keys(S.inv).filter(k=>S.inv[k]>0&&ITEMS[k]&&W[k]&&k!==u.item).map(k=>[r(),k]).sort((x,y)=>x[0]-y[0]).slice(0,max-1).map(q=>q[1]);l.splice(Math.floor(r()*(l.length+1)),0,u.item);return l;};
+// version 149: the tray is drawn fresh for each thing Lola asks for (it used to be the same all day) and stays as it is until that thing is given
+export const pagpipilian=(u=S.utos,max=6,r=Math.random)=>{const meron=k=>S.inv[k]>0&&ITEMS[k]&&W[k];
+  if(Array.isArray(u.tray)&&u.tray.includes(u.item)&&new Set(u.tray).size===u.tray.length){const l=u.tray.filter(k=>k===u.item||meron(k));if(l.length===u.tray.length)return l;}
+  const iba=Object.keys(S.inv).filter(k=>meron(k)&&k!==u.item);for(let i=iba.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[iba[i],iba[j]]=[iba[j],iba[i]];}const l=iba.slice(0,max-1);l.splice(Math.floor(r()*(l.length+1)),0,u.item);u.tray=l;return l;};
 export const utosDone=(u=S.utos)=>u.k==='do'?[Math.min(JOB[u.j].n,(S.stat[JOB[u.j].s]||0)-u.from),JOB[u.j].n]:[Math.min(u.n,S.inv[u.item]||0),u.n];
 export const lolaWaits=()=>{if(!S.intro||S.lang<0)return false;if(!S.utos)return S.utosDay<today();const[a,b]=utosDone();return a>=b;};
 export const finishUtos=()=>{const u=S.utos;if(!u)return null;const[a,b]=utosDone();if(a<b)return null;if(u.k==='bring')add(u.item,-u.n);const gone=use([...utosWords(),'salamat']),l=Object.keys(CROPS).filter(k=>CROPS[k].in.includes(S.season)),seed='s_'+l[Math.floor(rnd()*l.length)];add(seed,3);S.en=Math.min(S.max,S.en+15);S.utos=null;count('utos');return{seed,ripe:gone};};
@@ -653,6 +655,9 @@ export const usapFor=id=>S.lang>=0&&USAP[id]&&(S.lesson[id]||0)>=LESSON[id].leng
 // the second time around, the English starts hidden
 export const usapUlit=id=>(S.usap[id]||0)>=USAP[id].length;
 // is this the start of a right answer? Some sentences can be said in more than one order
+// version 149: which night creature comes next and how long until then. Never the same one twice running; the wait changes each time and gets a little shorter as the night goes on (n = how many came already, lv = how deep the night is)
+export const nilalang=(dati,n=0,lv=1,r=Math.random)=>{const l=['ramo','duw','kapre'].filter(k=>k!==dati);return{k:l[Math.min(l.length-1,r()*l.length|0)],hintay:(lv>1?5:9)*(.75+r()*.5)*Math.max(.7,1-.05*n)};};
+export const haloUsap=(u,r=Math.random)=>{let o=u.s.map((_,i)=>i);if(o.length<2)return o;for(let n=0;n<30;n++){for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]];}if(!tamaBa(u,o))return o;}o=u.s.map((_,i)=>i).reverse();return tamaBa(u,o)?[...o.slice(1),o[0]]:o;};
 export const tamaBa=(u,l)=>[u.s.map((_,i)=>i),...(u.o||[])].some(o=>l.every((i,n)=>u.s[i][0]===u.s[o[n]][0]));
 export const nausap=id=>{const u=usapFor(id);if(!u)return null;S.usap[id]=(S.usap[id]||0)+1;S.usapDay[id]=today();count('usap');const was=S.hearts[id]||0;S.hearts[id]=Math.min(10,was+1);return{gain:S.hearts[id]-was,ripe:use(u.w||[])};};
 export const endLesson=id=>{S.lesson[id]=(S.lesson[id]||0)+1;S.lessonDay[id]=today();};

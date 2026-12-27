@@ -85,7 +85,10 @@ lecheflan:[LG('mangkok',MAN,['itlog']),['basag','itlog','Basagin ang itlog','Cra
 export const buoin=(id,lv=0,r=Math.random)=>{const R=RESEP[id],n=Math.min(R.length,3+(r()<[0,.4,.6,.8][Math.min(3,lv)]?1:0)),g=R.map((x,i)=>x[0]==='lagay'?i:-1).filter(i=>i>=0),f=g[Math.floor(r()*g.length)],rest=shuffle(R.map((_,i)=>i).filter(i=>i!==f),r).slice(0,n-1);return[f,...rest].sort((a,b)=>a-b).map(i=>R[i]);};
 // small changes inside a step, all within a fair range: counts, timings, where the red lines are
 const U=(r,a,b)=>a+r()*(b-a),I=(r,a,b)=>Math.floor(U(r,a,b+1));
-const vary=r=>{const sh=U(r,-4,4);return{taps:r()<.4?4:3,tuhog:U(r,.64,.8),turn:I(r,18,26),fire:U(r,2.2,3),piga:I(r,420,540),kayod:I(r,540,700),masa:I(r,5,7),wait:U(r,4,6),heat:U(r,.86,1.14),cx:[0,1,2,3,4].map(i=>44+i*16+sh+U(r,-2,2))};};
+// version 149: h = how far into this cook the step is (0 the first step, 1 the last). A later step asks a little more: about a tenth more rubbing, turning and waiting, a slightly narrower green, and no head start on the piles.
+// Also new each time: dik = how flat each pile already is (0 or 1 of 3), balat = how long a strip is, g0 to g1 = where the green of the flip bar is
+export const vary=(r=Math.random,h=0)=>{const sh=U(r,-4,4),k=1+.12*h,g0=U(r,.46,.56),dik=[0,1,2,3].map(()=>r()<.3*(1-h)?1:0);if(dik.every(x=>x))dik[I(r,0,3)]=0;
+ return{h,taps:r()<.4+.2*h?4:3,tuhog:U(r,.64,.8),turn:Math.round(I(r,18,26)*k),fire:U(r,2.2,3)*k,piga:Math.round(I(r,420,540)*k),kayod:Math.round(I(r,540,700)*k),masa:I(r,5,7),wait:U(r,4,6)*k,heat:U(r,.86,1.14),cx:[0,1,2,3,4].map(i=>44+i*16+sh+U(r,-2,2)),dik,balat:U(r,56,74)*k,g0,g1:g0+U(r,.3,.38)*(1-.12*h)};};
 // what your finger does, in one short sentence
 export const PAANO={basag:'Tap it until it cracks.',baliktad:'Wait for the green, then swipe up.',budbod:'Hold, and move your finger all over it.',hiwa:'Tap on each red line.',piga:'Rub left and right until the bar is full.',lagay:'Tap the food Lola asks for.',dikdik:'Tap each one until it is flat.',buhos:'Hold to pour. Let go at the red line.',halo:'Draw slow circles with your finger.',paypay:'Rub left and right. Keep the fire in the green.',ikot:'Draw circles to turn it.',masa:'Swipe across it until the bar is full.',kayod:'Swipe down, again and again.',balat:'Swipe down on each strip.',huwag:'Hands off! Just wait until the bar is full.'};
 // ---- little pictures
@@ -123,8 +126,8 @@ const SLOT=[[24,74],[132,74],[24,166],[132,166],[21,120],[135,120],[78,50]];
 const ALL=(()=>{let n=0;for(let i=-5;i<6;i++)for(let j=-4;j<5;j++)if(hyp(i*9/34,j*8/21)<1)n++;return n;})();
 // ---- one step. tell(v) is called once, with how well it went (0 to 1); say(text) is a word from Lola
 export class Hakbang{
- constructor(step,{bihasa=false,tell,say,sfx=()=>{},name=k=>k,tier=0,rng=Math.random,avoid=[],sagot=()=>{}}){
-  Object.assign(this,{m:step[0],k:step[1],list:step[4],bihasa,tell,say,sfx,name,sagot,tier,q:{},T:0,W:0,mv:[],down:false,x:0,y:0,done:0,V:vary(rng)});
+ constructor(step,{bihasa=false,tell,say,sfx=()=>{},name=k=>k,tier=0,rng=Math.random,avoid=[],sagot=()=>{},hirap=0}){
+  Object.assign(this,{m:step[0],k:step[1],list:step[4],bihasa,tell,say,sfx,name,sagot,tier,q:{},T:0,W:0,mv:[],down:false,x:0,y:0,done:0,V:vary(rng,hirap)});
   // ingredients: Lola asks for them in a shuffled order. The tray holds the real ones and a few look-alikes, in any places
   if(this.m==='lagay'){this.ask=shuffle(this.list,rng);const n=Math.min(SLOT.length-this.list.length,tier<1?1:tier<3?2:3);this.list=shuffle([...this.ask,...pangaw(this.ask,n,rng,avoid)],rng);this.spot=this.list.map((_,i)=>SLOT[i]);}}
  ok(v,wait=0){if(this.done)return;this.done=this.T+.001;this.v=v;setTimeout(()=>this.tell(v),wait);}
@@ -137,17 +140,17 @@ export class Hakbang{
  drag(x,y){if(!this.down)return;const dx=x-this.x,dy=y-this.y;this.x=x;this.y=y;this.act('move',dx,dy);}
  lift(){if(!this.down)return;this.down=false;this.act('up',0,0);}
  act(ev,dx,dy){
-  if(this.done)return;const{q,x,y,T,m,k}=this,E=this.bihasa?1.6:1;q.used=true;
+  if(this.done)return;const{q,x,y,T,m,k}=this,E=(this.bihasa?1.6:1)/(1+.1*this.V.h);q.used=true;
   if(m==='basag'&&ev==='down'&&!q.open&&hyp(x-78,y-110)<50){q.n=(q.n||0)+1;q.hit=T;this.sfx('break');if(q.n>=this.V.taps){q.open=T;setTimeout(()=>this.ok(sablay(q.miss||0,1)),800);}}
   if(m==='basag'&&ev==='down'&&!q.open&&hyp(x-78,y-110)>=50){q.miss=(q.miss||0)+1;this.sfx('no');this.say('Missed. Tap right on it.');}
-  if(m==='baliktad'&&ev==='up'&&q.fly===undefined&&this.sy-y>16){const b=this.kulay;if(b<.35)return this.say('Not yet. It is still soft.');q.fly=T;q.b=b;this.sfx('cut');setTimeout(()=>this.ok(b<.5?.7:b<.86?1:.4),1000);}
+  if(m==='baliktad'&&ev==='up'&&q.fly===undefined&&this.sy-y>16){const b=this.kulay;if(b<.35)return this.say('Not yet. It is still soft.');q.fly=T;q.b=b;this.sfx('cut');setTimeout(()=>this.ok(b<this.V.g0?.7:b<this.V.g1?1:.4),1000);}
   if(m==='budbod'&&ev!=='up'){q.c=q.c||{};const lab=hyp((x-78)/34,(y-112)/21)>1.15,s=hyp(dx,dy);if(lab){q.lab=(q.lab||0)+s;if(s&&T-(q.ls??-9)>1.5){q.ls=T;this.say('Salt on the table. Keep it on the food.');}}else q.loob=(q.loob||0)+s;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const i=Math.round((x-78)/9)+a,j=Math.round((y-112)/8)+b;if(hyp(i*9/34,j*8/21)<1)q.c[i+','+j]=1;}if(Object.keys(q.c).length>=ALL*.9){const r=(q.lab||0)/((q.lab||0)+(q.loob||0)+1);this.ok(r<.15?1:r<.35?.7:.4,300);}}
   if(m==='hiwa'&&ev==='down'){q.cut=q.cut||[];if(y<66||y>156)return;const l=[0,1,2,3,4].filter(i=>!q.cut.some(c=>c[0]===i)).map(i=>[i,Math.abs(x-this.V.cx[i]-this.tabi(i))]).sort((a,b)=>a[1]-b[1])[0];if(!l)return;q.kn=[x,T];this.sfx('cut');if(l[1]<10){q.cut.push(l);if(q.cut.length>4){const e=q.cut.reduce((a,c)=>a+c[1],0)/5/E;this.ok(Math.min(e<3.2?1:e<5.5?.7:.4,sablay(q.miss||0,1)),400);}}else{q.miss=(q.miss||0)+1;this.say('Cut on a red line.');}}
   if(m==='piga'&&ev==='move'){q.d=(q.d||0)+Math.min(30,Math.abs(dx));this.mv.push([this.W,Math.abs(dx)]);q.hx=Math.max(-16,Math.min(16,x-78));if(q.d>this.V.piga)this.ok(sablay(q.tapon||0),200);}
   if(m==='lagay'){q.in=q.in||[];if(ev==='down'){const i=this.spot.findIndex((p,j)=>hyp(x-p[0],y-p[1])<25&&!q.in.includes(j));q.h=i;if(i>=0)this.sfx('pick');}
    // a tap on the food, or dragging it to the pot: both pick it
    if(ev==='up'&&q.h>=0){const i=q.h;q.h=-1;if(hyp(x-78,(y-116)*1.2)<50||hyp(x-this.sx,y-this.sy)<14)this.pickIn(i);}}
-  if(m==='dikdik'&&ev==='down'){q.f=q.f||[0,0,0,0];const i=q.f.findIndex((f,i)=>f<3&&Math.abs(x-(42+i*24))<13&&Math.abs(y-118)<30);if(i>=0){q.f[i]++;q.hit=[42+i*24,T];this.sfx('chop');if(q.f.every(f=>f>2))this.ok(sablay(q.miss||0,1),300);}else if(y>80&&y<160){q.miss=(q.miss||0)+1;this.say('Pound a pile that is not flat yet.');}}
+  if(m==='dikdik'&&ev==='down'){q.f=q.f||[...this.V.dik];const i=q.f.findIndex((f,i)=>f<3&&Math.abs(x-(42+i*24))<13&&Math.abs(y-118)<30);if(i>=0){q.f[i]++;q.hit=[42+i*24,T];this.sfx('chop');if(q.f.every(f=>f>2))this.ok(sablay(q.miss||0,1),300);}else if(y>80&&y<160){q.miss=(q.miss||0)+1;this.say('Pound a pile that is not flat yet.');}}
   if(m==='buhos'&&ev==='up'&&(q.v||0)>.02){const e=Math.abs(q.v-this.V.tuhog)/E;if(q.v<this.V.tuhog-.1*E)return this.say('A little more. Hold again.');this.ok(e<.07?1:e<.15?.7:.4,300);}
   if((m==='halo'||m==='ikot')&&ev==='move'){const a=Math.atan2((y-112)*1.5,x-78),r=hyp(x-78,(y-112)*1.5);if(q.a!==undefined&&r>8){let d=a-q.a;if(d>3.14)d-=6.283;if(d<-3.14)d+=6.283;q.sw=(q.sw||0)+d;q.sp=(q.sp||0)+Math.abs(d);this.mv.push([this.W,Math.abs(d)]);}q.a=a;}
   if((m==='halo'||m==='ikot')&&ev==='up')q.a=undefined;
@@ -155,7 +158,7 @@ export class Hakbang{
   if(m==='masa'&&ev==='up'){const a=x-this.sx,b=y-this.sy,h=Math.abs(a)>Math.abs(b);if(hyp(a,b)>22){if(hyp((this.sx-78)/48,(this.sy-121)/34)>1){q.miss=(q.miss||0)+1;this.say('Push the dough itself.');}q.n=(q.n||0)+1;q.push=[h?Math.sign(a):0,h?0:Math.sign(b),T];this.sfx('dig');if(q.n>=this.V.masa)this.ok(sablay(q.miss||0,1),500);}}
   if(m==='kayod'||m==='balat'){if(ev==='down'){q.s0=this.W;q.sd=0;}if(ev==='move'&&dy>0)q.sd=(q.sd||0)+dy;if(ev==='up'&&q.sd>30&&q.sd/Math.max(this.W-q.s0,1/30)>HAGOD*(this.bihasa?1.4:1))this.rush(.4);}
   if(m==='kayod'&&ev==='move'&&dy>0){q.d=(q.d||0)+Math.min(30,dy);this.mv.push([this.W,dy]);q.ky=T;if(q.d>this.V.kayod)this.ok(sablay(q.tapon||0),200);}
-  if(m==='balat'){q.p=q.p||[0,0,0,0];if(ev==='down')q.i=[0,1,2,3].filter(i=>q.p[i]<1).sort((a,b)=>Math.abs(x-48-a*20)-Math.abs(x-48-b*20))[0];if(ev==='move'&&dy>0&&q.i!==undefined&&Math.abs(x-48-q.i*20)<18){this.mv.push([this.W,dy]);q.p[q.i]=Math.min(1,q.p[q.i]+dy/64);if(q.p[q.i]>=1){q.i=undefined;this.sfx('cut');if(q.p.every(p=>p>=1))this.ok(sablay(q.tapon||0),400);}}}
+  if(m==='balat'){q.p=q.p||[0,0,0,0];if(ev==='down')q.i=[0,1,2,3].filter(i=>q.p[i]<1).sort((a,b)=>Math.abs(x-48-a*20)-Math.abs(x-48-b*20))[0];if(ev==='move'&&dy>0&&q.i!==undefined&&Math.abs(x-48-q.i*20)<18){this.mv.push([this.W,dy]);q.p[q.i]=Math.min(1,q.p[q.i]+dy/this.V.balat);if(q.p[q.i]>=1){q.i=undefined;this.sfx('cut');if(q.p.every(p=>p>=1))this.ok(sablay(q.tapon||0),400);}}}
   if(m==='huwag'&&ev==='down'&&T>.4){q.d=Math.max(0,(q.d||0)-.25);q.bad=(q.bad||0)+1;q.no=T;this.sfx('no');this.say(k==='buksan'?'Ay! Huwag buksan. The steam gets out.':'Ay! Huwag haluin. Hands off, apo.');}}
  // one picture picked from the tray: right = it goes in; wrong = one slip, a kind word, and Lola still waits (the dish never fails)
  pickIn(i){const q=this.q,k=this.list[i];if(k===this.tawag){q.in.push(i);q.sp=this.T;this.sfx('good');this.sagot(k,true);if(q.in.length===this.ask.length)this.ok(sablay(q.bad||0),500);else this.say('');}else{q.bad=(q.bad||0)+1;q.mali=1;this.sfx('no');this.say(this.name(k));}}
@@ -184,7 +187,7 @@ baliktad(g,S,H,c){
  const{T,k,q}=S;pan(g,70,124,56);const fl=q.fly!==undefined,b=fl?q.b:S.kulay,p=fl?Math.min(1,(T-q.fly)/.9):0;
  if(fl&&p<1){g.save();g.translate(70,124-Math.sin(p*3.14)*70);g.scale(1,Math.max(.14,Math.abs(Math.cos(p*6.28))));LAMAN[k](g,0,0,b,.95);g.restore();}else LAMAN[k](g,70,124,b);
  if(!fl)for(let i=0;i<5;i++){const z=(T*1.3+i/5)%1;R(g,'#ffe9b0',34+i*18,140-z*9,2,2);}
- R(g,'#2b1a12',17,170,122,14);const C=['#fffdf5','#f3dfae','#3a9a6c','#7a4a22'],W=[0,.2,.5,.86,1];C.forEach((c,i)=>R(g,c,19+W[i]*118,172,(W[i+1]-W[i])*118+1,10));const X=19+b*118;R(g,'#c0392b',X-2,166,5,20);R(g,'#fff6df',X-1,167,3,18);if(!fl&&b>.5&&b<.98)hand(g,112,108-c*46);},
+ R(g,'#2b1a12',17,170,122,14);const C=['#fffdf5','#f3dfae','#3a9a6c','#7a4a22'],W=[0,.2,S.V.g0,S.V.g1,1];C.forEach((c,i)=>R(g,c,19+W[i]*118,172,(W[i+1]-W[i])*118+1,10));const X=19+b*118;R(g,'#c0392b',X-2,166,5,20);R(g,'#fff6df',X-1,167,3,18);if(!fl&&b>S.V.g0&&b<.98)hand(g,112,108-c*46);},
 budbod(g,S,H,c,down,live){
  const{T,k,q}=S;if(k==='itlog'){pan(g,78,112,58);LAMAN.itlog(g,78,112,.7,1.05);}else if(k==='isda'){O(g,'#d9c79a',78,114,62,40);O(g,'#fff6df',78,111,60,38);LAMAN.isda(g,80,112,0,1.25);}else{bowl(g,78,108,58,'#f1d9c8');for(let i=0;i<14;i++)O(g,['#e5402f','#b65a8a','#e5402f','#5cb83f'][i%4],78+Math.cos(i*2.4)*(10+i*2.4),110+Math.sin(i*2.4)*(6+i*1.2),6,4);}
  if(q.c)for(let i=-5;i<6;i++)for(let j=-4;j<5;j++)if(q.c[i+','+j])for(let z=0;z<3;z++)R(g,z%2?'#ffffff':'#b9c2c9',78+i*9+N(i,j+z)*9-4,112+j*8+N(j,i+z)*8-4,1,1);
@@ -208,8 +211,8 @@ lagay(g,S,H,c){
  inn.forEach((i,n)=>k==='baso'?big(g,A.icon(S.list[i]),78,166-n*22,1.9):big(g,A.icon(S.list[i]),58+n*13,126+(n%2)*6+(VES[k]?Math.round(Math.sin(T*2+n)):0),1.4));
  S.spot.forEach((p,i)=>{O(g,'#2b1a12',p[0],p[1]+3,20,14);O(g,'#fff6df',p[0],p[1]+2,19,13);if(!inn.includes(i)&&q.h!==i)big(g,A.icon(S.list[i]),p[0],p[1]+14,1.8);});if(q.h>=0)big(g,A.icon(S.list[q.h]),S.x,S.y+8,2.2);if(q.sp!==undefined)spark(g,78,108,T-q.sp,8);
  if(H&&S.tier<2){const j=S.list.indexOf(S.ask[0]),p=S.spot[j],X=p[0]+c*(78-p[0]),Y=p[1]+c*(106-p[1]);big(g,A.icon(S.list[j]),X,Y+12,1.8);hand(g,X+2,Y+2);}},
-dikdik(g,{T,k,q},H){
- const[a,b,e]=PILE[k],f=q.f||[0,0,0,0],butil=k==='bigas'||k==='mani';R(g,'#2b1a12',18,88,120,60);R(g,'#e6c48c',20,90,116,54);
+dikdik(g,{T,k,q,V},H){
+ const[a,b,e]=PILE[k],f=q.f||V.dik,butil=k==='bigas'||k==='mani';R(g,'#2b1a12',18,88,120,60);R(g,'#e6c48c',20,90,116,54);
  f.forEach((n,i)=>{const x=42+i*24;if(butil){for(let z=0;z<16;z++){const w=8+n*1.4,s=k==='mani'?4-n*.9:3-n*.6;R(g,z%3?a:e,x-w+N(i,z)*w*2,114+N(z,i+4)*14,Math.max(1,s),Math.max(1,s-1));}return;}
   if(n>2){for(let z=0;z<12;z++)R(g,z%2?a:b,x-11+N(i,z)*22,115+N(z,i)*11,3,2);return;}
   if(k==='yelo'){R(g,e,x-9-n,112+n*3,18+n*2,18-n*3);R(g,a,x-8-n,111+n*3,16+n*2,16-n*3);R(g,b,x-6,113+n*3,5,4);}else{O(g,e,x,122,9+n*1.5,10-n*2.6);O(g,a,x,121,8+n*1.5,9-n*2.6);R(g,'#d9b8c4',x-1,113+n*3,2,6-n);}});

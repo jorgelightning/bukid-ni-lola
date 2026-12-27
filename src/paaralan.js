@@ -15,6 +15,16 @@ const susi=w=>w.toLowerCase().replace(/[^a-zñ-]/g,'');
 export const kahulugan=(t,U)=>{const o={};if(t.includes('@'))for(const w of pangalan('@').split(' '))o[susi(w)]='';for(const w of[...U?.w||[],...U?.w2||[]])o[susi(w[1])]=w[2];for(const[w,q,en]of LINAW)if(q.test(t))o[w]=en;return o;};
 const PINDUTIN='Tap a word to see what it means.';
 // version 127: the eight tries of the ang / ng / sa card come in a new order each time: first the ones with ang, ng, sa, then the ones with a name
+// version 149: a question's wrong replies are drawn fresh from every reply of the unit (its own wrong ones and those of the other questions),
+// never one that reads the same as the right reply, in Tagalog or in English. Returns [[tl,en] right, wrong, wrong]
+// version 149: the two wrong replies are drawn fresh each time, from the question's own wrong replies and from the replies of the other questions of the unit.
+// A reply of another question is only used when it cannot also be right here: it shares no real word with the right reply, does not start the same way (two places, two times), and is not on the short list below of pairs a person looked at
+const SALITA=s=>s.toLowerCase().replace(/[^a-zñ@ -]/g,'').split(/\s+/).filter(Boolean),MALIIT=new Set(['po','opo','ang','ng','sa','na','at','ay','ako','ko','siya','ito','iyan','si','mga','may','hindi','lang','pa','ho','kayo','mo','ka','natin','tayo','nang']);
+const IWAS={'What do you like?':['Adobo is my favorite.'],'What is your favorite dish?':['I like mango.'],'How do you feel?':['My stomach hurts.','Yes, I am hot.'],'What hurts?':['Not well, I have a cold.'],'I have a cough. What should I do?':['Please rest for a while.'],'My head hurts.':['Please drink ginger tea.'],'What do we do first?':['Sauté it in oil.','Let us eat rice.'],'What do we do with the garlic?':['Slice the onion.'],'Where is the market?':['Turn right.'],'What are you feeling?':['Yes, medicine.'],'What is your hobby?':['At the sea.'],'Since when?':['At six.'],'Sing for us.':['Just a little.'],'What are you bringing?':['Half a kilo.'],'How was the movie?':['Comedy.'],'The water is boiling.':['Slice the onion.','Sauté it in oil.'],'Twenty a kilo, my friend.':['One kilo.'],'Twenty pesos each. Is it expensive?':['May I buy.'],'What is Lola like?':['Lola. She works hard.'],'This is Mang Isko.':['Good morning.'],'Where are you from?':['I live here.'],'Do you have a fever?':['Not well, I have a cold.']};
+IWAS['What do we do first?'].push('I will put in the vegetables now.');IWAS['I have a cough. What should I do?'].push('Ginger and honey.');
+const UNA=l=>(l[0]||'').split('-')[0].replace(/^nasa$/,'sa');
+export const puwedeMali=(x,t,en)=>{const a=SALITA(x[2][0]),b=SALITA(t);return t!==x[2][0]&&en!==x[3][0]&&UNA(a)!==UNA(b)&&!b.some(w=>!MALIIT.has(w)&&w.length>2&&a.includes(w))&&!(IWAS[x[1]]||[]).includes(en);};
+export const mgaSagot=(U,x,mix=halo)=>{const[, ,a,e]=x,tama=[a[0],e[0]],seen=new Set([a[0]]),ens=new Set([e[0]]),pool=[];for(const q of[x,...U.q.filter(q=>q!==x)])q[2].forEach((t,j)=>{if(seen.has(t)||ens.has(q[3][j])||(q!==x&&!puwedeMali(x,t,q[3][j])))return;seen.add(t);ens.add(q[3][j]);pool.push([t,q[3][j]]);});return[tama,...mix(pool).slice(0,2)];};
 export const halongPananda=(mix=halo)=>{const l=PANANDA.q.map((_,i)=>i),una=i=>PANANDA.q[i][2][0]==='ang';return[...mix(l.filter(una)),...mix(l.filter(i=>!una(i)))];};
 export const paaralan=({h,pic,btn,panel,close,after,hearBtn,words})=>{
  let ayosP=PANANDA.q.map((_,i)=>i);
@@ -131,7 +141,7 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn,words})=>{
   else if(s.k==='tagalog'){const[,tl,en]=s.w,iba=halo(U.w.filter(w=>w[1]!==tl)).slice(0,2);
    body=pili(tanong('Which word means “'+en+'”?'),[[tl],...iba.map(w=>[w[1]])],sagot('It is “'+tl+'”.',()=>ilabas(tl)),o);}
   else if(s.k==='sagot'){const[tl,en,a,e]=s.x,guro=celia(tl,en,U,true);
-   body=pili(guro,a.map((x,j)=>[x,e[j]]),sagot('The answer is “'+pangalan(a[0])+'”',()=>{guro.buksan();ilabas(a[0]);}),{en:true,exam:o.exam});}
+   body=pili(guro,mgaSagot(U,s.x),sagot('The answer is “'+pangalan(a[0])+'”',()=>{guro.buksan();ilabas(a[0]);}),{en:true,exam:o.exam});}
   // build a sentence: drag a word to its place, or tap it to send it to the first empty one. A placed word goes back with a tap.
   // A full line is checked at once. In a class the right words stay and turn green, the others come back: never a fail
   else{const[tl,en,...alt]=s.s,words=tile(tl),ayon=[tl,...alt].map(t=>tile(t).map(linis)),lugar=words.map(()=>null),tiyak=new Set(),order=halo(words.map((_,j)=>j));let mali=0,ayos=null;

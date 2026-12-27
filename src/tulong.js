@@ -82,8 +82,8 @@ export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>
  // ---- make the sentence: tap the words in order. What is right stays, a wrong word costs nothing
  usapan(id,then){
   const u=st.usapFor(id);if(!u)return then();const S=st.S,f=st.person(id);let got=[],bad=false,show=!st.usapUlit(id)&&S.lang<2,done=null;
-  // mixed up, the same way all day, and never already in order
-  const seed=id.charCodeAt(0)*7+(S.usap[id]||0)*13,ord=u.s.map((_,i)=>i).sort((a,b)=>A.N(a+3,seed)-A.N(b+3,seed));if(ord.every((v,i)=>v===i))ord.reverse();
+  // version 149: mixed up fresh each time the screen opens (once, so the words do not jump while you tap), and never already in a right order
+  const ord=st.haloUsap(u);
   const draw=()=>{
    const help=h('p.help',{role:'status'},show||done?u.e:'Tap a word to see what it means.'),ans=got.map(i=>u.s[i][0]).join(' ');
    panel(f.n,[h('div.speech',{},pic(A.FACE(id),3,'face'),h('div.line',{},words('['+u.l+']',help))),help,

@@ -8,6 +8,7 @@ import{ITEMS,ENG,DISH,ALAGA,ANTAS,TIER}from'./data.js';
 import{W,LIGAW,NILALANG}from'./lang.js';
 import{ISDA}from'./pangarap.js';
 import{sfx}from'./audio.js';
+import{shuffle}from'./kusina.js';
 const GABI=['tarsier','kuwago','paniki'],hati=id=>[id.slice(0,1),id.slice(2)];
 // [Tagalog, English] and the drawing the game already has for it
 export const ngalan=id=>{const[c,k]=hati(id);return c==='i'?[ITEMS[k][0],(W[k]?.[1]||ENG[k]).split(',')[0]]:c==='u'?[DISH[k].n,DISH[k].eng]:c==='l'?LIGAW[k].slice(0,2):c==='n'?NILALANG[k].slice(0,2):k==='manok'?['Manok','chicken']:k==='kalabaw'?['Kalabaw','carabao']:[ALAGA[k].n,ALAGA[k].e];};
@@ -44,7 +45,7 @@ export const aklat=({h,pic,btn,stars,panel,close,tabs,keepScroll,words})=>{
    {side:h('span',{},may.length+' of '+ids.length),onclose:out,foot:h('div.detail.hay.aklat1.'+u,{},laki(larawan(sel),56),h('div',{},h('strong',{},u==='alam'?tl+' = '+en:u==='nakita'?en:'???'),u==='wala'?h('span',{},saan(sel)):null,u==='wala'&&c==='i'&&ISDA[k]?null:dagdag,u==='nakita'?h('span',{},'Not named yet.'):null),u==='nakita'?btn('Name it',()=>this.aklatAno(sel,tab,back)):null)});},
  // one question, as often as you like: which of three Tagalog names is it? A wrong tap costs nothing
  aklatAno(id,tab,back){
-  const[tl,en]=ngalan(id),iba=st.AKLAT.find(q=>q[0]===tab)[2].flatMap(q=>q[3].map(k=>ngalan(q[2]+':'+k)[0])).filter((x,i,l)=>x!==tl&&l.indexOf(x)===i),o=[tl];while(o.length<3&&iba.length)o.push(iba.splice(Math.floor(Math.random()*iba.length),1)[0]);o.sort(()=>Math.random()-.5);
+  const[tl,en]=ngalan(id),iba=st.AKLAT.find(q=>q[0]===tab)[2].flatMap(q=>q[3].map(k=>ngalan(q[2]+':'+k)[0])).filter((x,i,l)=>x!==tl&&l.indexOf(x)===i),o=[tl];while(o.length<3&&iba.length)o.push(iba.splice(Math.floor(Math.random()*iba.length),1)[0]);o.splice(0,3,...shuffle(o));
   const balik=()=>this.aklat(tab,id,back),res=h('p.res',{role:'status'},'What is it called in Tagalog?'),img=h('div.aklat1.nakita',{},laki(larawan(id),96)),foot=h('div.menu',{},o.map(x=>btn(x,ev=>{
     if(x!==tl){sfx('no');const b=foot.children[o.indexOf(x)];b.disabled=true;b.classList.add('dim');res.textContent='Not that one. Try again.';return;}
     sfx('good');st.aklatPangalanan(id);this.scene.saveT=.8;img.className='aklat1 alam';res.textContent='Tama! '+tl+' has its colors now.';foot.replaceChildren(btn('Back to the book',balik));},'plain')));

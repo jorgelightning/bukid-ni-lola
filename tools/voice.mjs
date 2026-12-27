@@ -31,6 +31,7 @@ const{ITEMS}=await import(pathToFileURL(join(src,'data.js')).href);
 for(const m of[0,800,1200]){const g=L.greet(m);add(2,g);add(2,g.replace(', apo',''));}
 for(const a of L.ASK)for(const n of[1,2,3])for(const k of L.BRING)add(2,a[0]+' '+L.NUM[n]+' '+ITEMS[k][0].toLowerCase()+'.');
 for(const k of['aso','pusa','itik','biik','kambing','tupa'])add(2,L.AMPON(k)[0]);add(2,'Pabili po ng');
+for(const k in L.TAWAD)for(const q of L.TAWAD[k])add(1,q[0]);for(const k of[0,1,2])add(2,'Ay, '+L.TAWAG[k][0]+'!'); // version 149: haggling lines, and Kai changing a call   // version 149: the ways to ask for a discount
 for(const k in L.KUMUSTA_SAGOT)add(1,L.KUMUSTA_SAGOT[k][0]);add(1,'Kumusta po kayo?');add(1,'Sige po!');   // version 147: what you answer when a neighbor tells you how they are (their own lines are in [brackets] in lang.js)
 for(const k in L.RIDE)add(2,L.RIDE[k][0]);for(const[f,s]of files)if(['laro.js','tahanan.js','surf.js'].includes(f))for(const m of s.matchAll(/'([A-Z][a-z]+(?: [a-z]+)?[!.…]*) \((?:[a-z]+[ ,!]*)+\)'/g))add(2,m[1]);   // and the calls of the mini games: 'Tira! (shoot, swipe up!)'   // version 140: what Kuya Dong and the riders say on the jeepney
 // whole sentences a neighbor says that are shown with [Tagalog] parts inside (the speaker plays the whole sentence)

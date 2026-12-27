@@ -4,7 +4,7 @@ import*as A from'./art.js';
 import*as B from'./bayan.js';
 import*as st from'./state.js';
 import{CROPS,ITEMS,ENG,DISH,SEASONS,SEASON_NOTE,LOLA,WISH,FOLK,TAO,ALAGA,KAL_NAMES,HEN_NAMES,HUSAY,ANTAS,LUTO,TIER,GRUPO}from'./data.js';
-import{TOOLS,D,W,TEACH,LEVEL,RIDE,SIGN,HAGGLE,AMPON,DUYAN,BALIK,greet,ILAGAY,HINDI}from'./lang.js';
+import{TOOLS,D,W,TEACH,LEVEL,RIDE,SIGN,HAGGLE,TAWAD,AMPON,DUYAN,BALIK,greet,ILAGAY,HINDI}from'./lang.js';
 import{sfx,hear,voiceOn,setVoice,voiceReady,hasVoice,anyVoice,autoOn,setAuto,hearSunod,tinigPa,sabiKusa,limotKusa}from'./audio.js';
 import{say}from'./boses.js';
 import{games,awit}from'./laro.js';
@@ -35,7 +35,7 @@ import{kainanUI}from'./kainanui.js';
 import{balita}from'./balita.js';
 import{ligaw}from'./ligaw.js';
 import{surf}from'./surf.js';
-import{Hakbang,HAKBANG,buoin,PAANO,puri,bituin,KW,KH}from'./kusina.js';
+import{Hakbang,HAKBANG,buoin,PAANO,puri,bituin,KW,KH,shuffle}from'./kusina.js';
 import*as ber from'./bersyon.js';
 const $=id=>document.getElementById(id);
 // small element builder: h('div.card',{onclick},child,...). Text always goes in as text, never as markup.
@@ -369,7 +369,8 @@ export const ui={scene:null,closeAll:close,
  // asking nicely is what works
  tawad(id){
   const back=()=>this.tinda(id,'buy'),say=(k,go,t,e)=>this.speak({who:id,text:'['+HAGGLE[k][0]+']',en:HAGGLE[k][1],note:k==='nice'?h('p.new',{},'10% off here for today'):h('p.note',{},'Try asking politely. Remember po.'),reps:[{t,en:e,go}]});
-  this.speak({who:'ikaw',text:'How will you ask for a discount?',reps:[{t:'May tawad po ba?',en:'is there a discount?',go:()=>{st.S.tawad[id]=true;st.learn(['tawad']);this.grew(st.use(['tawad','suki']));sfx('good');say('nice',()=>{after();back();},'Salamat po!','thank you');}},{t:'Ang mahal naman!',en:'that is so expensive!',go:()=>{sfx('no');say('no',()=>this.tawad(id),'Ay, sorry po.','oh, sorry');}}]});
+  const[mt,me]=shuffle(TAWAD.magalang)[0],tama={t:mt,en:me,i:'🙏',go:()=>{st.S.tawad[id]=true;st.learn(['tawad']);this.grew(st.use(['tawad','suki']));sfx('good');say('nice',()=>{after();back();},'Salamat po!','thank you');}};
+  this.speak({who:'ikaw',text:'How will you ask for a discount?',reps:shuffle([tama,...shuffle(TAWAD.bastos).slice(0,2).map(([t,en])=>({t,en,i:'💬',go:()=>{sfx('no');say('no',()=>this.tawad(id),'Ay, sorry po.','oh, sorry');}}))])});
  },
  // ---- places in the bayan
  lugar(id){
@@ -401,7 +402,7 @@ export const ui={scene:null,closeAll:close,
  // remember a word and it grows. Forget it, and you just see it again tomorrow
  review(l,i=0){
   if(i>=l.length){this.words();return this.toast('Your words are watered. Come back tomorrow.');}
-  const k=l[i],w=W[k],all=[...new Set(Object.values(W).map(x=>x[1]))].filter(x=>x!==w[1]),o=[w[1]];while(o.length<3)o.push(all.splice(Math.floor(Math.random()*all.length),1)[0]);o.sort(()=>Math.random()-.5);
+  const k=l[i],w=W[k],all=[...new Set(Object.values(W).map(x=>x[1]))].filter(x=>x!==w[1]),o=[w[1]];while(o.length<3)o.push(all.splice(Math.floor(Math.random()*all.length),1)[0]);o.splice(0,3,...shuffle(o));
   const res=h('p.res',{role:'status'},'What does it mean?'),img=h('div',{},pic(this.plant(k),4)),foot=h('div.menu',{},o.map(x=>btn(x,()=>{const ok=x===w[1];let r=[];sfx(ok?'good':'no');const luma=st.isRipe(k),bal=luma?st.dilig(k,ok):0;if(luma);else if(ok)r=st.use([k]);else st.S.words[k].d=st.today();img.replaceChildren(pic(this.plant(k),4));res.textContent=luma?(ok?'Tama! Still fresh. It will ask again in '+bal+' days.':w[0]+' means '+w[1]+'. It stays ripe, and asks again in '+bal+' days.'):ok?(r.length?'Ripe! You know this one.':'Tama! It grew.'):w[0]+' means '+w[1]+'. It will wait for tomorrow.';after();foot.replaceChildren(btn(i+1<l.length?'Next word':'Done',()=>this.review(l,i+1)));},'plain')));
   panel('Word '+(i+1)+' of '+l.length,h('div.served',{},img,h('h3.word',{},w[0]),res),{small:true,onclose:()=>this.words(k),foot});
  },
@@ -434,7 +435,7 @@ export const ui={scene:null,closeAll:close,
    li(A.icon('kanin'),2,(grows?4:2)+'. Cook it here','Tap the kalan at home and pick Kanin. One palay makes 4 bowls.')),
    h('p.note',{},'Eat kanin with a dish for more lakas. Guests need a bowl each, and so do you and Lola.')],{small:true,onclose:back,foot:btn('Got it',back)});
  },
- // three steps with your finger. ready = you said you know how, or just had the lesson
+ // three or four steps with your finger (version 149: every step drawn is played). ready = you said you know how, or just had the lesson
  cook(id,ready,x=1){
   if(!st.recipe(id).ok)return;if(!ready&&!st.S.alam.kusina)return this.alamin('kusina',()=>this.cook(id,true,x));
   const unang=!st.S.best[id];if(!st.spend(id,x))return;st.S.alam.kusina=1;this.hud();
@@ -450,7 +451,7 @@ export const ui={scene:null,closeAll:close,
   const say=t=>{const w=now&&now.tawag,listen=w?ask(w):(a.replaceChildren(steps[n][2],hearBtn(steps[n][2])),false);if(t&&fix&&t===fix.t)b.replaceChildren(t,hearBtn(HINDI(fix.k)));else b.textContent=t||(listen?'Tap the food Lola asks for. Tap 🔊 to hear her again.':steps[n][3]+'. '+PAANO[steps[n][0]]);};
   // each ingredient picked right goes in the Kwaderno like any word learned
   const sagot=(k,tama)=>{if(!tama)return;const f=st.learn([k]);if(f.length)new_.push(k);else ripe.push(...st.use([k]));};
-  const simula=()=>{const s=steps[n];num.textContent=(n+1)+' of 3';cv.setAttribute('aria-label',s[3]);now=new Hakbang(s,{bihasa:lv>0,sfx,say,name,sagot,tier,avoid:Object.keys(d.need),tell:v=>{if(off)return;score.push(v);a.textContent=s[2];sfx(v>.55?'good':'tap');b.textContent=puri(v);setTimeout(()=>{if(off)return;n++;n<3?simula():tapos();},850);}});say();};
+  const simula=()=>{const s=steps[n];num.textContent=(n+1)+' of '+steps.length;cv.setAttribute('aria-label',s[3]);now=new Hakbang(s,{hirap:steps.length>1?n/(steps.length-1):0,bihasa:lv>0,sfx,say,name,sagot,tier,avoid:Object.keys(d.need),tell:v=>{if(off)return;score.push(v);a.textContent=s[2];sfx(v>.55?'good':'tap');b.textContent=puri(v);setTimeout(()=>{if(off)return;n++;n<steps.length?simula():tapos();},850);}});say();};
   const P=e=>{const r=cv.getBoundingClientRect(),z=Math.min(r.width/KW,r.height/KH);return[(e.clientX-r.left-(r.width-KW*z)/2)/z,(e.clientY-r.top-(r.height-KH*z)/2)/z];};
   cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(x){}now?.press(...P(e));});cv.addEventListener('pointermove',e=>now?.drag(...P(e)));for(const t of['pointerup','pointercancel'])cv.addEventListener(t,()=>now?.lift());cv.addEventListener('contextmenu',e=>e.preventDefault());
   const go=t=>{if(off||last&&!cv.isConnected)return;raf=requestAnimationFrame(go);const raw=(t-(last||t))/1000,dt=Math.min(.05,raw);last=t;if(an.hakbang()||!now)return;now.step(dt,Math.min(raw,.5));now.draw(g);};

@@ -152,6 +152,9 @@ kai:[
 export const RIDE={start:['Bayad muna, apo.','Pay first, dear.'],kinse:['Kinse lang.','Only fifteen.'],abot:['Bayad daw po!','Payment, they say!'],sukli:['Sukli mo, apo.','Your change, dear.'],libre:['Sige, libre ka ngayon.','Okay, you ride free today.'],tulay:['Ang ganda ng bayan natin.','Our town is beautiful.'],malayo:['Malayo pa, apo.','It is still far, dear.'],dito:['Nandito na tayo.','We are here now.'],ingat:['Ingat ka, apo!','Take care, dear!']};
 export const AMPON=k=>['Sa iyo na ang '+k+'.','The '+{aso:'dog',pusa:'cat',itik:'duck',biik:'piglet',kambing:'goat',tupa:'sheep'}[k]+' is yours now.'];
 export const SIGN={simbahan:['Tahimik dito.','It is quiet here.'],sarado:['Sarado po.','It is closed.'],damo:['Ang daming damo!','So many weeds!']};
+// version 149: asking for a discount. Each time one polite way and two that are not, in any order: [Tagalog, English]
+export const TAWAD={magalang:[['May tawad po ba?','is there a discount?'],['Puwede po bang tumawad?','may I ask for a lower price?'],['Wala na po bang bawas?','can it not be a little less?']],bastos:[['Ang mahal naman!','that is so expensive!'],['Sobrang mahal!','way too expensive!'],['Bawasan mo na!','just make it lower!'],['Mahal iyan!','that is expensive!']]};
+Object.assign(D,{bawas:'less, taken off',sobrang:'too much, very',bawasan:'to make less'});
 export const HAGGLE={nice:['Sige, para|for sa suki!','Okay, for my favorite customer!'],no:['Mura na iyan, apo.','That is already cheap, dear.']};
 export const LEVEL=[['More English','English is always shown.'],['Halo-halo','Tagalog first. Tap a word, or Ano po?, for help.'],['Tagalog','No English unless you ask for it.']];
 export const greet=m=>'[Magandang '+(m<720?'umaga':m<1080?'hapon':'gabi|evening')+', apo!]';

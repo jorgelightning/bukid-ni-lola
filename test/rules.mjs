@@ -929,4 +929,75 @@ t('v147: kumusta ngayon: every neighbor has something to say that fits today, wi
  // an older farm has none of the new fields and still gets a line
  const o=JSON.parse(JSON.stringify(S()));delete o.kumusta;delete o.bigayAraw;delete o.gawaAraw;assert(st.fromFarm(o));assert(st.kumustaNi(id).tl);assert(st.kumusta('lola').tl);
  const fs=fs146,rd=n=>fs.readFileSync(new URL('../'+n,import.meta.url),'utf8'),tu=rd('src/tulungan.js');assert(tu.includes("sub:'say it often and the word grows'},KUM];")&&tu.includes("[KUM,{k:'bato'")&&tu.includes('l.push(KUM);'));assert(rd('tools/voice.mjs').includes('L.KUMUSTA_SAGOT'));assert(rd('src/state.js').includes('S.gawaAraw=today()')&&rd('src/state.js').includes('S.bigayAraw={...S.bigayAraw,[id]:today()}'));});
+// ---- version 149: every mini game is random each time, gets livelier as it goes, with a trick now and then (design rule 13)
+{const L=await import('../src/laro.js'),KU=await import('../src/kusina.js'),PA=await import('../src/paaralan.js'),AR=await import('../src/aralin.js'),LW=await import('../src/ligaw.js'),{ISDA}=await import('../src/pangarap.js'),rd=n=>fs146.readFileSync(new URL('../'+n,import.meta.url),'utf8'),
+ pantay=(l,n,m)=>l.forEach((x,i)=>assert(Math.abs(x/n-1/l.length)<.04,m+' place '+i+': '+x+' of '+n)),gitna=l=>l.reduce((a,b)=>a+b,0)/l.length;
+t('v149: answer buttons are fair: the right reply is in each place about as often, in the book, the review, the haggling, the quizzes, the neighbor sentences and Lola’s tray',()=>{
+ const N=6000,c=[0,0,0];for(let i=0;i<N;i++)c[KU.shuffle(['tama','a','b']).indexOf('tama')]++;pantay(c,N,'shuffle');
+ for(const f of['src/aklat.js','src/ui.js','src/tulong.js','src/paaralan.js','src/ligaw.js','src/state.js'])assert(!/sort\(\(\)=>Math\.random\(\)-\.5\)/.test(rd(f)),f+' has no lopsided shuffle');
+ assert(rd('src/aklat.js').includes('o.splice(0,3,...shuffle(o));')&&rd('src/ui.js').includes('o.splice(0,3,...shuffle(o));'));
+ // haggling: one polite line of several, two rude ones of several, in fair places
+ const u=rd('src/ui.js');assert(u.includes('reps:shuffle([tama,...shuffle(TAWAD.bastos).slice(0,2)')&&u.includes('shuffle(TAWAD.magalang)[0]'));assert(L5.TAWAD.magalang.length>=3&&L5.TAWAD.bastos.length>=4);
+ for(const k in L5.TAWAD)for(const[tl,en]of L5.TAWAD[k]){assert(en);for(const w of tl.toLowerCase().replace(/[^a-zñ -]/g,'').split(' '))assert(L5.D[w]||L5.W[w],'meaning of '+w);}
+ // quizzes: the right reply first in the list (the screen shuffles), two wrong ones that change, never one that is also right
+ let iba=0,nq=0;for(const U of AR.ARALIN){if(!U.q)continue;for(const x of U.q){nq++;const nakita=new Set();for(let i=0;i<40;i++){const l=PA.mgaSagot(U,x);assert.equal(l.length,3);assert.deepEqual(l[0],[x[2][0],x[3][0]]);assert.equal(new Set(l.map(q=>q[0])).size,3);assert.equal(new Set(l.map(q=>q[1])).size,3);
+   for(const[tl,en]of l.slice(1)){assert(tl!==x[2][0]&&en!==x[3][0]);if(!x[2].includes(tl))assert(PA.puwedeMali(x,tl,en),x[1]+': '+en);nakita.add(tl);}}if(nakita.size>2)iba++;}}assert(nq>=60&&iba===nq,'every question has more than two wrong replies to draw from: '+iba+' of '+nq);
+ const X=AR.ARALIN.flatMap(U=>(U.q||[]).map(x=>[U,x])),hanap=en=>X.find(([,x])=>x[1]===en);
+ {const[U,x]=hanap('Where is the cat?');assert(!PA.puwedeMali(x,'Sa kuwarto po.','In the bedroom.'),'another place could also be right');}
+ {const[U,x]=hanap('What time did you wake up?');assert(!PA.puwedeMali(x,'Alas-dose po.','At twelve o’clock.'),'another hour could also be right');}
+ {const[U,x]=hanap('Where is your mother?');assert(!PA.puwedeMali(x,'Nasa Amerika po.','In America.'));}
+ assert(rd('src/paaralan.js').includes('pili(guro,mgaSagot(U,s.x)'));
+ // neighbor sentences: a real shuffle, never already in a right order
+ let n=0;for(const id in L17.USAP)for(const q of L17.USAP[id]){if(q.s.length<3)continue;n++;const s=new Set();for(let i=0;i<60;i++){const o=st.haloUsap(q);assert.deepEqual([...o].sort((a,b)=>a-b),q.s.map((_,i)=>i));assert(!st.tamaBa(q,o),'never handed over solved: '+q.l);s.add(o.join());}assert(s.size>1,'orders of '+q.l);}assert(n>20);
+ assert(rd('src/tulong.js').includes('const ord=st.haloUsap(u);'));
+ // Lola’s tray: drawn fresh for each task, kept while the task stands, the right thing in each place about as often
+ const mga=Object.keys(ITEMS).filter(k=>L5.W[k]).slice(0,9);assert(mga.length===9);const p=[0,0,0,0,0,0],ayos=new Set();
+ for(let i=0;i<N;i++){S().inv=Object.fromEntries(mga.map(k=>[k,2]));const q={k:'bring',item:mga[0],n:1,f:0},a=st.pagpipilian(q);assert.equal(a.length,6);assert.equal(new Set(a).size,6);p[a.indexOf(mga[0])]++;ayos.add(a.join());if(i<50)assert.deepEqual(st.pagpipilian(q),a,'the same tray until it is given');}
+ pantay(p,N,'tray');assert(ayos.size>500,'trays '+ayos.size);
+ {S().inv=Object.fromEntries(mga.map(k=>[k,2]));const q={k:'bring',item:mga[0],n:1,f:0},a=st.pagpipilian(q);delete S().inv[a.find(k=>k!==mga[0])];const b=st.pagpipilian(q);assert(b.includes(mga[0])&&b.every(k=>S().inv[k]>0),'a tray with something you no longer carry is drawn again');
+  S().inv=Object.fromEntries(mga.map(k=>[k,2]));const luma={k:'bring',item:mga[1],n:1,f:0};assert(st.pagpipilian(luma).includes(mga[1]),'a task of an older farm, without a tray, gets one');}});
+t('v149: no round can be learned by heart: two rounds of every game differ, and each gets livelier as it goes, never easier',()=>{
+ const N=3000;
+ // rice pounding: the second half is never the slower half and never has fewer quick beats
+ {const s=new Set();let una=0,huli=0;for(let i=0;i<N;i++){const g=L.awit().agwat.slice(2),a=g.slice(0,5),b=g.slice(5),q=l=>l.filter(x=>x<1.2).length;assert(q(b)>=q(a),'quick beats '+g);assert(gitna(b)<=gitna(a)+1e-9,'gaps '+g);una+=gitna(a);huli+=gitna(b);s.add(g.join());}assert(s.size>300,'rhythms '+s.size);assert(huli<una-N*.05,'the second half is quicker on average');
+  for(const v of[0,.5,.999999]){const g=L.awit(()=>v).agwat.slice(2);assert(gitna(g.slice(5))<=gitna(g.slice(0,5)));}}
+ // tumbang preso: another start point and speed each throw, later throws quicker
+ {const ph=new Set(),m=[0,0,0,0,0];for(let i=0;i<N;i++)for(let k=0;k<5;k++){const q=L.hagis(k),v=1.5+k*.14;assert(q.ph>=0&&q.ph<6.3);assert(q.bilis>=v*.9-1e-9&&q.bilis<=v*1.1+1e-9);ph.add(q.ph.toFixed(2));m[k]+=q.bilis/N;}assert(ph.size>400);for(let k=1;k<5;k++)assert(m[k]>m[k-1]+.08,'throw '+k+' is quicker');
+  for(let i=0;i<N;i++){const cx=40+Math.round(Math.random()*52),q=L.hagis(i%5,Math.random,cx);assert(Math.abs(66+Math.tan(Math.sin(q.ph)*.72)*42-cx)>=14,'never already pointing at the can');}
+  const src=rd('src/laro.js');assert(src.includes('({ph,bilis}=hagis(n,Math.random,cx));')&&!src.includes('1.5+n*.14);a='));}
+ // fishing: the fish swims further in the same time when the bar is nearly full, and only then makes a dash; the start of the fight is as before
+ {let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647,layo=(k,m)=>{const q=L.laban(k,rnd);let d=0,n=0;for(let i=0;i<60*30;i++){q.m=m;const f=q.f;L.hila(q,1/60,i%40<20,rnd);d+=Math.abs(q.f-f);}return[d,q.dash||0];};
+  assert.equal(L.sigla({m:.3}),0);assert.equal(L.sigla({m:1}),1);assert(L.sigla({m:.65})>.4&&L.sigla({m:.65})<.6);
+  for(const k of Object.keys(ISDA)){let a=0,b=0,da=0,db=0;for(let i=0;i<12;i++){const[x,y]=layo(k,.3),[z,w]=layo(k,.95);a+=x;b+=z;da+=y;db+=w;}assert(b>a*1.1,k+' swims '+a.toFixed(1)+' then '+b.toFixed(1));assert.equal(da,0,k+' does not dash at the start');if(ISDA[k].g[0]!=='ahas')assert(db>0,k+' dashes now and then');}}
+ // surfing: about two rides of three have one call Kai changes halfway, never early, never a side call, always to another height
+ {let may=0;const saan=new Set();for(let i=0;i<N;i++){const l=sf.tawagan(),q=sf.bawi(l);if(!q)continue;may++;assert(q.i>3&&q.i<12&&l[q.i]<3&&q.k<3&&q.k>=0&&q.k!==l[q.i]);saan.add(q.i);}assert(may>N*.55&&may<N*.77,'rides with a change: '+may);assert(saan.size>5);assert(sf.BAWI<.35&&sf.BAWI>=.2,'he changes it before anything counts');
+  const src=rd('src/surf.js');assert(src.includes("mali=bawi(l,")&&src.includes("call.k=call.to;")&&src.includes("const learn=()=>{mali=null;"));}
+ // the forest at night: never the same creature twice running, another wait each time, shorter as the night goes on
+ {for(const lv of[1,2]){let dati=null,una=0,huli=0;const w=new Set(),k=new Set();for(let i=0;i<N;i++){const a=st.nilalang(dati,0,lv),b=st.nilalang(a.k,6,lv);assert(a.k!==dati&&b.k!==a.k);assert(a.hintay>=(lv>1?5:9)*.74&&a.hintay<=(lv>1?5:9)*1.26);assert(b.hintay>=(lv>1?5:9)*.5);dati=b.k;una+=a.hintay;huli+=b.hintay;w.add(a.hintay.toFixed(2));k.add(a.k+b.k);}assert(huli<una*.8,'later waits are shorter');assert(w.size>100&&k.size===6);}
+  assert(rd('src/gubat.js').includes('st.nilalang(this.dati_'));}
+ // deer, lizard, tarsier, owl: the looks have another length each time, a false alarm now and then, and it looks away for a shorter time the closer you are
+ {const t0=new Set();for(let i=0;i<200;i++){const x=LW.unangTingin();assert(x>=1.3&&x<=2.8);t0.add(x.toFixed(2));}assert(t0.size>30);
+  let daya=0;const babala=new Set(),m=[0,0,0];for(let i=0;i<N;i++){const a=LW.sulyap(0,0);assert.equal(a.look,1);babala.add(a.next.toFixed(2));const b=LW.sulyap(1,0);assert(b.look===0||b.look===2);if(b.daya){daya++;assert.equal(b.look,0);}else assert(b.look===2&&b.next>=1.1&&b.next<=1.7);for(const d of[0,1,2]){const c=LW.sulyap(2,d);assert.equal(c.look,0);assert(c.next>=1.3,'time for a step: '+c.next);m[d]+=c.next/N;}}
+  assert(babala.size>30,'warnings '+babala.size);assert(daya>N*.18&&daya<N*.32,'false alarms '+daya);assert(m[1]<m[0]-.15&&m[2]<m[1]-.15,'looks away shorter when closer');}
+ // the monkey: another holding time each visit, and one or two moments where it stops
+ {const tg=new Set();for(let i=0;i<N;i++){const a=LW.abot();assert(a.tagal>=3.3&&a.tagal<=4.9);assert(a.tigil.length===1||a.tigil.length===2);let dati=0;for(const q of a.tigil){assert(q.sa>dati&&q.sa<.9&&q.t>=.7&&q.t<=1.4);dati=q.sa;}tg.add(a.tagal.toFixed(2)+a.tigil.length);}assert(tg.size>100);assert(!rd('src/ligaw.js').includes('dt/4.2'));}
+ // the hiding game: another number of hops and beat each time, a false rustle now and then, and the last bush that shakes is always the true one
+ {for(const nh of[0,1]){let daya=0;const haba=new Set(),tk=new Set();for(let i=0;i<N;i++){const s0=i%3,l=LW.taguan(s0,nh);let spot=s0,tot=0;const totoo=l.filter(q=>!q.daya);assert(totoo.length>=2+nh&&l.length<=6+nh+2);for(const q of l){assert(q.s>=0&&q.s<3&&q.t>.25&&q.t<.9);if(q.daya){assert(q.s!==spot,'a false rustle is another bush');daya++;}else spot=q.s;tot+=q.t;}assert(!l[l.length-1].daya&&l[l.length-1].s===spot);for(let j=1;j<l.length;j++)if(l[j-1].daya)assert(!l[j].daya&&j>1&&!l[j-2].daya&&l[j].s===l[j-2].s,'the true bush shakes again after a false one');haba.add(l.length);tk.add(tot.toFixed(1));}
+   assert(daya>N*.3&&daya<N*.5,'false rustles '+daya);assert(haba.size>=3&&tk.size>10);}
+  let a=0,b=0;for(let i=0;i<N;i++){a+=gitna(LW.taguan(1,0).filter(q=>!q.daya).map(q=>q.t));b+=gitna(LW.taguan(1,1).filter(q=>!q.daya).map(q=>q.t));}assert(b<a*.85,'the second round hops quicker');assert(rd('src/ligaw.js').includes('spot=Math.random()*3|0'));}});
+t('v149: cooking plays every step it drew, 3 or 4, and a later step in one cook asks a little more, never less',()=>{
+ const u=rd('src/ui.js');assert(u.includes("num.textContent=(n+1)+' of '+steps.length;")&&u.includes('n<steps.length?simula():tapos();')&&u.includes('hirap:steps.length>1?n/(steps.length-1):0'));assert(!u.includes("' of 3'")&&!u.includes('n<3?simula()'));
+ let apat=0,tatlo=0;for(let i=0;i<400;i++)for(const id of['adobo','sinigang']){const l=KU.buoin(id,3);assert(l.length===3||l.length===4);l.length>3?apat++:tatlo++;}assert(apat>100&&tatlo>20,'both lengths are drawn: '+tatlo+' and '+apat);
+ const N=4000,m={0:{},1:{}},K=['turn','piga','kayod','fire','wait','balat','taps'],iba=new Set();
+ for(let i=0;i<N;i++)for(const h of[0,1]){const V=KU.vary(Math.random,h);for(const k of K)m[h][k]=(m[h][k]||0)+V[k]/N;m[h].lapad=(m[h].lapad||0)+(V.g1-V.g0)/N;m[h].dik=(m[h].dik||0)+V.dik.reduce((a,b)=>a+b,0)/N;
+  assert(V.g0>=.46&&V.g0<=.56&&V.g1-V.g0>=.26&&V.g1<=.95,'the green is always wide enough to hit');assert(V.dik.length===4&&V.dik.some(x=>!x)&&V.dik.every(x=>x===0||x===1));assert(V.balat>=56&&V.balat<=83);if(!h)iba.add(V.dik.join('')+Math.round(V.balat)+V.g0.toFixed(2));}
+ for(const k of K)assert(m[1][k]>=m[0][k]*1.03,k+': '+m[0][k].toFixed(2)+' then '+m[1][k].toFixed(2));assert(m[1].lapad<m[0].lapad*.95,'the green is a little narrower');assert(m[0].dik>.8&&m[1].dik===0,'only an early step has piles half done');assert(iba.size>500,"settings "+iba.size);
+ for(const k of['turn','piga','kayod','balat'])assert(m[1][k]<=m[0][k]*1.13,'never much more: '+k);
+ // a step with these settings can still be finished: pounding the piles, peeling the strips
+ for(const h of[0,1])for(let i=0;i<30;i++){const got=[],H=new Hakbang(['dikdik','bawang','Dikdikin ang bawang','Crush the garlic'],{tell:v=>got.push(v),say(){},hirap:h});let taps=0;for(let p=0;p<4;p++)for(let j=0;j<3;j++){if(H.done)break;const f=H.q.f?H.q.f[p]:H.V.dik[p];if(f>=3)break;H.press(42+p*24,118);H.lift();taps++;}assert(H.done,'all four piles flat');assert.equal(taps,12-H.V.dik.reduce((a,b)=>a+b,0));}
+ assert(rd('src/turo.js').includes('three or four steps'));});
+t('v149: the version, the voice tool and an older farm know about it',()=>{
+ const b=rd('src/bersyon.js');assert(b.includes('export const N=149,')||Number(b.match(/export const N=(\d+)/)[1])>149);const v=rd('tools/voice.mjs');assert(v.includes('L.TAWAD'));
+ // an older farm: a task without a tray, and a save without anything new, open as before
+ const o=JSON.parse(JSON.stringify(S()));o.utos={k:'bring',item:'kamatis',n:1,f:0};o.inv={kamatis:2,talong:1};st.fromFarm(o);assert(st.pagpipilian().includes('kamatis'));assert.equal(S().utos.tray.length,2);});}
 console.log(ran+' passed');

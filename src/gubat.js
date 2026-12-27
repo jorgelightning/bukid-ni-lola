@@ -83,7 +83,7 @@ export const gubat={
   const p=this.p,S=st.S,lv=gabi?st.antasGabi():0,T=this.T;if(this.siga&&(this.siga.t-=dt)<0)this.siga=null;
   if(!lv)for(const c of this.cr)if(!c.out)c.out=T;
   // the road home is always quiet
-  const ligtas=p.y>33*16;this.sunod_-=dt;if(lv&&!ligtas&&!this.act&&this.sunod_<0&&this.cr.filter(c=>!c.out).length<lv){this.ilan=(this.ilan??-1)+1;this.lumitaw(['ramo','duw','kapre'][this.ilan%3]);this.sunod_=lv>1?5:9;}
+  const ligtas=p.y>33*16;this.sunod_-=dt;if(lv&&!ligtas&&!this.act&&this.sunod_<0&&this.cr.filter(c=>!c.out).length<lv){const q=st.nilalang(this.dati_,this.ilan=(this.ilan??-1)+1,lv);this.lumitaw(this.dati_=q.k);this.sunod_=q.hintay;}
   const h=this.habol;if(h){if(h.out)this.habol=null;else if(hyp(h.x-p.x,h.y-p.y)<27){this.cur=null;this.hampas(h);}else if((this.habolT-=dt)<0&&!this.act){this.habolT=.3;this.cur=null;this.q=[{walk:1,x:Math.floor(h.x/16),y:Math.floor((h.y-4)/16),px:h.x,py:h.y-6}];}}
   for(const c of this.cr){c.f+=dt*7;c.age+=dt;if(c.out)continue;if(ligtas&&c.s!=='sugod'){c.out=T;if(c.got){st.add('kahoy',c.got);ui.kuha('kahoy',c.got);c.got=0;}continue;}
    const a=p.x-c.x,b=p.y-c.y,d=hyp(a,b)||1,sol=(x,y)=>c.k==='ramo'&&st.solid('gubat',Math.floor(x/16),Math.floor((y-4)/16)),lakad=(v,x=a/d,y=b/d)=>{let nx=Math.max(GILID_A,Math.min(GILID_B,c.x+x*v*dt)),ny=Math.max(TAAS,Math.min(BABA,c.y+y*v*dt));c.l=x<0;if(this.ilaw(nx,ny)&&!this.ilaw(c.x,c.y))return false;if(sol(nx,ny)&&!sol(c.x,c.y)){if(!sol(nx,c.y))ny=c.y;else if(!sol(c.x,ny))nx=c.x;else return false;if(c.s==='sugod')return false;}c.x=nx;c.y=ny;return true;};
