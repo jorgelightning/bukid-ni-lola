@@ -22,7 +22,9 @@ export const hasVoice=t=>!!list&&list.has(vid(t));
 export const anyVoice=()=>!!list&&list.size>0;
 // plays one line; says what happened: 'ok' or 'none' (no file, or it will not load). Voice follows only the Voice switch, never Music or Sound effects: sfx('') only starts the audio context, and makes no sound
 const kuhaTinig=async t=>{const id=vid(t);let b=heard.get(id);if(!b){const v=list&&list.get(id),r=await fetch('audio/tl/'+id+'.mp3'+(v?'?v='+v:''));if(!r.ok)return null;b=await ac.decodeAudioData(await r.arrayBuffer());heard.set(id,b);}return b;};
+// version 139: how long, in ms, the voice that is playing (or about to) still has to go, so the next speaker can wait for it
+let dulo=0,parating=0;export const tinigPa=()=>parating>0?600:ac?Math.max(0,(dulo-ac.currentTime)*1000):0;
 const tigil=()=>{for(const s of vnow||[]){try{s.stop();}catch(e){}}vnow=[];};
-export const hear=async t=>{sfx('');try{const b=await kuhaTinig(t);if(!b)return'none';tigil();const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();vnow=[s];return'ok';}catch(e){return'none';}};
+export const hear=async t=>{sfx('');parating++;try{const b=await kuhaTinig(t);if(!b)return'none';tigil();const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();vnow=[s];dulo=ac.currentTime+b.duration;return'ok';}catch(e){return'none';}finally{parating--;}};
 // version 138: several lines one after the other, with a short breath between them. A line that will not load is left out
-export const hearSunod=async l=>{sfx('');try{const bs=(await Promise.all(l.map(t=>kuhaTinig(t).catch(()=>null)))).filter(Boolean);if(!bs.length)return'none';tigil();let at=ac.currentTime+.03;for(const b of bs){const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(at);vnow.push(s);at+=b.duration+.18;}return'ok';}catch(e){return'none';}};
+export const hearSunod=async l=>{sfx('');try{const bs=(await Promise.all(l.map(t=>kuhaTinig(t).catch(()=>null)))).filter(Boolean);if(!bs.length)return'none';tigil();let at=ac.currentTime+.03;for(const b of bs){const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(at);vnow.push(s);at+=b.duration+.18;}dulo=at;return'ok';}catch(e){return'none';}};

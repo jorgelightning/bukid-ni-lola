@@ -83,22 +83,22 @@ export const usapin=id=>{const S=st.S,l=[],f=st.person(id);if(id==='lola')return
  l.push({k:'bigay',p:'🎁',t:'Para po sa inyo.',en:'this is for you',n:'Give something',sub:hapunan||S.gave[id]?'from your trip':'a dish or something from a trip',no:pasa||!hapunan&&!S.gave[id]?'':hapunan?'cook for '+f.n+' at a dinner at home':'you gave food today, again tomorrow'});
  return ayusin(l);};
 const PANINDA={puring:'item:talong',ben:'item:bangus',tonyo:'item:baboy',nena:'item:s_kangkong',isko:'pala:parol'};
-export const tulungan=({h,pic,btn,panel,close,after,tabs,hearBtn,wholeHear,words})=>{
+export const tulungan=({h,pic,btn,panel,close,after,tabs,hearBtn,sabiKo=()=>{},wholeHear,words})=>{
  const ngalan=id=>(FOLK[id]||TAO[id]).n,go=(a,b,fn)=>h('button.btn.plain.dalawa',{type:'button',onclick:()=>{sfx('tap');fn();}},h('strong',{},a),h('small',{},b));
  return{
  // ---- version 128: the one menu for everyone. Name and hearts on top, what the next hearts bring, the greeting, then up to three
  // folder tabs: Services, Shop, Talk. T: {k,n,p,hot,laman()} for each tab, muli(k) opens another one
  menuTao({who,name,text,en,note,hint,id,tabs:T,tab,muli,sara}){
   const S=st.S,may=T.filter(Boolean),cur=may.find(q=>q.k===tab)||may[0],show=S.lang<1&&!!en,help=h('p.help',{role:'status'},show?en:''),{body,foot}=cur.laman(),labas=sara||(()=>{close();after();});
-  const ano=en&&!show?h('div.anopo',{},btn('Ano po?',()=>{help.textContent=en;help.hidden=false;ano.remove();},'plain',{'aria-label':'Ano po? What was that?'}),hearBtn('Ano po?')):null;
-  panel(name,[h('div.speech',{},who,h('div.line',{},words(text,help),wholeHear(text))),ano,help,note||null,
+  const ano=en&&!show?h('div.anopo',{},btn('Ano po?',()=>{sabiKo('Ano po?');help.textContent=en;help.hidden=false;ano.remove();},'plain',{'aria-label':'Ano po? What was that?'}),hearBtn('Ano po?')):null;
+  panel(name,[h('div.speech',{},who,h('div.line',{},words(text,help),wholeHear(text,true))),ano,help,note||null,
    may.length>1?h('div.tabs.bulsa.tatlo',{role:'tablist'},may.map(q=>h('button',{type:'button',role:'tab','aria-selected':String(q===cur),'aria-label':q.n+(q.hot?', something for you today':''),onclick:()=>{sfx('tap');muli(q.k);}},this.larawanNg(q.p,28),h('span',{},q.n),q.hot?h('b.pulatuldok',{'aria-hidden':'true'}):null))):null,
    body],{cls:'kausap',tabi:id?this.hearts(id):null,ilalim:hint?h('p.biyaya',{},hint):null,onclose:labas,foot});
  },
  larawanNg(p,n){const[k,x]=String(p||'💬').split(':'),c=k==='item'?A.icon(x):k==='puno'?A.tree(x,true):k==='pala'?PALA(x):k==='mukha'?A.FACE(x):null;return c?pic(c,n/Math.max(c.width,c.height)):h('i',{'aria-hidden':'true',style:'font-size:'+Math.round(n*.86)+'px'},p||'💬');},
  // one row for each thing you can say: a picture, plain English in big letters, and the Tagalog you say, with its speaker
  hilera(l,gawa){const una=l.find(r=>!r.no);
-  return h('div.hilera',{},l.map(r=>h('div.sabihin'+(r===una?'.una':'')+(r.no?'.wala':''),{},h('button',{type:'button','aria-disabled':r.no?'true':null,onclick:()=>{if(r.no){sfx('no');return this.toast(r.bakit||r.no[0].toUpperCase()+r.no.slice(1)+'.');}sfx('tap');close();r.go?r.go():gawa(r.k);}},
+  return h('div.hilera',{},l.map(r=>h('div.sabihin'+(r===una?'.una':'')+(r.no?'.wala':''),{},h('button',{type:'button','aria-disabled':r.no?'true':null,onclick:()=>{if(r.no){sfx('no');return this.toast(r.bakit||r.no[0].toUpperCase()+r.no.slice(1)+'.');}sfx('tap');sabiKo(r.t);close();r.go?r.go():gawa(r.k);}},
    h('span.kuha',{},this.larawanNg(r.p,r===una?42:34)),h('span.what',{},h('strong',{},r.n),h('small',{},h('span.tl',{},'“'+r.t+'”'),r.sub&&!r.no?' · '+r.sub:''),r.no?h('small.dahil',{},r.no):null),r.hot?h('b.pulatuldok',{'aria-hidden':'true'}):null),hearBtn(r.t))));},
  // what a person says when you walk up
  batiNi(id){const S=st.S;
