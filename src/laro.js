@@ -92,6 +92,8 @@ export const sow=(b0,who,i)=>{const b=b0.slice(),steps=[],head=who?15:7,skip=who
 export const canMove=(b,who)=>b.some((n,i)=>n&&own(who,i));
 export const finish=b=>[0,1].map(w=>b.reduce((s,n,i)=>s+(i===(w?15:7)||own(w,i)?n:0),0));
 export const lolo=(b,rnd=Math.random)=>{const l=[];for(let i=8;i<15;i++)if(b[i]){const r=sow(b,1,i);l.push([r.b[15]-b[15]+(r.again?3:0)+rnd()*9,i]);}return l.sort((x,y)=>y[0]-x[0])[0][1];}; // good, not perfect
+// version 151: who sows first is drawn fresh each game, so no opening can be learned by heart (0 you, 1 Lolo)
+export const sinoUna=(r=Math.random)=>r()<.5?1:0;
 export const best=b=>{const l=[];for(let i=0;i<7;i++)if(b[i]){const r=sow(b,0,i);l.push([r.b[7]-b[7]+(r.again?3:0),i,r]);}return l.sort((x,y)=>y[0]-x[0])[0];}; // for the help button
 // ---- screens
 export const games=({h,pic,btn,stars,panel,close,after})=>{
@@ -158,7 +160,7 @@ export const games=({h,pic,btn,stars,panel,close,after})=>{
  // ---- sungka with Lolo Andres. No clock at all
  sungka(p){
   if(!p&&!st.S.alam.sungka)return this.alamin('sungka',q=>this.sungka(q));st.S.alam.sungka=1;
-  let tulong=p==='learn',b=board(),turn=0,live=true,busy=false,tm=0;const who=h('h3',{},''),msg=h('p.res',{role:'status'},'');
+  let tulong=p==='learn',b=board(),turn=0,live=true,busy=false,tm=0;const pilit=globalThis.dbg?.una,una=tulong?0:pilit!=null?+pilit:sinoUna();/* the first game after the lesson is yours to start; dbg.una: a play test asks for one start or the other */const who=h('h3',{},''),msg=h('p.res',{role:'status'},'');
   const shell=n=>h('span.sigay',{'aria-hidden':'true'},...Array.from({length:Math.min(n,9)},()=>h('i',{}))),cell=i=>h('button.bahay',{type:'button',onclick:()=>move(i)}),C=b.map((_,i)=>i%8===7?h('div.ulo'+(i>7?'.his':''),{}):cell(i));
   const draw=hot=>{C.forEach((e,i)=>{const n=b[i];if(i%8===7)e.replaceChildren(h('span',{},i>7?'Lolo Andres':'Your bahay'),shell(n),h('b',{},String(n)));else{e.replaceChildren(shell(n),h('b',{},String(n)));e.disabled=busy||turn!==0||i>7||!n;e.setAttribute('aria-label',(i>7?'Lolo’s house ':'Your house ')+(i%8+1)+', '+n+' shells');}e.classList.toggle('hot',i===hot);e.classList.remove('tip');});};
   // help: the best house glows, with the reason
@@ -167,13 +169,14 @@ export const games=({h,pic,btn,stars,panel,close,after})=>{
   const quit=()=>{live=false;clearTimeout(tm);close();after();};
   const mine=t=>{busy=false;turn=0;if(!canMove(b,0)||!canMove(b,1))return end();draw();say('Ikaw na! (your turn)',[t,tip()].filter(Boolean).join(' '));};
   const his=t=>{busy=true;turn=1;if(!canMove(b,0)||!canMove(b,1))return end();say('Lolo Andres is thinking...',t);draw();tm=setTimeout(()=>play(1,lolo(b)),1300);};
+  const muna=()=>{busy=true;turn=1;say('Ako muna, apo! (me first, grandchild)','Lolo Andres starts this time. Watch where his shells go.');sabiKusa('Ako muna, apo!');draw();tm=setTimeout(()=>play(1,lolo(b)),2400);};
   const play=(w,i)=>{if(!live)return;busy=true;const r=sow(b,w,i);let k=0;const tick=()=>{if(!live)return;b=r.steps[k][0];sfx('text');draw(r.steps[k][1]);k++;if(k<r.steps.length){tm=setTimeout(tick,k<14?190:95);return;}
     tm=setTimeout(()=>{const g=r.caught?` ${w?'He':'You'} caught ${r.caught} shells.`:'';if(r.again){sfx('good');(w?his:mine)(w?'His last shell landed in his bahay, so he goes again.':'Your last shell landed in your bahay. Go again!');}else(w?mine:his)((w?'Lolo is done.':'Your last shell landed in an empty house.')+g);},500);};tick();};
   const move=i=>{if(busy||turn!==0||!b[i])return;sfx('tap');play(0,i);};
   const end=()=>{live=false;const[m,l]=finish(b);tagpo({h,panel},'wakas',{n:'Sungka',t:'Tapos na: '+m+' to '+l,s:'The last shells go home.'},(g,p,T)=>sungkaWakas(g,p,T,{panalo:Math.sign(m-l)}),()=>resulta(m,l));};
   const resulta=(m,l)=>{const r=st.sungka(m>l);sfx('goal');this.scene.goal();panel('Sungka',h('div.served',{},pic(A.FACE('andres'),4,'face'),h('h3',{},m>l?'You win!':m===l?'A tie!':'Lolo wins!'),h('p',{},`You ${m}, Lolo Andres ${l}.`),h('p',{},m>l?'“Ay! Who taught you that? It was your Lola, I know it.”':'“Sixty years of practice, apo. Sit, sit. One more.”'),r?this.premyo({puso:['andres']}):null),{small:true,foot:[btn('Play again',()=>{after();this.sungka();},'plain'),btn('Salamat po, Lolo',()=>{close();after();})]});after();};
   const laro=()=>{panel('Sungka',[h('div.sungka',{},C[15],h('div.hanay',{},[14,13,12,11,10,9,8].map(i=>C[i])),h('div.hanay.akin',{},[0,1,2,3,4,5,6].map(i=>C[i])),C[7]),h('div.sabi',{},who,msg)],{small:true,locked:true,foot:[btn('Leave the game',quit,'plain'),help]});
-  mine(tulong?'':'Choose one of your houses.');};
+  una?muna():mine(tulong?'':'You start this time. Choose one of your houses.');};
   if(tulong)laro();else tagpo({h,panel},'simula',{n:'Sungka',t:'Papunta kay Lolo: to Lolo Andres',s:'You sit down under the mango tree and fill the houses with shells.'},sungkaSimula,laro);
  }};
 };

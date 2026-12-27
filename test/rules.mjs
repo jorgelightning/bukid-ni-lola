@@ -1008,4 +1008,22 @@ t('v150: the arrival story is four short steps in order, each with one easy Taga
  // a new farm sees it before the mano; an old farm (intro done) never passes there; watching again is in How to play; nothing is kept in the farm itself
  assert(rd('ui.js').includes("if(!st.S.intro)this.pagdatingUna(()=>this.arrive());else if("));assert(rd('gabay.js').includes("()=>this.pagdating(again)"));
  assert(!rd('state.js').includes('dating'));assert(!/\bst\b|state\.js/.test(rd('pagdating.js').replace(/\/\/.*$/gm,'')),'the story does not touch the farm');});
+// ---- version 151: in sungka, Lolo sometimes starts first (owner: "Lolo sometimes starts first"), so no opening wins every time
+{const L=await import('../src/laro.js'),rd=n=>fs146.readFileSync(new URL('../'+n,import.meta.url),'utf8');
+t('v151: who starts sungka is drawn fresh each game, about half the time Lolo, and the opening that always won no longer does',()=>{
+ let s=5;const rnd=()=>(s=s*16807%2147483647)/2147483647,N=4000;let lolo=0;for(let i=0;i<N;i++){const u=L.sinoUna(rnd);assert(u===0||u===1);lolo+=u;}assert(Math.abs(lolo/N-.5)<.04,'Lolo starts '+lolo+' of '+N);
+ assert.equal(L.sinoUna(()=>.1),1);assert.equal(L.sinoUna(()=>.9),0);
+ // the real rule stays: 7 shells in each of the 14 houses, both bahay empty
+ const b0=L.board();assert.equal(b0.filter(x=>x===7).length,14);assert.equal(b0[7]+b0[15],0);
+ // the opening found in the audit: on your own start it took 54 shells before Lolo moved at all
+ const SEQ=[1,2,5,2,1,5,2,2,3,4,3,1,1].map(x=>x-1);{let b=b0;for(const i of SEQ)b=L.sow(b,0,i).b;assert(b[7]>49,'the audit opening');}
+ const game=first=>{let b=L.board(),w=first,k=0,n=0;while(L.canMove(b,0)&&L.canMove(b,1)){let i;if(w)i=L.lolo(b,rnd);else i=k<SEQ.length&&b[SEQ[k]]?SEQ[k++]:(k=99,L.best(b)[1]);const r=L.sow(b,w,i);b=r.b;assert.equal(b.reduce((a,c)=>a+c),98);if(!r.again)w=1-w;assert(++n<900);}const[a,c]=L.finish(b);return a>c;};
+ let w1=0;for(let g=0;g<300;g++)w1+=game(1);assert(w1<150,'the same taps after Lolo has sown win '+w1+' of 300');
+ // still a gentle game: someone who plays the house the help would show wins about as often as before when Lolo starts
+ const fair=first=>{let W=0;for(let g=0;g<400;g++){let b=L.board(),w=first,n=0;while(L.canMove(b,0)&&L.canMove(b,1)){const r=L.sow(b,w,w?L.lolo(b,rnd):L.best(b)[1]);b=r.b;if(!r.again)w=1-w;assert(++n<900);}const[a,c]=L.finish(b);W+=a>c;}return W/400;};
+ const f1=fair(1);assert(f1>.4&&f1<.75,'careful play wins '+f1+' when Lolo starts');
+ // the screen: Lolo says so kindly, with the meaning, and sows before your turn; the lesson game is yours to start
+ const src=rd('src/laro.js');assert(src.includes("say('Ako muna, apo! (me first, grandchild)'")&&src.includes("sabiKusa('Ako muna, apo!')")&&src.includes('tm=setTimeout(()=>play(1,lolo(b)),2400)'));
+ assert(src.includes("una=tulong?0:pilit!=null?+pilit:sinoUna()")&&src.includes("una?muna():mine("));assert(src.includes("'simula',{n:'Sungka'")&&src.includes("'wakas',{n:'Sungka'"),'its own opening and ending stay');
+ assert(rd('tools/voice.mjs').includes("add(2,'Ako muna, apo!')"));const v=rd('src/bersyon.js');assert(Number(v.match(/export const N=(\d+)/)[1])>=151);assert(rd('src/turo.js').includes('Sometimes you start, sometimes Lolo does.'));});}
 console.log(ran+' passed');
