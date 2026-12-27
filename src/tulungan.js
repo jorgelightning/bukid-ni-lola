@@ -133,7 +133,9 @@ export const tulungan=({h,pic,btn,panel,close,after,tabs,hearBtn,wholeHear,words
    sakay:()=>this.ride(S.map==='bayan'),idlip:()=>{const home=S.map==='bayan';st.ride();this.arriveAt(home);},
    tindahan:()=>this.tindaAlok(),palaki:()=>this.tindaPalaki(),kainan:()=>this.iskoKainan(),patayo:()=>this.pagandahin(back),
    bato:()=>this.speak({who:'isko',name:'Mang Isko',text:'[Kaya mo na iyan, apo!]',en:'You can do that yourself now, apo!',note:h('p.note',{},'On your farm, pick Palamuti on your belt, then Batong daan, and tap where the path should go: grass, a dirt path or a road. Each piece uses 1 bato (stone) from your bayong.'),reps:[{t:'Salamat po!',en:'thank you',w:['salamat'],go:back}]}),
-   opo:()=>{this.grew(st.use(['opo']));after();},turo:()=>this.aralan(back),salamat:()=>{this.grew(st.use(['salamat']));after();},
+   /* version 137: these two only closed the menu, so they looked broken. Now the task is handed in when it is ready, or named when it is not, and Lola answers a thank you */
+   opo:()=>{const r=st.use(['opo']),u=S.utos;if(u){const[a,b]=st.utosDone();if(a>=b){this.grew(r);return u.k==='bring'?this.give():this.thanks();}}this.grew(r);after();if(u)this.toast('Today’s task: '+st.utosText().e);},turo:()=>this.aralan(back),
+   salamat:()=>{const r=st.use(['salamat']);if(id!=='lola'){this.grew(r);return after();}this.speak({who:'lola',text:'[Walang anuman, apo!]',en:'You are welcome, dear!',reps:[{t:'Opo, Lola!',en:'yes, Lola!',w:['opo'],go:()=>{this.grew(r);after();}}]});},
    tulong:()=>this.tawagTulong(true),aral:()=>this.teach(id,back),usap:()=>this.usapan(id,back),bigay:()=>S.gave[id]||id==='nena'||id==='dong'?this.pasalubong(id,back):this.bigay(id)};
   if(k==='iba')return this.bukidMo(back);G[k]();
  },

@@ -219,13 +219,15 @@ export class Play extends Phaser.Scene{
     // version 100: hold a tool near the edge of the screen and the view slides that way, so you can keep working past what you saw.
     // While it slides the farmer may be off the screen; when you let go the view glides back to the farmer
     const e=this.input.activePointer,dt=this.dt||0;let fx=this.at.x,fy=this.at.y;
-    const dala=this.multo&&!this.multo.tray;/* version 126: a decoration or seedling you are dragging slides the view at the edge too */if(e.isDown&&(dala||(this.hold&&ui.tool()[0]!=='kamay'))&&!this.mode){const ex=e.x/z,ey=e.y/z,m=Math.max(26,W*.15),ax=ex<m?-1:ex>W-m?1:0,ay=ey<top+m*.7?-1:ey>H-low-m*.7?1:0;
+    const dala=this.multo&&!this.multo.tray;/* version 126: a decoration or seedling you are dragging slides the view at the edge too */if(e.isDown&&(dala||(this.hold&&(ui.tool()[0]!=='kamay'||this.sw)))&&!this.mode){/* version 137: the hand too, once it has begun picking */const ex=e.x/z,ey=e.y/z,m=Math.max(26,W*.15),ax=ex<m?-1:ex>W-m?1:0,ay=ey<top+m*.7?-1:ey>H-low-m*.7?1:0;
      if(ax||ay){this.panT=(this.panT||0)+dt;if(this.panT>.3){this.pan=true;const v=dala?110:72;fx+=ax*v*dt;fy+=ay*v*dt;if(dala)this.multoGalaw(this.aim(e));else this.drag(e);}}else this.panT=0;}
     else{this.pan=false;this.panT=0;}
     if(this.silipT>0&&!this.pan){this.silipT-=dt;const g=Math.max(1,220*dt);fx+=Math.max(-g,Math.min(g,this.silipX-fx));fy+=Math.max(-g,Math.min(g,this.silipY-fy));}
     else if(!this.pan){const g=Math.max(1,260*dt),mx=Math.max(30,Math.min(96,W*.22)),my=H-low-top-24>200?Math.min(64,H*.12):0,kx=keep(fx,p.x,mx,W-mx),ky=keep(fy,p.y,top+24+my,H-low-my);/* version 110: on a wide screen the view moves sooner, so there is always ground ahead of the farmer */fx+=Math.max(-g,Math.min(g,kx-fx));fy+=Math.max(-g,Math.min(g,ky-fy));}
     x=this.pan?Math.max(Math.min(0,tx),fx):snap(Math.max(Math.min(0,tx),fx));y=this.pan?fy:snap(fy);if(W<w)x=Math.min(x,w-W);if(H<h)y=Math.max(-TAAS_,Math.min(y,h+this.baba(d)-H));this.off={x:x-tx,y:y-ty};}
-   else{const k=Math.exp(-(this.dt||0)*5),o=this.off;o.x*=k;o.y*=k;if(Math.abs(o.x)<.6)o.x=0;if(Math.abs(o.y)<.6)o.y=0;x=snap(tx+o.x);y=snap(ty+o.y);}
+   else{/* version 137: a finger held at the edge with the hand keeps the farmer walking that way, and the view goes along */
+    {const e=this.input.activePointer;if(e.isDown&&this.hold&&!this.sw&&!this.mode&&!this.multo&&this.M.grid&&this.live&&ui.tool()[0]==='kamay'){const ex=e.x/z,ey=e.y/z,m=Math.max(26,W*.15),top=Math.min(90*d,H*.3),low=Math.min(this.baba(d)||90*d,H*.5);if(ex<m||ex>W-m||ey<top+m*.7||ey>H-low-m*.7){this.panT=(this.panT||0)+(this.dt||0);if(this.panT>.3)this.drag(e);}else this.panT=0;}}
+    const k=Math.exp(-(this.dt||0)*5),o=this.off;o.x*=k;o.y*=k;if(Math.abs(o.x)<.6)o.x=0;if(Math.abs(o.y)<.6)o.y=0;x=snap(tx+o.x);y=snap(ty+o.y);}
   }else this.off={x:0,y:0};
   this.at={x,y};c.setScroll(snap(x)+(this.shake>0?Math.round(Math.random()*2-1):0),snap(y));}
  // a spot you just worked on from afar comes in from the edge: the view makes room around it, and glides back to the farmer a few seconds after

@@ -8,6 +8,8 @@ import{tanghal,LAKTAW}from'./bungad.js';
 const{R,O,N,mk,art,tree,person,WHO}=A;
 // version 110: the wave curls behind you (on the left) and you ride up and down its face. The calls: 0 Taas (up), 1 Gitna (middle), 2 Baba (down),
 // 3 Kaliwa (left: a cutback, back toward the curl to slow down), 4 Kanan (right: race ahead of the curl). PUWESTO = where the shell of each call waits
+// the skin, sleeve and trouser colours of your own picture, read once from it
+const KUL=new WeakMap(),kulayNg=P=>{if(!KUL.has(P)){const c=P.getContext('2d'),px=(x,y)=>{const q=c.getImageData(x,y,1,1).data;return'rgb('+q[0]+','+q[1]+','+q[2]+')';};KUL.set(P,[px(13,16),px(5,22),px(10,27)]);}return KUL.get(P);};
 export const SW=156,SH=204,HULI=12,PUWESTO=[[78,92],[78,128],[78,164],[30,128],[126,128]];
 export const taasan=y=>y<110?0:y<146?1:2;
 // the calls of one ride: three to the side at moments nobody can guess (never one of the first two calls, never two in a row), left and right taking turns, and the same height never comes twice in a row
@@ -64,7 +66,7 @@ export const alonan=(g,o)=>{
  // you, from the side: bigger than before, leaning the board the way you are going, with spray off the tail
  const w=wob?Math.sin(T*24)*3:0,[ka,kb]=KULAY[st.S?.alon?.kulay||0],lean=Math.max(-.6,Math.min(.6,vy*.006))+w*.03;
  for(let i=0;i<10;i++){const q=(T*2.2+i/10)%1;R(g,'#fffdf5',x-16-q*26,y+4+Math.sin(lean)*-14-q*(i%2?10:3),2,2);}
- g.save();g.translate(Math.round(x),Math.round(y+w));g.rotate(lean);g.scale(1.4,1.4);O(g,'#2b1a12',0,2,19,3);O(g,ka,0,2,18,2);R(g,kb,-13,1,26,1);R(g,'#2b1a12',-16,3,3,3);R(g,'#2b1a12',16,-1,4,2);R(g,ka,16,0,3,1);R(g,'#fffdf5',-18,4,36,1);/* the surf stance: feet wide apart, knees bent (the body sits 2 lower), one arm out in front and one behind */{const P=person(WHO.me,'r',1,'work'),d=Math.abs(vy)>60?1:0;g.drawImage(P,0,29,13,5,-17,-4,13,5);g.drawImage(P,13,29,13,5,3,-4,13,5);g.drawImage(P,6,26,7,4,-12,-8,9,5);g.drawImage(P,13,26,7,4,2,-8,9,5);g.save();g.translate(0,-6);g.rotate(.16);g.save();g.scale(-1,1);g.drawImage(P,13,21,8,3,4,-10+d,8,3);g.restore();g.drawImage(P,13,21,8,3,5,-8+d,8,3);g.drawImage(P,0,0,26,26,-13,-23+d,26,26);g.restore();}g.restore();
+ g.save();g.translate(Math.round(x),Math.round(y+w));g.rotate(lean);g.scale(1.4,1.4);O(g,'#2b1a12',0,2,19,3);O(g,ka,0,2,18,2);R(g,kb,-13,1,26,1);R(g,'#2b1a12',-16,3,3,3);R(g,'#2b1a12',16,-1,4,2);R(g,ka,16,0,3,1);R(g,'#fffdf5',-18,4,36,1);/* version 137: the surf stance, drawn again. You face us, as a surfer stands sideways on the board: feet wide apart, hips low between them, both arms out for balance */{const P=person(WHO.me,'d',0,''),d=Math.abs(vy)>60?1:0,[sk,ma,pa]=kulayNg(P),ol='#2b1a12';g.drawImage(P,5,28,8,6,-12,-5,8,6);g.drawImage(P,13,28,8,6,4,-5,8,6);R(g,ol,-9,-8+d,18,4);R(g,pa,-8,-8+d,16,3);g.drawImage(P,7,20,12,8,-6,-15+d,12,8);R(g,ol,-14,-15+d,9,4);R(g,ma,-9,-14+d,3,2);R(g,sk,-13,-14+d,4,2);R(g,ol,5,-13+d,9,4);R(g,ma,6,-12+d,3,2);R(g,sk,9,-12+d,4,2);g.drawImage(P,0,0,26,20,-13,-35+d,26,20);}g.restore();
  for(const[p,q,t,d]of o.liko||[])for(let i=0;i<18;i++){const e=T-t,z=(i/17-.5)*1.7,v=34+N(i,4)*30;R(g,i%3?'#fffdf5':'#dff3f8',p-8-Math.cos(z)*v*e*1.3,q+d*(4+Math.cos(z)*v*e)-d*e*e*38+Math.sin(z)*10*e,3-(e>.35?1:0),e<.2?3:2);}
  for(const[p,q,t]of fx)for(let i=0;i<9;i++){const z=i*.7,d=(T-t)*34;R(g,i%2?'#ffd257':'#fffdf5',p+Math.cos(z)*(5+d),q+Math.sin(z)*(4+d*.8),2,2);}};
 // ---- the screen
