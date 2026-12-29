@@ -162,4 +162,37 @@ const AKLATAN=()=>art('aklatan',()=>mk(58,56,g=>{R(g,'#f3e2b8',4,20,50,36);R(g,'
 const INAAYOS_KARATULA=()=>art('inaayos',()=>mk(33,20,g=>{for(const x of[4,27]){R(g,'#8a5a35',x,14,2,6);R(g,'#8a5a35',x-2,18,6,1);}
  R(g,'#c98d52',1,1,31,15);R(g,'#f6e6c4',2,2,29,13);letters(g,R,'#23407a','INAAYOS',3,3);letters(g,R,'#a8442f','PA',13,9);
  R(g,'#8a8f98',14,16,5,3);R(g,'#c9d1d6',14,16,5,1);R(g,'#a8442f',16,17,1,1);}));
+// ---- version 154: Flores de Mayo and Bagong Taon
+const PUTI={shirt:'#fbfbf6',trim:'#cfd8dc',pants:'#f4f4ee'};
+const BATANG_PUTI=[['f0','#1f1512','#c98a58',1],['f1','#2a1a16','#a8703f',0],['f2','#3a2218','#e0a070',1],['f3','#1f1512','#c98a58',0]].map(([id,hair,skin,skirt],i)=>({id,...PUTI,hair,skin,skirt,bun:i===2?1:0}));
+const bulaklak=(g,x,y,c)=>{R(g,c,x-1,y,3,1);R(g,c,x,y-1,1,3);R(g,'#ffd257',x,y,1,1);};
+const KULAY_B=['#f26a8d','#fffdf5','#ffb13b','#d95cc0','#ef5b4c'];
+// a child in white with a little bunch of flowers
+const ALAYBATA=i=>art('alay'+i,()=>mk(26,34,g=>{g.drawImage(person(BATANG_PUTI[i],'d'),0,0);R(g,'#4f9a3a',11,25,4,5);for(const[x,y,c]of[[11,23,0],[14,23,2],[13,21,3]])bulaklak(g,x,y,KULAY_B[c]);R(g,BATANG_PUTI[i].skin,10,27,2,2);R(g,BATANG_PUTI[i].skin,14,27,2,2);}));
+// Reyna Elena: a long white gown, a gold sash and crown, and the small cross she carries
+const REYNA=()=>art('reyna',()=>mk(26,34,g=>{g.drawImage(person({id:'reyna',shirt:'#fbfbf6',trim:'#f3c23a',pants:'#fbfbf6',skirt:1,hair:'#1f1512',skin:'#d4966a'},'d'),0,0);
+ R(g,'#fbfbf6',6,28,14,3);R(g,'#dfe6ea',6,30,14,1);R(g,'#c98a1f',8,6,10,2);R(g,'#f3c23a',8,4,10,2);for(const x of[8,12,17])R(g,'#f3c23a',x,2,1,2);R(g,'#e5503f',12,4,2,1);
+ R(g,'#8a5a35',20,14,2,14);R(g,'#8a5a35',18,17,6,2);R(g,'#d4966a',19,24,3,2);}));
+// the escort in a barong
+const KONSORTE=()=>art('konsorte',()=>mk(26,34,g=>{g.drawImage(person({id:'konsorte',shirt:'#f6f1e2',trim:'#d9cfa8',pants:'#2b2b33',hair:'#1f1512',skin:'#c98a58'},'d'),0,0);}));
+// the arch of flowers she walks under
+const ARKO=()=>art('arko',()=>mk(64,52,g=>{for(const x of[3,58]){R(g,'#e9e4d0',x,20,3,31);R(g,'#b9b2a4',x+2,20,1,31);R(g,'#8a5a35',x-2,50,7,2);for(let y=23;y<48;y+=6){O(g,'#4f9a3a',x+1,y,2,2);bulaklak(g,x+(y%12?0:2),y,KULAY_B[(y/6|0)%5]);}}
+ for(let i=0;i<=26;i++){const a=Math.PI*(1-i/26),x=32+Math.cos(a)*28,y=21-Math.sin(a)*16;O(g,'#3f8f3a',x,y,3,3);}
+ for(let i=0;i<=17;i++){const a=Math.PI*(1-i/17),x=32+Math.cos(a)*28,y=21-Math.sin(a)*16;O(g,KULAY_B[i%5],x,y,2,2);R(g,'#ffd257',x,y,1,1);}}));
+// two little vases of flowers beside the church door
+const PLORERA=()=>art('plorera',()=>mk(18,16,g=>{for(const x of[1,10]){R(g,'#7fa9c9',x+1,9,5,6);R(g,'#5a86a8',x+1,14,5,1);R(g,'#4f9a3a',x+2,5,3,4);for(const[a,b,c]of[[1,4,0],[5,4,1],[3,2,2]])bulaklak(g,x+a,b+1,KULAY_B[(c+(x>5?2:0))%5]);}}));
+// round fruits for the New Year
+const BILOG=['#f28c28','#e0402f','#f2cf3a','#8fc43a','#7a3f8f','#f2a23a'];
+const prutas=(g,x,y,i)=>{O(g,'#2b1a12',x,y,3,3);O(g,BILOG[i%6],x,y,2,2);R(g,'#fff6df',x-1,y-1,1,1);};
+const PRUTAS=()=>art('prutas',()=>mk(46,13,g=>{for(let i=0;i<7;i++)prutas(g,4+i*6+(i>3?0:0),8,i);for(let i=0;i<5;i++)prutas(g,10+i*6,4,i+3);R(g,'#8a5a35',1,11,44,1);}));
+// the banner, and under it the Media Noche table: twelve round fruits, pancit and biko
+const MEDYANOCHE=()=>art('medyanoche',()=>mk(56,52,g=>{for(const x of[2,52]){R(g,'#7fae3f',x,4,2,47);R(g,'#4f7d2a',x,18,2,1);R(g,'#4f7d2a',x,34,2,1);}
+ R(g,'#a8442f',1,1,54,19);R(g,'#c8402f',2,2,52,17);letters(g,R,'#ffe27a','MANIGONG',13,4);letters(g,R,'#fff6df','BAGONG TAON',7,12);
+ R(g,'#8a5a35',9,42,3,9);R(g,'#8a5a35',44,42,3,9);R(g,'#f6f1e2',6,34,44,9);R(g,'#c8402f',6,41,44,2);
+ for(let i=0;i<6;i++){prutas(g,11+i*7,29,i);prutas(g,11+i*7,35,i+2);}}));
+// a child blowing a torotot: a small paper horn. The child stands in the middle of the picture, whichever way they face
+const TOROTOT=(i,kanan)=>art('torotot'+i+(kanan?1:0),()=>mk(40,34,g=>{const o=WHO[['bata0','dalaga1','bata1','dalaga0'][i]],c=['#e0402f','#3f8fd0','#8fc43a','#d95cc0'][i];g.save();if(!kanan){g.translate(40,0);g.scale(-1,1);}
+ g.drawImage(person(o,'r'),7,0);for(let j=0;j<8;j++){const h=j/3|0;R(g,j%4<2?c:'#ffd257',28+j,18-h,1,h*2+1);}R(g,o.skin||'#e0a070',27,18,2,2);g.restore();}));
+const PRUTASITO=()=>art('prutasito',()=>mk(30,11,g=>{for(const y of[3,7])for(let i=0;i<6;i++){const x=4+i*4+(y<5?1:0);O(g,'#2b1a12',x,y,2,2);O(g,BILOG[(i+(y<5?3:0))%6],x,y,1,1);R(g,'#fff6df',x,y-1,1,1);}R(g,'#8a5a35',1,10,28,1);}));
+export{PRUTASITO,ALAYBATA,REYNA,KONSORTE,ARKO,PLORERA,PRUTAS,MEDYANOCHE,TOROTOT};
 export{INAAYOS_KARATULA,SILUNGAN,SORBETES,AKLATAN,KAINAN,KARPINTERYA,KARP_HARAP,JEEP,SIMBAHAN,PANADERYA,ESKWELA,BAKURAN,WATAWAT,KLASE,UPUAN,LAMESA,HEALTH,TABING,MERKADO,MESA,PUWESTO,RIZAL,ILAW,BANGKO,BANGKA,GROUND,TOP,LEFT,ride};

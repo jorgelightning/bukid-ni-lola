@@ -1096,4 +1096,33 @@ t('v153: a question keeps quiet when hearing it would give the answer away, and 
  assert(rd('src/surf.js').includes("if(!cv.isConnected){mode='end';"),'surf');assert(rd('src/ligaw.js').includes('if(!cv.isConnected)return stop();raf='),'wild animals');assert(u.includes("if(n&&!cv.isConnected){mode='end';"),'pounding');assert(u.includes("if(!cv.isConnected){msg='';return;}raf="),'the jeepney');
  assert(L.includes('if(!live||!who.isConnected)return;busy=true')&&L.includes('const tick=()=>{if(!live||!who.isConnected)return;'),'sungka');assert(u.includes('if(!open)return;tahimikIba();'),'closing is quiet');});
 }
+// ---- version 154: Flores de Mayo and Bagong Taon
+const PT=await import('../src/petsa.js');
+t('v154: Flores de Mayo and Bagong Taon have their own days beside the one big day of each month, can be done once, and nothing is lost by missing them',()=>{
+ const{DAGDAG}=PT,L=L5,rd=n=>fs146.readFileSync(new URL('../'+n,import.meta.url),'utf8'),sa=(b,d,min=600,year=1)=>Object.assign(S(),{buwan:b,day:d,min,year,season:[0,0,1,1,1,2,2,2,2,2,0,0][b],ulan:null});
+ assert.equal(TAMPOK.length,12);assert.deepEqual(DAGDAG.map(q=>[q.k,q.b,q.d]),[['flores',4,5],['bisperas',11,7],['taon',0,1]]);assert.notEqual(TAMPOK[4].d,5,'Flores has its own day in Mayo');
+ assert(!Object.values(PT.KAARAWAN).some(([b,d])=>b===4&&d===5));assert(!PT.LIGA.includes(5)&&!PT.TIANGGE.includes(5));
+ // a new farm's first day is not a New Year
+ st.newGame();S().intro=true;S().lang=1;assert.deepEqual([S().buwan,S().day,S().year],[0,1,1]);assert(!st.bagongTaon()&&!st.pistahan()&&!st.mayMesa()&&st.talon()===null);assert(!st.araw(1,0).some(q=>q[1]==='Bagong Taon'));
+ // Flores: once a year, a pot and lakas; no rain; the movie screen is down
+ sa(4,5);assert(st.flores()&&st.pistahan()&&!st.isFiesta()&&st.tampok()==='');assert(st.araw(5,4).some(q=>q[1]==='Flores'));assert(st.araw(7,4).some(q=>q[1]==='Pista'),'the Pista keeps its day');
+ assert(st.ngayon().some(q=>q.k==='flores'));assert(!st.uulan(5));S().en=40;const g=S().gamit.paso||0,r=st.alay();assert(r&&r.lakas===30);assert.equal(S().gamit.paso,g+1);assert.equal(st.alay(),null);sa(4,5,600,2);assert(st.alay(),'it comes back next year');
+ sa(4,4);assert.equal(st.alay(),null);assert(!st.pistahan());assert(st.bukas().some(q=>q[1].startsWith('Flores')),'Lola says it the night before');
+ // the eve: after Pasko, from six o'clock
+ st.newGame();S().intro=true;S().lang=1;sa(11,7,900);assert(st.bisperas()&&st.isFiesta()&&!st.bagongTaon()&&st.talon()===null&&st.tampok()==='pasko');assert(st.araw(7,11)[0][1]==='Pasko');assert(st.araw(7,11).some(q=>q[1]==='New Year'));
+ S().min=1100;assert(st.bagongTaon());S().en=40;const gold=S().gold,biko=S().inv.d_biko_3||0,q=st.talon();assert(q);assert.equal(S().gold,gold+50);assert.equal(S().inv.d_biko_3,biko+1);assert.equal(st.talon(),null);
+ // jumped on the eve: not paid again on the first of January
+ const n=st.nextDay();assert(n.some(x=>x.startsWith('Manigong Bagong Taon')));assert(st.unangEnero()&&st.bagongTaon()&&st.mayMesa()&&!st.isFiesta()&&st.talonNa()&&st.talon()===null);
+ // missed the eve: the first of January still has it
+ st.newGame();S().intro=true;sa(0,1,500,2);assert(st.talon());assert(st.ngayon().some(x=>x.k==='taon'));
+ // neighbors say it
+ for(const[b,d,y,k]of[[4,5,1,'flores'],[4,4,1,'floresbukas'],[0,1,2,'bagongtaon']]){st.newGame();S().intro=true;S().lang=1;sa(b,d,600,y);const id=['lola','isko','nena','ben'].find(x=>st.kaarawan()!==x);assert.equal(st.kumustaNi(id).k,k);}
+ for(const k of['flores','floresbukas','bagongtaon'])for(const[tl]of L.KUMUSTA[k])for(const x of tl.replace(/[\[\]]/g,'').split(' ')){const w=x.toLowerCase().replace(/[^a-zñ-]/g,'');assert(!w||L.D[w]||L.W[w],w);}
+ // an older farm has none of the new fields
+ const o=JSON.parse(JSON.stringify(S()));delete o.flores;delete o.talon;assert(st.fromFarm(o));sa(4,5);assert(st.alay());
+ const u=rd('src/ui.js'),p=rd('src/play.js'),b=rd('src/bayan.js'),th=rd('src/tahanan.js');
+ for(const x of["'[Mag-alay tayo ng bulaklak.]'","'[Ang ganda ng Reyna Elena!]'","'[Tumalon ka, para tumangkad ka!]'","'[Manigong Bagong Taon, apo!]'","medyaNoche(tapos,mesa)","pistaPlaza()"])assert(u.includes(x),x);
+ for(const x of['pistaBayan(put)','B.TOROTOT','B.PRUTAS()','this.lundag','!st.pistahan()'])assert(p.includes(x),x);
+ for(const x of['ARKO','REYNA','MEDYANOCHE','PLORERA','ALAYBATA'])assert(b.includes('const '+x+'='),x);assert(th.includes('DAGDAG.filter'));
+ assert(Number(rd('src/bersyon.js').match(/export const N=(\d+)/)[1])>=154);});
 console.log(ran+' passed');

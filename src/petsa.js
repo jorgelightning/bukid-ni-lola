@@ -17,6 +17,13 @@ export const TAMPOK=[
 {k:'ani',d:6,n:'Ani',p:'palay',mesa:1,t:'Harvest day. Every palay you pick gives one more, and the long table is out.'},
 {k:'undas',d:1,n:'Undas',p:'kandila',t:'Undas. We remember Lolo. Share a dish you cooked with Lola at home.'},
 {k:'pasko',d:7,n:'Pasko',p:'parol',mesa:1,t:'Pasko! Noche Buena at the long table, with the whole town.'}];
+// version 154: two more days, beside the twelve big ones, so the year still shows one big day a month. Flores de Mayo has its own day
+// in Mayo, before the Pista. The New Year is eve on the last evening of Disyembre (after Pasko's Noche Buena) and Bagong Taon on Enero 1
+export const DAGDAG=[
+{k:'flores',b:4,d:5,n:'Flores de Mayo',s:'Flores',p:'bulaklak',t:'Flores de Mayo! Children in white bring flowers to the church, and the Santacruzan walks the plaza.'},
+{k:'bisperas',b:11,d:7,n:'Bagong Taon eve',s:'New Year',p:'torotot',t:'Tonight the year turns. From 6 pm: round fruits, torotot horns, Media Noche, and a high jump.'},
+{k:'taon',b:0,d:1,n:'Bagong Taon',s:'Bagong Taon',p:'torotot',t:'Manigong Bagong Taon! A new year begins.'}];
+export const HATING=1080; // 6 pm: the New Year's Eve party starts
 // days of the week: the palengke pays more, and the teams play at the court
 export const TIANGGE=[3,7],LIGA=[2,6];
 // making something with the children: month, day, which one of LIKHA

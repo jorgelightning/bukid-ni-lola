@@ -386,6 +386,8 @@ export const ui={scene:null,closeAll:close,
  lugar(id){
   const S=st.S,sign=(k,more,reps)=>this.speak({who:'me',text:'['+SIGN[k][0]+'] '+more,en:SIGN[k][1],reps:reps||[{t:'Sige po.',en:'okay',go:after}]});
   if(id==='silungan')return this.toast('The silungan. A roof and a bench for everyone who waits for the jeepney.');if(id==='sorbetes')return this.sorbetesan();if(id==='aklatan')return this.aklatan();
+  if(id==='simbahan'&&st.flores()&&!st.floresNa())return this.speak({who:'joy',text:'[Mag-alay tayo ng bulaklak.]',en:'Let us offer flowers.',note:h('p.note',{},'Flores de Mayo: in May, children dressed in white bring flowers to Mary at the church.'),sara:after,reps:[{t:'Opo.',en:'yes',go:()=>{const r=st.alay();if(!r)return;sfx('good');after();this.abot('You lay your flowers at the church.',r);}},{t:'Mamaya na po.',en:'later',go:after}]});
+  if(id==='sine'&&st.pistahan())return this.pistaPlaza();
   if(id==='simbahan')return S.dasal?this.toast('You already sat here today. The candles are still burning.'):sign('simbahan','Rest here for a while?',[{t:'Opo.',en:'yes',go:()=>{S.dasal=true;st.count('kandila');S.en=Math.min(S.max,S.en+20);sfx('good');after();this.abot('You light a candle for Lola.',{lakas:20});}},{t:'Mamaya na po.',en:'later',go:after}]);
   if(id==='eskwela')return this.paaralan();
   if(id==='health')return this.health();
@@ -476,6 +478,18 @@ export const ui={scene:null,closeAll:close,
   if(globalThis.dbg){dbg.kamay=()=>now;dbg.punto=()=>score;} // test hooks, only on localhost
   voiceReady().then(()=>{if(!off&&now&&now.tawag)say();}); // the voice list may arrive after the first request: show it again
   panel(x>1?d.n+': 2 portions':d.n,h('div.cooking.kamay',{},cv,h('div',{},a,b)),{small:true,locked:true,side:num});raf=requestAnimationFrame(go);isulat(a,'Papunta sa kalan: to the stove');b.textContent='Lola lights the fire. '+LAKTAW;an.simula(lutoSimula,simula);
+ },
+ // ---- version 154: the plaza on a festival day, and the New Year's jump
+ pistaPlaza(){
+  if(st.flores())return this.speak({who:'nena',text:'[Ang ganda ng Reyna Elena!]',en:'Reyna Elena is so beautiful!',note:h('p.note',{},'The Santacruzan is the May procession. Reyna Elena walks under an arch of flowers holding a small cross, for Queen Helena, who found the cross of Jesus. Her escort wears a barong.'+(st.floresNa()?'':' Bring your flowers to the church behind you.')),sara:after,reps:[{t:'Oo nga po.',en:'yes, it is true',go:after}]});
+  this.speak({who:'nena',text:'[Manigong Bagong Taon!]',en:'Happy New Year!',note:h('p.note',{},'Twelve round fruits for twelve lucky months, and torotot horns to chase bad luck away.'+(st.talonNa()?'':' Jump at the long table on your farm, or at home before you sleep.')),sara:after,reps:[{t:'Manigong Bagong Taon din po!',en:'happy New Year to you too',go:after}]});
+ },
+ // tapos = what comes after (going to sleep). mesa = you are at the long table, so a dish can be shared too
+ medyaNoche(tapos,mesa){
+  const done=tapos||after,talon=()=>{this.scene.stop();sfx('goal');this.scene.lundag={t:1.5,go:()=>{const r=st.talon();after();if(!r)return done();sfx('goal');
+    this.speak({who:'lola',text:'[Manigong Bagong Taon, apo!]',en:'Happy New Year, grandchild!',body:this.premyo(r),note:h('p.note',{},'Biko for the Media Noche, so the family sticks together, and coins for a year that is not empty.'),sara:done,reps:[{t:'Salamat po!',en:'thank you',go:done}]});}};};
+  this.speak({who:'lola',text:'[Tumalon ka, para tumangkad ka!]',en:'Jump, so you grow taller!',note:h('p.note',{},'Media Noche is the New Year’s Eve table: twelve round fruits, one for each month. The torotot horns are loud, to chase bad luck away. At midnight the children jump, to grow taller.'),sara:done,
+   reps:[{t:'Tatalon po ako!',en:'I will jump',i:'🎉',go:talon},...mesa&&st.isFiesta()&&!st.S.fiesta?[{t:'May ulam po ako.',en:'I have a dish to share',i:'🍲',go:()=>this.fiesta()}]:[],{t:'Mamaya na po.',en:'later',go:done}]});
  },
  fiesta(sel){
   const S=st.S;if(S.fiesta)return this.say('You have already shared a dish today. Everyone is still talking about it.','nena');

@@ -1,7 +1,7 @@
 // Rules and saving. No drawing here, so it can be tested on its own.
 import{N as BERSYON}from'./bersyon.js';
 import{CROPS,ITEMS,DISH,SEASONS,SEASON_SABI,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA,HENS,HUSAY,LUTO,PARAMI,DATING,GRUPO,MAIKLI,TIER}from'./data.js';
-import{DAYS,TAON,BUWAN,TAMPOK,TIANGGE,LIGA,GAWAAN,KAARAWAN,BIDA,lumangPetsa}from'./petsa.js';
+import{DAYS,TAON,BUWAN,TAMPOK,DAGDAG,HATING,TIANGGE,LIGA,GAWAAN,KAARAWAN,BIDA,lumangPetsa}from'./petsa.js';
 import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,ARAW_TINDA,PALMAX,BAKMAX,DAANMAX,bakod,KATULONG,saan}from'./pangarap.js';
 import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG,PABAON,NILALANG,KUMUSTA}from'./lang.js';
 import{MAPS,FRUIT,itakdaDaan,ilatag,itakda,loteRect,lumangLote,saLote,PRESYO,LW,LH,INAAYOS}from'./maps.js';
@@ -121,6 +121,19 @@ export const info=k=>{if(k.startsWith('s_')){const c=k.slice(2);return{name:ITEM
 const mesaOn=(b,d)=>!!TAMPOK[b].mesa&&TAMPOK[b].d===d;
 export const tampok=()=>TAMPOK[S.buwan].d===S.day?TAMPOK[S.buwan].k:'';
 export const isFiesta=()=>mesaOn(S.buwan,S.day);
+// ---- version 154: Flores de Mayo and Bagong Taon. A missed one costs nothing, and comes back next year. S.flores and S.talon remember the year
+export const flores=(b=S.buwan,d=S.day)=>b===4&&d===5;
+export const bisperas=(b=S.buwan,d=S.day)=>b===11&&d===7;
+export const unangEnero=()=>S.buwan===0&&S.day===1&&S.year>1; // a new farm's very first day is not a New Year
+export const bagongTaon=()=>unangEnero()||bisperas()&&S.min>=HATING;
+export const bagongAraw=()=>unangEnero()||bisperas();           // the town and the tables are dressed all day
+export const mayMesa=()=>isFiesta()||unangEnero();
+export const pistahan=()=>flores()||bagongAraw(); // the plaza is dressed: the movie screen comes down for the day
+const taonNa=()=>bisperas()?S.year+1:S.year;
+export const talonNa=()=>(S.talon||0)>=taonNa();
+export const talon=()=>{if(!bagongTaon()||talonNa())return null;S.talon=taonNa();add('d_biko_3');S.gold+=50;const was=S.en;S.en=Math.min(S.max,S.en+30);count('talon');return{piso:50,gamit:{d_biko_3:1},lakas:Math.round(S.en-was)};};
+export const floresNa=()=>S.flores===S.year;
+export const alay=()=>{if(!flores()||floresNa())return null;S.flores=S.year;const was=S.en;S.en=Math.min(S.max,S.en+30);S.gamit.paso=(S.gamit.paso||0)+1;count('flores');return{lakas:Math.round(S.en-was),iba:[['bulaklak','+1 paso (flower pot) for your farm']]};};
 // the next time the long table is out: how many days from now, and which day it is
 export const susunodMesa=()=>{for(let i=0;i<TAON;i++){const[b,d]=petsa(today()+i);if(mesaOn(b,d))return{...TAMPOK[b],n:i,b,d};}};
 // the place itself, without what has grown or been dug on it
@@ -130,7 +143,7 @@ export const inaayos=id=>!!INAAYOS[id]&&(id!=='aklatan'||mayPondo('aklatan'))&&(
 // things you built, and the school garden, stand in the way too
 const tayo=(map,x,y)=>map==='farm'?(S.gawa>0&&MAPS.farm.tayo[0].includes(x+','+y))||(S.gawa>1&&balonAt().join()===x+','+y):(map==='bayan'&&(mayPondo('silungan')&&y===17&&x>3&&x<7||mayPondo('sorbetes')&&y===27&&(x===16||x===17)||mayPondo('aklatan')&&x>15&&x<20&&y>32&&y<36||tapos('esk')&&x>0&&x<4&&y>8&&y<12||S.kain?.b>1&&x>4&&x<11&&y>32&&y<35));
 export const solid=(map,x,y)=>{const M=MAPS[map],k=x+','+y;if(tayo(map,x,y)||(map==='farm'&&(harang().has(k)||tindaDito(k))))return true;if(M.inside)return!M.inside(x,y)||M.solid.has(k)||!!M.gubat&&hadlang(M,k);
- if(x<0||y<3||x>=M.w||y>=M.h||M.ground(x,y)==='w'||M.solid.has(k)||(isFiesta()&&MAPS.farm.mesa.includes(k)))return true;const o=S.grid[k];return!!o&&(o.t==='rock'||o.t==='stump');};
+ if(x<0||y<3||x>=M.w||y>=M.h||M.ground(x,y)==='w'||M.solid.has(k)||(mayMesa()&&MAPS.farm.mesa.includes(k)))return true;const o=S.grid[k];return!!o&&(o.t==='rock'||o.t==='stump');};
 // ---- the gubat. n = how many you get, c = the lakas it takes, g = nights until it grows back
 export const BAGAY={kahoy:{n:2,c:4,g:2,kind:'chop'},bato:{n:2,c:4,g:2,kind:'break'},kawayan:{n:2,c:3,g:2,kind:'cut'},kabute:{n:1,c:1,g:1},pulot:{n:1,c:2,g:3}};
 // mushrooms come up in a different place every day
@@ -543,7 +556,7 @@ export const lunas=()=>{if(!S.sakit)return null;const was=S.en;S.sakit='';S.en=M
 export const healthBukas=()=>naipasa(14),libreSuri=()=>today()-S.suri>=7;
 export const suri=()=>{if(!healthBukas())return null;const sakit=S.sakit,libre=libreSuri(),was=S.en;S.sakit='';if(libre){S.suri=today();S.en=Math.min(S.max,S.en+10);count('suri');}pass(15);return{sakit,libre,gain:Math.round(S.en-was)};};
 // movie night at the plaza opens with unit 23: from 5 pm, one film a day
-export const SINE_ORAS=1020,sineNote=()=>!naipasa(23)?'locked':S.min<SINE_ORAS?'maaga':S.sine===today()?'napanood':'';
+export const SINE_ORAS=1020,sineNote=()=>!naipasa(23)?'locked':pistahan()?'pista':S.min<SINE_ORAS?'maaga':S.sine===today()?'napanood':'';
 export const manood=()=>{if(sineNote())return null;const was=S.en;S.sine=today();S.en=Math.min(S.max,S.en+15);pass(60);count('sine');return{gain:Math.round(S.en-was)};};
 export const ipasa=()=>{const n=S.aral.u;if(n<=S.aral.p||S.pagsusulit!==n)return null;const U=ARALIN[n-1],was={...S.hearts};S.pagsusulit=0;S.aral={...S.aral,p:n};S.max+=2;S.gold+=U.pera||0;for(const id of U.puso||[])S.hearts[id]=Math.min(10,(S.hearts[id]||0)+1);for(const k in U.binhi||{})add(k,U.binhi[k]);count('pasado');return{n,max:S.max,puso:Object.fromEntries((U.puso||[]).map(id=>[id,S.hearts[id]-(was[id]||0)]))};};
 export const canTrain=()=>S.trained?'Your arms are still shaking from this morning. Again tomorrow.':S.en<TRAIN?'You are too tired to pound rice. Eat something first.':'';
@@ -674,8 +687,11 @@ export const ngayon=()=>{const l=[],m=S.min,d=today(),T=(a,b)=>m<a?'mamaya':m<b?
  {const t=S.tinda;if(t?.b>1){const n=t.slot.reduce((a,q)=>a+(q?q[1]:0),0);o('tinda','mukha:lola','Lola minds your tindahan','7 am to 6 pm',T(420,1080),n?n+(n>1?' dishes':' dish')+' on the shelf.':'The shelf is empty.');}}
  {const k=S.kain;if(k?.b>2)o('kain','kanin','Lunch at your '+(k.pangalan||'kainan'),'11 am to 2 pm',k.tanghali===d&&!k.pila.length?'tapos':T(660,840),k.tanghali===d&&!k.pila.length?'Lunch is done for today.':m>=840?'Lunch is over. Come tomorrow.':'Be there to take the orders.');}
  if(S.guest.length)o('hapunan','mukha:'+S.guest[0],'Hapunan with '+sinoBisita(),'5 pm to 10 pm',S.served?'tapos':T(OPEN,CLOSE),S.served?'Served ✓':unaPa()?'Lola is cooking. Just be home.':'Serve an ulam at home.');
- if(naipasa(23))o('sine','flag','Movie night at the plaza','from 5 pm',S.sine===d?'tapos':T(SINE_ORAS,1440),S.sine===d?'Watched ✓':'');
+ if(naipasa(23)&&!pistahan())o('sine','flag','Movie night at the plaza','from 5 pm',S.sine===d?'tapos':T(SINE_ORAS,1440),S.sine===d?'Watched ✓':'');
  if(isFiesta())o('fiesta','araw','Fiesta: '+TAMPOK[S.buwan].n,'all day','araw','Bring a dish to the long table by the road.');
+ if(flores())o('flores','bulaklak','Flores de Mayo','all day','araw',floresNa()?'You offered your flowers. ✓':'Offer flowers at the church in the bayan.');
+ if(bisperas())o('taon','torotot','Bagong Taon tonight','from 6 pm',talonNa()?'tapos':T(HATING,1440),talonNa()?'You jumped ✓':'Jump at the long table, or at home before you sleep.');
+ if(unangEnero())o('taon','torotot','Manigong Bagong Taon!','all day','araw',talonNa()?'You jumped ✓':'Happy New Year. Jump at the long table by the road.');
  if(marketDay())o('tiangge','piso','Market day in the bayan','all day','araw','Buyers there pay more today.');
  if(likhaOn())o('likha','mukha:joy',likhaOn().t,'all day','araw','With Teacher Joy in the bayan.');
  if(ligaNow())o('liga','flag','Liga at the court','all day','araw');
@@ -739,6 +755,7 @@ export const nextDay=late=>{
  if(S.guest.length)note.push(S.guest.map(k=>FOLK[k].n).join(' and ')+(S.guest.length>1?' are':' is')+' coming for hapunan at 5 pm. '+(unaPa()?'Lola is cooking this time. Just be home to serve it.':FOLK[S.guest[0]].wish+' Tap the bell to see what you need.'));
  {const b=kaarawan();if(b)note.push((b==='lola'?'It is Lola’s birthday! Bring her a dish you cooked.':'It is '+person(b).n+'’s birthday! A dish today is worth 2 more hearts.'));}
  if(tampok()&&!isFiesta())note.push(TAMPOK[S.buwan].t);if(tampok()==='pasko'){S.gold+=500;note.push('Maligayang Pasko! Aguinaldo from Lola: +₱500.');}
+ for(const q of DAGDAG)if(q.b===S.buwan&&q.d===S.day&&(q.k!=='taon'||unangEnero()))note.push(q.t);
  if(likhaOn())note.push(likhaOn().t+', with Teacher Joy in the bayan.');if(ligaNow())note.push('Liga today at the court!');
  if(marketDay())note.push('Market day in the bayan! Buyers there pay more today. Kuya Dong waits by the sign down the road.');
  // a request that could not be done (the crop withered, say) is forgotten, with no harm
@@ -761,7 +778,7 @@ export const doze=m=>{S.min+=m;S.en=Math.min(S.max,S.en+m*SWING/60);};
 const kumustaSalita=tl=>tl.replace(/[\[\]]/g,'').split(' ').map(x=>x.split('|')[0].toLowerCase().replace(/[^a-zñ-]/g,'')).filter(k=>W[k]);
 export const kumustaNi=id=>{const t=today(),g=S.bigayAraw?.[id],[b,d]=[S.buwan,S.day],bukas=petsa(t+1),T=TAMPOK[bukas[0]];let ks;
  if(kaarawan()===id)ks=['kaarawan'];else if(g===t)ks=['kanina'];else if(g===t-1)ks=['kahapon'];else if(S.gawaAraw>0&&t-S.gawaAraw<3&&id!=='lola'&&N(t,id.length)<.6)ks=['gawa'];
- else if(TAMPOK[b].d===d)ks=['tampok'];else if(T.d===bukas[1])ks=[T.k==='pasko'?'pasko':T.k==='pista'?'pista':T.mesa?'handaan':'kahit'];
+ else if(flores())ks=['flores'];else if(unangEnero())ks=['bagongtaon'];else if(TAMPOK[b].d===d)ks=['tampok'];else if(flores(...bukas))ks=['floresbukas'];else if(T.d===bukas[1])ks=[T.k==='pasko'?'pasko':T.k==='pista'?'pista':T.mesa?'handaan':'kahit'];
  else ks=[...(S.rain?['ulan','ulan']:S.season===1?['init']:S.season===0?['lamig']:['tagulan']),S.min<540?'umaga':S.min>=1080?'gabi':S.min>=660&&S.min<810?'tanghali':'kahit','kahit'];
  const m=S.kumusta?.[id];if(Array.isArray(m)&&m[0]===t&&ks.includes(m[1])&&KUMUSTA[m[1]][m[2]]){const q=KUMUSTA[m[1]][m[2]];return{k:m[1],i:m[2],tl:q[0],en:q[1],sagot:q[2]};}   // what they already told you today stays
  let l=ks.flatMap(k=>KUMUSTA[k].map((q,i)=>[k,i,kumustaSalita(q[0]).filter(w=>!S.words[w]).length]));const konti=l.filter(q=>q[2]<2);if(konti.length)l=konti;
@@ -780,7 +797,7 @@ export const todo=()=>{const g=Object.values(S.grid).filter(o=>o.k),n=(l,a,b)=>a
 // ---- the weather of a whole month is decided on its first day, so the kalendaryo can show it
 const AMBON=[.12,.05,.5];
 // A list made in the middle of a day must agree with the sky that is already there. "umaga" means today is only starting.
-export const uulan=(d,umaga=false)=>{if(S.ulan?.k!==monthKey()){S.ulan={k:monthKey(),l:Array.from({length:DAYS},(_,i)=>TAMPOK[S.buwan].k==='pasukan'&&i===1||!mesaOn(S.buwan,i+1)&&rnd()<AMBON[S.season]?1:0)};if(!umaga)S.ulan.l[S.day-1]=S.rain?1:0;}return!!S.ulan.l[d-1];};
+export const uulan=(d,umaga=false)=>{if(S.ulan?.k!==monthKey()){S.ulan={k:monthKey(),l:Array.from({length:DAYS},(_,i)=>TAMPOK[S.buwan].k==='pasukan'&&i===1||!mesaOn(S.buwan,i+1)&&!flores(S.buwan,i+1)&&rnd()<AMBON[S.season]?1:0)};if(!umaga)S.ulan.l[S.day-1]=S.rain?1:0;}return!!S.ulan.l[d-1];};
 // what the children make today, or on another date
 export const likhaOn=(b=S.buwan,d=S.day)=>{const g=GAWAAN.find(q=>q[0]===b&&q[1]===d);return g?LIKHA[g[2]]:null;};
 // ---- the kalendaryo. What is on each day of a month, the most special first: [kind, picture, short name, sentence]
@@ -788,6 +805,7 @@ export const ligaNow=(d=S.day)=>tapos('kort')&&LIGA.includes(d);
 export const araw=(d,m=S.buwan)=>{
  const n=((m-S.buwan+12)%12)*DAYS+d-S.day,k=today()+n,a=[],b=kaarawan(k),T=TAMPOK[m],L=likhaOn(m,d);
  if(T.d===d)a.push([T.p,T.n,T.t+(T.mesa?' The judges hope for '+WISH[BUWAN[m][2]].t+'.':'')]);
+ for(const q of DAGDAG)if(q.b===m&&q.d===d&&(q.k!=='taon'||S.year>1||m!==S.buwan||S.day>1))a.push([q.p,q.s,q.t]);
  if(L)a.push([L.k,{parol:'Parol',saranggola:'Kite',bangka:'Bangka'}[L.k],L.t+', in the bayan.']);
  if(b)a.push(['cake','Birthday',b==='lola'?'Lola’s birthday. She '+HILIG.lola+'.':person(b).n+' has a birthday, and '+HILIG[b]+'.'+(handaan(k)?' Coming to your house for hapunan.':'')]);
  if(TIANGGE.includes(d))a.push(['bag','Market','Market day: the palengke pays more.']);
