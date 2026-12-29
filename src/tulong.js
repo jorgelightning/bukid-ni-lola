@@ -14,7 +14,7 @@ import{HAY}from'./hayop.js';
 const IKON={sold:()=>G.tanda('piso'),egg:()=>A.icon('itlog'),bayo:()=>A.icon('palay'),tree:()=>A.icon('mangga'),alaga:()=>A.HAYOP('pusa',0,true),kal:()=>A.KAL(0,true),araro:()=>A.KAL(0,true),upa:()=>A.FACE('totoy'),utos:()=>A.FACE('lola'),ripe:()=>A.icon('binhi'),tipon:()=>A.icon('kawayan'),ligaw:()=>HAY.unggoy(0),palamuti:()=>G.PALA('paso'),kalendaryo:()=>G.PADER(),gawa:()=>A.icon('maso'),
  rice:()=>A.icon('kanin'),cook:()=>A.plate('sinangag'),dinner:()=>A.plate('tinola'),dishes:()=>A.plate('adobo'),fiesta:()=>G.tanda('flag'),banga:()=>G.tanda('banga'),bukas:()=>G.tanda('banga'),tabi:()=>A.plate('lechon'),
  sakay:()=>A.FACE('dong'),palengke:()=>A.FACE('puring'),isda:()=>A.icon('tilapia'),kilala:()=>A.FACE('rey'),laro:()=>A.FACE('andres'),usap:()=>A.FACE('joy'),ambag:()=>A.icon('pandesal'),proy:()=>A.icon('pandesal'),alon:()=>A.icon('kabibe'),sunod:()=>A.FACE('kai'),uri:()=>A.icon('hito'),likha:()=>G.PALA('parol'),kwento:()=>A.FACE('liza'),salo:()=>A.plate('lechon')};
-export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>{
+export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words,hearNa})=>{
  const fit=(c,n)=>pic(c,n/Math.max(c.width,c.height)),sabi=(id,t)=>h('div.handa',{},pic(A.FACE(id),2.4,'face'),h('p',{},t));
  return{
  // ---- Lola's list: three cards, do them in any order
@@ -54,7 +54,7 @@ export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>
  // ---- the two helpers
  katulong(){
   const S=st.S,ids=Object.keys(KATULONG),t=TULONG[ids.some(st.upahan)?'ako':'alok'],help=h('p.help',{role:'status'},t[1]),out=()=>{close();after();};
-  panel('Katulong: a helper',[h('div.handa',{},pic(A.person(A.WHO.totoy,'d'),2),pic(A.person(A.WHO.nene,'d'),2),h('div.line',{},words(t[0],help))),help,
+  panel('Katulong: a helper',[h('div.handa',{},pic(A.person(A.WHO.totoy,'d'),2),pic(A.person(A.WHO.nene,'d'),2),h('div.line',{},words(t[0],help),hearNa(t[0].replace(/[[\]]/g,'')))),help,
    h('p',{},'They help in the field for one day. You pay their baon, which is pocket money.'),
    h('ul.rows',{},ids.map(id=>{const q=KATULONG[id],n=st.gawain(id).length,up=st.upahan(id),ok=n>0&&S.gold>=q.p;return h('li',{},h('div.what',{},h('strong',{},q.n+' '+q.g,h('em',{},' '+peso(q.p))),h('span',{},up?(n?n+' to go':'All done for now'):id==='totoy'?(n?n+(n>1?' dry plants':' dry plant')+' now':'no dry plants now'):n?n+' ripe now, for your bag':'nothing is ripe now')),
      up?h('span.ok',{},st.natitiraBuwan(id)?'Month ✓ '+st.natitiraBuwan(id)+(st.natitiraBuwan(id)>1?' days':' day'):'Helping ✓'):btn('Hire',()=>{const m=st.upa(id);if(m){sfx('no');return this.toast(m);}sfx('coin');after();this.scene.save();this.katulong();this.toast(q.n+': Ako na po! Let me do it!');},ok?'':'plain.dim',{'aria-label':'Hire '+q.n+' for '+peso(q.p)}));})),
@@ -78,7 +78,7 @@ export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>
    ready<3?null:[open?this.tawagNiLola():null,btn(!open?'Next: open the 3 places in town':here?'Call everyone to the table':'Ride to the bayan to call them',()=>{if(!open){sfx('no');return this.toast('The food is ready! First open the bakery, the school and the court.');}if(!here){sfx('no');return this.toast('Everything is ready! Ride the jeepney and call them in the bayan.');}
      if(!st.tawagin())return;after();document.getElementById('toast').hidden=true;this.salusalo(true);},open&&here?'big':'plain.dim')]];
  },
- tawagNiLola(){const help=h('p.help',{role:'status'},LISTA.tawag[1]);return[h('div.handa',{},pic(A.FACE('lola'),2.4,'face'),h('div.line',{},words(LISTA.tawag[0],help))),help];},
+ tawagNiLola(){const help=h('p.help',{role:'status'},LISTA.tawag[1]);return[h('div.handa',{},pic(A.FACE('lola'),2.4,'face'),h('div.line',{},words(LISTA.tawag[0],help),hearNa(LISTA.tawag[0].replace(/[[\]]/g,'')))),help];},
  // ---- make the sentence: tap the words in order. What is right stays, a wrong word costs nothing
  usapan(id,then){
   const u=st.usapFor(id);if(!u)return then();const S=st.S,f=st.person(id);let got=[],bad=false,show=!st.usapUlit(id)&&S.lang<2,done=null;
@@ -86,10 +86,10 @@ export const tulong=({h,pic,btn,panel,close,after,keepScroll,peso,gold,words})=>
   const ord=st.haloUsap(u);
   const draw=()=>{
    const help=h('p.help',{role:'status'},show||done?u.e:'Tap a word to see what it means.'),ans=got.map(i=>u.s[i][0]).join(' ');
-   panel(f.n,[h('div.speech',{},pic(A.FACE(id),3,'face'),h('div.line',{},words('['+u.l+']',help))),help,
+   panel(f.n,[h('div.speech',{},pic(A.FACE(id),3,'face'),h('div.line',{},words('['+u.l+']',help),hearNa(u.l))),help,
     h('div.sagutan'+(done?'.ok':bad?'.mali':''),{role:'status'},done?ans+'.':ans?ans+' ...':bad?'Almost. Try a different word first.':'Tap the words in order'),
     h('p.ibig',{},bad&&ans?'Almost. Try a different word next.':'Say: '+u.m),
-    done?h('div.served',{},this.hearts(id),h('div.line',{},words(LISTA.tama,help)),done.gain?this.premyo({puso:{[id]:done.gain}}):h('p.new',{},'You are already as close as can be.')):h('div.salita',{},ord.map(i=>{const on=got.includes(i);return h('button'+(on?'.on':''),{type:'button',disabled:on,onclick:()=>{
+    done?h('div.served',{},this.hearts(id),h('div.line',{},words(LISTA.tama,help),hearNa(LISTA.tama.replace(/[[\]]/g,''),true)),done.gain?this.premyo({puso:{[id]:done.gain}}):h('p.new',{},'You are already as close as can be.')):h('div.salita',{},ord.map(i=>{const on=got.includes(i);return h('button'+(on?'.on':''),{type:'button',disabled:on,onclick:()=>{
       if(!st.tamaBa(u,[...got,i])){sfx('no');bad=true;return draw();}
       bad=false;got=[...got,i];sfx('pick');if(got.length===u.s.length){done=st.nausap(id);sfx('goal');after();}draw();if(done)this.grew(done.ripe);}},h('span',{},u.s[i][0].replace(/,$/,'')),h('small',{},show?u.s[i][1]:'?'));}))],
     {small:true,onclose:then,foot:done?btn('Salamat po!',then):[btn(show?'Hide the English':'Show the English',()=>{show=!show;draw();},'plain'),btn('Later',then,'plain')]}).classList.add('low');};

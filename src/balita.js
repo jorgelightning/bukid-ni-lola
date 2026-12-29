@@ -6,7 +6,7 @@ import*as st from'./state.js';
 import{CROPS,ITEMS,ENG,DISH,SEASONS}from'./data.js';
 import{BUKSAN}from'./tahanan.js';
 import{PALAMUTI}from'./pangarap.js';
-import{sfx,sabiKusa}from'./audio.js';
+import{sfx,sabiKusa,bagoPa}from'./audio.js';
 import{INAAYOS_SABI}from'./maps.js';
 const $=id=>document.getElementById(id),still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FRUIT=['niyog','mangga','sampalok','papaya','malunggay','kalamansi'],LUTO_NA=['kanin','pandesal','atsara','maalat','daing'],GAMIT=['lana','kabibe','kahoy','bato','kawayan','darak','patubig'];
@@ -20,7 +20,7 @@ export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScrol
   if(this.scene?.live&&!bukas())return this.ulap(t,sa);
   const e=$('toast');e.replaceChildren(t);e.hidden=false;e.style.top='';e.classList.remove('in');void e.offsetWidth;e.classList.add('in');clearTimeout(tT);tT=setTimeout(()=>{e.hidden=true;},2600);},
  // version 152: the inside is still being fixed. In a menu it is a slip at the top of it; on the farm it joins the note over your head
- inaayos(){const[tl,en,pa]=INAAYOS_SABI,slip=h('p.inaayos',{},h('strong',{},tl),' ('+en+') '+pa),body=document.querySelector('.panel .body');sabiKusa(tl);
+ inaayos(){const[tl,en,pa]=INAAYOS_SABI,slip=h('p.inaayos',{},h('strong',{},tl),' ('+en+') '+pa),body=document.querySelector('.panel .body');if(bagoPa('inaayos'))sabiKusa(tl);
   if(body)return body.prepend(slip);const u=$('ulap'),dati=u.hidden?'':u.textContent;this.toast(h('span',{},dati?h('span',{},dati+' '):null,slip));},
  // a menu just closed: what it was still saying moves over your head
  habol(){const e=$('toast');if(e.hidden||!this.scene?.live)return;e.hidden=true;this.ulap(e.firstElementChild||e.textContent);},

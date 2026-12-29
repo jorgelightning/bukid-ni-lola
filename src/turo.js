@@ -1,5 +1,6 @@
 // "Do you know this game?" Every mini game asks once. If not, someone explains what it is and how it goes,
 // one picture at a time, then you practice for free. "Paano?" in each game brings the lesson back.
+import{isulat}from'./titik.js';
 import*as A from'./art.js';
 import*as st from'./state.js';
 import{demo,HAKBANG,KW,KH}from'./kusina.js';
@@ -61,7 +62,7 @@ export const lessons=({h,pic,btn,panel,close,after})=>({
  turo(id,then,back){
   const L=TURO[id]||{w:132,h:100,...ARAL[id]},cv=h('canvas',{width:L.w||132,height:L.h,role:'img','aria-label':L.e}),g=cv.getContext('2d'),a=h('h3',{},''),b=h('p.res',{role:'status'},''),num=h('span',{},''),prev=btn('Back',()=>turn(-1),'plain'),next=btn('Next',()=>turn(1));
   const tag=L.tawag&&h('b.tawag',{'aria-hidden':'true',hidden:true},'');let i=0,t0=0,raf=0,bad=false;const N_=L.pages.length,off=()=>cancelAnimationFrame(raf);
-  const show=()=>{[a.textContent,b.textContent]=L.pages[i];num.textContent=(i+1)+' of '+N_;t0=performance.now();next.textContent=i<N_-1?'Next':back?'Got it':L.last||'Practice';prev.textContent=i?'Back':'Not now';};
+  const show=()=>{isulat(a,L.pages[i][0]);isulat(b,L.pages[i][1]);num.textContent=(i+1)+' of '+N_;t0=performance.now();next.textContent=i<N_-1?'Next':back?'Got it':L.last||'Practice';prev.textContent=i?'Back':'Not now';};
   const turn=d=>{i+=d;if(i<0){off();close();return back?back():after();}if(i>=N_){off();close();return back?back():then();}show();};
   const tick=n=>{raf=requestAnimationFrame(tick);if(!cv.isConnected&&bad)return off();bad=true;g.clearRect(0,0,cv.width,L.h);const q=Math.max(0,(n-t0)/1000);L.pages[i][2](g,q);if(tag){const w=L.tawag(i,q);if(tag.textContent!==w){tag.textContent=w;tag.hidden=!w;tag.classList.toggle('talon',i===2);}}};
   panel(L.n+': '+L.e,h('div.cooking.laro.turo',{},tag?h('div.dagatan',{},cv,tag):cv,h('div',{},a,b)),{small:true,locked:true,x:true,onclose:()=>{off();close();after();},side:num,foot:[prev,next]});show();raf=requestAnimationFrame(tick);

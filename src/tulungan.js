@@ -96,7 +96,7 @@ export const tulungan=({h,pic,btn,panel,close,after,tabs,hearBtn,sabiKo=()=>{},w
    may.length>1?h('div.tabs.bulsa.tatlo',{role:'tablist'},may.map(q=>h('button',{type:'button',role:'tab','aria-selected':String(q===cur),'aria-label':q.n+(q.hot?', something for you today':''),onclick:()=>{sfx('tap');muli(q.k);}},this.larawanNg(q.p,28),h('span',{},q.n),q.hot?h('b.pulatuldok',{'aria-hidden':'true'}):null))):null,
    body],{cls:'kausap',tabi:id?this.hearts(id):null,ilalim:hint?h('p.biyaya',{},hint):null,onclose:labas,foot});
  },
- larawanNg(p,n){const[k,x]=String(p||'💬').split(':'),c=k==='item'?A.icon(x):k==='puno'?A.tree(x,true):k==='pala'?PALA(x):k==='mukha'?A.FACE(x):null;return c?pic(c,n/Math.max(c.width,c.height)):h('i',{'aria-hidden':'true',style:'font-size:'+Math.round(n*.86)+'px'},p||'💬');},
+ larawanNg(p,n){const[k,x]=String(p||'💬').split(':'),c=k==='item'?A.icon(x):k==='puno'?A.tree(x,true):k==='pala'?PALA(x):k==='mukha'?A.FACE(x):null;return c?pic(c,n/Math.max(c.width,c.height)):h('i',{'aria-hidden':'true',style:'font-size:var(--emo'+(n<24?1:n<44?2:3)+')'},p||'💬');},
  // one row for each thing you can say: a picture, plain English in big letters, and the Tagalog you say, with its speaker
  hilera(l,gawa){const una=l.find(r=>!r.no);
   return h('div.hilera',{},l.map(r=>h('div.sabihin'+(r===una?'.una':'')+(r.no?'.wala':''),{},h('button',{type:'button','aria-disabled':r.no?'true':null,onclick:()=>{if(r.no){sfx('no');return this.toast(r.bakit||r.no[0].toUpperCase()+r.no.slice(1)+'.');}sfx('tap');sabiKo(r.t);close();r.go?r.go():gawa(r.k);}},

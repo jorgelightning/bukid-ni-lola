@@ -2,7 +2,8 @@
 import*as A from'./art.js';
 import*as st from'./state.js';
 import{ARALIN,SAKIT,NARS,SINE,SINE_TANONG,PANANDA,KLASE,LINAW}from'./aralin.js';
-import{sfx,hear,voiceOn,voiceReady,hasVoice}from'./audio.js';
+import{sfx,hear,voiceOn,voiceReady,hasVoice,kusaNa}from'./audio.js';
+import{vid}from'./boses.js';
 // what Ma'am Celia says at the door
 export const SIMULA=['Magandang araw! Ako si Ma’am Celia. Dahan-dahan lang tayo.','Good day! I am Ma’am Celia. We will take it slowly.'],TULOY=['Magandang araw, @! Tuloy tayo sa susunod na aralin.','Good day, @! Let us go on to the next lesson.'],TAPOS=['Ang husay mo! Natapos mo ang lahat ng aralin.','Well done! You finished all the lessons.'];
 const halo=l=>{const a=l.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -26,16 +27,16 @@ const UNA=l=>(l[0]||'').split('-')[0].replace(/^nasa$/,'sa');
 export const puwedeMali=(x,t,en)=>{const a=SALITA(x[2][0]),b=SALITA(t);return t!==x[2][0]&&en!==x[3][0]&&UNA(a)!==UNA(b)&&!b.some(w=>!MALIIT.has(w)&&w.length>2&&a.includes(w))&&!(IWAS[x[1]]||[]).includes(en);};
 export const mgaSagot=(U,x,mix=halo)=>{const[, ,a,e]=x,tama=[a[0],e[0]],seen=new Set([a[0]]),ens=new Set([e[0]]),pool=[];for(const q of[x,...U.q.filter(q=>q!==x)])q[2].forEach((t,j)=>{if(seen.has(t)||ens.has(q[3][j])||(q!==x&&!puwedeMali(x,t,q[3][j])))return;seen.add(t);ens.add(q[3][j]);pool.push([t,q[3][j]]);});return[tama,...mix(pool).slice(0,2)];};
 export const halongPananda=(mix=halo)=>{const l=PANANDA.q.map((_,i)=>i),una=i=>PANANDA.q[i][2][0]==='ang';return[...mix(l.filter(una)),...mix(l.filter(i=>!una(i)))];};
-export const paaralan=({h,pic,btn,panel,close,after,hearBtn,words})=>{
+export const paaralan=({h,pic,btn,panel,close,after,hearBtn,hearNa,words})=>{
  let ayosP=PANANDA.q.map((_,i)=>i);
  const salita=(t,help,U)=>words('['+pangalan(t).replace(/[[\]|]/g,'')+']',help,kahulugan(t,U));
  // a finished sentence: its words can be tapped, as in a conversation
- const linya=(t,U)=>{const e=h('p.help',{role:'status'},PINDUTIN);return h('div.guro.tapos-tl',{},h('div.line.aral-tl',{},salita(t,e,U),hearBtn(pangalan(t))),e);};
+ const linya=(t,U)=>{const e=h('p.help',{role:'status'},PINDUTIN);return h('div.guro.tapos-tl',{},h('div.line.aral-tl',{},salita(t,e,U),hearNa(pangalan(t),true)),e);};
  // Ma'am Celia. With tanong it is a question: its words stay plain until buksan() is called, after the answer
- const celia=(tl,en,U,tanong)=>{const L=Math.max(0,st.S.lang),e=h('p.help',{role:'status',hidden:L>0},en),line=pangalan(tl),d=h('div.line.aral-tl',{},words(line),hearBtn(line));
+ const celia=(tl,en,U,tanong)=>{const L=Math.max(0,st.S.lang),e=h('p.help',{role:'status',hidden:L>0},en),line=pangalan(tl),tinig=hearNa(line),d=h('div.line.aral-tl',{},words(line),tinig);
   const g=h('div.guro',{},h('div.speech',{},pic(A.FACE('celia'),2.6,'face'),d),e,
    L===1?h('button.btn.plain.ano',{type:'button',onclick:ev=>{e.textContent=en;e.hidden=false;ev.currentTarget.remove();}},'Ano po? (in English)'):null);
-  g.buksan=()=>{d.replaceChildren(...salita(tl,e,U),hearBtn(line));if(e.hidden){e.textContent=PINDUTIN;e.hidden=false;}};if(!tanong)g.buksan();return g;};
+  g.buksan=()=>{d.replaceChildren(...salita(tl,e,U),tinig);if(e.hidden){e.textContent=PINDUTIN;e.hidden=false;}};if(!tanong)g.buksan();return g;};
  const mga=()=>st.due().slice(0,5);
  // one question with choices. o = [[text, english]], the first is right
  const pili=(ask,o,sagot,{en,exam}={})=>{const L=Math.max(0,st.S.lang),l=halo(o.map((x,i)=>({x,i}))),box=h('div.menu',{});
@@ -71,7 +72,7 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn,words})=>{
     {small:true,onclose:out,foot:[btn(pg?'Back':'Close',pg?()=>go(0):out,'plain'),btn(pg?'Try 8 sentences':'Next: si, ni, kay',()=>{if(pg)ayosP=halongPananda();go(pg?2:1);})]});}
   if(i>=Q.length)return panel('Ang, ng, sa',[h('p.state.ok',{},tama+' of '+Q.length+' right.'),h('p.note',{},tama===Q.length?'Ang galing! You can open this card again any time, from the Kwaderno or the school.':'These little words take time, even for people who grew up hearing them. Open the card again any time.')],{small:true,onclose:out,foot:[btn('Read the cards again',()=>go(0),'plain'),btn('Done',out)]});
   const[tl,ok,l,bakit,en]=Q[ayosP[i]],buo=tl.replace('___',ok),tapos=!!sagot,e=h('p.help',{role:'status'},en);
-  panel('Which little word? '+(i+1)+' of '+Q.length,[tapos?h('div.line.puwang',{},salita(buo,e),hearBtn(buo)):h('p.aral-tl.puwang',{},tl),e,
+  panel('Which little word? '+(i+1)+' of '+Q.length,[tapos?h('div.line.puwang',{},salita(buo,e),hearNa(buo,true)):h('p.aral-tl.puwang',{},tl),e,
    h('div.chips.tatlo',{},l.map(w=>btn(w,()=>{if(tapos)return;sfx(w===ok?'good':'no');go(2,i,tama+(w===ok?1:0),w);},'plain.pili-aral'+(tapos&&w===ok?'.tama':tapos&&w===sagot?'.mali':'')))),
    h('p.aral-res',{role:'status'},tapos?(sagot===ok?'Tama! ':'It is “'+ok+'”. ')+bakit:'')],
    {small:true,onclose:out,foot:tapos?btn(i+1<Q.length?'Next':'See how I did',()=>go(2,i+1,tama)):btn('Read the cards again',()=>go(0),'plain')});
@@ -130,9 +131,9 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn,words})=>{
    body=pili(tanong('What does “'+tl+'” mean?',hearBtn(tl)),[[en],...iba.map(w=>[w[2]])],sagot('“'+tl+'” means '+en+'.',()=>ilabas(tl)),o);}
   // listening: the line is played and its words stay hidden. With no recording, or the voice off, the words are shown instead
   else if(s.k==='dinig'){const[tl,en]=s.s||s.w.slice(1),line=pangalan(tl),titik=h('strong.dinigtl',{},'“'+line+'”'),utos=h('strong',{},s.s?'What does it mean?':'Which one is it?');
-   const ipakita=()=>{titik.hidden=false;basa.hidden=true;},tugtog=async()=>{tainga.classList.add('on');const r=await hear(line);tainga.classList.remove('on');if(r==='none')ipakita();};
-   const tainga=h('button.tainga',{type:'button',hidden:true,'aria-label':'Hear it again',onclick:tugtog},'🔊'),basa=btn('Show the words',ipakita,'plain');basa.hidden=true;
-   voiceReady().then(()=>{if(!voiceOn()||!hasVoice(line))return;tainga.hidden=false;if(next.hidden){titik.hidden=true;basa.hidden=false;}tugtog();});
+   const ipakita=()=>{titik.hidden=false;basa.hidden=true;},tugtog=async kusa=>{const r=await(kusa===true?kusaNa(line,true):hear(line));if(r==='none')ipakita();};
+   const tainga=h('button.tainga',{type:'button',hidden:true,'aria-label':'Hear it again','data-tinig':vid(line),onclick:tugtog},h('i.tinig',{'aria-hidden':'true'})),basa=btn('Show the words',ipakita,'plain');basa.hidden=true;
+   voiceReady().then(()=>{if(!voiceOn()||!hasVoice(line)||!tainga.isConnected)return;tainga.hidden=false;if(next.hidden){titik.hidden=true;basa.hidden=false;}tugtog(true);});
    const bukas=()=>{ipakita();const e=h('p.help',{role:'status'},PINDUTIN);titik.classList.add('line');titik.replaceChildren(...salita(tl,e,U));titik.after(e);};
    const pasya=sagot('“'+line+'” means '+en+'.',bukas);
    const ulo=h('div.tanong.dinig',{},utos,tainga,titik,basa);
@@ -186,7 +187,7 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn,words})=>{
   const m=st.sineNote();if(m)return this.toast(m==='maaga'?'Movie night starts at 5 pm. Come back this evening.':'You saw tonight’s movie. Another one tomorrow.');
   const f=SINE[st.today()%SINE.length],L=Math.max(0,st.S.lang);
   const eksena=i=>{const[tl,en]=f.l[i],e=h('p.help',{hidden:L>0},en),k=h('p.help.sine-salita',{role:'status'},PINDUTIN),huli=i===f.l.length-1;
-   panel(f.t+' · '+(i+1)+' of '+f.l.length,[h('div.speech',{},h('div.line.aral-tl',{},salita(tl,k),hearBtn(tl))),k,e,
+   panel(f.t+' · '+(i+1)+' of '+f.l.length,[h('div.speech',{},h('div.line.aral-tl',{},salita(tl,k),hearNa(tl))),k,e,
     L===1?h('button.btn.plain.ano',{type:'button',onclick:ev=>{e.hidden=false;ev.currentTarget.remove();}},'Ano po? (in English)'):null,L>1?null:h('p.note',{},f.e),
     btn(huli?'The end':'Next',()=>huli?dulo():eksena(i+1),'sunod')],{small:true,locked:true,x:true,onclose:()=>{close();after();}});};
   const dulo=()=>{const r=st.manood();after();this.scene.save();sfx('goal');

@@ -13,7 +13,7 @@ export const sfx=k=>{try{if(!ac){ac=new(globalThis.AudioContext||globalThis.webk
 // (the service worker keeps it for offline). list.json gives each file a short stamp; a remade file has a new stamp, so phones fetch it again. A line with no file has no speaker button.
 let list=null,wait=null,vnow=null;const heard=new Map();
 export const voiceOn=()=>{try{return localStorage.getItem('bukid-boses')!=='off';}catch(e){return true;}};
-export const setVoice=on=>{try{localStorage.setItem('bukid-boses',on?'on':'off');}catch(e){}};
+export const setVoice=on=>{if(!on)tahimik();try{localStorage.setItem('bukid-boses',on?'on':'off');}catch(e){}};
 // version 138: a person's line is spoken by itself when it comes up, unless this is switched off in the menu
 export const autoOn=()=>{try{return localStorage.getItem('bukid-kusa')!=='off';}catch(e){return true;}};
 export const setAuto=on=>{try{localStorage.setItem('bukid-kusa',on?'on':'off');}catch(e){}};
@@ -23,10 +23,19 @@ export const anyVoice=()=>!!list&&list.size>0;
 // plays one line; says what happened: 'ok' or 'none' (no file, or it will not load). Voice follows only the Voice switch, never Music or Sound effects: sfx('') only starts the audio context, and makes no sound
 const kuhaTinig=async t=>{const id=vid(t);let b=heard.get(id);if(!b){const v=list&&list.get(id),r=await fetch('audio/tl/'+id+'.mp3'+(v?'?v='+v:''));if(!r.ok)return null;b=await ac.decodeAudioData(await r.arrayBuffer());heard.set(id,b);}return b;};
 // version 139: how long, in ms, the voice that is playing (or about to) still has to go, so the next speaker can wait for it
-let dulo=0,parating=0;export const tinigPa=()=>parating>0?600:ac?Math.max(0,(dulo-ac.currentTime)*1000):0;
-const tigil=()=>{for(const s of vnow||[]){try{s.stop();}catch(e){}}vnow=[];};
-export const hear=async t=>{sfx('');parating++;try{const b=await kuhaTinig(t);if(!b)return'none';tigil();const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();vnow=[s];dulo=ac.currentTime+b.duration;return'ok';}catch(e){return'none';}finally{parating--;}};
-// version 138: several lines one after the other, with a short breath between them. A line that will not load is left out
+// version 153: only what you say yourself is waited for. Anyone else's old line is cut off by the new one, so two voices never sound together
+let dulo=0,parating=0,akin=false,turno=0,ngayon=[];export const tinigPa=()=>!akin?0:parating>0?600:ac?Math.max(0,(dulo-ac.currentTime)*1000):0;
+export const tumutunog=t=>ngayon.includes(vid(t));
+// tells the speaker buttons which line is sounding now, so the button beside it shows it
+const ipaalam=l=>{ngayon=l.map(vid);try{globalThis.document?.dispatchEvent(new CustomEvent('tinig',{detail:ngayon}));}catch(e){}};
+const tigil=()=>{for(const s of vnow||[]){try{s.onended=null;s.stop();}catch(e){}}vnow=[];if(ngayon.length)ipaalam([]);};
+export const tahimik=()=>{turno++;dulo=0;tigil();},tahimikIba=()=>{if(!akin)tahimik();};
+// a line that finishes loading after a newer one was asked for stays silent
+const tugtugin=async(l,ako)=>{const my=++turno;akin=ako;sfx('');parating++;try{const bs=(await Promise.all(l.map(t=>kuhaTinig(t).then(b=>b&&[t,b]).catch(()=>null)))).filter(Boolean);if(my!==turno)return'ok';if(!bs.length)return'none';tigil();let at=ac.currentTime+.03;for(const[,b]of bs){const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(at);vnow.push(s);at+=b.duration+.18;}dulo=at-.18;ipaalam(bs.map(q=>q[0]));vnow[vnow.length-1].onended=()=>{if(my===turno)tigil();};return'ok';}catch(e){return'none';}finally{parating--;}};
+// version 153: a line heard in the last five minutes is not said by itself again when its screen is opened again
+const narinig=new Map();export const bagoPa=(t,ngayonNa=Date.now())=>{const k=String(t),d=narinig.get(k);if(d!==undefined&&ngayonNa-d<300000)return false;narinig.set(k,ngayonNa);return true;};
+// the one door for everything that is said by itself. pilit = the sound is the question itself (listening), so only the voice switch counts
+export const kusaNa=(l,pilit=false)=>{l=[l].flat();if(!voiceOn()||!pilit&&!autoOn())return Promise.resolve('patay');try{globalThis.document?.dispatchEvent(new CustomEvent('kusa-sabi',{detail:l}));}catch(e){}return tugtugin(l,false);};
+export const hear=(t,ako=false)=>tugtugin([t],ako);
 // version 140: one line said by itself where people speak by themselves: the driver on the ride, the calls of the mini games. Only a new line is said, and only one that has a voice
-let hulingKusa='';export const sabiKusa=t=>{t=String(t||'').replace(/\s*\([^)]*\)\s*$/,'');/* 'Hintay... (wait)' is said as Hintay */if(!t||t===hulingKusa)return false;hulingKusa=t;if(!voiceOn()||!autoOn()||!hasVoice(t))return false;try{globalThis.document?.dispatchEvent(new CustomEvent('kusa-sabi',{detail:[t]}));}catch(e){}hear(t);return true;};export const limotKusa=()=>{hulingKusa='';};
-export const hearSunod=async l=>{sfx('');try{const bs=(await Promise.all(l.map(t=>kuhaTinig(t).catch(()=>null)))).filter(Boolean);if(!bs.length)return'none';tigil();let at=ac.currentTime+.03;for(const b of bs){const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(at);vnow.push(s);at+=b.duration+.18;}dulo=at;return'ok';}catch(e){return'none';}};
+let hulingKusa='';export const sabiKusa=t=>{t=String(t||'').replace(/\s*\([^)]*\)\s*$/,'');/* 'Hintay... (wait)' is said as Hintay */if(!t||t===hulingKusa)return false;hulingKusa=t;if(!voiceOn()||!autoOn()||!hasVoice(t))return false;kusaNa(t);return true;};export const limotKusa=()=>{hulingKusa='';};

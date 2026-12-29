@@ -5,8 +5,9 @@ import*as B from'./bayan.js';
 import*as st from'./state.js';
 import{CROPS,ITEMS,ENG,DISH,SEASONS,SEASON_NOTE,LOLA,WISH,FOLK,TAO,ALAGA,KAL_NAMES,HEN_NAMES,HUSAY,ANTAS,LUTO,TIER,GRUPO}from'./data.js';
 import{TOOLS,D,W,TEACH,LEVEL,RIDE,SIGN,HAGGLE,TAWAD,AMPON,DUYAN,BALIK,greet,ILAGAY,HINDI}from'./lang.js';
-import{sfx,hear,voiceOn,setVoice,voiceReady,hasVoice,anyVoice,autoOn,setAuto,hearSunod,tinigPa,sabiKusa,limotKusa}from'./audio.js';
-import{say}from'./boses.js';
+import{sfx,hear,voiceOn,setVoice,voiceReady,hasVoice,anyVoice,autoOn,setAuto,tinigPa,sabiKusa,limotKusa,bagoPa,kusaNa,tumutunog,tahimikIba}from'./audio.js';
+import{ihandaTinig}from'./tinig.js';
+import{say,vid}from'./boses.js';
 import{games,awit}from'./laro.js';
 import{tanghal,LAKTAW,bayoSimula,bayoWakas,lutoSimula,lutoWakas}from'./bungad.js';
 import{tanda,PALA,TINDAHAN}from'./gusali.js';
@@ -38,31 +39,38 @@ import{ligaw}from'./ligaw.js';
 import{surf}from'./surf.js';
 import{Hakbang,HAKBANG,buoin,PAANO,puri,bituin,KW,KH,shuffle}from'./kusina.js';
 import*as ber from'./bersyon.js';
+import{may,ulo,pindot,isulat}from'./titik.js';
 const $=id=>document.getElementById(id);
 // small element builder: h('div.card',{onclick},child,...). Text always goes in as text, never as markup.
+const MAY_EN={h2:ulo,h3:ulo,strong:may,p:may,li:may,button:pindot}; // version 153: a heading or a name shows its English the same way everywhere
 const h=(t,p,...c)=>{const[tag,...cl]=t.split('.'),e=document.createElement(tag||'div');if(cl.length)e.className=cl.join(' ');
  for(const k in p||{}){const v=p[k];if(v===false||v==null)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='style')e.style.cssText=v;else e.setAttribute(k,v===true?'':v);}
- for(const x of c.flat(9))if(x!=null&&x!==false)e.append(x);return e;};
+ for(const x of c.flat(9))if(x!=null&&x!==false)e.append(...(typeof x==='string'&&MAY_EN[tag]?MAY_EN[tag](x):[x]));return e;};
 const pic=(c,s=2,cls='')=>h('img'+(cls?'.'+cls:''),{src:A.url(c),width:Math.round(c.width*s),height:Math.round(c.height*s),alt:'',draggable:'false'});
 const item=(k,s=2)=>k.startsWith('d_')?pic(A.plate(st.info(k).pl),1.25):k==='hen'?pic(A.HEN(0,false,Math.min(5,st.S.hens)),s*.8):pic(A.icon(k),s);
 const stars=n=>h('span.stars',{'aria-label':n+' of 3 stars',role:'img'},'★'.repeat(n),h('i',{},'★'.repeat(3-n)));
 const dalawa=([a,b])=>a===b?'2 '+ITEMS[a][0].toLowerCase():ITEMS[a][0].toLowerCase()+' and '+ITEMS[b][0].toLowerCase();
 const at=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' and '+l[l.length-1];
-// the speaker next to a Tagalog line: shows only when its voice file exists and Voice is on
+// the speaker next to a Tagalog line: shows only when its voice file exists. With the voice switched off it is the muted one, and a tap says where to switch it on
+// version 153: one drawn picture everywhere (tinig.js). It moves while its own line is sounding, no matter who started it
+ihandaTinig();document.addEventListener('tinig',e=>{for(const b of document.querySelectorAll('[data-tinig]'))b.classList.toggle('on',e.detail.includes(b.dataset.tinig));});
 // version 79: a voice line is fetched the first time it is heard, so with no internet a new line is silent. Say so, once
 let walaNa=false;const walaNet=()=>{if(navigator.onLine!==false)return false;if(!walaNa){walaNa=true;ui.toast('No internet: this voice line is not saved on this phone yet. It will play when you are online.');}return true;};
-const hearBtn=text=>{const b=h('button.hear',{type:'button',hidden:true,'aria-label':'Hear it: '+say(text),onclick:async e=>{e.stopPropagation();b.classList.add('on');const r=await hear(text);b.classList.remove('on');if(r==='none'&&!walaNet())b.hidden=true;}},'🔊');voiceReady().then(()=>{b.hidden=!(voiceOn()&&hasVoice(text));});return b;};
+const hearBtn=text=>{const b=h('button.hear',{type:'button',hidden:true,'aria-label':'Hear it: '+say(text),'data-tinig':vid(text),onclick:async e=>{e.stopPropagation();if(!voiceOn())return ui.toast('The Tagalog voice is off. Switch it on in the Menu.');const r=await hear(text);if(r==='none'&&!walaNet())b.hidden=true;}},h('i.tinig',{'aria-hidden':'true'}));b.classList.toggle('patay',!voiceOn());b.classList.toggle('on',tumutunog(text));voiceReady().then(()=>{b.hidden=!hasVoice(text);});return b;};
+// for the things you say yourself: with the voice off, one muted speaker beside the person's line is enough
+const hearAko=text=>voiceOn()?hearBtn(text):null;
 // the speaker for a line: the whole sentence when it has a voice file, else each [Tagalog] part that has one
 const wholeHear=(text,tago=false)=>{const whole=say(text),all=hearBtn(whole),parts=[...text.matchAll(/\[([^\]]*)\]/g)].map(m=>hearBtn(m[1]));voiceReady().then(()=>{if(hasVoice(whole))parts.forEach(b=>b.hidden=true);if(tago&&kusa())[all,...parts].forEach(b=>b.hidden=true);kusaSabi(text,whole,all,parts);});return[all,parts];};
 // version 139: where people speak by themselves, the menu of a person carries no speaker buttons (tago). In a talk or a lesson they stay, so you can hear a sentence again. What you say is spoken when you tap it, and the answer waits for it
-const kusa=()=>voiceOn()&&autoOn(),tinigUsap=text=>kusa()?null:hearBtn(text),sabiKo=t=>{if(kusa()&&hasVoice(t))hear(t);};
+const kusa=()=>voiceOn()&&autoOn(),tinigUsap=text=>kusa()?null:hearAko(text),sabiKo=t=>{if(kusa()&&hasVoice(t))hear(t,true);};
 // version 138: the line speaks by itself a moment after it comes up: the whole sentence, or its Tagalog parts that have a voice, one after the other.
-// The same line is not said again within half a minute, so going from tab to tab in a menu does not repeat the greeting
-let huliKusa=['',-1e9];
-const kusaSabi=(text,whole,all,parts,ulit=0)=>setTimeout(()=>{if(!voiceOn()||!autoOn()||!all.isConnected)return;{const pa=tinigPa();if(pa>0&&ulit<8)return kusaSabi(text,whole,all,parts,ulit+1);}const l=hasVoice(whole)?[whole]:[...text.matchAll(/\[([^\]]*)\]/g)].map(m=>m[1]).filter(hasVoice).filter((t,i)=>!i||t.trim().split(/\s+/).length>1)/* version 139: after the first part, a lone Tagalog word inside an English sentence is not said by itself */,now=performance.now();if(!l.length||(huliKusa[0]===text&&now-huliKusa[1]<30000))return;huliKusa=[text,now];hearSunod(l);document.dispatchEvent(new CustomEvent('kusa-sabi',{detail:l}));},ulit?Math.min(900,tinigPa()+150):350);
-const withHear=(b,text)=>h('div.vrow',{},b,hearBtn(text));
+// The same person does not say the same line by themselves again within five minutes, so going from tab to tab or opening a menu again does not repeat it. pilit: an answer just shown, or a person just arrived, is always said
+const kusaSabi=(text,whole,all,parts,ulit=0,pilit=false)=>setTimeout(()=>{if(!voiceOn()||!autoOn()||!all.isConnected)return;{const pa=tinigPa();if(pa>0&&ulit<8)return kusaSabi(text,whole,all,parts,ulit+1,pilit);}const l=hasVoice(whole)?[whole]:[...text.matchAll(/\[([^\]]*)\]/g)].map(m=>m[1]).filter(hasVoice).filter((t,i)=>!i||t.trim().split(/\s+/).length>1)/* version 139: after the first part, a lone Tagalog word inside an English sentence is not said by itself */;if(!l.length)return;const bago=bagoPa((document.querySelector('.panel h2')?.textContent||'')+'|'+text);if(bago||pilit)kusaNa(l);},ulit?Math.min(900,tinigPa()+150):350);
+// version 153: a speaker whose line is also said once by itself: a person's new line, or a right answer just shown (pilit)
+const sabihin=(t,el,pilit=false)=>{voiceReady().then(()=>kusaSabi('['+t+']',say(t),el,[],0,pilit));return el;},hearNa=(t,pilit=false)=>sabihin(t,hearBtn(t),pilit);
+const withHear=(b,text)=>h('div.vrow',{},b,hearAko(text));
 const peso=n=>'₱'+n.toLocaleString('en');
-const btn=(label,fn,cls='',o={})=>h('button.btn'+(cls?'.'+cls:''),{type:'button',...o,onclick:()=>{sfx('tap');fn();}},label);
+const btn=(label,fn,cls='',o={})=>h('button.btn'+(cls?'.'+cls:''),{type:'button',...o,onclick:()=>{sfx('tap');fn();}},typeof label==='string'?pindot(label):label);
 const TREEFRUIT=['niyog','mangga','sampalok','papaya','malunggay','kalamansi'];
 const where=k=>k==='kabibe'?'dagat':k==='harina'?'panaderya':['kawayan','kabute','pulot'].includes(k)?'gubat':k==='bangus'?'Mang Ben':k==='kanin'?'cook rice':CROPS[k]?'grow':TREEFRUIT.includes(k)?'tree':k==='itlog'?'hens':k==='gatas'?'kalabaw':['tilapia','hito'].includes(k)?'bayan':'store';
 // How to play, in groups: [name, what is in it, the entries]. An entry in no group shows in the first
@@ -76,7 +84,8 @@ const TULONG=[
 ['Gubat at dagat','forest and sea',['Gubat (forest)','Wild animals','Night in the gubat','Dagat (the sea)']],
 ['Iba pa','friends, settings, computer',['Mga kalaro','Your face','Easy to see','On a computer:']]];
 let open=null,talk=null,toastT=0,toolI=0,chosen=false,punla='',bukasB=false,wide=true,tips=3,warned=false,back=null;
-const close=()=>{ui.mula=false;if(!open)return;open.remove();open=null;ui.habol();ui.hud();if(back){back.focus?.();back=null;}};
+// a closed screen is a quiet one: only what you just said yourself is heard to its end
+const close=()=>{ui.mula=false;if(!open)return;tahimikIba();open.remove();open=null;ui.habol();ui.hud();if(back){back.focus?.();back=null;}};
 const panel=(title,body,o={})=>{
  if(ui.mula&&o.onclose)o={...o,onclose:close}; // opened from the bell: ✕ goes back to the farm, not to the menu
  if(open)open.remove();else back=document.activeElement;
@@ -86,7 +95,7 @@ const panel=(title,body,o={})=>{
  open.addEventListener('pointerdown',e=>{if(e.target===open&&!o.locked)open._close();});
  $('ui').append(open);$('tray').hidden=true;box.focus({preventScroll:true});return open;};
 const keepScroll=f=>{const y=open?.querySelector('.body')?.scrollTop||0;f();const b=open?.querySelector('.body');if(b)b.scrollTop=y;};
-const tabs=(list,cur,go)=>h('div.tabs',{role:'tablist'},list.map(([k,n])=>h('button',{type:'button',role:'tab','aria-selected':String(k===cur),onclick:()=>{sfx('tap');go(k);}},n)));
+const tabs=(list,cur,go)=>h('div.tabs',{role:'tablist'},list.map(([k,n])=>h('button',{type:'button',role:'tab','aria-selected':String(k===cur),onclick:()=>{sfx('tap');go(k);}},typeof n==='string'?ulo(n):n)));
 const gold=()=>h('span.gold',{},peso(st.S.gold));
 // speech as words. Tagalog sits in [brackets] and each word is a button; help shows its meaning
 const norm=w=>w.toLowerCase().replace(/[^a-zñ-]/g,'');
@@ -261,16 +270,16 @@ export const ui={scene:null,closeAll:close,
  punlaPili(){return TOOLS[toolI][0]==='binhi'?punla:'';},
  pickSeed(i){const k=st.seedList()[i],S=st.S;if(!k||$('tray').hidden)return;sfx('tap');punla='';const off=k!=='patubig'&&!CROPS[k].in.includes(S.season);if(off&&S.gawa<3)return this.toast(ITEMS[k][0]+' will not grow in '+SEASONS[S.season]+'.');S.seed=k;chosen=true;wide=false;this.hud();if(off)this.toast(ITEMS[k][0]+' only grows in the punlaan this season, below the road.');if(k==='patubig'&&!this.scene.pend.length)this.toast('Tap dug soil in the middle of your plants. It waters the 8 tiles around it.');this.scene.plantPend();},
  say(text,who,then){
-  if(talk)talk._end();const p=h('p',{},'');let i=0,tm;
-  const full=()=>{clearInterval(tm);i=text.length;p.textContent=text;};
+  if(talk)talk._end();const nauna=h('span',{},''),natira=h('span.dipa',{},text),p=h('p',{},nauna,natira);/* version 153: the letters still to come already hold their place, so no word jumps to another line while it is written */let i=0,tm;const isa=()=>{nauna.textContent=text.slice(0,i);natira.textContent=text.slice(i);};
+  const full=()=>{clearInterval(tm);i=text.length;isa();};
   const end=()=>{clearInterval(tm);talk.remove();talk=null;removeEventListener('keydown',key,true);};
   const next=()=>{if(i<text.length)return full();end();this.hud();then&&then();};
   const key=e=>{if([' ','Enter','e','E','Escape'].includes(e.key)){e.preventDefault();e.stopPropagation();if(!e.repeat)next();}};
   talk=h('div.talkveil',{onclick:next},h('div.talk',{role:'dialog','aria-label':text},who?pic(A.FACE(who),3,'face'):null,p,h('span.more',{},'▼')));talk._end=end;$('ui').append(talk);$('tray').hidden=true;addEventListener('keydown',key,true);
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)full();else tm=setInterval(()=>{i++;p.textContent=text.slice(0,i);if(i%3===0)sfx('text');if(i>=text.length)clearInterval(tm);},22);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)full();else tm=setInterval(()=>{i++;isa();if(i%3===0)sfx('text');if(i>=text.length)clearInterval(tm);},22);
  },
  // before the game starts, "no" leads back to the title instead of into the game
- ask(q,yes,fn,no='Not yet',safe){const out=this.scene.live?close:()=>this.title();panel(q,null,{small:true,onclose:out,foot:[btn(no,out,safe?'':'plain'),btn(yes,()=>{close();fn();},safe?'plain':'')]});},
+ ask(q,yes,fn,no='Not yet',safe){const out=this.scene.live?close:()=>this.title();const m=/^([^?]*\?) (.+)$/.exec(q);panel(m?m[1]:q,null,{small:true,tabi:m?h('p.dagdag',{},m[2]):null,onclose:out,foot:[btn(no,out,safe?'':'plain'),btn(yes,()=>{close();fn();},safe?'plain':'')]});},
  // ---- Tagalog. One line of speech whose words can be tapped, with replies to choose from
  speak({who,name,text,en,reps,body,note,top,tiles,sara,side}){
   // version 109: every talk with replies to choose from looks the same: picture tiles. A reply with no picture gets one from its words, and a long list shows two, "Iba pa po" and the last one (most often "later")
@@ -279,7 +288,7 @@ export const ui={scene:null,closeAll:close,
   const S=st.S,show=S.lang<1,help=h('p.help',{role:'status'},show&&en?en:'Tap a word to see what it means.');if(!text.includes('['))help.hidden=true;else if(tiles&&!(show&&en))help.textContent='';
   const foot=h(tiles?'div.pilian':'div.menu',{},reps.map((r,j)=>{const hid=S.lang>1||(r.w&&r.w.length&&r.w.every(k=>st.isRipe(k)));
     // version 92: the people menus are picture tiles, two in a row, with the English under the Tagalog
-    if(tiles)return h('div.tile'+(reps.length%2&&j===reps.length-1?'.wide':''),{},btn([h('i',{'aria-hidden':'true'},r.i||'💬'),h('span',{},r.t),r.en?h('small',{},hid?'':r.en):null],()=>{sabiKo(r.t);close();r.go&&r.go();},'reply.pili'+(r.hot?'':'.plain')),hearBtn(r.t));
+    if(tiles)return h('div.tile'+(reps.length%2&&j===reps.length-1?'.wide':''),{},btn([h('i',{'aria-hidden':'true'},r.i||'💬'),h('span',{},r.t),r.en?h('small',{},hid?'':r.en):null],()=>{sabiKo(r.t);close();r.go&&r.go();},'reply.pili'+(r.hot?'':'.plain')),hearAko(r.t));
     return withHear(btn([h('span',{},r.t),r.en?h('small',{},hid?'':r.en):null],()=>{sabiKo(r.t);close();r.go&&r.go();},'reply'+(r.hot?'':reps.length>1||r.plain?'.plain':'')),r.t);}),
    en&&!show?withHear(btn([h('span',{},'Ano po?'),h('small',{},'what was that?')],()=>{sabiKo('Ano po?');help.textContent=en;help.hidden=false;[...foot.children].forEach((b,i)=>{const s=b.querySelector('small');if(s&&!s.textContent)s.textContent=reps[i].en;});},'reply.plain'),'Ano po?'):null);
   panel(name||(who==='lola'?'Lola':who==='me'?'Bayan':who==='ikaw'?'Ikaw (you)':st.person(who).n),[h('div.speech',{},pic(who==='aso'?A.HAYOP('aso',0,false):who==='me'?B.SIMBAHAN():who==='health'?B.HEALTH(false):A.FACE(who==='ikaw'?'me':who),who==='me'?.55:who==='health'?1.2:who==='aso'?2.2:3,'face'),h('div.line',{},words(text,help),wholeHear(text))),help,note||null,body||null],{small:true,locked:!sara,onclose:sara?()=>{close();sara();}:null,side,foot}).classList.add('low',...top?['high']:[]);
@@ -337,12 +346,12 @@ export const ui={scene:null,closeAll:close,
  arriveAt(home){const sc=this.scene;sc.hatid=home;home?sc.go('farm',MAPS.farm.J(360),414+MAPS.farm.o.J[1]*16,'u'):sc.go('bayan',...MAPS.bayan.start,'d');sc.fade.end=()=>{sc.after();if(!home&&st.marketDay())this.toast('It is market day! Better prices at the palengke.');};},
  ride(home){
   const S=st.S,cv=h('canvas',{width:156,height:214,role:'img','aria-label':'Inside the jeepney'}),g=cv.getContext('2d'),line=h('div.line',{}),who=h('strong',{}),face=h('div',{}),help=h('p.help',{role:'status'}),foot=h('div.menu',{}),t0=performance.now();let k=0,last=t0,d=0,coin=null,paid=false,leg=0,stop=false,raf=0,msg='';
-  const tell=(id,key)=>{msg=key;const[t,e]=RIDE[key];who.textContent=st.person(id).n;face.replaceChildren(pic(A.FACE(id),2.4,'face'));line.replaceChildren(...words('['+t+']',help));help.textContent=S.lang<1?e:'Tap a word to see what it means.';limotKusa();voiceReady().then(()=>{if(msg===key)setTimeout(()=>{if(msg===key)sabiKusa(t);},Math.min(1500,tinigPa()+120));});};
+  const tell=(id,key)=>{msg=key;const[t,e]=RIDE[key];who.textContent=st.person(id).n;face.replaceChildren(pic(A.FACE(id),2.4,'face'));line.replaceChildren(...words('['+t+']',help));help.textContent=S.lang<1?e:'Tap a word to see what it means.';limotKusa();voiceReady().then(()=>{if(msg===key)setTimeout(()=>{if(msg===key&&cv.isConnected)sabiKusa(t);},Math.min(1500,tinigPa()+120));});};
   const opt=(t,e,fn,hot)=>withHear(btn([h('span',{},t),h('small',{},S.lang>1?'':e)],()=>{sabiKo(t);fn();},'reply'+(hot?'':'.plain')),t);
   const out=()=>{cancelAnimationFrame(raf);close();this.grew(st.use(['para','bayad','bayan']));this.arriveAt(home);};
   const para=()=>{if(leg<2)return tell('dong','malayo');stop=true;tell('dong','ingat');foot.replaceChildren(opt('Salamat po!','thank you, get off',out,true));};
   const pay=()=>{const r=st.ride();paid=true;st.learn(['bayad','sukli','para','bayan']);this.hud();if(r.free)tell('dong','libre');else{coin=0;sfx('coin');tell('puring','abot');}foot.replaceChildren(opt('Para po!','stop here, please',para));};
-  const draw=n=>{raf=requestAnimationFrame(draw);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;if(!stop)k+=dt;if(coin!=null){const was=coin;coin+=dt;if(was<2.2&&coin>=2.2){sfx('coin');if(msg==='abot')tell('dong','sukli');}}
+  const draw=n=>{if(!cv.isConnected){msg='';return;}raf=requestAnimationFrame(draw);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;if(!stop)k+=dt;if(coin!=null){const was=coin;coin+=dt;if(was<2.2&&coin>=2.2){sfx('coin');if(msg==='abot')tell('dong','sukli');}}
    if(paid&&!stop){d+=dt;const l=d>11?2:d>5?1:0;if(l!==leg){leg=l;tell(l===1?'joy':'andres',l===1?'tulay':'dito');if(l===2)foot.querySelector('.btn').classList.remove('plain');}}
    B.ride(g,{k,leg,near:Math.max(0,Math.min(1,(d-11)/5)),home,coin,stop});};
   foot.append(opt('Bayad po!','here is my fare',pay,true),opt('Magkano po?','how much is it?',()=>{this.grew(st.use(['magkano']));tell('dong','kinse');}));
@@ -398,14 +407,14 @@ export const ui={scene:null,closeAll:close,
   panel('Kwaderno',[btn(S.lang<0?'Tagalog level: not chosen · choose in Settings':'Level: '+LEVEL[S.lang][0]+' · change in Settings',()=>this.tagalogLevel(()=>this.words(sel)),'plain'),
    btn('Ang, ng, sa: the little words',()=>this.pananda(()=>this.words(sel)),'plain'),
    ks.length?h('div.words',{},ks.map(k=>h('button',{type:'button','aria-pressed':String(k===sel),class:uh.includes(k)?'uhaw':null,'aria-label':uh.includes(k)?W[k][0]+', ripe, needs water':null,onclick:()=>{sfx('tap');keepScroll(()=>this.words(k));}},pic(this.plant(k),2.4),h('span',{},W[k][0])))):h('p.empty',{},'No words yet. Talk to Lola at home.')],
-   {side:h('span',{},ks.filter(k=>st.isRipe(k)).length+' of '+ks.length+' ripe'),onclose:()=>this.menu(),foot:sel?h('div.detail',{},h('div',{},h('strong',{},w[0]+' = '+w[1]),h('span',{},TEACH[w[2]]+'. '+['New. Use it on 3 more days.','Sprouting. 2 more days.','Almost ripe. 1 more day.',uh.includes(sel)?'Ripe, and thirsty. Water it to keep it fresh.':'Ripe!'][n])),due.length?btn('Water '+Math.min(5,due.length),()=>this.review(due.slice(0,5))):null):null});
+   {side:h('span',{},ks.filter(k=>st.isRipe(k)).length+' of '+ks.length+' ripe'),onclose:()=>this.menu(),foot:sel?h('div.detail',{},h('div',{},h('strong',{},w[0]+' = '+w[1]),h('span',{},TEACH[w[2]]+'. '+['New. Use it on 3 more days.','Sprouting. 2 more days.','Almost ripe. 1 more day.',uh.includes(sel)?'Ripe, and thirsty. Water it to keep it fresh.':'Ripe!'][n])),hearBtn(w[0]),due.length?btn('Water '+Math.min(5,due.length),()=>this.review(due.slice(0,5))):null):null});
  },
  // remember a word and it grows. Forget it, and you just see it again tomorrow
  review(l,i=0){
   if(i>=l.length){this.words();return this.toast('Your words are watered. Come back tomorrow.');}
   const k=l[i],w=W[k],all=[...new Set(Object.values(W).map(x=>x[1]))].filter(x=>x!==w[1]),o=[w[1]];while(o.length<3)o.push(all.splice(Math.floor(Math.random()*all.length),1)[0]);o.splice(0,3,...shuffle(o));
-  const res=h('p.res',{role:'status'},'What does it mean?'),img=h('div',{},pic(this.plant(k),4)),foot=h('div.menu',{},o.map(x=>btn(x,()=>{const ok=x===w[1];let r=[];sfx(ok?'good':'no');const luma=st.isRipe(k),bal=luma?st.dilig(k,ok):0;if(luma);else if(ok)r=st.use([k]);else st.S.words[k].d=st.today();img.replaceChildren(pic(this.plant(k),4));res.textContent=luma?(ok?'Tama! Still fresh. It will ask again in '+bal+' days.':w[0]+' means '+w[1]+'. It stays ripe, and asks again in '+bal+' days.'):ok?(r.length?'Ripe! You know this one.':'Tama! It grew.'):w[0]+' means '+w[1]+'. It will wait for tomorrow.';after();foot.replaceChildren(btn(i+1<l.length?'Next word':'Done',()=>this.review(l,i+1)));},'plain')));
-  panel('Word '+(i+1)+' of '+l.length,h('div.served',{},img,h('h3.word',{},w[0]),res),{small:true,onclose:()=>this.words(k),foot});
+  const tinig=hearBtn(w[0]),res=h('p.res',{role:'status'},'What does it mean?'),img=h('div',{},pic(this.plant(k),4)),foot=h('div.menu',{},o.map(x=>btn(x,()=>{const ok=x===w[1];let r=[];sfx(ok?'good':'no');sabihin(w[0],tinig,true);const luma=st.isRipe(k),bal=luma?st.dilig(k,ok):0;if(luma);else if(ok)r=st.use([k]);else st.S.words[k].d=st.today();img.replaceChildren(pic(this.plant(k),4));res.textContent=luma?(ok?'Tama! Still fresh. It will ask again in '+bal+' days.':w[0]+' means '+w[1]+'. It stays ripe, and asks again in '+bal+' days.'):ok?(r.length?'Ripe! You know this one.':'Tama! It grew.'):w[0]+' means '+w[1]+'. It will wait for tomorrow.';after();foot.replaceChildren(btn(i+1<l.length?'Next word':'Done',()=>this.review(l,i+1)));},'plain')));
+  panel('Word '+(i+1)+' of '+l.length,h('div.served.sulok',{},img,h('h3.word',{},w[0]),tinig,res),{small:true,onclose:()=>this.words(k),foot});
  },
 
  patubig(x,y){
@@ -448,8 +457,10 @@ export const ui={scene:null,closeAll:close,
   // Beginner: the English shows small under it. Higher: English only after a wrong pick. Top (tier 4+): a voice-only request with a repeat tap, when a voice file exists.
   const ask=w=>{const line=ILAGAY(w),mali=!!now.q.mali,listen=tier>=4&&!mali&&voiceOn()&&hasVoice(line),en=lang===0||tier<2||mali,key=w+"|"+(now.q.in||[]).length;
    a.replaceChildren(...(listen?[h('span',{},'Listen to Lola…')]:[h('span',{},'“'+line+'”'),...(en&&!same(w)?[h('small',{},eng(w))]:[])]),hearBtn(line));
-   if(asked!==key){asked=key;voiceReady().then(()=>{if(asked===key&&!off&&voiceOn()&&hasVoice(line))hear(line).then(r=>{if(r==='none'&&listen&&asked===key){a.replaceChildren(h('span',{},'“'+line+'”'),hearBtn(line));walaNet();}});});}return listen;};
-  const say=t=>{const w=now&&now.tawag,listen=w?ask(w):(a.replaceChildren(steps[n][2],hearBtn(steps[n][2])),false);if(t&&fix&&t===fix.t)b.replaceChildren(t,hearBtn(HINDI(fix.k)));else b.textContent=t||(listen?'Tap the food Lola asks for. Tap 🔊 to hear her again.':steps[n][3]+'. '+PAANO[steps[n][0]]);};
+   if(asked!==key){asked=key;voiceReady().then(()=>{if(asked===key&&!off&&cv.isConnected&&hasVoice(line))kusaNa(line,listen).then(r=>{if(r==='none'&&listen&&asked===key){a.replaceChildren(h('span',{},'“'+line+'”'),hearBtn(line));walaNet();}});});}return listen;};
+  // the step's Tagalog, and the name of what you picked by mistake, are each said once when they come up
+  const nasabi=new Set(),minsan=(k,t)=>{if(nasabi.has(k))return;nasabi.add(k);voiceReady().then(()=>{if(!off&&cv.isConnected&&hasVoice(t))kusaNa(t);});};
+  const say=t=>{const w=now&&now.tawag,listen=w?ask(w):(a.replaceChildren(steps[n][2],hearBtn(steps[n][2])),minsan('hakbang '+n,steps[n][2]),false);if(t&&fix&&t===fix.t){b.replaceChildren(t,hearBtn(HINDI(fix.k)));minsan(fix,HINDI(fix.k));}else b.textContent=t||(listen?'Tap the food Lola asks for. Tap the speaker to hear her again.':steps[n][3]+'. '+PAANO[steps[n][0]]);};
   // each ingredient picked right goes in the Kwaderno like any word learned
   const sagot=(k,tama)=>{if(!tama)return;const f=st.learn([k]);if(f.length)new_.push(k);else ripe.push(...st.use([k]));};
   const simula=()=>{const s=steps[n];num.textContent=(n+1)+' of '+steps.length;cv.setAttribute('aria-label',s[3]);now=new Hakbang(s,{hirap:steps.length>1?n/(steps.length-1):0,bihasa:lv>0,sfx,say,name,sagot,tier,avoid:Object.keys(d.need),tell:v=>{if(off)return;score.push(v);a.textContent=s[2];sfx(v>.55?'good':'tap');b.textContent=puri(v);setTimeout(()=>{if(off)return;n++;n<steps.length?simula():tapos();},850);}});say();};
@@ -464,7 +475,7 @@ export const ui={scene:null,closeAll:close,
    panel(i.name,h('div.served',{},x>1?h('div.parade',{},pic(A.plate(i.pl),3.6),pic(A.plate(i.pl),3.6)):pic(A.plate(i.pl),5),stars(s),lvl>was?h('p.new',{},ANTAS[lvl][0]+'! '+LUTO.p[lvl]):null,this.premyo({gamit:{[k]:lahat},iba:[unang?['aklat','+1 new dish in your cookbook']:null,...new_.map(k=>['aklat','+1 word: '+W[k][0]+' = '+W[k][1]])]}),h('p',{},['','Lola eats every bite. Next time, go slowly.','Masarap! Lola wants seconds.','Perfect. Lola is wiping her eyes.'][s]),s<3?h('p.note.tala',{},'Slow, careful hands make 3 stars. More stars sell for more.'):null,h('p',{},`${d.inom?'Drink':'Eat'} it for ${i.e} lakas, sell it at your tindahan for ${peso(i.p)}, ${d.inom?'or serve it with dinner for +1 heart.':'save it for a guest, or bring it to the fiesta.'}`),pili?btn('Choose my timpla',()=>this.timpla(id,()=>this.kitchen(id)),'plain'):null,muli?null:h('p.note.ubos',{},m||'Not enough left to cook it again.')),{small:true,foot:[muli?isa:null,iba]});after();this.grew(ripe);};
   if(globalThis.dbg){dbg.kamay=()=>now;dbg.punto=()=>score;} // test hooks, only on localhost
   voiceReady().then(()=>{if(!off&&now&&now.tawag)say();}); // the voice list may arrive after the first request: show it again
-  panel(x>1?d.n+': 2 portions':d.n,h('div.cooking.kamay',{},cv,h('div',{},a,b)),{small:true,locked:true,side:num});raf=requestAnimationFrame(go);a.textContent='Papunta sa kalan: to the stove';b.textContent='Lola lights the fire. '+LAKTAW;an.simula(lutoSimula,simula);
+  panel(x>1?d.n+': 2 portions':d.n,h('div.cooking.kamay',{},cv,h('div',{},a,b)),{small:true,locked:true,side:num});raf=requestAnimationFrame(go);isulat(a,'Papunta sa kalan: to the stove');b.textContent='Lola lights the fire. '+LAKTAW;an.simula(lutoSimula,simula);
  },
  fiesta(sel){
   const S=st.S;if(S.fiesta)return this.say('You have already shared a dish today. Everyone is still talking about it.','nena');
@@ -531,11 +542,11 @@ export const ui={scene:null,closeAll:close,
    galaw=e=>{if(!hila||e.pointerId!==hila.id)return;const d=e.clientY-hila.y;if(d<0){hila.y=e.clientY;hila.t=performance.now();return;}if(d>=HABA){malakas=d/Math.max(1,performance.now()-hila.t)>.9;hila=null;tap();malakas=false;}},
    taas=()=>{hila=null;},alisHila=()=>{removeEventListener('pointerdown',baba,true);removeEventListener('pointermove',galaw,true);removeEventListener('pointerup',taas,true);removeEventListener('pointercancel',taas,true);removeEventListener('touchmove',pigil,{capture:true});document.documentElement.style.touchAction=dati;},pigil=e=>{if(e.cancelable)e.preventDefault();};
   // version 103: while you pound there is no button. Lola calls it: Hintay (wait), then Bayo! (pound!)
-  const SABI={'Wait...':['Hintay...','wait'],'Swipe down!':['Bayo!','pound, swipe down!'],'Salamat!':['Salamat, apo!','thank you']},sabi=h('p.res',{style:'font-size:1.35em;font-weight:700;margin:.1em 0;min-height:1.5em'},'');
-  const look=(t,hot)=>{if(go.textContent!==t)go.textContent=t;go.classList.toggle('plain',!hot);const q=SABI[t],x=q?'Lola: '+q[0]+' ('+q[1]+')':'';go.hidden=!!q;sabi.hidden=!q;if(sabi.textContent!==x)sabi.textContent=x;sabi.style.color=hot?'#b3471d':'';sabi.style.transform=hot?'scale(1.12)':'';};
+  const SABI={'Wait...':['Hintay...','wait'],'Swipe down!':['Bayo!','pound, swipe down!'],'Salamat!':['Salamat, apo!','thank you']},sabi=h('p.res.sigaw',{},'');
+  const look=(t,hot)=>{if(go.textContent!==t)go.textContent=t;go.classList.toggle('plain',!hot);const q=SABI[t],x=q?'Lola: '+q[0]+' ('+q[1]+')':'';go.hidden=!!q;sabi.hidden=!q;if(sabi.textContent!==x)isulat(sabi,x);sabi.style.color=hot?'#b3471d':'';sabi.style.transform=hot?'scale(1.12)':'';};
   const learn=()=>{mode='learn';n=0;t1=now()+.4;more.hidden=true;out.hidden=false;step.textContent='Practice';res.textContent='A shape slides along the top. Swipe down anywhere when it sits inside its outline.';};
   const ready=first=>{mode='ready';look('Start',true);if(first)st.S.alam.bayo=1;more.hidden=first;out.hidden=false;step.textContent=first?'You have it!':'Pound rice with Lola';res.textContent=first?'Now '+BEATS+' in a row. The beat changes, and a wrong shape sneaks in now and then: let it pass.':'Shapes slide toward an outline. Swipe down anywhere when a shape fits inside it. Let the wrong shapes pass. Uses '+st.TRAIN+' lakas.';};
-  const simula=()=>{mode='simula';for(const b of[more,out,go])b.hidden=true;sabi.hidden=false;sabi.style.color=sabi.style.transform='';sabi.textContent='Lola: Handa na! (get ready)';step.textContent='Papunta sa lusong';res.textContent='Lola pours the palay in. '+LAKTAW;an.simula((g,p,T)=>bayoSimula(A.bayuhan,g,p,T),begin);},wakas=()=>{mode='wakas';look('Salamat!',false);step.textContent='Tapos na!';res.textContent='White rice for dinner. '+LAKTAW;an.wakas((g,p,T)=>bayoWakas(A.bayuhan,g,p,T,{ok:score>=BEATS}),()=>end());};
+  const simula=()=>{mode='simula';for(const b of[more,out,go])b.hidden=true;sabi.hidden=false;sabi.style.color=sabi.style.transform='';isulat(sabi,'Lola: Handa na! (get ready)');step.textContent='Papunta sa lusong';res.textContent='Lola pours the palay in. '+LAKTAW;an.simula((g,p,T)=>bayoSimula(A.bayuhan,g,p,T),begin);},wakas=()=>{mode='wakas';look('Salamat!',false);step.textContent='Tapos na!';res.textContent='White rice for dinner. '+LAKTAW;an.wakas((g,p,T)=>bayoWakas(A.bayuhan,g,p,T,{ok:score>=BEATS}),()=>end());};
   const begin=()=>{mode='go';n=0;score=0;lola=-1;more.hidden=out.hidden=true;res.textContent='Watch the shapes...';at=[];sunod=haba=0;ipa.length=0;const A1=awit();agwat=A1.agwat;hugis=A1.hugis;let t=now()+3.2;for(let i=0;i<BEATS;i++){t+=agwat[i];at.push(t);}
    daya=A1.daya.map(({i,k})=>({i,t:(at[i-1]+at[i])/2,k,x:1,tapos:0}));cv._t={daya,now,at,agwat,hugis};};
   const hatol=h('b.hatol',{'aria-hidden':'true',hidden:true},''),kuwadro=h('div.kuwadro',{},cv,hatol),hatulan=(q,t)=>{const c=q===2?'sakto':q?'ayos':'mintis';hatol.textContent=t||(q===2?'Sakto!':q?'Puwede':'Mintis!');hatol.hidden=false;hatol.className='hatol '+c;kuwadro.className='kuwadro';void kuwadro.offsetWidth;kuwadro.className='kuwadro '+c;try{navigator.vibrate?.(q===2?18:q?10:[40,50,40]);}catch(e){}};
@@ -547,7 +558,7 @@ export const ui={scene:null,closeAll:close,
    if(mode==='learn'){if(T<t1+2){if(T>t1+.3)res.textContent='A little early. Wait until the shape is inside its outline.';return;}hatulan(2);huli=[2,T,n%3];hitT=T;sfx('bayo');n++;t1=T+.8;if(n>=3)return ready(true);res.textContent='That is it! '+(3-n)+' more to practice.';return;}
    if(mode!=='go'||n>=BEATS)return;const dy=daya.find(q=>!q.tapos&&Math.abs(T-q.t)<.3);if(dy){dy.tapos=1;hatulan(0,'Naku!');huli=[0,T,dy.k];hitT=T;sfx('no');sunod=0;score=Math.max(0,score-1);res.textContent='Naku! A trick. That was a '+HUGIS[dy.k][0].toLowerCase()+' ('+HUGIS[dy.k][1]+'), and the outline is a '+HUGIS[anyo(n)][0].toLowerCase()+'.';return;}if(T<at[n]-.7)return;const d=Math.abs(T-at[n]);hitT=T;sfx(d<.4?'bayo':'no');if(d<.17)sfx('good');judge(d<.17?2:d<.4?1:0);};
   const end=()=>{mode='end';cancelAnimationFrame(raf);removeEventListener('keydown',key,true);alisHila();const s=score>=BEATS*1.6?3:score>=BEATS?2:1,r=st.train(s);sfx('goal');panel('Pagbabayo',h('div.served',{},pic(A.LUSONG(),4),stars(s),h('p',{},['','It takes practice, apo. Come back tomorrow.','Good rhythm! We will have rice for days.','Sakto every time! Look at those arms.'][s]),haba>2?h('p',{},'Longest run: '+haba+' sunod-sunod (in a row).'):null,h('p.new',{},r&&r.gain?`Your lakas bar now holds ${r.max}.`:'You are as strong as a kalabaw already.'),r?this.premyo({max:r.gain,gamit:{darak:1},pagod:st.TRAIN}):null),{small:true,foot:btn('Salamat, Lola',()=>{close();after();})});after();};
-  const kis=T=>huli?[huli[0],T-huli[1],huli[2]]:null,draw=()=>{const T=now(),a=T-hitT<.16?0:Math.min(1,(T-hitT-.16)*3),hit=Math.max(0,1-(T-hitT)*3);raf=requestAnimationFrame(draw);if(an.hakbang())return;
+  const kis=T=>huli?[huli[0],T-huli[1],huli[2]]:null,draw=n=>{if(n&&!cv.isConnected){mode='end';removeEventListener('keydown',key,true);return alisHila();}const T=now(),a=T-hitT<.16?0:Math.min(1,(T-hitT-.16)*3),hit=Math.max(0,1-(T-hitT)*3);raf=requestAnimationFrame(draw);if(an.hakbang())return;
    if(mode==='learn'){const r=Math.max(0,1-(T-t1)/2);look(r?'Wait...':'Swipe down!',!r);return A.bayuhan(g,a,1,hit,{list:T<t1?[]:[{d:Math.max(0,t1+2-T),k:n%3}],flash:kis(T)});}
    if(mode==='ready'){look('Start',true);return A.bayuhan(g,a,1,hit,{});}
    if(n<BEATS&&T>at[n]+.4)judge(0);if(n>=BEATS){look('Salamat!',false);A.bayuhan(g,a,1,hit,{flash:kis(T)});if(T>hitT+.9&&T>at[BEATS-1]+.5)wakas();return;}
@@ -578,8 +589,8 @@ export const ui={scene:null,closeAll:close,
   if(!this.scene.live)return;const S=st.S,bk=()=>this.menu(),t=(p,a,b,go)=>{const c=typeof p==='string'?tanda(p):p;return h('button.kahon',{type:'button',onclick:()=>{sfx('tap');go();}},pic(c,40/Math.max(c.width,c.height)),h('span',{},a),h('small',{},b));};
   panel('Menu',[h('div.kahons',{},t('mukha:lola','How to play','lessons',()=>this.aralan(bk)),t('aklatan','Aklat ng Bukid','all you found',()=>this.aklat('ani',null,bk)),t('petsa','Kalendaryo','calendar',()=>this.kalendaryo(0,bk)),t('laro','Mga laro','mini games',()=>this.mgaLaro()),t('aklat','Kwaderno','my words',()=>this.words()),S.tinda?.b||S.stat.cook?t(TINDAHAN(['pitlog','',''],0),'Tindahan','my store',()=>this.tindaUsad(bk)):null,st.puwedeIba()?t('asarol','Roll another','a different farm',()=>this.bukidMo()):null,(k=>{const x=this.kdTile?.();if(x)k.append(x);return k;})(t('ayos','Settings','account, backup',()=>this.ayos()))),
    // three sound switches, each on its own. Music and effects travel with the farm; the voice is kept on this phone
-   h('div.dalawahan',{},[['Music','walaMusika'],['Sound effects','walaEpekto']].map(([n,k])=>btn(n+(S[k]?': off':': on'),()=>{S[k]=!S[k];this.scene.save();this.menu();},'plain',{'aria-pressed':String(!S[k])}))),
-   h('div.dalawahan',{},anyVoice()?btn(voiceOn()?'Tagalog voice: on':'Tagalog voice: off',()=>{setVoice(!voiceOn());this.menu();},'plain',{'aria-pressed':String(voiceOn())}):null,btn(this.bagoV?'Get version '+this.bagoV:'Version '+ber.N,()=>this.bersyon(),this.bagoV?'':'plain')),
+   h('div.dalawahan',{},[['Music','walaMusika'],['Sound effects','walaEpekto']].map(([n,k])=>btn([h('i.tinig'+(S[k]?'.patay':''),{'aria-hidden':'true'}),n+(S[k]?': off':': on')],()=>{S[k]=!S[k];this.scene.save();this.menu();},'plain',{'aria-pressed':String(!S[k])}))),
+   h('div.dalawahan',{},anyVoice()?btn([h('i.tinig'+(voiceOn()?'':'.patay'),{'aria-hidden':'true'}),voiceOn()?'Tagalog voice: on':'Tagalog voice: off'],()=>{setVoice(!voiceOn());this.menu();},'plain',{'aria-pressed':String(voiceOn())}):null,btn(this.bagoV?'Get version '+this.bagoV:'Version '+ber.N,()=>this.bersyon(),this.bagoV?'':'plain')),
    anyVoice()&&voiceOn()?btn(autoOn()?'People speak by themselves: on':'People speak by themselves: off',()=>{setAuto(!autoOn());this.menu();},'plain',{'aria-pressed':String(autoOn())}):null,
    anyVoice()&&voiceOn()?h('p.note',{},'A voice line needs internet the first time you hear it.'):null],{small:true});
  },
@@ -666,6 +677,6 @@ export const ui={scene:null,closeAll:close,
  }};
 // with Fewer words: only the two things that matter most today, one sentence each
 export const paikliin=l=>{const R=[/fainted|fell asleep/,/your first season|Each plant has its seasons/,/^Tapos na, your/,/coming for hapunan/,/Fiesta|birthday|has begun/,/withered/,/Lola has something/,/raining/],k=t=>{const i=R.findIndex(r=>r.test(t));return i<0?9:i;};return l.map((t,i)=>[k(t),i,t.split(/(?<=[.!?]) /)[0]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,2).map(q=>q[2]);};
-Object.assign(ui,premyo({h,pic}),hapag({h,pic,item,btn,stars,panel,close,after,peso,keepScroll,gold,where}),kainanUI({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,gold,hearBtn,words}),paaralan({h,pic,btn,panel,close,after,hearBtn,words}),lessons({h,pic,btn,panel,close,after}),games({h,pic,btn,stars,panel,close,after}),tulungan({h,pic,btn,panel,close,after,tabs,hearBtn:tinigUsap,sabiKo,wholeHear,words}),lago({h,pic,btn,panel,close,after,peso}),mirror({h,pic,btn,panel,close,after,words}),kalaro({h,pic,btn,panel}),tahanan({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,peso,at,gold}),tulong({h,pic,btn,panel,close,after,keepScroll,peso,gold,words}),lupa({h,pic,item,btn,panel,close,after,peso,gold,hearBtn,withHear}),bukid({h,btn,panel,close,after}),ligaw({h,pic,btn,panel,close,after,words,keepScroll}),surf({h,pic,btn,stars,panel,close,after}),gabay({h,pic,btn,panel,close,after}),pagdating({h,btn,panel,close,words}),balita({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScroll,bukas:()=>open}),benta({h,pic,icon:A.icon,item,btn,stars,panel,after,peso,keepScroll,bukas:()=>open}),kodigo({h,pic,btn,panel,close,peso,A,petsaText}),aklat({h,pic,btn,stars,panel,close,tabs,keepScroll,words}));
+Object.assign(ui,premyo({h,pic}),hapag({h,pic,item,btn,stars,panel,close,after,peso,keepScroll,gold,where}),kainanUI({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,gold,hearNa,words}),paaralan({h,pic,btn,panel,close,after,hearBtn,hearNa,words}),lessons({h,pic,btn,panel,close,after}),games({h,pic,btn,stars,panel,close,after}),tulungan({h,pic,btn,panel,close,after,tabs,hearBtn:tinigUsap,sabiKo,wholeHear,words}),lago({h,pic,btn,panel,close,after,peso}),mirror({h,pic,btn,panel,close,after,words,hearBtn}),kalaro({h,pic,btn,panel}),tahanan({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,peso,at,gold}),tulong({h,pic,btn,panel,close,after,keepScroll,peso,gold,words,hearNa}),lupa({h,pic,item,btn,panel,close,after,peso,gold,hearBtn,withHear}),bukid({h,btn,panel,close,after}),ligaw({h,pic,btn,panel,close,after,words,keepScroll}),surf({h,pic,btn,stars,panel,close,after}),gabay({h,pic,btn,panel,close,after}),pagdating({h,btn,panel,close,words}),balita({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScroll,bukas:()=>open}),benta({h,pic,icon:A.icon,item,btn,stars,panel,after,peso,keepScroll,bukas:()=>open}),kodigo({h,pic,btn,panel,close,peso,A,petsaText}),aklat({h,pic,btn,stars,panel,close,tabs,keepScroll,words,hearBtn,hearNa}));
 addEventListener('keydown',e=>{if(!open)return;if(e.key==='Escape'&&!open._locked){e.preventDefault();e.stopImmediatePropagation();open._close();}
  else if(e.key==='Tab'){const f=[...open.querySelectorAll('button:not(:disabled),textarea,input')];if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}}},true);

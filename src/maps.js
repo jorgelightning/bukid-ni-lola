@@ -82,7 +82,13 @@ export const INAAYOS={
  health:{map:'bayan',x:329,y:192},
  aklatan:{map:'bayan',x:338,y:548},
  kainan:{map:'bayan',x:63,y:548},
- coop:{map:'farm',b:'K',x:228,y:105}};
+ coop:{map:'farm',b:'K',x:228,y:118,taas:[108,105]}};
+// version 153: the coop's sign stands on the grass in front, clear of its window and door. Where a tree of that farm would hide it there, it stands a little higher (taas)
+export const PUNO_LAKI=k=>k==='niyog'?[46,54]:k==='papaya'?[34,47]:k==='kalamansi'?[30,31]:[44,50];
+// where the hens live by the coop; while its sign stands they keep to its sides, never in front of its words
+export const MANOK=[[200,126],[232,124],[256,127],[214,130],[244,128],[268,122]],MANOK_K=[[200,126],[276,126],[256,127],[194,131],[262,132],[268,122]];
+export const saKaratula=(x,y,[a,b])=>Math.abs(x-a)<25&&y>b-2&&y<b+15;
+export const karatulaSa=q=>{if(!q.b)return[q.x,q.y];const F=MAPS[q.map],[a,b]=F.o[q.b],x=q.x+a*16,l=[q.y,...q.taas||[]].map(y=>y+b*16);return[x,l.find(y=>!F.trees.some(([k,i,j])=>{const[w,h]=PUNO_LAKI(k);return x-16<i*16+8+w/2&&i*16+8-w/2<x+17&&y-19<j*16+16&&j*16+16-h<y+1;}))??l[l.length-1]];};
 export const INAAYOS_SABI=['Inaayos pa ang loob.','The inside is still being fixed.','It will open later.'];
 // The farm is four blocks that keep their shape: B the house, K the coop and the duyan, S the store, J the jeepney, T the fiesta table.
 // Every tile below is where it stands on farm 0; o says how far a block has moved.

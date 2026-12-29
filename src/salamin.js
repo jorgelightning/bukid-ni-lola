@@ -1,10 +1,11 @@
 // The mirror: pick a look, make your own, and the wardrobe at home.
+import{say}from'./boses.js';
 import*as A from'./art.js';
 import*as B from'./bayan.js';
 import*as st from'./state.js';
 import{SKIN,HAIRC,CLOTH,HAIR,HATS,TOPS,LEGS,EXTRA,READY,NAMES,SUIT,anyLook}from'./anyo.js';
 import{sfx}from'./audio.js';
-export const mirror=({h,pic,btn,panel,close,after,words})=>{
+export const mirror=({h,pic,btn,panel,close,after,words,hearBtn})=>{
  const man=(o,s,dir='d')=>pic(A.person(A.lookOf(o),dir),s);
  const nameBox=v=>{const i=h('input',{type:'text',maxlength:'12',autocomplete:'off',autocapitalize:'words',spellcheck:'false',enterkeyhint:'done','aria-label':'Your name',placeholder:'Your name'});i.value=v;i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();i.blur();}});return i;};
  const suggest=old=>{const l=NAMES.filter(n=>n!==old);return l[Math.floor(Math.random()*l.length)];};
@@ -45,7 +46,7 @@ export const mirror=({h,pic,btn,panel,close,after,words})=>{
   const S=st.S,bago=Object.keys(S.damitBago).filter(q=>q!==k);if(Object.keys(S.damitBago).length){st.damitNakita(k);this.hud();this.scene.saveT=.8;}const u=SUIT[k],own={...READY[0],...S.me},on=S.suit===k,has=!k||st.earned(k),help=h('p.help',{role:'status'},u&&has?(S.lang>0?'Tap a word to see what it means.':u.te):'');
   const cell=(id,n)=>{const q=SUIT[id],ok=!id||st.earned(id);return h('button'+(ok?'':'.kulang'),{type:'button','aria-pressed':String(id===k),'aria-label':n+(ok?'':', not yet')+(bago.includes(id)?', bago (new)':''),onclick:()=>{sfx('tap');this.aparador(id,shut);}},man({...own,...(q?q.o:{})},1.8),h('span',{},n),bago.includes(id)?h('b.bagotag',{},'bago'):null,ok?null:h('small',{},Math.min(q.of,q.have(S))+' of '+q.of));};
   panel('Aparador: my clothes',[h('div.tabing',{},pic(B.JEEP(),2.6),man({...own,...(u?u.o:{})},3)),h('div.six.maliit',{},cell('','My own'),Object.keys(SUIT).map(id=>cell(id,SUIT[id].n))),
-   u?h('div',{},has?h('div.line',{},words(u.t,help)):h('p',{},'Hindi pa. Not yet. '+u.how),has?help:null,has?h('p.note',{},u.say):h('p.note',{},'This is how it would look on you.')):h('p.note',{},'The look you made yourself.')],
+   u?h('div',{},has?h('div.line',{},words(u.t,help),hearBtn(say(u.t))):h('p',{},'Hindi pa. Not yet. '+u.how),has?help:null,has?h('p.note',{},u.say):h('p.note',{},'This is how it would look on you.')):h('p.note',{},'The look you made yourself.')],
    {small:true,onclose:shut,foot:[btn('Change my look',()=>this.sino({back:()=>this.aparador(k,shut),then:()=>this.aparador('',shut)}),'plain'),btn(on?'Wearing it':has?'Wear it':'Not yet',()=>{if(on)return shut();if(!has){sfx('no');return this.toast(u.how);}S.suit=k;A.wear(st.look(),S.name);sfx('good');after();this.aparador(k,shut);},has&&!on?'':'plain'+(has?'':'.dim'))]});
  }};
 };

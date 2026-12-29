@@ -1,5 +1,6 @@
 // Screens for the things to hope for: kalendaryo, pagandahin, balik-sigla, the jars, the baul, the story scenes,
 // making things with the children, and liga. The rules are in state.js, the words in pangarap.js, the pictures in gusali.js
+import{isulat}from'./titik.js';
 import*as A from'./art.js';
 import*as B from'./bayan.js';
 import*as G from'./gusali.js';
@@ -18,7 +19,8 @@ export const BUKSAN={ligaw:'libro',kalendaryo:'kalendaryo',gawa:'pagandahin',pal
 // the name of the day is already in bold, so the line under it does not say it again
 const wala=(n,t)=>{const r=t.startsWith(n+'! ')||t.startsWith(n+'. ')?t.slice(n.length+2):t;return r[0].toUpperCase()+r.slice(1);};
 export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,peso,at,gold})=>{
- const loop=f=>{let raf=0;const t0=performance.now();const go=n=>{raf=requestAnimationFrame(go);f(Math.max(0,(n-t0)/1000));};raf=requestAnimationFrame(go);return()=>cancelAnimationFrame(raf);};
+ // version 153: el is the picture of the game. When its screen is gone, whatever closed it, the loop ends and linis puts the listeners away
+ const loop=(f,el,linis)=>{let raf=0;const t0=performance.now();const go=n=>{if(!el.isConnected)return linis();raf=requestAnimationFrame(go);f(Math.max(0,(n-t0)/1000));};raf=requestAnimationFrame(go);return()=>cancelAnimationFrame(raf);};
  const row=(p,a,b,x,cls='')=>h('li'+cls,{},p,h('div.what',{},h('strong',{},a),b?h('span',{},b):null),x||null);
  const tanda=(k,s=2)=>{const c=G.tanda(k);return pic(c,s*18/Math.max(18,c.width,c.height));};
  const sc_ayos=sc=>sc?.tindaAyos?.(),oras=m=>{const h=m/60|0,mm=m%60;return(h%12||12)+':'+String(mm).padStart(2,'0')+(h<12?' am':' pm');},sabi=(id,t)=>h('div.handa',{},pic(A.FACE(id),2.4,'face'),h('p',{},'“'+t+'”'));
@@ -51,7 +53,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  isko(tab,back){
   const S=st.S,here=S.map==='bayan';
   return[h('div.handa',{},pic(A.FACE('isko'),2.4,'face'),h('p',{},'“'+(!here?'I am Mang Isko, the karpintero (carpenter), at the palengke in the bayan. Ride the jeepney and come see me.':tab==='make'?'Pay me, or bring kahoy, kawayan, kabibe or lana. I make anything pretty.':S.gawa?'Your farm looks better every time I pass. What next?':'Your Lolo and I built that house, you know. What shall we add?')+'”')),
-   tabs([['build','Magpatayo: build'],['make','Gumawa: make']],tab,k=>k==='make'?this.gumawa(back):this.pagandahin(back))];
+   tabs([['build',[h('span',{},'Magpatayo'),h('small',{},'build')]],['make',[h('span',{},'Gumawa'),h('small',{},'make')]]],tab,k=>k==='make'?this.gumawa(back):this.pagandahin(back))];
  },
  // version 124: Mang Isko shows you your farm with the thing in your hand (lipat.js). You drag it, or tap a place, and pay when you let it stand
  ilipat(k,back){
@@ -65,7 +67,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  pagandahin(back){
   const S=st.S,u=st.susunod(),here=S.map==='bayan',paid=!!S.ipatayo,ok=u&&!paid&&S.gold>=u.p;
   panel('Karpinterya ni Mang Isko',[...this.isko('build',back),h('p.note',{},!u?'Everything is built. Lolo would not believe his eyes.':paid?'Mang Isko is building the '+u.n.toLowerCase()+'. '+(st.natitira('gawa')?'It will be ready '+st.kailan(st.natitira('gawa'))+'.':'It is ready. Go home and see.'):'One at a time, in this order. Pay here, and the workers start on your farm. Small ones take 1 day, big ones 2 days.'),
-   h('ul.rows.gawa',{},PAGANDA.map((q,i)=>h('li'+(i>S.gawa?'.mamaya':''),{},h('div.kuha',{},fit(GAWA[i](),54)),h('div.what',{},h('strong',{},q.n,h('em',{},' '+q.e)),h('span',{},q.b),i<S.gawa?h('span.ok',{},'Built ✓'):h('span',{},peso(q.p)+' · '+(q.araw>1?q.araw+' days':'1 day')))))),
+   h('ul.rows.gawa',{},PAGANDA.map((q,i)=>h('li'+(i>S.gawa?'.mamaya':''),{},h('div.kuha',{},fit(GAWA[i](),54)),h('div.what',{},h('strong',{},q.n+' ('+q.e+')'),h('span',{},q.b),i<S.gawa?h('span.ok',{},'Built ✓'):h('span',{},peso(q.p)+' · '+(q.araw>1?q.araw+' days':'1 day')))))),
    here?h('div.menu',{},h('p.note',{},'Not happy with where something stands? I can move it the same day.'),S.tinda?.b>1?btn('Move the tindahan · '+peso(st.LIPAT),()=>this.ilipat('tinda',back),'plain'):null,S.gawa>1?btn('Move the balon · '+peso(st.LIPAT),()=>this.ilipat('balon',back),'plain'):null,S.gawa>2?btn('Move the punlaan · '+peso(st.LIPAT),()=>this.ilipat('punla',back),'plain'):null,btn('Move the poso · '+peso(st.LIPAT),()=>this.ilipat('poso',back),'plain')):null],
    {side:gold(),onclose:back||close,foot:u&&!paid&&here?btn(ok?'Build: '+u.n+' · '+peso(u.p):u.n+': '+peso(u.p-S.gold)+' more',()=>{if(!ok){sfx('no');return this.toast('Not enough money yet. Cooked dishes earn the most.');}
     const sabihin=()=>this.say('Sige! My helpers start today. The '+u.n.toLowerCase()+' will be ready '+st.kailan(u.araw)+', apo.','isko'),tagal=' It takes '+(u.araw>1?u.araw+' days.':'1 day.');
@@ -185,17 +187,17 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
   const cv=h('canvas',{width:132,height:100,role:'img','aria-label':'Throwing a ball at the ring'}),g=cv.getContext('2d'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),go=btn('',()=>tap(),'big'),out=btn('Not now',()=>quit(),'plain'),more=btn('Paano?',()=>{quit();this.turo('bola',()=>this.bola('learn'));},'plain'),pay=st.ligaPays(),[sabi,sabihin]=sigaw(h),NG=st.person('rey').n;let mode='learn',e=70,ph=0,n=0,hits=0,fly=null,good=false,last=0,dir=1,daya=new Set(),lipat=0,tagal=0,bilis=1.15;const an=tanghal(cv);
   const alis=kumpas(k=>{if(k==='taas'&&(mode==='learn'||mode==='go'))tap();},cv);
   const quit=()=>{stop();alis();removeEventListener('keydown',key,true);close();after();},key=q=>{if((q.key===' '||q.key==='Enter')&&document.activeElement!==out&&document.activeElement!==more){q.preventDefault();q.stopPropagation();if(!q.repeat)tap();}};
-  const learn=()=>{mode='learn';more.hidden=go.hidden=true;step.textContent='Practice';res.textContent='The dots reach out and come back. Swipe up anywhere to shoot when the last dot is in the ring.';go.textContent='Shoot';};
-  const ready=f=>{mode='ready';if(f)st.S.alam.bola=1;more.hidden=!!f;fly=null;step.textContent=f?'You have it!':'Free throws';res.textContent='Five shots. '+(pay?'Your team gives you ₱30 for each one that goes in. Uses '+st.SHOOT+' lakas.':'Just for fun right now.')+' Swipe up to shoot.';go.textContent='Start';go.hidden=false;out.hidden=false;};
-  const next=()=>{({ph,bilis}=tira(n));e=93+Math.sin(ph-1.5)*31;dir=1;tagal=0;lipat=daya.has(n)?.5+Math.random()*1.1:0;fly=null;step.textContent=`Shot ${n+1} of 5`;go.textContent='Shoot';res.textContent='';};
-  const tap=()=>{if(mode==='ready'){mode='simula';n=hits=0;daya=dalawa();out.hidden=more.hidden=go.hidden=true;step.textContent='Papunta sa court: to the line';res.textContent='You dribble up to the line. '+LAKTAW;return an.simula((g,p,T)=>bolaSimula(G.hagis,g,p,T),()=>{mode='go';next();});}if(fly!=null||(mode!=='go'&&mode!=='learn'))return;fly=0;good=Math.abs(e-104)<8.5;sfx('cut');};
-  const wakas=()=>{mode='wakas';step.textContent='Tapos na! '+hits+' of 5';res.textContent=(hits?'The whole court claps. ':'Next time! They clap anyway. ')+LAKTAW;an.wakas((g,p,T)=>bolaWakas(G.hagis,g,p,T,{hits}),end);};
+  const learn=()=>{mode='learn';more.hidden=go.hidden=true;isulat(step,'Practice');isulat(res,'The dots reach out and come back. Swipe up anywhere to shoot when the last dot is in the ring.');go.textContent='Shoot';};
+  const ready=f=>{mode='ready';if(f)st.S.alam.bola=1;more.hidden=!!f;fly=null;isulat(step,f?'You have it!':'Free throws');isulat(res,'Five shots. '+(pay?'Your team gives you ₱30 for each one that goes in. Uses '+st.SHOOT+' lakas.':'Just for fun right now.')+' Swipe up to shoot.');go.textContent='Start';go.hidden=false;out.hidden=false;};
+  const next=()=>{({ph,bilis}=tira(n));e=93+Math.sin(ph-1.5)*31;dir=1;tagal=0;lipat=daya.has(n)?.5+Math.random()*1.1:0;fly=null;isulat(step,`Shot ${n+1} of 5`);go.textContent='Shoot';isulat(res,'');};
+  const tap=()=>{if(mode==='ready'){mode='simula';n=hits=0;daya=dalawa();out.hidden=more.hidden=go.hidden=true;isulat(step,'Papunta sa court: to the line');isulat(res,'You dribble up to the line. '+LAKTAW);return an.simula((g,p,T)=>bolaSimula(G.hagis,g,p,T),()=>{mode='go';next();});}if(fly!=null||(mode!=='go'&&mode!=='learn'))return;fly=0;good=Math.abs(e-104)<8.5;sfx('cut');};
+  const wakas=()=>{mode='wakas';isulat(step,'Tapos na! '+hits+' of 5');isulat(res,(hits?'The whole court claps. ':'Next time! They clap anyway. ')+LAKTAW);an.wakas((g,p,T)=>bolaWakas(G.hagis,g,p,T,{hits}),end);};
   const end=()=>{mode='end';stop();alis();removeEventListener('keydown',key,true);const g2=st.larongLiga(hits);sfx('goal');panel('Free throws',h('div.served',{},pic(G.RING(),3),h('p',{},hits+' of 5. '+(hits>4?'“Import! Import!” They think you are a professional.':hits>2?'“Ang galing!” The whole bench is standing.':'“Next time, next time!” They clap anyway.')),this.premyo({piso:g2,pagod:g2?st.SHOOT:0})),{small:true,foot:[btn('Play again',()=>this.bola('ready'),'plain'),btn('Salamat!',()=>{close();after();})]});after();};
-  const stop=loop(T=>{const dt=Math.min(.05,T-last);last=T;if(an.uri)sabihin('');if(an.hakbang())return;if(fly==null){if(mode!=='ready')ph+=dir*dt*(mode==='learn'?.9:bilis);e=93+Math.sin(ph-1.5)*31;if(mode==='go'&&lipat&&(tagal+=dt)>lipat){lipat=0;dir=-1;sfx('tap');res.textContent='Hangin! (wind!) The dots turned back.';}}
-   else{const was=fly;fly+=dt*1.5;if(was<1&&fly>=1){sfx(good?'good':'no');res.textContent=good?(Math.abs(e-104)<3?'Swak! Nothing but net.':'Pasok! It is in.'):e<104?'Too short.':'Too far.';}
+  const stop=loop(T=>{const dt=Math.min(.05,T-last);last=T;if(an.uri)sabihin('');if(an.hakbang())return;if(fly==null){if(mode!=='ready')ph+=dir*dt*(mode==='learn'?.9:bilis);e=93+Math.sin(ph-1.5)*31;if(mode==='go'&&lipat&&(tagal+=dt)>lipat){lipat=0;dir=-1;sfx('tap');isulat(res,'Hangin! (wind!) The dots turned back.');}}
+   else{const was=fly;fly+=dt*1.5;if(was<1&&fly>=1){sfx(good?'good':'no');isulat(res,good?(Math.abs(e-104)<3?'Swak! Nothing but net.':'Pasok! It is in.'):e<104?'Too short.':'Too far.');}
     if(fly>=2.1){fly=null;if(mode==='learn'){if(good)return ready(true);res.textContent+=' Try again, this is practice.';}else{hits+=good?1:0;n++;if(n>4)return wakas();next();}}}
    const on=mode==='learn'||mode==='go',tama=on&&fly==null&&Math.abs(e-104)<8.5;sabihin(!on||fly!=null?'':NG+': '+(tama?'Tira! (shoot, swipe up!)':'Hintay... (wait)'),tama);
-   if(mode!=='end')G.hagis(g,{e,fly,good,T});});
+   if(mode!=='end')G.hagis(g,{e,fly,good,T});},cv,()=>{alis();removeEventListener('keydown',key,true);});
   panel('Liga: free throws',h('div.cooking.laro',{},cv,h('div',{},sabi,step,res)),{small:true,locked:true,foot:[out,more,go]});addEventListener('keydown',key,true);p==='learn'?learn():ready(false);
  },
  // ---- a day with the children: choose three colors
@@ -227,7 +229,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  },
  // ---- a scene at 10 hearts
  kuwento(id,then){
-  const K=KUWENTO[id],cv=h('canvas',{width:156,height:112,role:'img','aria-label':K.n}),g=cv.getContext('2d');let i=0;const stop=loop(T=>{g.imageSmoothingEnabled=false;G.eksena(g,id,i,T);});
+  const K=KUWENTO[id],cv=h('canvas',{width:156,height:112,role:'img','aria-label':K.n}),g=cv.getContext('2d');let i=0;const stop=loop(T=>{g.imageSmoothingEnabled=false;G.eksena(g,id,i,T);},cv,()=>{});
   const ulam=k=>Object.keys(st.S.inv).find(q=>q.startsWith('d_'+k+'_')),body=h('div.kuwento',{},cv,h('div.handa',{})),foot=h('div.menu',{});
   const end=()=>{stop();st.tapusin(id);sfx('goal');after();panel(K.n,h('div.served',{},pic(G.LARAWAN(id),3.2),h('p',{},K.photo),this.premyo({iba:INIWAN[id]}),h('p.note',{},'Photos are kept in Baul ni Lola.')),{small:true,locked:true,foot:btn('Salamat po',()=>{close();after();then&&then();})});};
   const show=()=>{const q=K.steps[i];body.lastChild.replaceChildren(pic(A.FACE(q.w),2.6,'face'),h('p',{'aria-live':'polite'},h('strong.red',{},(q.w==='lola'?'Lola':st.person(q.w).n)+': '),q.raw?q.t:'“'+q.t+'”'));

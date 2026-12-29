@@ -9,7 +9,7 @@ const maliit=d=>DISH[d].n.toLowerCase();
 export const PABILI=d=>'Pabili po ng '+maliit(d)+'.';
 // version 125: the order as words to tap. Which dish it is, is the puzzle: its name stays plain until a pick was judged
 export const PABILI_W=(d,hatol)=>hatol?'['+PABILI(d)+']':'[Pabili po ng] '+maliit(d)+'.';
-export const kainanUI=({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,gold,hearBtn,words})=>{
+export const kainanUI=({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,gold,hearNa,words})=>{
  const sabi=(id,t)=>h('div.handa',{},pic(A.FACE(id),2.4,'face'),h('p',{},'“'+t+'”'));
  const tik=(on,t)=>h('li',{},h('span'+(on?'.ok':''),{},(on?'✓ ':'· ')+t));
  const itago=sc=>{after();sc.save();sc.tindaAyos?.();};
@@ -78,7 +78,7 @@ export const kainanUI=({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,g
   const L=k.menu.filter(Boolean),s=L.find(q=>q[0]===sel)||L[0],F=s&&st.info(s[0]);
   // the same line is kept while you look at the dishes, so a word you tapped stays in English
   const susi=[c.id,c.dish,k.pila.length,!!k.mali].join();if(sel===''||linya?.susi!==susi){const e=h('p.help',{role:'status'},k.mali?'Please, may I have '+maliit(c.dish)+'? Try again.':st.S.lang<2?'Pabili po ng … = may I buy …, please.':'Tap a word to see what it means.');
-   linya={susi,l:[h('div.line',{'aria-live':'polite'},words(PABILI_W(c.dish,!!k.mali),e),hearBtn(t)),e]};}
+   linya={susi,l:[h('div.line',{'aria-live':'polite'},words(PABILI_W(c.dish,!!k.mali),e),hearNa(t,!k.mali)),e]};}
   panel('Tanghalian: lunch',[h('div.handa',{},pic(A.FACE(c.id),3,'face'),h('div',{},h('strong',{},n),linya.l)),
    h('p.note',{},k.pila.length+(k.pila.length>1?' people':' person')+' waiting. Give them what they ask for.'),
    h('div.laman.benta.tinda',{},L.map(q=>{const f=st.info(q[0]);return this.selda({k:q[0],n:f.name,b:q[1],star:f.stars,on:q===s,aria:f.name+', '+q[1]+' left',go:()=>{sfx('tap');keepScroll(()=>this.tanghalian(q[0]));}});}))],
