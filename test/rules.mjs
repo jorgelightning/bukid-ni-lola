@@ -1026,4 +1026,33 @@ t('v151: who starts sungka is drawn fresh each game, about half the time Lolo, a
  const src=rd('src/laro.js');assert(src.includes("say('Ako muna, apo! (me first, grandchild)'")&&src.includes("sabiKusa('Ako muna, apo!')")&&src.includes('tm=setTimeout(()=>play(1,lolo(b)),2400)'));
  assert(src.includes("una=tulong?0:pilit!=null?+pilit:sinoUna()")&&src.includes("una?muna():mine("));assert(src.includes("'simula',{n:'Sungka'")&&src.includes("'wakas',{n:'Sungka'"),'its own opening and ending stay');
  assert(rd('tools/voice.mjs').includes("add(2,'Ako muna, apo!')"));const v=rd('src/bersyon.js');assert(Number(v.match(/export const N=(\d+)/)[1])>=151);assert(rd('src/turo.js').includes('Sometimes you start, sometimes Lolo does.'));});}
+t('v152: every building with no inside yet has one renovation sign, listed in one place, that covers no door, window, person or bench, and costs nothing',()=>{
+ const rd=n=>fs146.readFileSync(new URL('../'+n,import.meta.url),'utf8'),I=MP.INAAYOS;
+ assert.deepEqual(Object.keys(I).sort(),['aklatan','coop','health','kainan','panaderya','simbahan']);
+ for(const[id,q]of Object.entries(I))assert(MAPS[q.map].spots.some(s=>s.id===id),id+' has a door');
+ // the school and the house can be walked into: no sign
+ assert(!I.eskwela&&!I.pasukan&&!I.door);
+ // a sign is 33 wide and 20 tall, standing on x,y
+ const box=(x,y)=>[x-16,y-19,x+17,y+1],hit=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+ const town=Object.entries(I).filter(([,q])=>q.map==='bayan').map(([id,q])=>[id,box(q.x,q.y)]);
+ // doors and windows of the buildings, people who stand in town, benches and the pier
+ const iwasan={'church door':[195,80,222,128],'church windows':[196,61,222,77],'church annex windows':[250,80,259,119],'bakery door':[314,96,328,128],'bakery window':[334,92,382,118],'clinic door':[380,158,394,192],'clinic window':[351,162,373,180],'library door':[285,551,296,572],'library windows':[269,550,312,563],'kainan counter':[84,500,172,560],'the pier':[320,566,352,642],'the court hoop':[40,570,72,607],'bench':[81,192,111,208],'bench 2':[305,196,335,208]};
+ for(const s of MAPS.bayan.spots)if(s.who&&s.x)iwasan[s.who]=[s.x-9,s.y-32,s.x+9,s.y+1];
+ for(const[id,b]of town){for(const[n,o]of Object.entries(iwasan))assert(!hit(b,o),id+' sign is on '+n);
+  for(const[i2,c]of town)if(i2!==id)assert(!hit(b,c),id+' and '+i2+' signs touch');
+  for(const s of MAPS.bayan.spots)if(s.at&&!s.who){const fx=s.at[0]*16+8,fy=s.at[1]*16+12;assert(!hit(b,[fx-5,fy-6,fx+5,fy]),id+' sign is where you stop at '+s.id);}}
+ // the coop, on every farm: the sign stands on ground kept clear, so nothing you build or plant can end up under it, and no tree or bush covers it
+ for(let n=0;n<200;n++)MP.sa(n,()=>{const F=MAPS.farm,o=F.o.K,b=box(I.coop.x+o[0]*16,I.coop.y+o[1]*16);
+  for(let y=b[1]>>4;y<=(b[3]-1)>>4;y++)for(let x=b[0]>>4;x<=(b[2]-1)>>4;x++)assert(!st.lapagan(x,y),'farm '+n+': something can be put under the sign at '+x+','+y);
+  for(const[k,x,y]of F.trees){const[w,hh]=k==='niyog'?[46,54]:k==='papaya'?[34,47]:k==='kalamansi'?[30,31]:[44,50];assert(!hit(b,[x*16+8-w/2,y*16+16-hh,x*16+8+w/2,y*16+16]),'farm '+n+': a tree covers the sign');}
+  for(const[x,y]of F.halaman)assert(!hit(b,[x*16,y*16,x*16+16,y*16+16]),'farm '+n+': a bush covers the sign');});
+ // the library and the kainan count only once they stand, and taking a line off the list takes the sign away
+ st.newGame(0);assert.deepEqual(Object.keys(I).filter(st.inaayos).sort(),['coop','health','panaderya','simbahan']);
+ S().pondo=['aklatan'];S().kain.b=2;assert(st.inaayos('aklatan')&&!st.inaayos('kainan'));S().kain.b=3;assert(st.inaayos('kainan'));
+ const was=JSON.stringify(S());for(const id in I)st.inaayos(id);assert.equal(JSON.stringify(S()),was,'asking changes nothing');
+ const keep=I.simbahan;delete I.simbahan;assert(!st.inaayos('simbahan'));I.simbahan=keep;
+ const[tl,en,pa]=MP.INAAYOS_SABI;assert.equal(tl,'Inaayos pa ang loob.');assert(en&&pa);assert(rd('tools/voice.mjs').includes("add(2,'Inaayos pa ang loob.')"));
+ assert(rd('src/balita.js').includes("' ('+en+') '+pa"),'the meaning is shown with it');
+ assert(rd('src/play.js').includes('this.spotBukas(id,who);if(!who&&st.inaayos(id)&&!st.visiting())ui.inaayos();'),'the door still opens as before, then says the line');
+ assert(Number(rd('src/bersyon.js').match(/export const N=(\d+)/)[1])>=152);});
 console.log(ran+' passed');

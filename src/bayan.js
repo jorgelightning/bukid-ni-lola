@@ -158,4 +158,8 @@ const SORBETES=()=>art('sorbetes',()=>mk(32,34,g=>{R(g,'#8a5a35',15,6,2,14);for(
 const AKLATAN=()=>art('aklatan',()=>mk(58,56,g=>{R(g,'#f3e2b8',4,20,50,36);R(g,'#d9c08a',4,50,50,6);roof(g,0,2,58,19,['#3b6ea8','#2c5686','#6a9bd0']);R(g,'#fff6cf',13,23,32,8);letters(g,R,'#23407a','AKLATAN',15,24);
  R(g,'#7a5a3a',24,35,11,21);R(g,'#a86f3a',25,36,9,20);R(g,'#ffd257',32,46,1,2);for(const x of[8,39]){R(g,'#7a5a3a',x,34,12,13);R(g,'#8fd3ee',x+1,35,10,11);for(let j=0;j<3;j++)for(let i=0;i<4;i++)R(g,['#d0392e','#3f8f6a','#ffd257','#b784d8'][(i+j)%4],x+2+i*2,37+j*3,1,2);R(g,'#7a5a3a',x+1,39+0,10,0);}
  R(g,'#b9b2a4',22,54,15,2);}));
-export{SILUNGAN,SORBETES,AKLATAN,KAINAN,KARPINTERYA,KARP_HARAP,JEEP,SIMBAHAN,PANADERYA,ESKWELA,BAKURAN,WATAWAT,KLASE,UPUAN,LAMESA,HEALTH,TABING,MERKADO,MESA,PUWESTO,RIZAL,ILAW,BANGKO,BANGKA,GROUND,TOP,LEFT,ride};
+// version 152: a hand-painted board on a sawhorse, the pail of paint under it
+const INAAYOS_KARATULA=()=>art('inaayos',()=>mk(33,20,g=>{for(const x of[4,27]){R(g,'#8a5a35',x,14,2,6);R(g,'#8a5a35',x-2,18,6,1);}
+ R(g,'#c98d52',1,1,31,15);R(g,'#f6e6c4',2,2,29,13);letters(g,R,'#23407a','INAAYOS',3,3);letters(g,R,'#a8442f','PA',13,9);
+ R(g,'#8a8f98',14,16,5,3);R(g,'#c9d1d6',14,16,5,1);R(g,'#a8442f',16,17,1,1);}));
+export{INAAYOS_KARATULA,SILUNGAN,SORBETES,AKLATAN,KAINAN,KARPINTERYA,KARP_HARAP,JEEP,SIMBAHAN,PANADERYA,ESKWELA,BAKURAN,WATAWAT,KLASE,UPUAN,LAMESA,HEALTH,TABING,MERKADO,MESA,PUWESTO,RIZAL,ILAW,BANGKO,BANGKA,GROUND,TOP,LEFT,ride};

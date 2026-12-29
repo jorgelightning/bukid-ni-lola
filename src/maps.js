@@ -40,7 +40,7 @@ bayan:{w:26,h:42,ground:()=>'t',field:()=>false,trees:[],town:true,
   {id:'who',who:'tonyo',x:184,y:469,at:[11,29]},
   {id:'who',who:'rey',x:344,y:270,at:[21,16]},
   {id:'who',who:'andres',x:88,y:203,at:[5,12]},
-  {id:'who',who:'liza',x:328,y:174,at:[20,10]},
+  {id:'who',who:'liza',x:328,y:166,at:[20,10]},
   {id:'who',who:'joy',x:166,y:164,at:[10,11]},
   {id:'who',who:'dong',at:[8,20],hit:[3,18,6,21]},
   {id:'health',x:362,y:193,at:[22,12]},
@@ -74,9 +74,19 @@ dagat:{w:20,h:28,ground:()=>'t',field:()=>false,trees:[],town:true,kabibe:[[3,12
  spots:[{id:'who',who:'kai',x:214,y:192,at:[13,11],hit:[13,10,14,11]},{id:'kubo',at:[12,9],hit:[10,5,14,9]},...[0,1,2].map(i=>({id:'tabla'+i,at:[4+i,8],hit:[4+i,6,4+i,8]})),{id:'karatula',at:[16,9],hit:[15,7,17,9]},{id:'bangka',at:[17,13],hit:[16,12,19,13]},{id:'uwi',at:[0,10],hit:[0,7,1,11]},{id:'alon',at:[9,15],hit:[0,15,19,27]}],
  start:[40,171]}};
 // ---- farms. One number makes one farm, always the same one. Number 0 is the old farm.
+// version 152: buildings with no inside of their own yet. Each one gets the sign "INAAYOS PA" beside its door, and its door says so.
+// x,y = where the sign stands (middle, ground). b = the farm block it moves with. When a building gets its inside, delete its line here
+export const INAAYOS={
+ simbahan:{map:'bayan',x:241,y:142},
+ panaderya:{map:'bayan',x:297,y:143},
+ health:{map:'bayan',x:329,y:192},
+ aklatan:{map:'bayan',x:338,y:548},
+ kainan:{map:'bayan',x:63,y:548},
+ coop:{map:'farm',b:'K',x:228,y:105}};
+export const INAAYOS_SABI=['Inaayos pa ang loob.','The inside is still being fixed.','It will open later.'];
 // The farm is four blocks that keep their shape: B the house, K the coop and the duyan, S the store, J the jeepney, T the fiesta table.
 // Every tile below is where it stands on farm 0; o says how far a block has moved.
-const SPOTS=[{id:'door',b:'B',at:[6,6],hit:[4,2,8,6]},{id:'coop',b:'K',at:[13,5],hit:[12,3,14,5]},{id:'duyan',b:'K',at:[16,5],hit:[15,4,17,5]},{id:'lusong',b:'B',at:[3,6],hit:[3,5,3,6]},{id:'crate',b:'B',at:[9,7],hit:[9,6,9,7]},{id:'banga',b:'B',at:[10,7],hit:[10,6,11,7]},{id:'kusina',b:'B',at:[1,6],hit:[0,4,2,6],gawa:1},{id:'balon',b:'B',at:[3,9],hit:[3,8,3,9],gawa:2},{id:'poso',b:'B',at:[10,9],hit:[10,8,10,9]},{id:'store',b:'S',at:[9,22],hit:[8,19,11,22]},{id:'board',b:'S',at:[5,22],hit:[5,21,5,22]},{id:'sign',b:'J',at:[25,22],hit:[25,21,25,22]},{id:'sakay',b:'J',at:[22,23],hit:[20,21,24,23]},{id:'table',b:'T',at:[16,22],hit:[15,21,18,22],fiesta:true}];
+const SPOTS=[{id:'door',b:'B',at:[6,6],hit:[4,2,8,6]},{id:'coop',b:'K',at:[12,5],hit:[12,3,14,5]},{id:'duyan',b:'K',at:[16,5],hit:[15,4,17,5]},{id:'lusong',b:'B',at:[3,6],hit:[3,5,3,6]},{id:'crate',b:'B',at:[9,7],hit:[9,6,9,7]},{id:'banga',b:'B',at:[10,7],hit:[10,6,11,7]},{id:'kusina',b:'B',at:[1,6],hit:[0,4,2,6],gawa:1},{id:'balon',b:'B',at:[3,9],hit:[3,8,3,9],gawa:2},{id:'poso',b:'B',at:[10,9],hit:[10,8,10,9]},{id:'store',b:'S',at:[9,22],hit:[8,19,11,22]},{id:'board',b:'S',at:[5,22],hit:[5,21,5,22]},{id:'sign',b:'J',at:[25,22],hit:[25,21,25,22]},{id:'sakay',b:'J',at:[22,23],hit:[20,21,24,23]},{id:'table',b:'T',at:[16,22],hit:[15,21,18,22],fiesta:true}];
 const SOLID={B:[...block(4,4,8,6),'9,7','10,7','11,7','10,9','3,6'],K:[...block(12,4,14,5),...block(15,5,18,5)],S:[...block(8,21,11,22),'5,22'],J:['25,22',...block(20,23,24,24)],T:[]};
 // tiles that must stay open: what you can build later, where people stand, where eggs lie and where the fiesta table goes
 const OPEN={B:[[0,4,2,6],[3,8,3,9],[6,7,6,7]],K:[[11,6,17,7]],T:[[14,21,18,22],[18,23,18,23]],J:[[19,21,22,25]],S:[]};

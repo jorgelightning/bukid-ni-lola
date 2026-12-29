@@ -6,7 +6,8 @@ import*as st from'./state.js';
 import{CROPS,ITEMS,ENG,DISH,SEASONS}from'./data.js';
 import{BUKSAN}from'./tahanan.js';
 import{PALAMUTI}from'./pangarap.js';
-import{sfx}from'./audio.js';
+import{sfx,sabiKusa}from'./audio.js';
+import{INAAYOS_SABI}from'./maps.js';
 const $=id=>document.getElementById(id),still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FRUIT=['niyog','mangga','sampalok','papaya','malunggay','kalamansi'],LUTO_NA=['kanin','pandesal','atsara','maalat','daing'],GAMIT=['lana','kabibe','kahoy','bato','kawayan','darak','patubig'];
 export const BULSA=[['Pagkain','food','kanin','Cooked food and drinks go here. Cook at the kalan.'],['Ani','harvest','kamatis','Crops and fruit go here. Pick ripe plants and shake the trees.'],['Sangkap','to cook','itlog','Eggs, fish, meat and sauces go here. Aling Nena sells some.'],['Binhi','seeds','s_kangkong','Seeds go here. Aling Nena sells them down the road.'],['Gamit','things','kahoy','Wood, stone and feed go here. Clear stumps and rocks with the itak.']];
@@ -18,6 +19,9 @@ export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScrol
  toast(t,sa){
   if(this.scene?.live&&!bukas())return this.ulap(t,sa);
   const e=$('toast');e.replaceChildren(t);e.hidden=false;e.style.top='';e.classList.remove('in');void e.offsetWidth;e.classList.add('in');clearTimeout(tT);tT=setTimeout(()=>{e.hidden=true;},2600);},
+ // version 152: the inside is still being fixed. In a menu it is a slip at the top of it; on the farm it joins the note over your head
+ inaayos(){const[tl,en,pa]=INAAYOS_SABI,slip=h('p.inaayos',{},h('strong',{},tl),' ('+en+') '+pa),body=document.querySelector('.panel .body');sabiKusa(tl);
+  if(body)return body.prepend(slip);const u=$('ulap'),dati=u.hidden?'':u.textContent;this.toast(h('span',{},dati?h('span',{},dati+' '):null,slip));},
  // a menu just closed: what it was still saying moves over your head
  habol(){const e=$('toast');if(e.hidden||!this.scene?.live)return;e.hidden=true;this.ulap(e.firstElementChild||e.textContent);},
  ulap(t,sa){const e=$('ulap');bub=t;kanino=sa||null;const haba=(t.textContent??t).length;e.replaceChildren(t);e.hidden=false;w=e.offsetWidth;ht=e.offsetHeight;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');clearTimeout(tB);tB=setTimeout(()=>{bub=null;e.hidden=true;},Math.max(2200,Math.min(5200,1100+haba*48)));this.sukat();this.sunod();},

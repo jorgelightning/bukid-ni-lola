@@ -4,7 +4,7 @@ import{CROPS,ITEMS,DISH,SEASONS,SEASON_SABI,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA
 import{DAYS,TAON,BUWAN,TAMPOK,TIANGGE,LIGA,GAWAAN,KAARAWAN,BIDA,lumangPetsa}from'./petsa.js';
 import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,ARAW_TINDA,PALMAX,BAKMAX,DAANMAX,bakod,KATULONG,saan}from'./pangarap.js';
 import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG,PABAON,NILALANG,KUMUSTA}from'./lang.js';
-import{MAPS,FRUIT,itakdaDaan,ilatag,itakda,loteRect,lumangLote,saLote,PRESYO,LW,LH}from'./maps.js';
+import{MAPS,FRUIT,itakdaDaan,ilatag,itakda,loteRect,lumangLote,saLote,PRESYO,LW,LH,INAAYOS}from'./maps.js';
 import{CLASSIC,SUIT,goodLook}from'./anyo.js';
 import{ARALIN,SAKIT}from'./aralin.js';
 import{umaga as umagaKainan,benta as kainanBenta,nagtanong,natupad}from'./kainan.js';
@@ -125,6 +125,8 @@ export const isFiesta=()=>mesaOn(S.buwan,S.day);
 export const susunodMesa=()=>{for(let i=0;i<TAON;i++){const[b,d]=petsa(today()+i);if(mesaOn(b,d))return{...TAMPOK[b],n:i,b,d};}};
 // the place itself, without what has grown or been dug on it
 export const solidAt=(map,x,y)=>{const M=MAPS[map];return x<0||y<3||x>=M.w||y>=M.h||M.ground(x,y)==='w'||M.solid.has(x+','+y);};
+// version 152: does this building stand, with no inside yet? The library and the kainan only count once they are built
+export const inaayos=id=>!!INAAYOS[id]&&(id!=='aklatan'||mayPondo('aklatan'))&&(id!=='kainan'||S.kain?.b>2);
 // things you built, and the school garden, stand in the way too
 const tayo=(map,x,y)=>map==='farm'?(S.gawa>0&&MAPS.farm.tayo[0].includes(x+','+y))||(S.gawa>1&&balonAt().join()===x+','+y):(map==='bayan'&&(mayPondo('silungan')&&y===17&&x>3&&x<7||mayPondo('sorbetes')&&y===27&&(x===16||x===17)||mayPondo('aklatan')&&x>15&&x<20&&y>32&&y<36||tapos('esk')&&x>0&&x<4&&y>8&&y<12||S.kain?.b>1&&x>4&&x<11&&y>32&&y<35));
 export const solid=(map,x,y)=>{const M=MAPS[map],k=x+','+y;if(tayo(map,x,y)||(map==='farm'&&(harang().has(k)||tindaDito(k))))return true;if(M.inside)return!M.inside(x,y)||M.solid.has(k)||!!M.gubat&&hadlang(M,k);
