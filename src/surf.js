@@ -121,7 +121,7 @@ export const surf=({h,pic,btn,stars,panel,close,after})=>({
    if(on){if(!call&&i<l.length&&(wait-=dt)<0){const k=l[i],m=mode==='go'&&mali&&mali.i===i?mali.k:null;call={k:m??k,p:0,s:i++,nr:i,v:tulin(bilis,i)*(m==null?1:.85)};if(m!=null)call.to=k;rows.push(call);sigaw(call.k);}
     if(call&&call.to!=null&&call.p>=BAWI){call.k=call.to;call.to=null;call.ay=1;sfx('tap');sigaw(call.k,1);}
     for(const r of rows){r.p+=(mode==='learn'?34:r.v)*dt/126;if(r.done)continue;const[pa,pb]=PUWESTO[r.k],sx=170-(170-pa)*r.p;if(r.p>=1||(r.p>.35&&sx-x<16&&Math.abs(pb-y)<22&&tamaBa(r.k,x,y)))tingnan(r);}rows=rows.filter(r=>r.p<1.8);
-    if(!call&&i>=l.length&&(tapos+=dt)>1.5){if(mode==='learn'){if(l.length)handa(true);}else{mode='uwi';hawak=null;tawag.hidden=true;hakbang('Pauwi: riding in');say('The white water carries you back to the beach. '+LAKTAW);sfx('water');an.wakas((g,p,T)=>dalampasigan(g,p,true,T),end);return;}}}
+    if(!call&&i>=l.length&&(tapos+=dt)>1.5){if(mode==='learn'){if(l.length)handa(true);}else{mode='uwi';out.hidden=true;hawak=null;tawag.hidden=true;hakbang('Pauwi: riding in');say('The white water carries you back to the beach. '+LAKTAW);sfx('water');an.wakas((g,p,T)=>dalampasigan(g,p,true,T),end);return;}}}
    // the curl closes in while Kai calls Kanan, and falls back after
    const c=call?call.k:null;curl+=((c===4?Math.min(1,call.p*1.15):0)-curl)*Math.min(1,dt*5);
    fx=fx.filter(q=>T-q[2]<.8);if(mode==='ready'){usapan(g,T);silip();galawPad();if(!tawag.hidden)tawag.hidden=true;return;}alonan(g,{T,x,y,tx,ty,rows,call:c,wob:T-wob<.9,sc,fx,ilaw:on,curl,liko,vy,bakas});silip();galawPad();

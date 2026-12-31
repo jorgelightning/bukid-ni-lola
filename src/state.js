@@ -201,12 +201,16 @@ export const lupa=(x,y)=>{const k=x+','+y,F=MAPS.farm;return x>=0&&y>=3&&x<F.w&&
 export const lapagan=(x,y)=>{const k=x+','+y,F=MAPS.farm;return x>=0&&y>=3&&x<F.w&&y<F.h&&(F.lupaLang(x,y)==='g'||F.handa(x,y))&&!F.field(x,y)&&!F.solid.has(k)&&!F.bukas.has(k)&&!tindaDito(k);};
 // where you can walk from the door, on an empty farm or with things standing in the way
 const lakad=(no,wala)=>{const F=MAPS.farm,from=F.spots[0].at,seen=new Set([from.join()]),Q=[from];for(const[x,y]of Q)for(const[a,b]of TABI){const X=x+a,Y=y+b,k=X+','+Y;if(seen.has(k)||no.has(k)||X<0||Y<3||X>=F.w||Y>=F.h||F.ground(X,Y)==='w'||F.solid.has(k)&&!wala?.has(k))continue;seen.add(k);Q.push([X,Y]);}return seen;};
-const TABI=[[0,1],[1,0],[-1,0],[0,-1]],beside=(s,x,y)=>TABI.some(([a,b])=>s.has((x+a)+','+(y+b)));let DATI0={};
+const TABI=[[0,1],[1,0],[-1,0],[0,-1]],beside=(s,x,y)=>TABI.some(([a,b])=>s.has((x+a)+','+(y+b)));
 // everything you could reach on an empty farm must still be in reach, and no open ground may be walled in
-const abot=extra=>{const F=MAPS.farm,o=(DATI0.n===F.n+F.sig?DATI0:DATI0={n:F.n+F.sig,s:lakad(new Set())}).s,no=new Set([...harang(),...extra]),s=lakad(no);for(const k of o)if(!s.has(k)&&!no.has(k))return false;return[...F.spots.map(q=>q.at),...F.trees.filter(t=>FRUIT[t[0]]).map(t=>[t[1],t[2]])].every(([x,y])=>!beside(o,x,y)||beside(s,x,y));};
+// version 159: what is built (tindahan, balon, kusina) counts as a wall too, and what is asked is only whether this new thing cuts off something you can walk to now
+const gusaliDito=()=>[...(S.tinda?.b>1?tindaTiles():[]),...(S.gawa>1?[balonAt().slice(0,2).join()]:[]),...(S.gawa>0?MAPS.farm.tayo[0]:[])];
+const abot=extra=>{const F=MAPS.farm,na=[...harang(),...gusaliDito()],o=lakad(new Set(na)),no=new Set([...na,...extra]),s=lakad(no);for(const k of o)if(!s.has(k)&&!no.has(k))return false;
+ if(S.tinda?.b>1){const{x,y}=tindaAt(),harap=[x+','+(y+2),(x+1)+','+(y+2)];if(harap.some(k=>o.has(k))&&!harap.some(k=>s.has(k)))return false;}
+ return[...F.spots.map(q=>q.at),...F.trees.filter(t=>FRUIT[t[0]]).map(t=>[t[1],t[2]])].every(([x,y])=>!beside(o,x,y)||beside(s,x,y));};
 export const naroon=(x,y)=>S.palamuti.findIndex(q=>lapag(...q).includes(x+','+y));
 // '' when it can stand there, or why not. me = the tile you stand on
-export const bakante=(k,x,y,me='')=>{const l=lapag(k,x,y);if(!l.every(t=>lapagan(...t.split(',').map(Number))))return'It needs open grass or a path'+(PALAMUTI[k].w>1?', '+PALAMUTI[k].w+' tiles wide':'')+'.';if(l.some(t=>{const c=t.split(',').map(Number);return naroon(...c)>=0||malaki(...c);}))return'Something already stands there.';if(PALAMUTI[k].ok)return'';if(l.includes(me))return'You are standing there.';return abot(l)?'':'That would block the way.';};
+export const bakante=(k,x,y,me='')=>{const l=lapag(k,x,y);if(!l.every(t=>lapagan(...t.split(',').map(Number))))return'It needs open grass or a path'+(PALAMUTI[k].w>1?', '+PALAMUTI[k].w+' tiles wide':'')+'.';if(l.some(t=>{const c=t.split(',').map(Number);return naroon(...c)>=0||malaki(...c);}))return'Something already stands there.';if(PALAMUTI[k].ok)return'';if([].concat(me).some(t=>l.includes(t)))return'You are standing there.';return abot(l)?'':'That would block the way.';};
 // made by Mang Isko: they wait in the bayong (S.gamit) until you place them with the Palamuti tool
 export const gamitList=()=>Object.keys(PALAMUTI).filter(k=>k!=='batong'&&(S.gamit?.[k]|0)>0);
 export const mayPalamuti=()=>true; // dirt paths need nothing but lakas, so the tool is always there
@@ -319,7 +323,7 @@ export const punlaList=()=>Object.keys(PUNO.p).filter(k=>(S.punla?.[k]|0)>0);
 export const presyoPunla=k=>Math.round(PUNO.p[k]*(1-.03*Math.min(10,S.hearts.puring||0))/5)*5;
 export const punoNote=()=>S.max<PUNO.lakas?'Planting a tree is heavy work. You need a top lakas of '+PUNO.lakas+'. Yours is '+S.max+'.':'';
 export const biliPunla=k=>{if(!PUNO.p[k])return'No such seedling.';const m=punoNote();if(m)return m;const p=presyoPunla(k);if(S.gold<p)return'You need '+peso(p-S.gold)+' more.';S.gold-=p;S.punla={...S.punla,[k]:(S.punla?.[k]|0)+1};return'';};
-export const punoPuwede=(x,y,me='')=>!bakanteLupa(x,y)?'A tree needs open, clear ground.':x+','+y===me?'You are standing there.':abot([x+','+y])?'':'That would block the way.';
+export const punoPuwede=(x,y,me='')=>!bakanteLupa(x,y)?'A tree needs open, clear ground.':[].concat(me).includes(x+','+y)?'You are standing there.':abot([x+','+y])?'':'That would block the way.';
 // a seedling is young for 3 days, less when you are good friends with Aling Puring
 export const tanimNote=(k,x,y,me)=>(!(S.punla?.[k]>0)?punoNote()||'No seedling of that kind left. Aling Puring sells them.':S.puno.length>=PUNO.max?'Your farm has '+PUNO.max+' trees of your own. Cut one down first.':punoPuwede(x,y,me));
 export const tanimPuno=(k,x,y,me)=>{const m=tanimNote(k,x,y,me);if(m)return m;
@@ -908,7 +912,7 @@ const linisin=ts=>{const back=[];S.palamuti=S.palamuti.filter(q=>{const on=lapag
 export const lipat=(k,x,y)=>{if(!LAKI[k]||!gawaNa(k))return'It is not built yet.';const K=kamaAt(),m=kasya(k,x,y);if(m!==true)return m;
  if(S.gold<LIPAT)return'You need '+peso(LIPAT-S.gold)+' more.';if(!puwestoPili(k,x,y))return'It cannot stand there.';S.gold-=LIPAT;count('lipat');
  if(k==='punla'){const dala=[],ts=new Set(); // the plants travel with their beds
-  for(let j=0;j<2;j++)for(let i=0;i<4;i++){const o=(K[0]+i)+','+(K[1]+j);dala.push(S.grid[o]?.t==='soil'?S.grid[o]:{t:'soil'});delete S.grid[o];ts.add((x+i)+','+(y+j));}
+  for(let j=0;j<2;j++)for(let i=0;i<4;i++){const o=(K[0]+i)+','+(K[1]+j);dala.push(['soil','patubig'].includes(S.grid[o]?.t)?S.grid[o]:{t:'soil'});delete S.grid[o];ts.add((x+i)+','+(y+j));}
   const back=linisin(ts);[...ts].forEach((q,i)=>{S.grid[q]=dala[i];});return back;}
  return linisin(new Set(k==='tinda'?tindaTiles():[x+','+y]));};
 export const tindaTiles=()=>{const{x,y}=tindaAt();return[x+','+y,(x+1)+','+y,x+','+(y+1),(x+1)+','+(y+1)];};

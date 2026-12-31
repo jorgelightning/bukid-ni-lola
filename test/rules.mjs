@@ -1148,4 +1148,21 @@ t('v158: the second tap of a double tap never buys, sells, eats, cooks or gives'
  // every such button is made by the one btn that has the guard
  for(const f of['ui','benta','hapag','balita','tahanan','kainanui','kalaro','tulungan'])assert(!/h\('button[^']*bayad/.test(rd('src/'+f+'.js')),f);
  assert(rd('src/hapag.js').includes("fn,'bayad'+(off?'.dim':''))"));const b=rd('src/benta.js');for(const w of['Sell ','Buy '])assert(b.includes("'"+w+"'+n"),w);assert.equal(b.split("'bayad").length-1,3);assert(rd('src/tahanan.js').includes("'bayad'+(can(pili,n)?'':'.dim')"));});}
+{const rd=n=>fs146.readFileSync(new URL('../'+n,import.meta.url),'utf8');
+t('v159: nothing solid goes on any tile your body touches, not only the middle one',()=>{st.newGame(0);const F=MAPS.farm;S().gamit={bakod:9};S().punla={mangga:3};let xy=null;for(let y=6;y<30&&!xy;y++)for(let x=2;x<F.w-2;x++)if(!st.bakante('bakod',x,y,'')&&!st.bakante('bakod',x+1,y,'')){xy=[x,y];break;}
+ const[x,y]=xy,me=[x+','+y,(x+1)+','+y];for(const a of[x,x+1]){assert.equal(st.bakante('bakod',a,y,me),'You are standing there.');assert.equal(st.ilapag('bakod',a,y,me),'You are standing there.');}assert.equal(st.bakante('bakod',x+1,y,x+','+y),'');
+ let n=0;for(let b=6;b<30;b++)for(let a=1;a<F.w-1;a++)if(!st.punoPuwede(a,b,'')){n++;assert.equal(st.punoPuwede(a,b,['0,0',a+','+b]),'You are standing there.');}assert(n);
+ const u=rd('src/play.js');assert.equal(u.split('this.tapak()').length-1,3);assert(!u.includes("Math.floor(p.x/16)+','+Math.floor((p.y-4)/16)"));});
+t('v159: a patubig in the punlaan travels with it',()=>{st.newGame(0);S().gawa=3;S().gold=9999;const K=st.kamaAt(),k=K[0]+','+K[1];S().grid[k]={t:'patubig'};S().grid[(K[0]+1)+','+K[1]]={t:'soil',k:'kamatis',age:1};let ok=null;
+ for(let y=5;y<34&&!ok;y++)for(let x=0;x<28;x++)if((Math.abs(x-K[0])>5||Math.abs(y-K[1])>3)&&st.kasya('punla',x,y)===true){ok=[x,y];break;}
+ assert(Array.isArray(st.lipat('punla',...ok)));assert.equal(S().grid[ok.join()].t,'patubig');assert.equal(S().grid[(ok[0]+1)+','+ok[1]].k,'kamatis');assert.notEqual(S().grid[k]?.t,'patubig');});
+t('v159: at lunch the plate you pick is the plate that is served and paid',()=>{for(const m of[1,3]){st.newGame(0);const s=S();s.kain={...s.kain,b:3,menu:[['d_adobo_1',2],['d_adobo_3',2],null],pila:[{id:'ben',dish:'adobo'}],mali:0};const key='d_adobo_'+m,g=s.gold,r=KN.ihain('adobo',key);
+  assert(r.ok);assert.equal(r.p,st.info(key).p);assert.equal(s.gold,g+r.p+r.tip);assert.deepEqual(s.kain.menu.slice(0,2).map(q=>q[1]),m===1?[1,2]:[2,1]);}
+ S().kain.pila=[{id:'ben',dish:'adobo'}];assert.deepEqual(KN.ihain('pitlog','d_pitlog_1'),{ok:false});assert(rd('src/kainanui.js').includes('hain(F.dish,s[0])'));});
+t('v159: fences cannot shut you in beside the tindahan or the balon, nor close the front of the tindahan',()=>{const D=[[1,0],[-1,0],[0,1],[0,-1]];
+ const abot=a=>{const F=MAPS.farm,g=F.spots[0].at.join(),seen=new Set([a.join()]),Q=[a];for(const[x,y]of Q)for(const[p,q]of D){const X=x+p,Y=y+q,k=X+','+Y;if(k===g)return true;if(seen.has(k)||X<0||Y<3||X>=F.w||Y>=F.h||st.solid('farm',X,Y))continue;seen.add(k);Q.push([X,Y]);}return false;};
+ for(const[n,b,g,a]of[[11946,2,0,[21,4]],[22122,2,3,[19,4]],[49718,0,3,[15,23]],[49718,0,3,[17,23]]]){st.newGame(n);S().tinda.b=b;S().gawa=g;S().gamit={bakod:50};assert(abot(a),'open before '+n);let no=0;for(const[p,q]of D)if(!st.solid('farm',a[0]+p,a[1]+q)&&st.ilapag('bakod',a[0]+p,a[1]+q,a.join()))no++;assert(no,'one fence is refused '+n);assert(abot(a),'still open '+n);}
+ for(const n of[0,11946,22122]){st.newGame(n);S().tinda.b=2;S().gamit={bakod:50};const{x,y}=st.tindaAt(),F=MAPS.farm;for(let j=0;j<4;j++)for(let i=-2;i<4;i++)if(!st.solid('farm',x+i,y+j))st.ilapag('bakod',x+i,y+j,'0,0');assert([[x,y+2],[x+1,y+2]].some(c=>!st.solid('farm',...c)&&abot(c)),'the front stays open '+n);}
+ st.newGame(0);S().gamit={bakod:50};let ok=0;for(let y=8;y<30;y++)for(let x=2;x<20&&ok<20;x+=2)if(!st.ilapag('bakod',x,y,'0,0'))ok++;assert.equal(ok,20);});
+t('v159: Stop is gone on the ride back from surfing, like in the other games',()=>{assert(rd('src/surf.js').includes("mode='uwi';out.hidden=true;"));});}
 console.log(ran+' passed');

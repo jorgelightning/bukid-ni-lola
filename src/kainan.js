@@ -85,7 +85,8 @@ export const simulan=()=>{const k=kk();if(tanghaliNote())return false;if(k.pila.
  return k.pila.length>0;};
 export const nasaMenu=d=>kk().menu.findIndex(q=>q&&st.info(q[0]).dish===d);
 // give the first one in line a dish (or d='' to say it is all gone). Wrong: they ask again, nothing lost
-export const ihain=d=>{const S=st.S,k=kk(),c=k.pila[0];if(!c)return null;const i=nasaMenu(c.dish);
+// version 159: key = the very plate you picked, so two plates of one dish with different stars are not mixed up
+export const ihain=(d,key)=>{const S=st.S,k=kk(),c=k.pila[0];if(!c)return null;const j=key?k.menu.findIndex(q=>q&&q[0]===key&&st.info(key).dish===c.dish):-1,i=j<0?nasaMenu(c.dish):j;
  if(i<0){if(d){k.mali=1;return{ok:false};}k.pila.shift();k.mali=0;nagtanong(c.id);S.min+=5;return{ok:true,wala:true,id:c.id};}
  if(d!==c.dish){k.mali=1;return{ok:false};}
  const p=st.info(k.menu[i][0]).p,tip=k.mali?0:Math.round(p*KAINAN.tip);bawas(i);natupad(c.id,c.dish);S.gold+=p+tip;st.count('earned',p+tip);st.count('pabili');k.pila.shift();k.mali=0;S.min+=10;return{ok:true,p,tip,id:c.id};};

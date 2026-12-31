@@ -72,7 +72,7 @@ export const kainanUI=({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,g
  // ---- lunchtime: they order in Tagalog, you pick the dish. A wrong pick only makes them say it again, with English
  tanghalian(sel=''){
   const S=st.S,k=S.kain,c=k.pila[0];if(!c)return this.kainan();
-  const t=PABILI(c.dish),n=st.person(c.id).n,hain=d=>{const r=K.ihain(d);if(!r)return;if(!r.ok){sfx('no');return keepScroll(()=>this.tanghalian(sel));}
+  const t=PABILI(c.dish),n=st.person(c.id).n,hain=(d,key)=>{const r=K.ihain(d,key);if(!r)return;if(!r.ok){sfx('no');return keepScroll(()=>this.tanghalian(sel));}
     sfx(r.wala?'tap':'coin');after();this.scene.save();if(r.wala)this.toast(n+': “Sige po, sa susunod na lang.”');else this.abot(n+': “Salamat po! Ang sarap!”',{piso:r.p,iba:[r.tip?['piso','+'+peso(r.tip)+' tip']:null]});
     if(k.pila.length)return this.tanghalian();tagpo({h,panel},'wakas',{n:'Tanghalian: lunch',t:'Tapos na ang tanghalian',s:'Everyone has eaten. Salamat po!'},(g,p,T)=>kainWakas(g,p,T,kumain||{tao:[c.id],ulam:[]}),()=>this.kainan());};
   const L=k.menu.filter(Boolean),s=L.find(q=>q[0]===sel)||L[0],F=s&&st.info(s[0]);
@@ -82,6 +82,6 @@ export const kainanUI=({h,pic,item,btn,stars,panel,close,after,keepScroll,peso,g
   panel('Tanghalian: lunch',[h('div.handa',{},pic(A.FACE(c.id),3,'face'),h('div',{},h('strong',{},n),linya.l)),
    h('p.note',{},k.pila.length+(k.pila.length>1?' people':' person')+' waiting. Give them what they ask for.'),
    h('div.laman.benta.tinda',{},L.map(q=>{const f=st.info(q[0]);return this.selda({k:q[0],n:f.name,b:q[1],star:f.stars,on:q===s,aria:f.name+', '+q[1]+' left',go:()=>{sfx('tap');keepScroll(()=>this.tanghalian(q[0]));}});}))],
-   {side:gold(),onclose:close,foot:this.kahera(F?F.name:'Nothing left',F?.stars,[F?DISH[F.dish].eng:'The menu is empty.'],this.bilangan({quick:btn(['Wala na po, pasensya na.',h('small',{style:'display:block'},'sorry, there is none')],()=>hain(''),'plain'),act:F?this.gawin('Serve 1','',()=>hain(F.dish)):null}))});
+   {side:gold(),onclose:close,foot:this.kahera(F?F.name:'Nothing left',F?.stars,[F?DISH[F.dish].eng:'The menu is empty.'],this.bilangan({quick:btn(['Wala na po, pasensya na.',h('small',{style:'display:block'},'sorry, there is none')],()=>hain(''),'plain'),act:F?this.gawin('Serve 1','',()=>hain(F.dish,s[0])):null}))});
  }
 };};
