@@ -472,10 +472,12 @@ export const cookCost=id=>({en:(DISH[id].easy?3:COOK.en)/(lutoLv(id)?2:1),min:DI
 export const cookNote=id=>S.en<cookCost(id).en?'You are too tired to cook. Eat something or sleep first.':DISH[id].allDay&&S.min>=COOK.by?'Lechon turns over the coals all day. Start before noon.':'';
 const pass=m=>{S.min=Math.min(1435,S.min+m);};
 export const cookRice=()=>{if(!has('palay'))return false;add('palay',-1);add('kanin',4);count('rice');return true;};
-export const spend=(id,x=1)=>{if(!recipe(id).ok||cookNote(id)||x>1&&!doble(id))return false;const c=cookCost(id);S.en-=c.en;if(DISH[id].allDay)S.min=COOK.done;else pass(c.min);for(const k in DISH[id].need)add(k,-DISH[id].need[k]*x);return true;};
+// version 158: a dish you started but never finished (the game closed, or another window took its place) gives everything back: the ingredients, the lakas and the time. q: only if it is still that same dish
+export const ibalikLuto=q=>{const l=S.niluluto;if(!l||q&&q!==l)return false;delete S.niluluto;const d=DISH[l.id];if(!d)return false;for(const k in d.need)add(k,d.need[k]*(l.x===2?2:1));S.en=Math.min(S.max,S.en+(+l.en||0));if(l.m&&S.min===l.m[1])S.min=l.m[0];return true;};
+export const spend=(id,x=1)=>{ibalikLuto();if(!recipe(id).ok||cookNote(id)||x>1&&!doble(id))return false;const c=cookCost(id),m=S.min;S.en-=c.en;if(DISH[id].allDay)S.min=COOK.done;else pass(c.min);for(const k in DISH[id].need)add(k,-DISH[id].need[k]*x);S.niluluto={id,x,en:c.en,m:[m,S.min]};return true;};
 // the dirty kitchen: two fires make 2 portions of the same dish. Double the ingredients, the same time and lakas, one cook
 export const doble=id=>S.gawa>=1&&!DISH[id].allDay&&recipe(id).open&&Object.keys(DISH[id].need).every(n=>has(n,DISH[id].need[n]*2));
-export const finish=(id,stars,x=1)=>{S.luto[id]=luto(id)+1;const t=timpla(id),k='d_'+id+'_'+stars+(t?'_'+t:'');add(k,serves(id)*x);count('cook');S.best[id]=Math.max(S.best[id]||0,stars);S.stat.dishes=cooked();S.lutoin=(S.lutoin||[]).filter(q=>q!==id);return k;};
+export const finish=(id,stars,x=1)=>{delete S.niluluto;S.luto[id]=luto(id)+1;const t=timpla(id),k='d_'+id+'_'+stars+(t?'_'+t:'');add(k,serves(id)*x);count('cook');S.best[id]=Math.max(S.best[id]||0,stars);S.stat.dishes=cooked();S.lutoin=(S.lutoin||[]).filter(q=>q!==id);return k;};
 // version 121: dishes marked to cook later. The mark comes off when the dish is cooked, or by tapping it again
 export const markado=()=>S.dalaw?[]:(S.lutoin||[]).filter(k=>DISH[k]);
 export const markahan=id=>{if(S.dalaw||!DISH[id])return false;const on=markado().includes(id);if(!on&&!recipe(id).open)return false;S.lutoin=on?markado().filter(k=>k!==id):[...markado(),id];return!on;};
@@ -1037,7 +1039,7 @@ const BINTANA='bukid-bintana';let bintana='';
 export const angkinin=()=>{const b=Math.random().toString(36).slice(2);try{store.setItem(BINTANA,b);bintana=b;}catch(e){}};
 export const nasaIba=()=>{if(!bintana)return false;try{const b=store.getItem(BINTANA);return!!b&&b!==bintana;}catch(e){return false;}};
 // version 130: all or nothing. If anything in the new farm fails, the farm that was here stays
-const palitan=o=>{const was=S;try{S=aklatAyos(ayosBago(upgrade(o)));ilatag(S.bukid);ayosLupa();return true;}catch(e){S=was;try{if(was){ilatag(was.bukid);ayosLupa();}}catch(q){}return false;}};
+const palitan=o=>{const was=S;try{S=aklatAyos(ayosBago(upgrade(o)));ilatag(S.bukid);ayosLupa();ibalikLuto();return true;}catch(e){S=was;try{if(was){ilatag(was.bukid);ayosLupa();}}catch(q){}return false;}};
 // money that was once not a number was saved as nothing: the rest of the farm is still fine
 const basahin=s=>{if(s&&s.v===1&&s.gold===null)s.gold=0;return!!good(s)&&palitan(s);};
 // version 130: a farm this game cannot open is put aside as it is, never written over. sira: '' none, 'luma' it was saved by a newer version, 'sira' anything else, 'puno' it could not even be put aside

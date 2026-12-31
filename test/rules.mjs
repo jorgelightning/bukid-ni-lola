@@ -1136,4 +1136,16 @@ t('v154: Flores de Mayo and Bagong Taon have their own days beside the one big d
  assert(Number(rd('src/bersyon.js').match(/export const N=(\d+)/)[1])>=154);});
 t('v157: the pounding loop never hides the beat counter n behind the clock of the browser',()=>{const u=fs146.readFileSync(new URL('../src/ui.js',import.meta.url),'utf8'),a=u.indexOf(' train('),b=u.indexOf('requestAnimationFrame(draw)',a);assert(a>0&&b>a);
  const d=u.slice(a).match(/[,;\s]draw=\(?([\w$]*)\)?=>/);assert(d,'the drawing loop is there');assert.notEqual(d[1],'n');});
+{const rd=n=>fs146.readFileSync(new URL('../'+n,import.meta.url),'utf8');
+t('v158: Start over leaves play first, so every window of the title goes back to the title and Start runs the arrival story',()=>{const u=rd('src/ui.js'),a=u.indexOf(' ulit(){'),d=u.slice(a,u.indexOf('diMabuksan:',a));
+ assert(d.includes('this.scene.live=false'));assert(d.indexOf('this.scene.live=false')<d.indexOf('st.newGame('));assert(d.includes("classList.remove('playing')"));assert(d.includes("localStorage.removeItem('bukid-dating')")&&rd('src/pagdating.js').includes('bukid-dating'));assert(!S().intro&&!S().stat.begun);});
+t('v158: a dish that was started and never finished gives back its ingredients, lakas and time, once, and a finished one gives nothing back',()=>{
+ for(const x of[1,2]){st.newGame();const s0=S();s0.inv.itlog=6;s0.min=600;s0.en=50;s0.gawa=1;assert(st.spend('pitlog',x));assert.equal(S().inv.itlog,6-x*DISH.pitlog.need.itlog);st.save();assert(st.load());assert.deepEqual([S().inv.itlog,S().en,S().min],[6,50,600]);assert(!S().niluluto);st.save();assert(st.load());assert.equal(S().inv.itlog,6);}
+ st.newGame();S().inv.itlog=6;S().min=600;S().en=50;st.spend('pitlog');const k=st.finish('pitlog',3),after=[S().inv.itlog,S().en,S().min];st.save();assert(st.load());assert.deepEqual([S().inv.itlog,S().en,S().min],after);assert.equal(S().inv[k],st.serves('pitlog'));
+ // a new dish never eats up what an unfinished one still owes, and the window that closed late cannot give it back twice
+ st.newGame();S().inv.itlog=6;S().min=600;S().en=50;st.spend('pitlog');const una=S().niluluto;st.spend('pitlog');assert.equal(S().inv.itlog,6-DISH.pitlog.need.itlog);assert(!st.ibalikLuto(una));assert(st.ibalikLuto(S().niluluto));assert(!st.ibalikLuto());assert.deepEqual([S().inv.itlog,S().en,S().min],[6,50,600]);});
+t('v158: the second tap of a double tap never buys, sells, eats, cooks or gives',()=>{const u=rd('src/ui.js');assert(u.includes("if(cls.includes('bayad')&&ikalawangTap(e))return;"));
+ // every such button is made by the one btn that has the guard
+ for(const f of['ui','benta','hapag','balita','tahanan','kainanui','kalaro','tulungan'])assert(!/h\('button[^']*bayad/.test(rd('src/'+f+'.js')),f);
+ assert(rd('src/hapag.js').includes("fn,'bayad'+(off?'.dim':''))"));const b=rd('src/benta.js');for(const w of['Sell ','Buy '])assert(b.includes("'"+w+"'+n"),w);assert.equal(b.split("'bayad").length-1,3);assert(rd('src/tahanan.js').includes("'bayad'+(can(pili,n)?'':'.dim')"));});}
 console.log(ran+' passed');

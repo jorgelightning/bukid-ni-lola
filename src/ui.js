@@ -70,7 +70,9 @@ const kusaSabi=(text,whole,all,parts,ulit=0,pilit=false)=>setTimeout(()=>{if(!vo
 const sabihin=(t,el,pilit=false)=>{voiceReady().then(()=>kusaSabi('['+t+']',say(t),el,[],0,pilit));return el;},hearNa=(t,pilit=false)=>sabihin(t,hearBtn(t),pilit);
 const withHear=(b,text)=>h('div.vrow',{},b,hearAko(text));
 const peso=n=>'₱'+n.toLocaleString('en');
-const btn=(label,fn,cls='',o={})=>h('button.btn'+(cls?'.'+cls:''),{type:'button',...o,onclick:()=>{sfx('tap');fn();}},typeof label==='string'?pindot(label):label);
+// version 158: a double tap does one thing. The second tap of a quick pair, on the same spot, never lands on a button that buys, sells, eats, cooks or gives (.bayad): the first tap may have put another thing under the finger
+let unangTap={t:-1e9,x:0,y:0};const ikalawangTap=e=>!!e?.detail&&performance.now()-unangTap.t<350&&Math.hypot(e.clientX-unangTap.x,e.clientY-unangTap.y)<30;
+const btn=(label,fn,cls='',o={})=>h('button.btn'+(cls?'.'+cls:''),{type:'button',...o,onclick:e=>{if(cls.includes('bayad')&&ikalawangTap(e))return;sfx('tap');fn();unangTap={t:performance.now(),x:e?.clientX||0,y:e?.clientY||0};}},typeof label==='string'?pindot(label):label);
 const TREEFRUIT=['niyog','mangga','sampalok','papaya','malunggay','kalamansi'];
 const where=k=>k==='kabibe'?'dagat':k==='harina'?'panaderya':['kawayan','kabute','pulot'].includes(k)?'gubat':k==='bangus'?'Mang Ben':k==='kanin'?'cook rice':CROPS[k]?'grow':TREEFRUIT.includes(k)?'tree':k==='itlog'?'hens':k==='gatas'?'kalabaw':['tilapia','hito'].includes(k)?'bayan':'store';
 // How to play, in groups: [name, what is in it, the entries]. An entry in no group shows in the first
@@ -450,7 +452,7 @@ export const ui={scene:null,closeAll:close,
  // three or four steps with your finger (version 149: every step drawn is played). ready = you said you know how, or just had the lesson
  cook(id,ready,x=1){
   if(!st.recipe(id).ok)return;if(!ready&&!st.S.alam.kusina)return this.alamin('kusina',()=>this.cook(id,true,x));
-  const unang=!st.S.best[id];if(!st.spend(id,x))return;st.S.alam.kusina=1;this.hud();
+  const unang=!st.S.best[id];if(!st.spend(id,x))return;const niluluto=st.S.niluluto;st.S.alam.kusina=1;this.hud();
   const d=DISH[id],lv=st.lutoLv(id),steps=globalThis.dbg?.klasiko?HAKBANG[id]:buoin(id,lv),lang=Math.max(0,st.S.lang),tier=lang+lv,new_=[],ripe=[],score=[],cv=h('canvas',{width:KW,height:KH,role:'img'}),g=cv.getContext('2d'),a=h('h3',{},''),b=h('p.res',{role:'status'},''),num=h('span.hakbang',{},'');let n=0,now=null,raf=0,last=0,off=false,asked='',fix=null;const an=tanghal(cv);
   const eng=k=>ENG[k]||ITEMS[k][0].toLowerCase(),same=k=>eng(k)===ITEMS[k][0].toLowerCase();
   // a wrong pick: "Hindi iyan. Ito ang sibuyas: onion." (the thing that was picked, named kindly)
@@ -468,7 +470,7 @@ export const ui={scene:null,closeAll:close,
   const simula=()=>{const s=steps[n];num.textContent=(n+1)+' of '+steps.length;cv.setAttribute('aria-label',s[3]);now=new Hakbang(s,{hirap:steps.length>1?n/(steps.length-1):0,bihasa:lv>0,sfx,say,name,sagot,tier,avoid:Object.keys(d.need),tell:v=>{if(off)return;score.push(v);a.textContent=s[2];sfx(v>.55?'good':'tap');b.textContent=puri(v);setTimeout(()=>{if(off)return;n++;n<steps.length?simula():tapos();},850);}});say();};
   const P=e=>{const r=cv.getBoundingClientRect(),z=Math.min(r.width/KW,r.height/KH);return[(e.clientX-r.left-(r.width-KW*z)/2)/z,(e.clientY-r.top-(r.height-KH*z)/2)/z];};
   cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(x){}now?.press(...P(e));});cv.addEventListener('pointermove',e=>now?.drag(...P(e)));for(const t of['pointerup','pointercancel'])cv.addEventListener(t,()=>now?.lift());cv.addEventListener('contextmenu',e=>e.preventDefault());
-  const go=t=>{if(off||last&&!cv.isConnected)return;raf=requestAnimationFrame(go);const raw=(t-(last||t))/1000,dt=Math.min(.05,raw);last=t;if(an.hakbang()||!now)return;now.step(dt,Math.min(raw,.5));now.draw(g);};
+  const go=t=>{if(off)return;if(last&&!cv.isConnected){off=true;if(st.ibalikLuto(niluluto))after();return;}raf=requestAnimationFrame(go);const raw=(t-(last||t))/1000,dt=Math.min(.05,raw);last=t;if(an.hakbang()||!now)return;now.step(dt,Math.min(raw,.5));now.draw(g);};
   const tapos=()=>{num.textContent='';a.replaceChildren('Luto na!');b.textContent='It is cooked. '+LAKTAW;an.wakas((g,p,T)=>lutoWakas(g,p,T,{plato:A.plate(id+(st.timpla(id)?'_'+st.timpla(id):''))}),hain);};
   const hain=()=>{off=true;cancelAnimationFrame(raf);const s=bituin(score),was=st.lutoLv(id),k=st.finish(id,s,x),i=st.info(k),lvl=st.lutoLv(id),lahat=st.serves(id)*x,pili=lvl>2&&!st.timpla(id);sfx('goal');
    // the kalan stays open: cook the same again, pick another dish, or ✕. Everything was counted in finish and after, once
@@ -673,7 +675,7 @@ export const ui={scene:null,closeAll:close,
  // starting over asks twice, and the second answer needs a moment, so a fast double tap cannot erase a farm
  ulit(){
   const S=st.S,keep='Keep my farm';this.ask('Start over? You will lose '+(S.name?S.name+'’s farm':'this farm')+': '+petsaText(S.buwan,S.day)+(S.year>1?' of year '+S.year:'')+', '+peso(S.gold)+', your animals and everything you grew.','Start over',()=>{
-   this.ask('Are you sure? This erases the farm for good. It cannot be undone.','Yes, erase it',()=>{const{malaki,tanda,maikli,walaMusika,walaEpekto}=st.S;this.kodigoAlis();Object.assign(st.newGame(dice()),{malaki,tanda,maikli,walaMusika,walaEpekto});this.scene.enter('farm',st.S.x,st.S.y,'d');st.save();this.title();},keep,true);
+   this.ask('Are you sure? This erases the farm for good. It cannot be undone.','Yes, erase it',()=>{const{malaki,tanda,maikli,walaMusika,walaEpekto}=st.S;this.kodigoAlis();this.scene.live=false;document.body.classList.remove('playing');try{localStorage.removeItem('bukid-dating');}catch(e){}Object.assign(st.newGame(dice()),{malaki,tanda,maikli,walaMusika,walaEpekto});this.scene.enter('farm',st.S.x,st.S.y,'d');st.save();this.title();},keep,true);
    const b=[...open.querySelectorAll('footer .btn')].pop();b.disabled=true;setTimeout(()=>{b.disabled=false;},1200);},keep,true);
  },
  // version 130: the farm on this device could not be opened. It is on the shelf (state.js), and nothing writes over it
