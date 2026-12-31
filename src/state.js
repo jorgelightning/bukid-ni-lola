@@ -915,12 +915,18 @@ export const lipat=(k,x,y)=>{if(!LAKI[k]||!gawaNa(k))return'It is not built yet.
   for(let j=0;j<2;j++)for(let i=0;i<4;i++){const o=(K[0]+i)+','+(K[1]+j);dala.push(['soil','patubig'].includes(S.grid[o]?.t)?S.grid[o]:{t:'soil'});delete S.grid[o];ts.add((x+i)+','+(y+j));}
   const back=linisin(ts);[...ts].forEach((q,i)=>{S.grid[q]=dala[i];});return back;}
  return linisin(new Set(k==='tinda'?tindaTiles():[x+','+y]));};
+// version 160: on some farms the first place of the tindahan is closed in by the house, the crate and the trees. It then takes the nearest place you can walk to, free. A place you chose yourself stays
+export const ayusTinda=()=>{const F=MAPS.farm;if(!(S.tinda?.b>0)||S.puwesto?.tinda)return false;const T=tindaAt(),R=lakad(new Set([...gusaliDito(),...tindaTiles()]));if(R.has(T.at.join())||beside(R,...T.at))return false;
+ const l=[];for(let y=4;y<F.h-1;y++)for(let x=0;x<F.w;x++)if(x!==T.x||y!==T.y)l.push([x,y]);l.sort((a,b)=>Math.hypot(a[0]-T.x,(a[1]-T.y)*1.5)-Math.hypot(b[0]-T.x,(b[1]-T.y)*1.5));
+ // first a spot with room around it, so its roof touches nothing and no tree stands in front of it; then any spot
+ const puno=new Set(F.trees.map(q=>q[1]+','+q[2])),tigil=new Set([...gusaliDito(),...harang(),...F.spots.map(q=>q.at.join())]),luwag=(x,y)=>{for(let b=-2;b<5;b++)for(let a=-1;a<3;a++){const k=(x+a)+','+(y+b);if(b<2?F.solid.has(k)||tigil.has(k):puno.has(k))return false;}return true;};
+ for(const[x,y]of[...l.filter(q=>luwag(...q)),...l])if(puwestoPili('tinda',x,y)){if(S.tinda.b>1)linisin(new Set(tindaTiles()));return true;}return false;};
 export const tindaTiles=()=>{const{x,y}=tindaAt();return[x+','+y,(x+1)+','+y,x+','+(y+1),(x+1)+','+(y+1)];};
 const tindaDito=k=>S.tinda?.b>1&&tindaTiles().includes(k);
 // version 56: it comes sooner, after 5 cooks of any dish, any stars (version 52: 2 dishes 6 times each and 3 stars once)
 export const tindaLuto=()=>S.stat.cook||0;
 export const tindaKaya=()=>tindaLuto()>=TINDA.luto;
-export const tindaBayad=()=>{const t=tt();if(t.b)return'Mang Isko is already on it.';if(!tindaKaya())return'Cook '+(TINDA.luto-tindaLuto())+' more times first, any dishes.';if(S.gold<TINDA.p)return'You need '+peso(TINDA.p-S.gold)+' more.';if(!has('kahoy',TINDA.kahoy))return'You need '+(TINDA.kahoy-(S.inv.kahoy||0))+' more kahoy. Clear stumps with the itak.';S.gold-=TINDA.p;add('kahoy',-TINDA.kahoy);t.b=1;simulan('tinda',ARAW_TINDA.tinda);return'';};
+export const tindaBayad=()=>{const t=tt();if(t.b)return'Mang Isko is already on it.';if(!tindaKaya())return'Cook '+(TINDA.luto-tindaLuto())+' more times first, any dishes.';if(S.gold<TINDA.p)return'You need '+peso(TINDA.p-S.gold)+' more.';if(!has('kahoy',TINDA.kahoy))return'You need '+(TINDA.kahoy-(S.inv.kahoy||0))+' more kahoy. Clear stumps with the itak.';S.gold-=TINDA.p;add('kahoy',-TINDA.kahoy);t.b=1;ayusTinda();simulan('tinda',ARAW_TINDA.tinda);return'';};
 // it goes up when you are home. What stood there moves: a decoration back to the bayong, an egg into it, weeds and rocks are cleared
 export const tindaTayo=()=>{const t=tt();if(!yariNa('tinda'))return null;delete S.yari?.tinda;t.b=2;t.d=today();t.k=tindaBilang();t.n=tindaOras().filter(m=>m<=S.min).length;const ts=new Set(tindaTiles()),back=[];
  S.palamuti=S.palamuti.filter(q=>{const on=lapag(...q).some(k=>ts.has(k));if(on){S.gamit[q[0]]=(S.gamit[q[0]]|0)+1;back.push(q[0]);}return!on;});
@@ -1043,7 +1049,7 @@ const BINTANA='bukid-bintana';let bintana='';
 export const angkinin=()=>{const b=Math.random().toString(36).slice(2);try{store.setItem(BINTANA,b);bintana=b;}catch(e){}};
 export const nasaIba=()=>{if(!bintana)return false;try{const b=store.getItem(BINTANA);return!!b&&b!==bintana;}catch(e){return false;}};
 // version 130: all or nothing. If anything in the new farm fails, the farm that was here stays
-const palitan=o=>{const was=S;try{S=aklatAyos(ayosBago(upgrade(o)));ilatag(S.bukid);ayosLupa();ibalikLuto();return true;}catch(e){S=was;try{if(was){ilatag(was.bukid);ayosLupa();}}catch(q){}return false;}};
+const palitan=o=>{const was=S;try{S=aklatAyos(ayosBago(upgrade(o)));ilatag(S.bukid);ayosLupa();ibalikLuto();ayusTinda();return true;}catch(e){S=was;try{if(was){ilatag(was.bukid);ayosLupa();}}catch(q){}return false;}};
 // money that was once not a number was saved as nothing: the rest of the farm is still fine
 const basahin=s=>{if(s&&s.v===1&&s.gold===null)s.gold=0;return!!good(s)&&palitan(s);};
 // version 130: a farm this game cannot open is put aside as it is, never written over. sira: '' none, 'luma' it was saved by a newer version, 'sira' anything else, 'puno' it could not even be put aside

@@ -1165,4 +1165,18 @@ t('v159: fences cannot shut you in beside the tindahan or the balon, nor close t
  for(const n of[0,11946,22122]){st.newGame(n);S().tinda.b=2;S().gamit={bakod:50};const{x,y}=st.tindaAt(),F=MAPS.farm;for(let j=0;j<4;j++)for(let i=-2;i<4;i++)if(!st.solid('farm',x+i,y+j))st.ilapag('bakod',x+i,y+j,'0,0');assert([[x,y+2],[x+1,y+2]].some(c=>!st.solid('farm',...c)&&abot(c)),'the front stays open '+n);}
  st.newGame(0);S().gamit={bakod:50};let ok=0;for(let y=8;y<30;y++)for(let x=2;x<20&&ok<20;x+=2)if(!st.ilapag('bakod',x,y,'0,0'))ok++;assert.equal(ok,20);});
 t('v159: Stop is gone on the ride back from surfing, like in the other games',()=>{assert(rd('src/surf.js').includes("mode='uwi';out.hidden=true;"));});}
+// version 160: late answers from the internet, a tindahan nobody could walk to, the far itak, and beats that ran on while you were away
+{const rd=n=>fs146.readFileSync(new URL('../'+n,import.meta.url),'utf8');
+t('v160: a tindahan closed in by the first trees moves to a place you can walk to, once, and a good or chosen place stays',()=>{const D=[[1,0],[-1,0],[0,1],[0,-1]];
+ const abot=()=>{const F=MAPS.farm,a=F.spots[0].at,s=new Set([a.join()]),Q=[a];for(const[x,y]of Q)for(const[p,q]of D){const X=x+p,Y=y+q,k=X+','+Y;if(s.has(k)||X<0||Y<0||X>=F.w||Y>=F.h||st.solid('farm',X,Y))continue;s.add(k);Q.push([X,Y]);}const t=st.tindaAt().at;return s.has(t.join())||D.some(([p,q])=>s.has((t[0]+p)+','+(t[1]+q)));};
+ let sira=0;for(const n of[92434,36500,91512,64392,0,11946,22122]){st.newGame(n);S().tinda.b=2;S().gawa=3;const was=abot(),dati=st.saanNa('tinda').join();if(!was)sira++;assert.equal(st.ayusTinda(),!was,'farm '+n);assert(abot(),'farm '+n+' can be reached');if(was)assert.equal(st.saanNa('tinda').join(),dati);assert.equal(st.ayusTinda(),false,'only once');}
+ assert(sira>=4,'the bad farms are still bad before the fix: '+sira);
+ st.newGame(92434);S().gold=9999;S().inv.kahoy=99;S().stat.cook=9;assert.equal(st.tindaBayad(),'');S().tinda.b=2;assert(abot(),'also right when you pay for it');});
+t('v160: watering a friend wets only the field you were looking at when you tapped',()=>{const s=rd('src/kalaro.js');assert(s.includes('const G=st.S,dito=naritoPa(),r=await K.bigay(f.online,\'water\')'));assert(s.includes('if(st.S===G){')&&s.includes('K.diligin(G)')&&!s.includes('K.diligin(st.S)'));});
+t('v160: the gift that was sent is the one that leaves the bag, and it is sent once',()=>{const s=rd('src/kalaro.js');assert(s.includes("K.bigay(f.online,'gift',k,m)")&&s.includes('M.inv[k]=(M.inv[k]||0)-m')&&!s.includes('M.inv[pick]-=n')&&s.includes('if(padala||'));});
+t('v160: after every wait for the internet the game looks if you are still there before it opens a window',()=>{const a=rd('src/kodigo.js'),b=rd('src/kalaro.js'),bad=[];
+ for(const[f,s]of[['kodigo',a.slice(a.indexOf('export const kodigo='))],['kalaro',b]])for(const m of s.matchAll(/await (tawag\('(rotate|delete|join|login|repass)'|palitPw\(|K\.(alisin|hingi|silip|bigay\(f))/g))if(!/naritoPa\(\)/.test(s.slice(Math.max(0,m.index-170),m.index)))bad.push(f+' '+m[0]);
+ assert.deepEqual(bad,[]);assert(/dito=naritoPa\(\),r=await tawag\('get',\{code:c\}\);if\(!dito\(\)\)return;/.test(a));assert(/dito=naritoPa\(\),r=await tawag\('get',\{code:k\.code\}\);if\(!dito\(\)\)return;/.test(a));});
+t('v160: the itak swings only beside the tree or the bush',()=>{const s=rd('src/play.js');assert.equal(s.split('this.malayo(a.X,').length-1,2);assert(!s.includes('wait:l?4:0'));});
+t('v160: the beats of the pounding wait while the game is not on the screen',()=>{assert(rd('src/ui.js').includes('if(pn-huliT>500)t0+=pn-huliT;huliT=pn;'));});}
 console.log(ran+' passed');

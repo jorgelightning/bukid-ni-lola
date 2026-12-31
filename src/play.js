@@ -396,19 +396,21 @@ export class Play extends Phaser.Scene{
  clearTo(t){const p=this.p,dx=t[0]-p.x,dy=t[1]-p.y,n=Math.ceil(Math.hypot(dx,dy)/3);for(let i=1;i<=n;i++)if(!this.free(p.x+dx*i/n,p.y+dy*i/n))return false;return true;}
  // version 96: cutting down a tree. You walk beside it, swing the itak three times while the tree shakes, then it falls over and fades
  // clearing a bush: walk beside it, two swings, leaves fly, it shrinks away
+ // version 160: the itak swings only when you got there. It waits for the whole walk; if the way is closed, nothing falls and no lakas is used
+ malayo(X,Y){if(Math.hypot(X-this.p.x,Y-this.p.y)<=40)return false;this.tabasan=this.putolan=null;this.stop();sfx('no');ui.toast('You cannot reach that yet. Clear a way first.');return true;}
  tabasAnim(x,y,then){const im=this.siitImg?.[x+','+y];if(!im)return then();const p=this.p,l=[[x-1,y],[x+1,y],[x,y+1],[x,y-1]].filter(([a,b])=>!st.solid('farm',a,b)).sort((a,b)=>Math.hypot(a[0]*16+8-p.x,a[1]*16+8-p.y)-Math.hypot(b[0]*16+8-p.x,b[1]*16+8-p.y))[0];
-  this.stop();this.hold=false;this.tabasan={im,X:x*16+8,Y:y*16+8,t:0,n:0,wait:l?4:0,then};if(l&&Math.hypot(l[0]*16+8-p.x,l[1]*16+8-p.y)>10)this.walk({x:l[0],y:l[1],wx:l[0]*16+8,wy:l[1]*16+8});else this.tabasan.wait=0;}
+  this.stop();this.hold=false;this.tabasan={im,X:x*16+8,Y:y*16+8,t:0,n:0,wait:l?15:0,then};if(l&&Math.hypot(l[0]*16+8-p.x,l[1]*16+8-p.y)>10)this.walk({x:l[0],y:l[1],wx:l[0]*16+8,wy:l[1]*16+8});else this.tabasan.wait=0;}
  tabasStep(dt){const a=this.tabasan;if(!a)return;this.keys=[];const p=this.p,dahon=n=>{for(let j=0;j<n;j++)this.parts.push({x:a.X+(Math.random()-.5)*10,y:a.Y,vx:(Math.random()-.5)*90,vy:-Math.random()*60-15,l:.55,c:['#2f6e2f','#3f8a3a','#5aa84a','#b9ee62'][j%4]});};
   if(a.wait>0){a.wait-=dt;if(a.wait>0&&(this.cur||this.q.length))return;a.wait=0;this.stop();}
-  if(!a.f){a.f=1;this.face(a.X,Math.abs(a.X-p.x)>6?p.y:a.Y);}a.t+=dt;a.j=Math.max(0,(a.j||0)-dt);
+  if(!a.f){if(this.malayo(a.X,a.Y))return;a.f=1;this.face(a.X,Math.abs(a.X-p.x)>6?p.y:a.Y);}a.t+=dt;a.j=Math.max(0,(a.j||0)-dt);
   if(a.n<2&&a.t>=a.n*.45){a.n++;sfx('chop');this.act={p:'work',t:0,d:.4,kind:'chop',hit:()=>{a.j=.2;dahon(8);}};}
   const f=(a.t-.85)/.3;
   if(f<=0)a.im.setAngle(a.j>0?Math.sin(a.j*60)*8:0);else{if(!a.down){a.down=1;sfx('dig');dahon(14);}a.im.setAngle(0).setScale(Math.max(0,1-f)).setAlpha(Math.max(0,1-f));if(f>=1){this.tabasan=null;a.then();}}}
  putolAnim(x,y,then){const im=this.treeImg[x+','+y];if(!im)return then();const X=x*16+8,p=this.p,l=[[x-1,y],[x+1,y],[x,y+1]].filter(([a,b])=>!st.solid('farm',a,b)).sort((a,b)=>Math.hypot(a[0]*16+8-p.x,a[1]*16+8-p.y)-Math.hypot(b[0]*16+8-p.x,b[1]*16+8-p.y))[0];
-  this.stop();this.hold=false;this.putolan={im,X,Y:y*16+10,ty:y*16+8,t:0,n:0,j:0,wait:l?4:0,then};if(l&&Math.hypot(l[0]*16+8-p.x,l[1]*16+8-p.y)>10)this.walk({x:l[0],y:l[1],wx:l[0]*16+8,wy:l[1]*16+8});else this.putolan.wait=0;}
+  this.stop();this.hold=false;this.putolan={im,X,Y:y*16+10,ty:y*16+8,t:0,n:0,j:0,wait:l?15:0,then};if(l&&Math.hypot(l[0]*16+8-p.x,l[1]*16+8-p.y)>10)this.walk({x:l[0],y:l[1],wx:l[0]*16+8,wy:l[1]*16+8});else this.putolan.wait=0;}
  putolStep(dt){const a=this.putolan;if(!a)return;this.keys=[];const im=a.im,p=this.p;
   if(a.wait>0){a.wait-=dt;if(a.wait>0&&(this.cur||this.q.length))return;a.wait=0;this.stop();this.face(a.X,Math.abs(a.X-p.x)>6?p.y:a.ty);a.dir=p.x<=a.X?1:-1;}
-  if(!a.dir){this.face(a.X,a.ty);a.dir=p.x<=a.X?1:-1;}a.t+=dt;a.j=Math.max(0,a.j-dt);
+  if(!a.t&&this.malayo(a.X,a.ty))return;if(!a.dir){this.face(a.X,a.ty);a.dir=p.x<=a.X?1:-1;}a.t+=dt;a.j=Math.max(0,a.j-dt);
   if(a.n<3&&a.t>=a.n*.5){a.n++;sfx('chop');this.act={p:'work',t:0,d:.42,kind:'chop',hit:()=>{a.j=.22;this.shake=.1;for(let j=0;j<7;j++)this.parts.push({x:a.X-a.dir*5,y:a.Y,vx:-a.dir*Math.random()*50+(Math.random()-.5)*30,vy:-Math.random()*45-10,l:.5,c:['#a86f42','#d9a066','#7a4c2a'][j%3]});}};}
   const f=(a.t-1.5)/.55;
   if(f<=0)im.setAngle(a.j>0?Math.sin(a.j*55)*3*a.dir:0);else if(f<1)im.setAngle(a.dir*88*f*f);

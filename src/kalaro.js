@@ -6,7 +6,7 @@ import{petsaText}from'./petsa.js';
 import{MAPS,WATER,bukid}from'./maps.js';
 import{sfx}from'./audio.js';
 import*as K from'./kaibigan.js';
-import{saan,kailan,ngalan,goodAcc,ipadala,Z,bakitWala}from'./kodigo.js';
+import{naritoPa,saan,kailan,ngalan,goodAcc,ipadala,Z,bakitWala}from'./kodigo.js';
 export const when=at=>{const d=Math.round((new Date().setHours(0,0,0,0)-new Date(at).setHours(0,0,0,0))/864e5);return d<1?'sent today':d<2?'sent yesterday':'sent '+d+' days ago';};
 export const HELLO=['Tuloy ka! = Come in!','Kumain ka na ba? = Have you eaten?','Salamat sa dalaw! = Thank you for visiting!'];
 let koreoT=0,regalo=null; // when the gifts were last asked for, and the ones not shown yet
@@ -40,7 +40,7 @@ export const kalaro=({h,pic,btn,panel})=>({
     asked.length?h('ul.rows.kb-ask',{},asked.map(x=>h('li',{},h('div.what',{},h('strong',{},x.name+' wants to be friends'),h('span',{},'they can visit your farm and leave gifts')),btn('Accept',ans(x.name,true),'',{'aria-label':'Accept '+x.name}),btn('No',ans(x.name,false),'plain',{'aria-label':'Say no to '+x.name})))):null,
     ok.length?h('ul.rows',{},ok.map(x=>h('li',{},h('div.what',{},h('strong',{},x.name),h('span',{},(x.day?petsaText(x.buwan,x.day)+' · ':'')+(x.t?'saved online '+kailan(x.t):'not online yet'))),
      btn('Visit',()=>this.dumalawNgalan(x.name),'',{'aria-label':'Visit '+x.name}),
-     btn('Remove',()=>this.ask('Remove '+x.name+' from your friends? They can no longer visit you, and you cannot visit them.','Remove',async()=>{const q=await K.alisin(x.name);this.kalaro();if(q.s!==200)this.toast(K.bakit(q));},'Keep',true),'plain.alis',{'aria-label':'Remove '+x.name})))):asked.length?null:h('p.note',{},'No friends by name yet.'),
+     btn('Remove',()=>this.ask('Remove '+x.name+' from your friends? They can no longer visit you, and you cannot visit them.','Remove',async()=>{const dito=naritoPa(),q=await K.alisin(x.name);if(dito())this.kalaro();if(q.s!==200)this.toast(K.bakit(q));},'Keep',true),'plain.alis',{'aria-label':'Remove '+x.name})))):asked.length?null:h('p.note',{},'No friends by name yet.'),
     sent.length?h('p.note',{},'Waiting for: '+sent.map(x=>x.name).join(', ')):null].filter(Boolean));};
   fill();
   return[h('p.note',{},'You are '+K.ako_ngalan()+'. Only friends you accept can visit your farm.'),box,msg,btn('Add a friend by name',()=>this.kaibiganDagdag(),'big')];
@@ -48,15 +48,15 @@ export const kalaro=({h,pic,btn,panel})=>({
  kaibiganDagdag(){
   const inp=h('input.kd-text',{type:'text',maxlength:12,autocomplete:'off',autocapitalize:'none',spellcheck:'false','aria-label':'Friend’s account name',oninput:()=>{const c=ngalan(inp.value);if(c!==inp.value)inp.value=c;}}),msg=h('p.kd-kind',{role:'status'},'');
   const send=async()=>{const n=ngalan(inp.value);if(!goodAcc(n)){sfx('no');msg.textContent='Account name: 3 to 12 small letters or numbers.';return;}
-   b.disabled=true;const r=await K.hingi(n);b.disabled=false;
+   b.disabled=true;const dito=naritoPa(),r=await K.hingi(n);b.disabled=false;
    if(r.s!==200){sfx('no');msg.textContent=K.bakit(r);return;}
-   sfx('good');this.kalaro();this.toast(r.j.friends?'You and '+n+' are friends now.':'Request sent to '+n+'. They can accept it next time they play.');};
+   sfx('good');if(dito())this.kalaro();this.toast(r.j.friends?'You and '+n+' are friends now.':'Request sent to '+n+'. They can accept it next time they play.');};
   const b=btn('Send request',send,'big');
   panel('Add a friend by name',[h('p.note',{},'Ask your friend for their account name. They see your request the next time they open the game.'),h('label.kd-fld',{},h('span',{},'Friend’s account name'),inp),msg],{small:true,onclose:()=>this.kalaro(),foot:h('div.menu',{},b,btn('Back',()=>this.kalaro(),'plain'))});
   setTimeout(()=>inp.focus(),50);
  },
  async dumalawNgalan(name){
-  if(this.kbBusy)return;this.kbBusy=true;const r=await K.silip(name);this.kbBusy=false;
+  if(this.kbBusy)return;this.kbBusy=true;const dito=naritoPa(),r=await K.silip(name);this.kbBusy=false;if(!dito())return;
   if(r.s!==200){sfx('no');return this.toast(K.bakit(r));}
   const f=r.j.show&&D.unpack(r.j.show);
   if(!f)return this.toast(name+'’s farm is not online yet. Ask them to play a little, then try again.');
@@ -68,20 +68,20 @@ export const kalaro=({h,pic,btn,panel})=>({
   panel('Visiting '+f.online,[h('p.note',{},'As last saved: '+(f.at?kailan(f.at):'')+'. The farm does not change, except for your gift and your watering.')],{small:true,foot:h('div.menu',{},
    btn('Leave a gift',()=>this.dalawBigay(f),'big'),
    dry?btn('Water '+dry+' dry plants · '+c+' lakas',async()=>{if(M.en<c){sfx('no');return this.toast('Not enough lakas. Eat something first.');}
-     const r=await K.bigay(f.online,'water');
+     const G=st.S,dito=naritoPa(),r=await K.bigay(f.online,'water'); // version 160: you may be home again when the answer comes: only the friend's field gets wet
      if(r.s!==200){sfx('no');return this.toast(r.j?.error==='today'?'You already watered for '+f.online+' today.':K.bakit(r));}
-     M.en-=c;st.saveAko();const basa=Object.keys(st.S.grid).filter(k=>!st.S.grid[k].wet);K.diligin(st.S);for(const k of basa)if(st.S.grid[k].wet)this.scene.tile(...k.split(',').map(Number));this.closeAll();sfx('good');this.hud();this.toast('Salamat! '+f.online+'’s plants get your water the next time they play.');},'plain'):h('p.note',{},'No dry plants here today.'),
+     M.en=Math.max(0,M.en-c);st.saveAko();if(st.S===G){const basa=Object.keys(G.grid).filter(k=>!G.grid[k].wet);K.diligin(G);for(const k of basa)if(G.grid[k].wet)this.scene.tile(...k.split(',').map(Number));}if(dito())this.closeAll();sfx('good');this.hud();this.toast('Salamat! '+f.online+'’s plants get your water the next time they play.');},'plain'):h('p.note',{},'No dry plants here today.'),
    btn('Go home',()=>{this.closeAll();this.uwi();},'plain'))});
  },
  dalawBigay(f){
-  const M=st.ako(),l=K.kaya(M);let pick='',n=1;
+  const M=st.ako(),l=K.kaya(M);let pick='',n=1,padala=false;
   const msg=h('p.kd-kind',{role:'status'},''),grid=h('div.laman.benta.puno'),nums=h('div');pick=l[0]||'';let go=null;
   const draw=()=>{grid.replaceChildren(...l.map(k=>this.selda({k,n:K.ngalanNg(k),b:M.inv[k],star:st.info(k).stars,on:pick===k,go:()=>{sfx('tap');pick=k;n=1;draw();}})));
    const most=pick?Math.min(K.BIGAY_MAX,M.inv[pick]):1;
    nums.replaceChildren(this.kahera(K.ngalanNg(pick),st.info(pick)?.stars,['You can give up to '+most+'.'],this.bilangan({n,top:most,num:m=>{sfx('tap');n=m;draw();},act:m=>go=this.gawin('Give '+m,K.ngalanNg(pick),()=>give())})));};
-  const give=async()=>{if(!pick||(M.inv[pick]||0)<n)return;go.disabled=true;const r=await K.bigay(f.online,'gift',pick,n);
-   if(r.s!==200){go.disabled=false;sfx('no');if(r.s===400&&n>3){n=3;draw();msg.textContent='The gift road takes only 3 at a time for now. Try 3.';return;}msg.textContent=r.j?.error==='today'?'You already left a gift for '+f.online+' today. Come back tomorrow.':r.s===0?bakitWala(r)+' Your gift stays in your bayong.':K.bakit(r);return;}
-   M.inv[pick]-=n;if(M.inv[pick]<=0)delete M.inv[pick];st.saveAko();this.closeAll();sfx('good');this.toast('Your gift is on its way. '+f.online+' gets it the next time they play.');};
+  const give=async()=>{if(padala||!pick||(M.inv[pick]||0)<n)return;padala=true;go.disabled=true;const k=pick,m=n,dito=naritoPa(),r=await K.bigay(f.online,'gift',k,m);padala=false; // version 160: what was sent is what leaves the bag, even if you tap another thing meanwhile
+   if(r.s!==200){go.disabled=false;sfx('no');if(r.s===400&&m>3){n=3;draw();msg.textContent='The gift road takes only 3 at a time for now. Try 3.';return;}msg.textContent=r.j?.error==='today'?'You already left a gift for '+f.online+' today. Come back tomorrow.':r.s===0?bakitWala(r)+' Your gift stays in your bayong.':K.bakit(r);return;}
+   M.inv[k]=(M.inv[k]||0)-m;if(M.inv[k]<=0)delete M.inv[k];st.saveAko();if(dito())this.closeAll();sfx('good');this.toast('Your gift is on its way. '+f.online+' gets it the next time they play.');};
   if(l.length)draw();
   panel('Leave a gift',[h('p.note',{},'One gift a day for each friend, from your own bayong. As many of one thing as you like.'),l.length?grid:h('p.note',{},'Your bayong has nothing to give yet.'),msg],{onclose:()=>this.dalawMenu(f),foot:l.length?nums:btn('Back',()=>this.dalawMenu(f),'plain')});
  },
