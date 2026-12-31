@@ -1195,4 +1195,14 @@ t('v161: the kainan does not sell by itself the plates the lunch line asked for'
  set([['d_adobo_3',1],null,null],[]);KN.benta();assert.equal(s.kain.menu[0],null);
  set([['d_adobo_3',1],null,null],[{id:'ben',dish:'adobo'}]);KN.benta(true);assert.equal(s.kain.menu[0],null,'the line is gone when you sleep');});
 t('v161: tumbang preso clears the last answer before the next throw',()=>{assert(rd('src/laro.js').includes("isulat(step,`Throw ${n+1} of 5`);go.textContent='Throw';isulat(res,'');"));});}
+// version 162: things drawn in their right place on every farm, who blocks you, the goodbye gift, the duwende's kahoy
+{const rd=n=>fs146.readFileSync(new URL('../'+n,import.meta.url),'utf8');
+t('v162: the marks, the smoke, the paper boat and the lit windows follow the layout of the farm',()=>{const s=rd('src/play.js');for(const q of["['nena',...dito('S',160,306)]","['dong',...dito('J',328,334)]","G.usok(v,...dito('B',24,70),this.T)","this.boat.setY(this.M.bangka[1]+1+","bx+x-4-cx,by+73-up-cy","bx+x-5-cx,by+91-cy"])assert(s.includes(q),q);assert(!/G\.usok\(v,24,70|setY\(263/.test(s));});
+t('v162: festival guests block you, but never cut off a place; an empty spot or a hidden sign does not block',()=>{const s=rd('src/play.js');assert(s.includes('if(this.tao?.has(k))return true;')&&s.includes('!this.wala(map,k)')&&s.includes('this.sila=null;this.tao=this.taoDito(map);')&&s.includes('st.maiiwan(l)?l:[]'));
+ st.newGame(0);const F=MAPS.farm,[x,y]=F.spots[0].at;assert.equal(st.maiiwan([]),true);const ring=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>(x+a)+','+(y+b));assert.equal(st.maiiwan(ring),false,'a ring around the door is refused');
+ // the town at Flores and at New Year: every place is still in reach
+ const B=MAPS.bayan,sets=[...s.matchAll(/\?\[('\d+,\d+'(?:,'\d+,\d+')+)\]/g)].map(m=>m[1].replace(/'/g,'').match(/\d+,\d+/g));assert.equal(sets.length,2);for(const l of sets){const no=new Set(l),seen=new Set(['13,20']),Q=[[13,20]];for(const[a,b]of Q)for(const[p,q]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=a+p,Y=b+q,k=X+','+Y;if(seen.has(k)||no.has(k)||st.solid('bayan',X,Y))continue;seen.add(k);Q.push([X,Y]);}
+  for(const q of B.spots)assert([[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([p,r])=>seen.has((q.at[0]+p)+','+(q.at[1]+r))),(q.id||q.who)+' in reach');}});
+t('v162: a wild animal’s gift is told however you leave',()=>{const s=rd('src/ligaw.js');assert(s.includes('const f=paalam;paalam=null;f?.();')&&s.includes('const r=st.nakilala(id);paalam=()=>{')&&s.split('this.kuha(...r.r)').length===2);});
+t('v162: kahoy a duwende still holds comes home when you faint',()=>{const s=rd('src/gubat.js');assert(s.includes('if(st.nasaktan(n)){this.ibalikKahoy();')&&s.includes("if(!c.out&&c.got){st.add('kahoy',c.got);c.got=0;}"));assert(rd('src/play.js').includes('himatay(n){this.ibalikKahoy?.();'));});}
 console.log(ran+' passed');

@@ -208,6 +208,8 @@ const gusaliDito=()=>[...(S.tinda?.b>1?tindaTiles():[]),...(S.gawa>1?[balonAt().
 const abot=extra=>{const F=MAPS.farm,na=[...harang(),...gusaliDito()],o=lakad(new Set(na)),no=new Set([...na,...extra]),s=lakad(no);for(const k of o)if(!s.has(k)&&!no.has(k))return false;
  if(S.tinda?.b>1){const{x,y}=tindaAt(),harap=[x+','+(y+2),(x+1)+','+(y+2)];if(harap.some(k=>o.has(k))&&!harap.some(k=>s.has(k)))return false;}
  return[...F.spots.map(q=>q.at),...F.trees.filter(t=>FRUIT[t[0]]).map(t=>[t[1],t[2]])].every(([x,y])=>!beside(o,x,y)||beside(s,x,y));};
+// version 162: with someone standing on these tiles, can you still walk everywhere?
+export const maiiwan=l=>{const F=MAPS.farm,na=[...harang(),...gusaliDito(),...F.mesa],o=lakad(new Set(na)),s=lakad(new Set([...na,...l]));for(const k of o)if(!s.has(k)&&!l.includes(k))return false;return true;};
 export const naroon=(x,y)=>S.palamuti.findIndex(q=>lapag(...q).includes(x+','+y));
 // '' when it can stand there, or why not. me = the tile you stand on
 export const bakante=(k,x,y,me='')=>{const l=lapag(k,x,y);if(!l.every(t=>lapagan(...t.split(',').map(Number))))return'It needs open grass or a path'+(PALAMUTI[k].w>1?', '+PALAMUTI[k].w+' tiles wide':'')+'.';if(l.some(t=>{const c=t.split(',').map(Number);return naroon(...c)>=0||malaki(...c);}))return'Something already stands there.';if(PALAMUTI[k].ok)return'';if([].concat(me).some(t=>l.includes(t)))return'You are standing there.';return abot(l)?'':'That would block the way.';};

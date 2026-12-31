@@ -68,9 +68,11 @@ export const gubat={
  gamit(k){st.learn([k]);ui.grew(st.use([k]));},
  apoy(){const S=st.S,p=this.p;if(this.map!=='gubat'||this.act)return;if((S.inv.kahoy||0)<2){sfx('no');return ui.toast('A fire needs 2 kahoy. You have '+(S.inv.kahoy||0)+'.');}
   st.add('kahoy',-2);const d=this.free(p.x+16,p.y+2)?16:-16;this.siga={x:p.x+d,y:p.y+2,t:15};sfx('chop');this.gamit('apoy');ui.toast('Apoy means fire. Stay beside it.');this.after();},
+ // version 162: what a duwende still holds when you faint comes home with you: the news says everything else is safe
+ ibalikKahoy(){for(const c of this.cr||[])if(!c.out&&c.got){st.add('kahoy',c.got);c.got=0;}},
  aray(n,m,dx,dy){ // a creature reached you
   if(this.T-this.saktan<1.1||this.act&&this.act.fall)return;this.saktan=this.T;this.act=null;this.stop();this.habol=null;this.shake=.2;sfx('no');const p=this.p;for(let i=0;i<8;i++)if(this.free(p.x+dx*3,p.y+dy*3)){p.x+=dx*3;p.y+=dy*3;}
-  if(st.nasaktan(n)){for(const c of this.cr)c.out=this.T;const k=st.nahulog();return this.himatay(k);}ui.toast(m);ui.hud();},
+  if(st.nasaktan(n)){this.ibalikKahoy();for(const c of this.cr)c.out=this.T;const k=st.nahulog();return this.himatay(k);}ui.toast(m);ui.hud();},
  lumitaw(k){
   const p=this.p,W=this.scale.width/(this.cameras.main.zoom||1)/2+14,s=p.x>176?-1:1,x=Math.max(GILID_A,Math.min(GILID_B,p.x+s*Math.min(W,150))),y=Math.max(TAAS,Math.min(BABA-40,p.y+(Math.random()-.5)*60));
   const c={k,x,y,h:k==='ramo'?2:1,s:'lapit',q:k==='ramo'?1.6:0,got:0,f:0,l:s>0,age:0,img:this.add.image(x,y,this.tex(H.RAMO())).setOrigin(.5,1).setAlpha(0),sh:this.add.image(x,y,this.tex(A.SHADE(k==='kapre'?15:k==='duw'?7:11,2))).setDepth(1).setAlpha(0)};
