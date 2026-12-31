@@ -455,6 +455,8 @@ export const worth=(k,n)=>{let g=0;for(let i=0;i<n;i++)g+=price(k,i);return g;};
 // version 56: cooked food and drinks are for people, so the crate does not take them
 export const PAGKAIN=['kanin','pandesal','atsara','maalat','daing'],pagkain=k=>k.startsWith('d_')||PAGKAIN.includes(k);
 export const sell=(k,n)=>{n=Math.min(n,S.inv[k]||0);if(!n||pagkain(k))return 0;const g=worth(k,n),di=info(k).dish;add(k,-n);if(di)S.soldToday[di]=(S.soldToday[di]||0)+n;S.gold+=g;count('sold',n);count('earned',g);return g;};
+// version 161: the notes say the lakas you really got, not the full number when the bar was nearly full
+export const dagLakas=n=>{const was=S.en;S.en=Math.min(S.max,S.en+n);return Math.round(S.en-was);};
 export const eat=k=>{const i=info(k);if(!has(k)||!i.e)return false;add(k,-1);let e=i.e;const rice=!!(i.dish&&DISH[i.dish].ulam&&has('kanin'));if(rice){add('kanin',-1);e+=20;}S.en=Math.min(S.max,S.en+e);return{e,rice};};
 export const stock=()=>({seeds:Object.keys(CROPS).filter(k=>CROPS[k].in.includes(S.season)||S.gawa>2).sort((a,b)=>CROPS[b].in.includes(S.season)-CROPS[a].in.includes(S.season)).map(k=>({k:'s_'+k,p:Math.round(CROPS[k].seed*(S.kwento.nena?.8:1)),only:!CROPS[k].in.includes(S.season),d:CROPS[k].d,re:CROPS[k].re})),
  kitchen:SHELF.filter(s=>s[2]===undefined||s[2]===S.season).map(s=>({k:s[0],p:s[1]})),
@@ -474,7 +476,7 @@ export const timpla=id=>lutoLv(id)>2?S.timpla[id]||0:0; // 0 = Lola's way, 1 to 
 export const season=(id,n)=>{if(lutoLv(id)<3||!(n>=0&&n<=DISH[id].tw.length))return false;S.timpla[id]=n;return true;};
 export const cookCost=id=>({en:(DISH[id].easy?3:COOK.en)/(lutoLv(id)?2:1),min:DISH[id].easy?10:COOK.min});
 export const cookNote=id=>S.en<cookCost(id).en?'You are too tired to cook. Eat something or sleep first.':DISH[id].allDay&&S.min>=COOK.by?'Lechon turns over the coals all day. Start before noon.':'';
-const pass=m=>{S.min=Math.min(1435,S.min+m);};
+const pass=m=>{S.min=Math.max(S.min,Math.min(1435,S.min+m));}; // version 161: never back
 export const cookRice=()=>{if(!has('palay'))return false;add('palay',-1);add('kanin',4);count('rice');return true;};
 // version 158: a dish you started but never finished (the game closed, or another window took its place) gives everything back: the ingredients, the lakas and the time. q: only if it is still that same dish
 export const ibalikLuto=q=>{const l=S.niluluto;if(!l||q&&q!==l)return false;delete S.niluluto;const d=DISH[l.id];if(!d)return false;for(const k in d.need)add(k,d.need[k]*(l.x===2?2:1));S.en=Math.min(S.max,S.en+(+l.en||0));if(l.m&&S.min===l.m[1])S.min=l.m[0];return true;};
@@ -523,10 +525,10 @@ export const plan=()=>{const miss=k=>Object.keys(DISH[k].need).filter(n=>!has(n,
 // from the jars: +1 heart on the table, +2 next to the dish it goes with
 export const kasama=()=>Object.keys(BANGA).filter(k=>BANGA[k].ok.length&&has(k));
 export const dinner=(k,dr,ks)=>{
- const luto=k==='lola'&&niLola();if(!guestsHere()||S.served||(!luto&&k!=='gulay'&&(!has(k)||!ulam().includes(k))))return null;const g=k==='gulay'&&gulay();if(k==='gulay'&&!g)return null;const i=luto?{dish:luto,stars:3}:g?{dish:'gulay',stars:1}:info(k),own=!unaPa()&&ownRice()?1:0;if(g)for(const q of g)add(q,-1);else if(!luto)add(k,-1);const inom=dr&&has(dr)&&drinks().includes(dr)?1:0,mine=i.mine?1:0;if(inom)add(dr,-1);const side=ks&&kasama().includes(ks)?BANGA[ks].ok.includes(i.dish)?2:1:0,bd=kaarawan();if(side)add(ks,-1);if(own)add('kanin',-bowls());S.served=true;count('dinner');S.en=Math.min(S.max,S.en+50);pass(60);
- return S.guest.map(id=>{const f=FOLK[id],love=f.love.includes(i.dish),was=S.hearts[id]||0,now=Math.min(10,was+(love?2:1)+(i.stars===3?1:0)+own+inom+mine+side+(bd===id?2:0));S.hearts[id]=now;
+ const luto=k==='lola'&&niLola();if(!guestsHere()||S.served||(!luto&&k!=='gulay'&&(!has(k)||!ulam().includes(k))))return null;const g=k==='gulay'&&gulay();if(k==='gulay'&&!g)return null;const i=luto?{dish:luto,stars:3}:g?{dish:'gulay',stars:1}:info(k),own=!unaPa()&&ownRice()?1:0;if(g)for(const q of g)add(q,-1);else if(!luto)add(k,-1);const inom=dr&&has(dr)&&drinks().includes(dr)?1:0,mine=i.mine?1:0;if(inom)add(dr,-1);const side=ks&&kasama().includes(ks)?BANGA[ks].ok.includes(i.dish)?2:1:0,bd=kaarawan();if(side)add(ks,-1);if(own)add('kanin',-bowls());S.served=true;count('dinner');const lakas=dagLakas(50);pass(60);
+ const res=S.guest.map(id=>{const f=FOLK[id],love=f.love.includes(i.dish),was=S.hearts[id]||0,now=Math.min(10,was+(love?2:1)+(i.stars===3?1:0)+own+inom+mine+side+(bd===id?2:0));S.hearts[id]=now;
   const seed=Object.keys(CROPS).filter(c=>CROPS[c].in.includes(S.season)),gift=f.gift.map(g=>g==='seeds'?'s_'+seed[Math.floor(rnd()*seed.length)]:g),n=f.gift[0]==='seeds'?3:1;for(const g of gift)add(g,n);
-  const t=S.told[id]||0,story=t<3&&now>=(t+1)*3?f.story[t]:null;if(story)S.told[id]=t+1;return{id,love,hearts:now,gain:now-was,gift,n,story,own,inom,mine,side,bday:bd===id,line:love?f.yes:f.ok};});};
+  const t=S.told[id]||0,story=t<3&&now>=(t+1)*3?f.story[t]:null;if(story)S.told[id]=t+1;return{id,love,hearts:now,gain:now-was,gift,n,story,own,inom,mine,side,bday:bd===id,line:love?f.yes:f.ok};});res.lakas=lakas;return res;};
 // ---- pounding rice: once a day, makes you stronger for good
 export const TRAIN=25,TOP=200;
 // ---- the school. u = lessons finished, p = exams passed: always in order, and u is p or p+1.
@@ -582,7 +584,7 @@ export const rename=(id,n)=>{if(named(id))return false;pet(id).n=String(n).repla
 export const asoDito=q=>{S.asoDito=goodDito(q)?q.map(Math.round):null;};
 export const offerFrom=who=>Object.keys(ALAGA).find(k=>{const a=ALAGA[k];return a.who===who&&!S.pets[k]&&!a.price&&(S.stat.sakay||0)>=(a.rides||0)&&(S.hearts[who]||0)>=(a.hearts||0);});
 export const adopt=k=>{const a=ALAGA[k];if(S.pets[k])return'';if(a.price){if(S.gold<a.price)return'Not enough money.';S.gold-=a.price;}pet(k);count('alaga');return'';};
-export const stroke=id=>{const p=pet(id);if(p.p===today())return null;p.p=today();const una=p.b;p.b=Math.min(10,p.b+1);count('lambing');const r={b:p.b,en:0,gain:p.b-una};if(id==='pusa'&&p.b>=TIWALA){r.en=p.b>=LAMBING?25:15;S.en=Math.min(S.max,S.en+r.en);}return r;};
+export const stroke=id=>{const p=pet(id);if(p.p===today())return null;p.p=today();const una=p.b;p.b=Math.min(10,p.b+1);count('lambing');const r={b:p.b,en:0,gain:p.b-una};if(id==='pusa'&&p.b>=TIWALA)r.en=dagLakas(p.b>=LAMBING?25:15);return r;};
 export const treat=id=>(ALAGA[id]||hen(id)).eat.find(k=>has(k));
 export const feed=id=>{const p=pet(id),k=treat(id);if(p.f===today()||!k)return null;add(k,-1);p.f=today();const una=p.b;p.b=Math.min(10,p.b+1);count('lambing');return{b:p.b,k,gain:p.b-una};};
 // version 125: milk from the goat and wool from the sheep. It waits on her until you tap her, and does not pile up
@@ -669,7 +671,7 @@ export const pagpipilian=(u=S.utos,max=6,r=Math.random)=>{const meron=k=>S.inv[k
   const iba=Object.keys(S.inv).filter(k=>meron(k)&&k!==u.item);for(let i=iba.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[iba[i],iba[j]]=[iba[j],iba[i]];}const l=iba.slice(0,max-1);l.splice(Math.floor(r()*(l.length+1)),0,u.item);u.tray=l;return l;};
 export const utosDone=(u=S.utos)=>u.k==='do'?[Math.min(JOB[u.j].n,(S.stat[JOB[u.j].s]||0)-u.from),JOB[u.j].n]:[Math.min(u.n,S.inv[u.item]||0),u.n];
 export const lolaWaits=()=>{if(!S.intro||S.lang<0)return false;if(!S.utos)return S.utosDay<today();const[a,b]=utosDone();return a>=b;};
-export const finishUtos=()=>{const u=S.utos;if(!u)return null;const[a,b]=utosDone();if(a<b)return null;if(u.k==='bring')add(u.item,-u.n);const gone=use([...utosWords(),'salamat']),l=Object.keys(CROPS).filter(k=>CROPS[k].in.includes(S.season)),seed='s_'+l[Math.floor(rnd()*l.length)];add(seed,3);S.en=Math.min(S.max,S.en+15);S.utos=null;count('utos');return{seed,ripe:gone};};
+export const finishUtos=()=>{const u=S.utos;if(!u)return null;const[a,b]=utosDone();if(a<b)return null;if(u.k==='bring')add(u.item,-u.n);const gone=use([...utosWords(),'salamat']),l=Object.keys(CROPS).filter(k=>CROPS[k].in.includes(S.season)),seed='s_'+l[Math.floor(rnd()*l.length)];add(seed,3);const lakas=dagLakas(15);S.utos=null;count('utos');return{seed,lakas,ripe:gone};};
 export const lessonFor=id=>S.lang>=0&&S.lessonDay[id]!==today()?LESSON[id]?.[S.lesson[id]||0]||null:null;
 // ---- usap: once a neighbor has taught you all they know, you answer in whole sentences. One a day with each of them
 export const usapFor=id=>S.lang>=0&&USAP[id]&&(S.lesson[id]||0)>=LESSON[id].length&&S.usapDay[id]!==today()&&S.lessonDay[id]!==today()?USAP[id][(S.usap[id]||0)%USAP[id].length]:null;
@@ -768,7 +770,7 @@ export const nextDay=late=>{
  if(S.utos&&today()-S.utosDay>3&&!lolaWaits())S.utos=null;
  if(S.intro&&S.lang>=0&&!S.utos)note.push('Lola has something to ask you.');
  for(const q of ginagawa())if(S.yari?.[q.k]===today())note.unshift('Tapos na, your '+q.n+' is finished: go outside and see!');
- if(late)note.unshift(late==='hilo'?'You fainted from tiredness. Kuya Dong carried you home, and you woke up still tired.':'You fell asleep outside and woke up tired.');if(isFiesta())note.push('Fiesta today: '+TAMPOK[S.buwan].n+'! Bring a dish to the long table by the road.');
+ if(late)note.unshift(late==='hilo'?'You fainted from tiredness. Kuya Dong carried you home, and you woke up still tired.':late==='bahay'?'You stayed up past midnight, fell asleep on the floor and woke up tired.':'You fell asleep outside and woke up tired.');if(isFiesta())note.push('Fiesta today: '+TAMPOK[S.buwan].n+'! Bring a dish to the long table by the road.');
  return note;};
 // ---- no lakas left. You walk slowly, and after HILO minutes on your feet you faint. It costs you time, never money or things
 export const HILO=90,ubos=()=>S.en<1;

@@ -334,7 +334,7 @@ export const ui={scene:null,closeAll:close,
     sfx('pick');if(n+1>=u.n)return this.thanks();this.give(t.t,t.e,n+1);}},item(k,2.6),alam?h('span',{},ITEMS[k][0]):null,h('b',{},String(left)));})),
    reps:[{t:'Sandali lang po.',en:'just a moment',plain:1,go:after}]});
  },
- thanks(){const r=st.finishUtos();if(!r)return;sfx('goal');this.speak({who:'lola',text:'[Salamat, apo! Ang galing mo!]',en:'Thank you, dear! You did so well!',note:this.premyo({gamit:{[r.seed]:3},lakas:15}),reps:[{t:'Salamat din po!',en:'thank you too',w:['salamat'],go:()=>{this.grew(r.ripe);after();}}]});},
+ thanks(){const r=st.finishUtos();if(!r)return;sfx('goal');this.speak({who:'lola',text:'[Salamat, apo! Ang galing mo!]',en:'Thank you, dear! You did so well!',note:this.premyo({gamit:{[r.seed]:3},lakas:r.lakas}),reps:[{t:'Salamat din po!',en:'thank you too',w:['salamat'],go:()=>{this.grew(r.ripe);after();}}]});},
  grew(l){if(l.length){sfx('goal');this.ibalita({k:'hinog',p:'aklat',t:'Ripe in your kwaderno',x:l.map(k=>W[k][0]),g:'words'});}},
  // a neighbor teaches one line, then "then" runs
  teach(id,then){
@@ -390,7 +390,7 @@ export const ui={scene:null,closeAll:close,
   if(id==='silungan')return this.toast('The silungan. A roof and a bench for everyone who waits for the jeepney.');if(id==='sorbetes')return this.sorbetesan();if(id==='aklatan')return this.aklatan();
   if(id==='simbahan'&&st.flores()&&!st.floresNa())return this.speak({who:'joy',text:'[Mag-alay tayo ng bulaklak.]',en:'Let us offer flowers.',note:h('p.note',{},'Flores de Mayo: in May, children dressed in white bring flowers to Mary at the church.'),sara:after,reps:[{t:'Opo.',en:'yes',go:()=>{const r=st.alay();if(!r)return;sfx('good');after();this.abot('You lay your flowers at the church.',r);}},{t:'Mamaya na po.',en:'later',go:after}]});
   if(id==='sine'&&st.pistahan())return this.pistaPlaza();
-  if(id==='simbahan')return S.dasal?this.toast('You already sat here today. The candles are still burning.'):sign('simbahan','Rest here for a while?',[{t:'Opo.',en:'yes',go:()=>{S.dasal=true;st.count('kandila');S.en=Math.min(S.max,S.en+20);sfx('good');after();this.abot('You light a candle for Lola.',{lakas:20});}},{t:'Mamaya na po.',en:'later',go:after}]);
+  if(id==='simbahan')return S.dasal?this.toast('You already sat here today. The candles are still burning.'):sign('simbahan','Rest here for a while?',[{t:'Opo.',en:'yes',go:()=>{S.dasal=true;st.count('kandila');const lakas=st.dagLakas(20);sfx('good');after();this.abot('You light a candle for Lola.',{lakas});}},{t:'Mamaya na po.',en:'later',go:after}]);
   if(id==='eskwela')return this.paaralan();
   if(id==='health')return this.health();
   if(id==='sine')return st.naipasa(23)?this.sine():this.say('Just an open corner of the plaza, apo. Good for a show.');
@@ -533,7 +533,7 @@ export const ui={scene:null,closeAll:close,
  nahimatay(n){this.speak({who:'lola',text:'[Nahimatay ka, apo!] Kuya Dong found you and carried you home. You slept for two hours.',en:'You fainted, grandchild!',note:h('p.note',{},(n?'You dropped '+n+' of the kahoy you picked today. ':'')+'When your lakas is empty you get slow, and then you faint. Eat from your bayong, drink at the poso, swing in the duyan, or sleep.'),reps:[{t:'Salamat po, Lola.',en:'thank you, Lola',w:['salamat'],go:()=>{this.grew(st.use(['salamat']));close();after();}}]});},
  dined(dish,res,drink){
   if(!res)return;const una=st.S.stat.dinner===1,a=res[0],bd=res.find(r=>r.bday),dahil=[a.own?'your own kanin':'',a.inom?'a drink':'',a.mine?'your own timpla':'',a.side?'something from your banga':'',bd?FOLK[bd.id].n+'’s birthday':''].filter(Boolean);
-  sfx('goal');panel('Hapunan',h('div.served',{},pic(A.DINE(st.S.guest,dish,drink),2.4,'scene'),res.map(r=>[h('p',{},h('strong.red',{},FOLK[r.id].n+': '),r.line),this.hearts(r.id),this.premyo({puso:{[r.id]:r.gain},gamit:Object.fromEntries(r.gift.map(g=>[g,r.n]))})]),dahil.length?h('p.note',{},'More hearts for '+at(dahil)+'.'):null,this.premyo({lakas:50})),{small:true,foot:btn('Salamat!',()=>{close();after();const t=res.filter(r=>r.story),who=res.map(r=>r.id),tell=()=>{const r=t.shift();if(r)return this.say(r.story,r.id,tell);if(una)return this.ikawNaman();const id=who.shift();if(id)this.teach(id,tell);};tell();})});
+  sfx('goal');panel('Hapunan',h('div.served',{},pic(A.DINE(st.S.guest,dish,drink),2.4,'scene'),res.map(r=>[h('p',{},h('strong.red',{},FOLK[r.id].n+': '),r.line),this.hearts(r.id),this.premyo({puso:{[r.id]:r.gain},gamit:Object.fromEntries(r.gift.map(g=>[g,r.n]))})]),dahil.length?h('p.note',{},'More hearts for '+at(dahil)+'.'):null,this.premyo({lakas:res.lakas})),{small:true,foot:btn('Salamat!',()=>{close();after();const t=res.filter(r=>r.story),who=res.map(r=>r.id),tell=()=>{const r=t.shift();if(r)return this.say(r.story,r.id,tell);if(una)return this.ikawNaman();const id=who.shift();if(id)this.teach(id,tell);};tell();})});
  },
  // the first dinner: Lola has cooked, you bring it to the table
  unang(){

@@ -196,7 +196,7 @@ export class Play extends Phaser.Scene{
   q.vx=0;if(q.t<0){q.t=2;for(let i=0;i<10;i++){const a=Math.random()*6.283,r=36+Math.random()*110,x=q.x+Math.cos(a)*r,y=q.y+Math.sin(a)*r*.7;if(puwede(x,y)){q.gala=[x,y];break;}}}
   return Math.hypot(q.x-q.x0,q.y-q.y0)>30;}
  upo(i,higa){const S=st.S,e=S.palamuti[i];if(!e)return;const[k,x,y]=e,q=PALAMUTI[k],p=this.p,mins=higa?(st.naps()[0]?.[1]||S.min+60)-S.min:60;this.stop();
-  this.upoan={i,higa,k,from:S.min,to:Math.min(1380,S.min+mins),t:0,en:S.en,back:[p.x,p.y]};p.x=higa?x*16+16:k==='bangko'||k==='kumot'?x*16+15:x*16+q.w*8-7;p.y=higa?y*16+10:k==='bangko'||k==='kumot'?y*16+13:y*16+19;p.d='d';hush(true);ui.hud();}
+  this.upoan={i,higa,k,from:S.min,to:Math.max(S.min,Math.min(S.min<1380?1380:1439,S.min+mins)),t:0,en:S.en,back:[p.x,p.y]};p.x=higa?x*16+16:k==='bangko'||k==='kumot'?x*16+15:x*16+q.w*8-7;p.y=higa?y*16+10:k==='bangko'||k==='kumot'?y*16+13:y*16+19;p.d='d';hush(true);ui.hud();}
  upoStep(dt){const u=this.upoan,S=st.S;if(u.done)return;u.t+=dt;const o=S.min,q=Math.min(1,u.t/(u.higa?3.4:2.4));st.doze(Math.max(0,u.from+(u.to-u.from)*q-o));if((o/10|0)!==(S.min/10|0))ui.hud();
   if(q<1)return;u.done=true;S.min=u.to;st.count(u.higa?'papag':'upo');hush(false);sfx('goal');const gain=Math.round(S.en-u.en),p=this.p;
   const g=st.guestsHere()?S.guest.find(w=>w!=='dong'&&A.WHO[w]):null,who=u.higa?null:g||(S.min<1260?'lola':null),end=()=>{if(this.katabi){this.katabi.destroy();this.katabi=null;}p.x=u.back[0];p.y=u.back[1];this.upoan=null;this.after();ui.hud();};
@@ -451,7 +451,7 @@ export class Play extends Phaser.Scene{
   if(id==='duyan')return ui.duyan();if(id==='lusong'){const m=st.canTrain();return m?ui.toast(m):ui.train();}if(id==='mesa')return ui.mesa();
   if(id==='aparador')return ui.aparador();if(id==='kalan')return ui.kitchen();if(id==='store')return ui.visit();if(id==='crate')return ui.crate();if(id==='table')return st.bagongTaon()&&!st.talonNa()?ui.medyaNoche(null,true):st.isFiesta()?ui.fiesta():ui.say('Manigong Bagong Taon, apo! Happy New Year. The table is full of round fruits.','lola');if(id==='board')return ui.board();
   if(id==='coop'){ui.toast(st.feedHens());sfx('pet');return this.after();}
-  if(id==='poso'){if(S.rest)return ui.toast('You already cooled off today.');S.rest=true;S.en=Math.min(S.max,S.en+20);sfx('water');ui.abot('Cold water from the poso.',{lakas:20});return this.after();}
+  if(id==='poso'){if(S.rest)return ui.toast('You already cooled off today.');if(Math.round(S.en)>=S.max)return ui.toast('You are already full of lakas.');S.rest=true;const lakas=st.dagLakas(20);sfx('water');ui.abot('Cold water from the poso.',{lakas});return this.after();}
   if(id==='sign')return ui.sakay();
   if(id==='lola')return st.lolaTinda()?ui.toast('Nasa tindahan si Lola. She is minding the store: tap the window store.'):ui.lola();
  }
@@ -505,7 +505,7 @@ export class Play extends Phaser.Scene{
     if(this.keys.length&&!st.visiting()&&this.map!=='house'&&this.map!=='taas'&&this.map!=='klase')this.sagilid();if(this.map==='house'&&p.y>this.M.h*16-7)this.go('farm',...MAPS.farm.start,'d');if(this.map==='klase'&&p.y>153)this.go('bayan',72,142,'d');}else p.t=0;
   }
   if(!busy&&!this.fade&&!this.sit&&!st.visiting()){const o=S.min;S.min+=dt*1.8;this.pagod(dt*1.8);if((o/10|0)!==(S.min/10|0)){ui.hud();this.tindaTick();}if(!S.called&&st.guestsHere()){S.called=true;sfx('goal');ui.toast(st.sinoBisita()+(S.guest.length>1?' are':' is')+' at the house for hapunan.');if(this.map==='house')this.enter('house',p.x,p.y,p.d);}
-   if(this.map==='house'&&this.live&&!this.act&&S.salubong&1){this.stop();ui.kainMuna();}else if(this.map==='house'&&this.una!==st.today()&&st.niLola()&&st.guestsHere()&&!S.served){this.una=st.today();this.stop();ui.unang();}if(S.min>=1440&&!this.act&&!this.lundag){S.min=1439;if(!st.bisperas()||st.talonNa())this.sleep(!st.bisperas());else if(this.hating!==st.today()){this.hating=st.today();this.stop();ui.medyaNoche(()=>this.sleep(false));}else this.sleep(false);}}
+   if(this.map==='house'&&this.live&&!this.act&&S.salubong&1){this.stop();ui.kainMuna();}else if(this.map==='house'&&this.una!==st.today()&&st.niLola()&&st.guestsHere()&&!S.served){this.una=st.today();this.stop();ui.unang();}if(S.min>=1440&&!this.act&&!this.lundag){S.min=1439;if(!st.bisperas()||st.talonNa())this.sleep(!st.bisperas()&&(this.map==='house'||this.map==='taas'?'bahay':true));else if(this.hating!==st.today()){this.hating=st.today();this.stop();ui.medyaNoche(()=>this.sleep(false));}else this.sleep(false);}}
   if(this.lundag&&(this.lundag.t-=dt)<=0){const go=this.lundag.go;this.lundag=null;go&&go();}
   if(!busy&&!this.fade&&!this.sit&&!st.visiting()&&!(this.act&&this.act.fall)){if(this.map==='gubat')this.gubatStep(dt);else if(this.map==='farm')this.bisitaStep(dt);else if(this.map==='bayan')this.pilaStep(dt);}
   if(this.live&&!this.fade&&!this.act&&!this.sit&&!this.sakayan&&(this.map==='farm'||this.map==='house')&&!ui.busy()&&st.tulongTawag())ui.tawagTulong();

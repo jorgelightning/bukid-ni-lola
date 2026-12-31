@@ -67,12 +67,14 @@ export const ilagaySaMenu=(i,key,m=99)=>{const S=st.S,k=kk();if(k.b<3||!(i>=0&&i
  const n=Math.min(KAINAN.max-(q?q[1]:0),S.inv[key],m);if(n<1)return 0;st.add(key,-n);k.menu[i]=[key,(q?q[1]:0)+n];return n;};
 export const alisinSaMenu=i=>{const k=kk(),q=k.menu[i];if(!q)return 0;st.add(q[0],q[1]);k.menu[i]=null;return q[1];};
 export const kunin=()=>{const S=st.S,k=kk(),g=k.kita;if(!g)return 0;S.gold+=g;k.kita=0;st.count('earned',g);return g;};
+const nakaPila=(k,i)=>{const d=st.info(k.menu[i][0]).dish,n=k.pila.filter(q=>q.dish===d).length;return n>0&&k.menu.reduce((a,q)=>a+(q&&st.info(q[0]).dish===d?q[1]:0),0)<=n;};
 const bawas=i=>{const k=kk(),q=k.menu[i];if(--q[1]<1)k.menu[i]=null;k.sold++;st.count('sold');};
 // version 91: a plate that sells by itself pays up to KAINAN.abot. At lunch, when you take the order yourself, it pays in full
 export const presyo=key=>Math.min(st.info(key).p,KAINAN.abot);
 // it sells by itself all day. all: the rest of today's too (while you sleep)
+// version 161: at lunch, the plates the people in line asked for are kept for them
 export const benta=(all=false)=>{const k=kk();if(!k||k.b<3||st.visiting())return 0;if(k.d!==st.today()){k.d=st.today();k.n=0;}const due=all?KAINAN.oras.length:KAINAN.oras.filter(m=>m<=st.S.min).length;let g=0;
- while(k.n<due){const n=k.n++,l=[0,1,2].filter(i=>k.menu[i]);if(!l.length)continue;const i=l[(st.today()+n)%l.length],p=presyo(k.menu[i][0]);bawas(i);g+=p;}
+ while(k.n<due){const n=k.n++,l=[0,1,2].filter(i=>k.menu[i]&&(all||!nakaPila(k,i)));if(!l.length)continue;const i=l[(st.today()+n)%l.length],p=presyo(k.menu[i][0]);bawas(i);g+=p;}
  k.kita+=g;return g;};
 // ---- lunchtime: up to 5 neighbors come to your counter and order in Tagalog. Once a day, 11 am to 2 pm
 export const tanghaliNote=()=>{const k=kk(),[a,b]=KAINAN.tanghali;return k.b<3?'Not open yet.':k.pila.length?'':k.tanghali===st.today()?'Lunch is done for today.':st.S.min<a?'Lunch starts at 11 am.':st.S.min>=b?'Lunch is over. Come tomorrow, 11 am to 2 pm.':k.menu.some(Boolean)?'':'Put food on the menu first.';};

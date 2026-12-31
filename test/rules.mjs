@@ -1179,4 +1179,20 @@ t('v160: after every wait for the internet the game looks if you are still there
  assert.deepEqual(bad,[]);assert(/dito=naritoPa\(\),r=await tawag\('get',\{code:c\}\);if\(!dito\(\)\)return;/.test(a));assert(/dito=naritoPa\(\),r=await tawag\('get',\{code:k\.code\}\);if\(!dito\(\)\)return;/.test(a));});
 t('v160: the itak swings only beside the tree or the bush',()=>{const s=rd('src/play.js');assert.equal(s.split('this.malayo(a.X,').length-1,2);assert(!s.includes('wait:l?4:0'));});
 t('v160: the beats of the pounding wait while the game is not on the screen',()=>{assert(rd('src/ui.js').includes('if(pn-huliT>500)t0+=pn-huliT;huliT=pn;'));});}
+// version 161: the clock never goes back, notes say the lakas you really got, lunch keeps its plates
+{const rd=n=>fs146.readFileSync(new URL('../'+n,import.meta.url),'utf8');
+t('v161: nothing you do late at night turns the clock back',()=>{for(const m of[1420,1436,1437,1439]){st.newGame(0);const s=S();s.min=m;s.en=100;s.inv.itlog=9;assert(st.spend('pitlog'));assert(s.min>=m,'cooking at '+m+' -> '+s.min);}
+ const f=/to:(Math\.max\(S\.min,.*?\)\)),t:0/.exec(rd('src/play.js'));assert(f,'the bench never ends before it starts');const to=new Function('S','mins','return '+f[1]);assert.equal(to({min:1430},60),1439);assert.equal(to({min:1370},60),1380);assert.equal(to({min:600},60),660);assert.equal(to({min:1439},60),1439);});
+t('v161: past midnight at home the news does not say you were outside',()=>{for(const[l,q]of[['bahay',/on the floor/],[true,/fell asleep outside/],['hilo',/fainted/]]){st.newGame(0);S().intro=true;const n=st.nextDay(l);assert(n.some(x=>q.test(x)),l+': '+n);assert.equal(S().en,Math.round(S().max*.6),'as tired as before');if(l==='bahay')assert(!n.some(x=>/outside/.test(x)));}
+ assert(rd('src/play.js').includes("(this.map==='house'||this.map==='taas'?'bahay':true)"));});
+t('v161: every note says the lakas you really got',()=>{st.newGame(0);const s=S();s.max=100;s.en=95;assert.equal(st.dagLakas(20),5);assert.equal(st.dagLakas(20),0);s.en=40;assert.equal(st.dagLakas(20),20);
+ for(const f of['ui','play','tahanan','lago','balita'])assert(!/lakas:(15|20|50|B\.e|e)\b/.test(rd('src/'+f+'.js')),f+' promises a full number');assert(rd('src/balita.js').includes('20*Math.min(m,S.inv.kanin||0)'),'one kanin helps one dish');assert(rd('src/play.js').includes("if(Math.round(S.en)>=S.max)return ui.toast('You are already full of lakas.');S.rest=true"));});
+t('v161: a league game with nothing in still says what it used',()=>{const s=rd('src/tahanan.js');assert(s.includes('pagod=Math.round(en-st.S.en)')&&!s.includes('pagod:g2?'));});
+t('v161: the cooking lesson tells you that what you flip keeps browning',()=>{const s=rd('src/turo.js');assert(!/There is no clock, and you cannot ruin a dish/.test(s)&&/keeps browning: swipe up on the green/.test(s));});
+t('v161: the kainan does not sell by itself the plates the lunch line asked for',()=>{st.newGame(0);const s=S(),set=(m,p)=>{s.min=840;s.kain={...s.kain,b:3,d:st.today(),n:0,kita:0,menu:m,pila:p,mali:0};};
+ set([['d_adobo_3',1],null,null],[{id:'ben',dish:'adobo'}]);KN.benta();assert.deepEqual(s.kain.menu[0],['d_adobo_3',1]);assert(KN.ihain('adobo','d_adobo_3').ok);
+ set([['d_adobo_3',9],null,null],[{id:'ben',dish:'adobo'}]);KN.benta();assert(s.kain.menu[0][1]<9&&s.kain.menu[0][1]>=1,'the others are still sold');
+ set([['d_adobo_3',1],null,null],[]);KN.benta();assert.equal(s.kain.menu[0],null);
+ set([['d_adobo_3',1],null,null],[{id:'ben',dish:'adobo'}]);KN.benta(true);assert.equal(s.kain.menu[0],null,'the line is gone when you sleep');});
+t('v161: tumbang preso clears the last answer before the next throw',()=>{assert(rd('src/laro.js').includes("isulat(step,`Throw ${n+1} of 5`);go.textContent='Throw';isulat(res,'');"));});}
 console.log(ran+' passed');
