@@ -36,8 +36,8 @@ export const KATABI={lola:[['Ang ganda ng hapon, apo.','What a lovely afternoon,
 export const saan=q=>q.mat?.kabibe?'dagat':'gubat';
 // what one costs, in words. The last four are made from what you bring home from the gubat and the dagat
 export const halaga=q=>q.mat?Object.keys(q.mat).map(k=>q.mat[k]+' '+k).join(', '):'₱'+q.p.toLocaleString('en');
-// paths, version 64: dirt paths cost only lakas, DAANMAX = how many pieces one farm holds
-export const DAANMAX=200;
+// paths, version 64: dirt paths cost only lakas. Version 156: a farm holds as much path as you can pay for (lakas or bato). DAANMAX is only how many a friend's link may carry, more than a farm has room for
+export const DAANMAX=2000;
 export const PALMAX=80,BAKMAX=160,bakod=k=>k==='bakod'||k==='pinto';
 // ---- Katulong: the two children who like to help. They work as long as you need them that day
 export const KATULONG={totoy:{n:'Totoy',g:'waters',p:120},nene:{n:'Nene',g:'picks',p:150}};

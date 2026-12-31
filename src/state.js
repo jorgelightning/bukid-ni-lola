@@ -2,7 +2,7 @@
 import{N as BERSYON}from'./bersyon.js';
 import{CROPS,ITEMS,DISH,SEASONS,SEASON_SABI,SHELF,GOALS,STAR,WISH,FOLK,TAO,ALAGA,HENS,HUSAY,LUTO,PARAMI,DATING,GRUPO,MAIKLI,TIER}from'./data.js';
 import{DAYS,TAON,BUWAN,TAMPOK,DAGDAG,HATING,TIANGGE,LIGA,GAWAAN,KAARAWAN,BIDA,lumangPetsa}from'./petsa.js';
-import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,ARAW_TINDA,PALMAX,BAKMAX,DAANMAX,bakod,KATULONG,saan}from'./pangarap.js';
+import{PAGANDA,PROYEKTO,HILIG,LIKHA,KULAY,BANGA,ISDA,KUWENTO,PALAMUTI,ARAW_TINDA,PALMAX,BAKMAX,bakod,KATULONG,saan}from'./pangarap.js';
 import{W,BRING,JOB,LESSON,ASK,NUM,NUMW,NUME,USAP,BILANG,PABAON,NILALANG,KUMUSTA}from'./lang.js';
 import{MAPS,FRUIT,itakdaDaan,ilatag,itakda,loteRect,lumangLote,saLote,PRESYO,LW,LH,INAAYOS}from'./maps.js';
 import{CLASSIC,SUIT,goodLook}from'./anyo.js';
@@ -94,12 +94,12 @@ export const bilis=(x,y)=>MAPS.farm.ground(x,y)==='s'||daanDito(x,y)?1.3:1;
 // where a path can go: open ground, never the field, water, a tree, a building or a decoration
 export const daanPuwede=(x,y)=>{const k=x+','+y,F=MAPS.farm;return x>=0&&y>=3&&x<F.w&&y<F.h&&F.ground(x,y)==='g'&&!F.field(x,y)&&!F.solid.has(k)&&!tindaDito(k)&&!daanDito(x,y)&&!S.grid[k]&&naroon(x,y)<0&&!(S.gawa<1&&F.tayo[0].includes(k))&&balonAt().join()!==k;};
 export const WALANG_BATO='No bato (stone) left. Break rocks on your farm with the Itak, or pick some up in the gubat.';
-export const daanLagay=(x,y,k)=>{if(!daanPuwede(x,y))return'A path goes on open grass.';if(Object.values(S.daan).filter(v=>v!=='x').length>=DAANMAX)return'That is all the path one farm can hold: '+DAANMAX+' pieces.';
+export const daanLagay=(x,y,k)=>{if(!daanPuwede(x,y))return'A path goes on open grass.';
  if(k==='b'){if(!has('bato'))return WALANG_BATO;add('bato',-1);}else{if(S.en<COST.daan)return'You are too tired. Eat or sleep first.';S.en-=COST.daan;}
  S.daan={...S.daan,[x+','+y]:k};itakdaDaan(S.daan,S.bagong);S.stat.daan=(S.stat.daan||0)+1;return'';};
 // version 126: a stone goes straight onto a dirt path or a ready-made road (it used to clear the road to grass first) and keeps what is under it.
 // S.daan: 'l' dirt path, 'b' stone on the ground as it is, 'd' stone on a dirt path you laid, 'x' a ready-made road you cleared
-export const batoSaLupa=(x,y)=>{const k=x+','+y,q=daanDito(x,y);if(q!=='l'&&!handaDito(x,y))return null;if(naroon(x,y)>=0)return'Your '+PALAMUTI[S.palamuti[naroon(x,y)][0]].n.toLowerCase()+' stands there. Put it away first.';if(!has('bato'))return WALANG_BATO;if(q!=='l'&&Object.values(S.daan).filter(v=>v!=='x').length>=DAANMAX)return'That is all the path one farm can hold: '+DAANMAX+' pieces.';add('bato',-1);S.daan={...S.daan,[k]:q==='l'?'d':'b'};itakdaDaan(S.daan,S.bagong);S.stat.daan=(S.stat.daan||0)+1;return'';};
+export const batoSaLupa=(x,y)=>{const k=x+','+y,q=daanDito(x,y);if(q!=='l'&&!handaDito(x,y))return null;if(naroon(x,y)>=0)return'Your '+PALAMUTI[S.palamuti[naroon(x,y)][0]].n.toLowerCase()+' stands there. Put it away first.';if(!has('bato'))return WALANG_BATO;add('bato',-1);S.daan={...S.daan,[k]:q==='l'?'d':'b'};itakdaDaan(S.daan,S.bagong);S.stat.daan=(S.stat.daan||0)+1;return'';};
 // only what you laid comes up. Stones go back in the bayong; the lakas of a dirt path was spent
 export const daanAlis=(x,y)=>{const k=x+','+y,q=daanDito(x,y),h=MAPS.farm.handa(x,y);if(!q&&!handaDito(x,y)||naroon(x,y)>=0)return'';if(S.daan[k]==='d'){S.daan={...S.daan,[k]:'l'};itakdaDaan(S.daan,S.bagong);add('bato');return'b';}const{[k]:_,...d}=S.daan;if(h&&q!=='b')d[k]='x';S.daan=d;itakdaDaan(d,S.bagong);if(q==='b')add('bato');return q||'s';};
 // roll another farm. version 133: a new player gets a farm right away and may roll another one that first day, until the
