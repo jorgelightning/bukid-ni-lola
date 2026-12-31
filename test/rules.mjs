@@ -1055,6 +1055,11 @@ t('v152: every building with no inside yet has one renovation sign, listed in on
  assert(rd('src/balita.js').includes("' ('+en+') '+pa"),'the meaning is shown with it');
  assert(rd('src/play.js').includes('this.spotBukas(id,who);if(!who&&st.inaayos(id)&&!st.visiting())ui.inaayos();'),'the door still opens as before, then says the line');
  assert(Number(rd('src/bersyon.js').match(/export const N=(\d+)/)[1])>=152);});
+t('v155: no standing renovation sign is drawn any more; the door still says the line',()=>{
+ const rd=n=>fs146.readFileSync(new URL('../'+n,import.meta.url),'utf8'),p=rd('src/play.js');
+ assert(!p.includes('put(B.INAAYOS_KARATULA()'),'the sign is not put on the map');assert(p.includes('karatulaNasa(){return[];}'));
+ assert(p.includes('this.spotBukas(id,who);if(!who&&st.inaayos(id)&&!st.visiting())ui.inaayos();'),'the door still says it');
+ assert(Number(rd('src/bersyon.js').match(/export const N=(\d+)/)[1])>=155);});
 // ---- version 153: one type system. If one of these fails, use a size from the top of style.css instead of a new number
 {const FS=await import('node:fs'),ZL=await import('node:zlib'),rd=f=>FS.readFileSync(new URL('../'+f,import.meta.url),'utf8'),TT=await import('../tools/titik.mjs'),{hati,hatiUlo}=await import('../src/titik.js');
  const css=rd('style.css').replace(/\/\*[\s\S]*?\*\//g,''),SRC=FS.readdirSync(new URL('../src/',import.meta.url)).filter(f=>f.endsWith('.js')),bare=t=>t.replace(/\/\*[\s\S]*?\*\//g,'').replace(/(^|\s)\/\/.*$/gm,'$1');

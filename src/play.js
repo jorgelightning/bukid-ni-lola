@@ -304,8 +304,8 @@ export class Play extends Phaser.Scene{
   const sp=this.M.spots.find(s=>farm?s.id==='sakay':s.who==='dong'),l=farm?[this.jeepImg,this.dongImg?.[0]]:[this.dyipBayan,{visible:true,x:sp.x,y:sp.y,displayWidth:20,displayHeight:34}];return sa(l[0],0)||sa(l[1],3)?sp:null;}
  spotFor(t){const dy=this.dyipTap(t);if(dy)return dy;const k=this.karatulaTap(t);if(k)return k;if(this.M.town){let b=null,bd=19;for(const s of this.M.spots){const L=s.lapad&&st.maySama()?s.lapad-17:0,dx=Math.max(0,Math.abs(s.x-t.wx)-L);if(!s.x||dx>17||t.wy>s.y+7||t.wy<s.y-(L?30:40))continue;const d=dx+Math.max(0,s.y-34-t.wy);if(d<bd){bd=d;b=s;}}if(b)return b;}return this.spotAt(t.x,t.y);}
  // the renovation signs of this map, where they stand now. Tapping one is tapping its building
- karatulaAyos(put){this.karatula=this.karatulaNasa().map(([id,x,y])=>({id,x,y,img:put(B.INAAYOS_KARATULA(),x,y,28)}));}
- karatulaNasa(){return Object.entries(INAAYOS).filter(([id,q])=>q.map===this.map&&st.inaayos(id)).map(([id,q])=>[id,...karatulaSa(q)]);}
+ /* version 155: the owner had the standing signs taken away (they took a lot of space). The door still says the line when tapped */karatulaAyos(){this.karatula=[];}
+ karatulaNasa(){return[];}
  karatulaTap(t){const k=this.karatulaNasa().find(([,x,y])=>Math.abs(t.wx-x)<=17&&t.wy<=y+2&&t.wy>=y-20);return k?this.M.spots.find(s=>s.id===k[0]&&!s.who&&s.hit):null;}
  kind(x,y){return this.M.grid?st.can(x,y):null;}
  aim(e){const c=this.cameras.main,wx=e.x/view.z+c.scrollX,wy=e.y/view.z+c.scrollY,x=Math.floor(wx/16);let y=Math.floor(wy/16);
