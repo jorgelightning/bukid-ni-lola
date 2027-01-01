@@ -1,5 +1,5 @@
 // The school screens: Ma'am Celia, the report card with all 24 units, a lesson and an exam. The rules are in state.js
-import*as A from'./art.js';
+import{A,larawanSalita}from'./pintamenu.js';
 import*as st from'./state.js';
 import{ARALIN,SAKIT,NARS,SINE,SINE_TANONG,PANANDA,KLASE,LINAW}from'./aralin.js';
 import{sfx,hear,voiceOn,voiceReady,hasVoice,kusaNa}from'./audio.js';
@@ -87,7 +87,7 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn,hearNa,words})=>{
    h('span',{},sel<=a.p?'★ Passed.'+(st.sunodKlase(sel)?' The new classes are extra, only if you like.':''):sel>now?'Opens after unit '+(sel-1)+'.':st.handaExam()?'Pass the exam to move on.':'Finish the three classes, then take the exam.'),
    h('span',{},'Exam reward: '+(U.gift||'')),this.premyo({piso:U.pera,puso:U.puso,gamit:U.binhi,max:2})));
   panel('Kard: '+a.p+' of 24 passed',[h('p.note',{},'Lakas bar '+S.max+'. School has added '+(a.u+2*a.p)+'. Tap a unit.'),
-   h('div.kardgrid',{},ARALIN.map((u,j)=>{const i=j+1,c=state(i),d=ilan(i),s=c==='lock'?'closed':d+' of 3 classes done'+(i<=a.p?', exam passed':'');return h('button.sel.'+c,{type:'button','aria-pressed':String(i===sel),'aria-label':'Unit '+i+', '+u.t+', '+s,onclick:()=>{sfx('tap');this.kardAral(i);document.querySelector('.panel .detalye').scrollIntoView({block:'nearest'});}},h('b',{},i),h('small',{},c==='lock'?'🔒':h('span.tuldok',{},[1,2,3].map(q=>h('i'+(st.klaseTapos(i,q)?'.on':''),{}))),i<=a.p?'★':null));})),det],
+   h('div.kardgrid',{},ARALIN.map((u,j)=>{const i=j+1,c=state(i),d=ilan(i),s=c==='lock'?'closed':d+' of 3 classes done'+(i<=a.p?', exam passed':'');return h('button.sel.'+c,{type:'button','aria-pressed':String(i===sel),'aria-label':'Unit '+i+', '+u.t+', '+s,onclick:()=>{sfx('tap');this.kardAral(i);document.querySelector('.panel .detalye').scrollIntoView({block:'nearest'});}},h('b',{},i),h('small',{},c==='lock'?h('i.kandado',{'aria-hidden':'true'}):h('span.tuldok',{},[1,2,3].map(q=>h('i'+(st.klaseTapos(i,q)?'.on':''),{}))),i<=a.p?'★':null));})),det],
    {onclose:()=>this.paaralan(),foot:[btn('Back',()=>this.paaralan(),'plain'),tapos?btn('Practice class '+k+' · free',()=>this.klase(sel,k,true,balik)):btn(simula(sel,k),()=>{if(harang){sfx('no');return this.toast(harang);}this.klase(sel,k,false,balik);},harang?'plain.dim':'')]});
  },
  // ---- the lesson: new words, then meanings, sentences and answers. A wrong pick is explained and tried again
@@ -126,7 +126,7 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn,hearNa,words})=>{
   const sagot=(right,buksan)=>(ok,b,box)=>{if(!next.hidden)return;hatol(ok,right,b,()=>{for(const x of box.children){x.disabled=true;if(x.dataset.tama)x.classList.add('tama');}buksan();});};
   const tanong=(t,...e)=>h('div.tanong',{},h('strong',{},t),...e);
   let body;
-  if(s.k==='bago'){next.hidden=false;body=[h('p',{},'Six new words. Listen and say them.'),h('ul.rows',{},(s.w||U.w).map(([,tl,en,p])=>h('li',{},p?h('span.larawansalita',{'aria-hidden':'true'},p):null,h('div.what',{},h('strong',{},tl),h('span',{},en)),hearBtn(tl)))),h('p.note',{},s.w?'Next you hear them one by one. Tap the picture that matches.':U.gr)];}
+  if(s.k==='bago'){next.hidden=false;body=[h('p',{},'Six new words. Listen and say them.'),h('ul.rows',{},(s.w||U.w).map(([k,tl,en,p])=>h('li',{},p?h('span.larawansalita',{'aria-hidden':'true'},larawanSalita(k)?pic(larawanSalita(k),2.3):p):null,h('div.what',{},h('strong',{},tl),h('span',{},en)),hearBtn(tl)))),h('p.note',{},s.w?'Next you hear them one by one. Tap the picture that matches.':U.gr)];}
   else if(s.k==='salita'){const[,tl,en]=s.w,iba=halo(U.w.filter(w=>w[2]!==en)).slice(0,2);
    body=pili(tanong('What does “'+tl+'” mean?',hearBtn(tl)),[[en],...iba.map(w=>[w[2]])],sagot('“'+tl+'” means '+en+'.',()=>ilabas(tl)),o);}
   // listening: the line is played and its words stay hidden. With no recording, or the voice off, the words are shown instead
@@ -138,7 +138,7 @@ export const paaralan=({h,pic,btn,panel,close,after,hearBtn,hearNa,words})=>{
    const pasya=sagot('“'+line+'” means '+en+'.',bukas);
    const ulo=h('div.tanong.dinig',{},utos,tainga,titik,basa);
    if(s.s)body=pili(ulo,[[en],...halo(U.s3.filter(x=>x!==s.s)).slice(0,2).map(x=>[x[1]])],pasya,o);
-   else{const box=h('div.larawanan',{});box.append(...halo([s.w,...halo(U.w2.filter(w=>w!==s.w)).slice(0,3)]).map(w=>h('button.pili-aral',{type:'button','data-tama':w===s.w?'1':null,onclick:e=>pasya(w===s.w,e.currentTarget,box)},h('span',{'aria-hidden':'true'},w[3]),h('small',{},w[2]))));body=[ulo,box];}}
+   else{const box=h('div.larawanan',{});box.append(...halo([s.w,...halo(U.w2.filter(w=>w!==s.w)).slice(0,3)]).map(w=>h('button.pili-aral',{type:'button','data-tama':w===s.w?'1':null,onclick:e=>pasya(w===s.w,e.currentTarget,box)},h('span',{'aria-hidden':'true'},larawanSalita(w[0])?pic(larawanSalita(w[0]),3.4):w[3]),h('small',{},w[2]))));body=[ulo,box];}}
   else if(s.k==='tagalog'){const[,tl,en]=s.w,iba=halo(U.w.filter(w=>w[1]!==tl)).slice(0,2);
    body=pili(tanong('Which word means “'+en+'”?'),[[tl],...iba.map(w=>[w[1]])],sagot('It is “'+tl+'”.',()=>ilabas(tl)),o);}
   else if(s.k==='sagot'){const[tl,en,a,e]=s.x,guro=celia(tl,en,U,true);

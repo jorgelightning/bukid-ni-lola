@@ -1,7 +1,7 @@
 // Selling, laid out like the bayong: pockets on top, a picture with its price for each thing, and one place below
 // to choose how many. The crate at home, Aling Puring in town and the hungry liga teams all use it.
 // Buying (bilihin, tindahan, tinda, tinapay) is the same screen the other way around
-import*as A from'./art.js';
+import{A}from'./pintamenu.js';
 import*as st from'./state.js';
 import{ITEMS,DISH,ENG,HENS,ALAGA}from'./data.js';
 import{BULSA,bulsa}from'./balita.js';

@@ -35,7 +35,7 @@ const start=()=>{
  if(['localhost','127.0.0.1'].includes(location.hostname))window.dbg={game,ui,st};
 };
 document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='TEXTAREA')e.preventDefault();});document.addEventListener('gesturestart',e=>e.preventDefault());
-Promise.race([document.fonts.load('20px "Jersey 15"'),new Promise(r=>setTimeout(r,1500))]).finally(start);
+Promise.race([document.fonts.load('20px "Bukid Tanda"','★'),new Promise(r=>setTimeout(r,1500))]).finally(start);
 navigator.storage?.persist?.().catch(()=>{});
 // Offline copy. "ready" means every file is stored on this device.
 if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{window.offlineReady=true;}).catch(()=>{});

@@ -51,4 +51,4 @@ First raise `N` in `src/bersyon.js` and write what is new there. Players see it 
 
 The second command updates the offline copy. Skip it and players keep the old version.
 
-Made with Phaser 4 (MIT) and the Jersey 15 font (OFL). Their licences are in `vendor/`.
+Made with Phaser 4 (MIT). Its licence is in `vendor/`. The Jersey 15 font (OFL) of the old pixel look is still in `vendor/` but is no longer loaded or shipped; the menus use the fonts of the phone plus `vendor/tanda.ttf`, our own signs.

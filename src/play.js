@@ -1,8 +1,12 @@
 // The scene: draws the current place, walks the farmer, and turns taps into jobs.
 import{LETRA}from'./titik.js';
-import*as A from'./art.js';
-import*as B from'./bayan.js';
-import*as G from'./gusali.js';
+import*as A0 from'./art.js';
+import*as B0 from'./bayan.js';
+import*as G0 from'./gusali.js';
+import{K as PK,MAPA,pino,warm}from'./pinta.js';
+import{PA,PB,PG}from'./pintabukid.js';
+import'./pintabayan.js';
+import{PL}from'./pintaloob.js';
 import*as st from'./state.js';
 import*as kainan from'./kainan.js';
 import{CROPS,FOLK,HUSAY,ANTAS}from'./data.js';
@@ -20,7 +24,14 @@ import{sakay,KALH,TAAS}from'./sakay.js';
 import{gabayan}from'./gabay.js';
 import{bantay}from'./gising.js';
 import{lipatan}from'./lipat.js';
-const{R,O,L}=A,DIR={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]},KEY={arrowleft:'l',a:'l',arrowright:'r',d:'r',arrowup:'u',w:'u',arrowdown:'d',s:'d'};
+// the warm painterly change: on a painted map (MAPA) a picture that has been painted takes the place of the pixel one of the same name.
+// A map that is not painted yet keeps every pixel picture, so the game runs while the screens are redrawn one stage at a time
+let pinta=false;const halili=(o,p)=>new Proxy({},{get:(_,k)=>pinta&&k in p?p[k]:o[k]}),A=halili(A0,PA),B=halili(B0,PB),G=halili(G0,PG);
+const{R,O,L}=A0,DIR={l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]},KEY={arrowleft:'l',a:'l',arrowright:'r',d:'r',arrowup:'u',w:'u',arrowdown:'d',s:'d'};
+// the light of a lamp. Painted: eight thin layers, strongest in the middle and gone at the edge, so that no circle shows
+const sinag=(k,c,a,x,y,rx,ry)=>{if(!k.makinis)return O(k,`rgba(${c},${a.toFixed(3)})`,x,y,rx,ry);for(let i=0;i<8;i++){const q=1.15-i*.13;O(k,`rgba(${c},${(a*.24).toFixed(4)})`,x,y,rx*q,ry*q);}};
+// the light in an arched window of the painted stone house, 10 by 10 from x,y: four panes, the cross bars stay
+const arko=(k,c,x,y)=>{const g=k.g;k.tuwid=true;k.fillStyle=c;for(let j=0;j<12;j++){const t=j/3,w=Math.sqrt(Math.max(0,25-(4.6-t)**2));g.fillRect(x+5-w,y+t,w-.5,1/3);g.fillRect(x+5.5,y+t,w-.5,1/3);}g.fillRect(x,y+4.9,4.5,5);g.fillRect(x+5.5,y+4.9,4.5,5);k.tuwid=false;};
 const TOOL={cut:'itak',dig:'asarol',chop:'palakol',break:'maso',water:'regadera',plant:'binhi',fill:'asarol',pull:'itak'},SWING={pull:'#e3e8eb',cut:'#e3e8eb',fill:'#a4adb5',dig:'#a4adb5',chop:'#a4adb5',break:'#767f88'};
 // lets the canvas drawing helpers draw on a Phaser Graphics
 // where each animal lives on the farm, and how to draw it
@@ -32,47 +43,56 @@ const dito=(b,x,y)=>{const F=MAPS.farm,o=F.o[b];return[b==='J'?F.J(x):x+o[0]*16,
 // the goat and the sheep graze around the farm like the kalabaw
 const PASTOL=k=>k==='kambing'||k==='tupa';
 const LOOK=(q,fr)=>q.k==='tupa'&&!st.handaAni('tupa')&&!st.visiting()?A.HAYOP('tupagupit',fr,!q.f):q.k==='kal'?A.KAL(fr,q.f):q.k==='hen'?A.HEN(fr,!q.f,+q.id[1]):A.HAYOP(q.k,fr,!q.f);
-class Pen{constructor(g){this.g=g;}set fillStyle(c){let h,a=1;if(c[0]==='#')h=parseInt(c.length===4?c.slice(1).replace(/./g,'$&$&'):c.slice(1),16);else{const n=c.match(/[\d.]+/g).map(Number);h=n[0]<<16|n[1]<<8|n[2];a=n[3]??1;}this.g.fillStyle(h,a);}fillRect(x,y,w,h){if(w>0&&h>0)this.g.fillRect(x,y,w,h);}}
+class Pen{constructor(g){this.g=g;}set fillStyle(c){let h,a=1;if(c[0]==='#')h=parseInt(c.length===4?c.slice(1).replace(/./g,'$&$&'):c.slice(1),16);else{const n=c.match(/[\d.]+/g).map(Number);h=n[0]<<16|n[1]<<8|n[2];a=n[3]??1;}this.g.fillStyle(h,a);}fillRect(x,y,w,h){if(w>0&&h>0)this.g.fillRect(x,y,w,h);}
+ // ---- version 155, the painted screens: the same marks, drawn smooth and in the warm colours. A dark outline becomes a soft shadow.
+ // tuwid = this pen keeps its plain boxes (the wipe between places)
+ get makinis(){return pinta&&!this.tuwid;}
+ kulay(c){let k=KP.get(c);if(!k){if(c[0]==='#'){const n=parseInt(c.length===4?c.slice(1).replace(/./g,'$&$&'):c.slice(1),16);k=Math.max(n>>16,n>>8&255,n&255)<64?'rgba(59,37,48,.32)':warm(c);KP.set(c,k);}else k=c;}this.fillStyle=k;}
+ kahon(c,x,y,w,h){if(!(w>0&&h>0))return;this.kulay(c);x=Math.round(x);y=Math.round(y);const m=Math.min(w,h);if(m<1.5||m>8)this.g.fillRect(x,y,w,h);else this.g.fillRoundedRect(x,y,w,h,Math.min(1.5,m/2));}
+ ell(c,x,y,rx,ry=rx){this.kulay(c);this.g.fillEllipse(x,y,rx*2,ry*2);}
+ guhit(c,x0,y0,x1,y1,w=1){this.kulay(c);const d=Math.hypot(x1-x0,y1-y0),g=this.g,r=w/2;if(d>.01){const nx=-(y1-y0)/d*r,ny=(x1-x0)/d*r;g.fillTriangle(x0+nx,y0+ny,x1+nx,y1+ny,x1-nx,y1-ny);g.fillTriangle(x0+nx,y0+ny,x1-nx,y1-ny,x0-nx,y0-ny);g.fillCircle(x1,y1,r);}g.fillCircle(x0,y0,r);}}
+const KP=new Map();
 export const view={z:1};
 const LOOKUP=15,SIT=30,DIM=120; // seconds without a touch
 const snap=v=>Math.round(v*view.z)/view.z,CW=8,CH=7; // ground is kept in pieces of 8 by 7 tiles
 export class Play extends Phaser.Scene{
  constructor(){super('play');}
- tex(c){if(!this.textures.exists(c._k))this.textures.addCanvas(c._k,c);return c._k;}
+ tex(c){if(!this.textures.exists(c._k)){const t=this.textures.addCanvas(c._k,c);if(c._s)pino(t,c);}return c._k;}
  pen(depth,fixed){const g=this.add.graphics().setDepth(depth);if(fixed)g.setScrollFactor(0);return Object.assign(new Pen(g),{clear(){g.clear();},depth(d){g.setDepth(d);}});}
  create(){
   this.p={x:104,y:126,d:'d',t:0,mv:false};this.keys=[];this.q=[];this.cur=null;this.path=[];this.parts=[];this.T=0;this.act=null;this.fade=null;this.live=false;this.mode=null;this.objs={};this.still=[];this.saveT=0;this.pend=[];this.idle=0;this.nap=null;this.pull=false;this.cr=[];this.ligaw=[];this.nakita=new Set();this.saktan=this.palo=-9;
-  this.under=this.pen(1);this.toolG=this.pen(2);this.over=this.pen(8e5);this.sky=this.pen(9e5,true);this.iris=this.pen(1e6,true);
+  this.under=this.pen(1);this.toolG=this.pen(2);this.over=this.pen(8e5);this.sky=this.pen(9e5,true);this.iris=this.pen(1e6,true);this.iris.tuwid=true;
   this.me=this.add.image(0,0,this.tex(A.person(A.WHO.me,'d'))).setOrigin(.5,32/34);this.held=this.add.image(0,0,this.tex(A.icon('kamatis'))).setVisible(false);
   this.input.on('pointerdown',e=>{sfx('wake');this.down(e);});this.input.on('pointermove',e=>{if(this.lipatan)return this.lipatSunod(e);if(this.multo&&!this.multo.tray){if(e.isDown)this.multoGalaw(this.aim(e));return;}this.drag(e);});for(const n of['pointerup','pointerupoutside','gameout'])this.input.on(n,()=>{if(this.lipatan){if(n!=='gameout')this.lipatBitaw();return;}if(this.multo&&!this.multo.tray)this.multoBitaw(n!=='gameout');const r=this.row;this.row=null;if(this.mode==='plow'&&r&&this.hold&&n!=='gameout'){if(r.l)this.pickRow(r.l,r.y);else if(MAPS.farm.field(r.x,r.y)){sfx('no');ui.toast('She needs open grass or weeds here, with no rocks, stumps or plants.');}else{this.walk(r.t);}}this.hold=false;this.sw=null;});
   addEventListener('keydown',e=>{if(this.lipatan&&e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();return this.lipatHuwag();}if(ui.busy()||!this.live||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();this.run=e.shiftKey;if(KEY[k]){e.preventDefault();if(!this.keys.includes(KEY[k]))this.keys.push(KEY[k]);}else if(k===' '||k==='enter'||k==='e'){e.preventDefault();if(!e.repeat)this.front();}else if(st.visiting()){if(k==='escape')ui.uwi();}else if(/^[1-5]$/.test(k))this.sakayan?ui.kalPili(+k-1):ui.pickTool(+k-1);else if(k==='b')ui.bag();else if(k==='c')ui.ako();else if(k==='escape'){if(this.mode)this.plowMode(false);else if(this.sakayan)this.bumaba();else ui.menu();}});
   addEventListener('keyup',e=>{const k=e.key.toLowerCase();this.run=e.shiftKey;this.keys=this.keys.filter(z=>z!==KEY[k]);});addEventListener('blur',()=>{this.keys=[];});
   for(const n of['pointerdown','keydown'])addEventListener(n,()=>this.wake(),true);
-  this.shade=this.add.image(0,0,this.tex(A.SHADE(7,2))).setDepth(1.5);this.tabiT=this.add.text(0,0,'Tabi-tabi po!',{fontFamily:LETRA,fontSize:'44px',color:'#4a2c17'}).setOrigin(.5).setScale(.25).setDepth(8.1e5).setVisible(false);ui.scene=this;this.warm();this.enter(st.S.map,st.S.x,st.S.y,'d');ui.title();
+  this.shade=this.add.image(0,0,this.tex(A.SHADE(7,2))).setDepth(1.5);this.tabiT=this.add.text(0,0,'Tabi-tabi po!',{fontFamily:LETRA,fontStyle:'bold',fontSize:'34px',color:'#6b2833'}).setOrigin(.5).setScale(.25).setDepth(8.1e5).setVisible(false);ui.scene=this;pinta=!!MAPA[st.S.map];this.warm();this.enter(st.S.map,st.S.x,st.S.y,'d');ui.title();
  }
  // draw every picture before it is needed, a few at a time, so nothing stalls mid-walk
  warm(){
   const J=[],me=A.WHO.me;for(const d of'dulr'){for(let f=0;f<4;f++)J.push(()=>A.person(me,d,f,''));for(const p of['work','lift'])J.push(()=>A.person(me,d,0,p));}
-  for(let f=0;f<2;f++)for(const b of[true,false]){J.push(()=>A.KAL(f,b),()=>A.KAL(f+2,b),()=>KALH(f+(b?2:0),'d'),()=>KALH(f+(b?2:0),'u'));for(let i=0;i<6;i++)J.push(()=>A.HEN(f,b,i));}for(const k in CROPS){for(let i=0;i<4;i++)J.push(()=>A.cropArt(k,i));J.push(()=>{const c=A.icon(k);A.url(c);return c;});}
+  for(let f=0;f<2;f++)for(const b of[true,false]){J.push(()=>A.KAL(f,b),()=>A.KAL(f+2,b),()=>(pinta?PA.KALH:KALH)(f+(b?2:0),'d'),()=>(pinta?PA.KALH:KALH)(f+(b?2:0),'u'));for(let i=0;i<6;i++)J.push(()=>A.HEN(f,b,i));}for(const k in CROPS){for(let i=0;i<4;i++)J.push(()=>A.cropArt(k,i));J.push(()=>{const c=A.icon(k);A.url(c);return c;});}
   for(const k of Object.values(TOOL))J.push(()=>A.icon(k));for(const k of['rock','stump','weed','itlog','patubig'])J.push(()=>A.OBJ(k));for(const k in FRUIT)J.push(()=>A.icon(FRUIT[k]),()=>A.tree(k,true),()=>A.tree(k,false));
   this.time.addEvent({delay:16,repeat:Math.ceil(J.length/3)-1,callback:()=>{for(const f of J.splice(0,3))this.tex(f());}});
  }
  ground(x,y){ // redraw one ground tile, return its piece
-  const n=(x/CW|0)+'_'+(y/CH|0);let c=this.gr[n];if(!c){const v=document.createElement('canvas');v.width=CW*16;v.height=CH*16;const g=v.getContext('2d',{willReadFrequently:true});g.translate(-(x/CW|0)*CW*16,-(y/CH|0)*CH*16);c=this.gr[n]={v,g,x:(x/CW|0)*CW*16,y:(y/CH|0)*CH*16,k:'gr'+n};}
+  const n=(x/CW|0)+'_'+(y/CH|0);let c=this.gr[n];if(!c){const v=document.createElement('canvas'),s=pinta?PK:1;v.width=CW*16*s;v.height=CH*16*s;if(pinta)v._s=s;const g=v.getContext('2d',{willReadFrequently:!pinta});g.scale(s,s);g.translate(-(x/CW|0)*CW*16,-(y/CH|0)*CH*16);c=this.gr[n]={v,g,x:(x/CW|0)*CW*16,y:(y/CH|0)*CH*16,k:'gr'+n};}
   A.drawTile(c.g,x,y,this.M,st.S.grid,st.S.season);return c;
  }
+ // a painted room: its windows and lamps (src/pintaloob.js)
+ loob(){const m=this.map;return pinta&&(m==='house'||m==='taas'||m==='klase')?PL.ILAW[m==='house'?(this.M.malaki?'bato':'kubo'):m]:null;}
  // ---- places
  enter(map,x,y,d){
-  this.sila=null;this.tao=this.taoDito(map);
-  A.wear(st.look(),st.ako().name);bahayLaki(st.S.gawa>3);   // version 142: the stone house is bigger inside
+  pinta=!!MAPA[map];this.shade.setTexture(this.tex(A.SHADE(7,2)));this.sila=null;this.tao=this.taoDito(map);A.wear(st.look(),st.ako().name);bahayLaki(st.S.gawa>3);   // version 142: the stone house is bigger inside
   if(this.sarado(map,Math.floor(x/16),Math.floor((y-4)/16)))[x,y]=MAPS[map].start; // something new was built where you stood
   if(this.map==='farm'&&map!=='farm'&&!st.visiting())st.tapusinNila();this.sakayan=this.tawag=null;this.came=false;if(this.live&&st.pabaonHanda())setTimeout(()=>ui.pabaonSilip(),1200);if(this.mode)this.plowMode(false);ui.hint('');for(const q of this.kids||[]){q.img.destroy();q.sh.destroy();}this.kids=[];for(const i of this.pal||[])i.destroy();this.pal=[];
   const S=st.S,M=this.M=MAPS[map];this.gawaan=[];this.map=map;S.map=this.lipatan?this.lipatan.mula[0]:map;/* placing a big thing: you only look at the farm, you are still in the bayan */Object.assign(this.p,{x,y,d,mv:false});this.stop();this.off=null;
-  for(const i of this.still)i.destroy();this.still=[];for(const k in this.objs)this.objs[k].destroy();this.objs={};this.pets=[];this.treeImg={};this.pend=[];this.cr=[];this.siga=this.habol=null;this.bula=null;this.tabiT.setVisible(false);this.me.setAlpha(1);if(map!=='gubat')this.nakita.clear();
+  for(const i of this.still)i.destroy();this.still=[];PL.bitaw(this.textures,map);if(map!=='farm'&&pinta){for(const n in this.gr){const c=this.gr[n];if(this.textures.exists(c.k))this.textures.remove(c.k);c.v.width=c.v.height=0;}this.gr={};}/* the painted ground of the farm is only kept while you are on the farm */for(const k in this.objs)this.objs[k].destroy();this.objs={};this.pets=[];this.treeImg={};this.pend=[];this.cr=[];this.siga=this.habol=null;this.bula=null;this.tabiT.setVisible(false);this.me.setAlpha(1);if(map!=='gubat')this.nakita.clear();
   const put=(c,x,y,sh)=>{const i=this.add.image(x,y+1,this.tex(c)).setOrigin(.5,1).setDepth(y);this.still.push(i);if(sh)this.still.push(this.add.image(x,y-1,this.tex(A.SHADE(sh,Math.max(1,sh/4|0)))).setDepth(1));return i;};
   this.pull=false;this.nap=null;this.lola=null;if(map==='farm'){
    this.mode=null;this.gr=this.gr||{};for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++)this.ground(x,y);
-   for(const n in this.gr){const c=this.gr[n];if(this.textures.exists(c.k))this.textures.get(c.k).refresh();else this.textures.addCanvas(c.k,c.v);this.still.push(this.add.image(c.x,c.y,c.k).setOrigin(0).setDepth(0));}
+   for(const n in this.gr){const c=this.gr[n];if(this.textures.exists(c.k))this.textures.get(c.k).refresh();else{const t=this.textures.addCanvas(c.k,c.v);if(c.v._s)pino(t,c.v);}this.still.push(this.add.image(c.x,c.y,c.k).setOrigin(0).setDepth(0));}
    {const Y=M.h*16;this.still.push(this.add.rectangle(0,Y,M.w*16,140,parseInt(A.GRASS[S.season][0].slice(1),16)).setOrigin(0).setDepth(0));for(let i=0;i<19;i++)put(A.tree(i%3===1?'mangga':'puno',false),8+i*28,Y+30+(i%2)*9,13);for(let i=0;i<19;i++)put(A.tree(i%4===2?'mangga':'puno',false),22+i*28,Y+64+(i%2)*9,13);}
    const sa=(b,c,x,y,sh)=>put(c,...dito(b,x,y),sh),[kx,ky]=dito('B',104,112);for(const[k,x,y]of M.trees)this.treeImg[x+','+y]=put(A.tree(k,st.treeReady(k,x,y)),x*16+8,y*16+15,k==='niyog'||k==='papaya'||k==='kalamansi'?8:13);
    // the new land: young trees are small, and a piece nobody bought is wild. No sign: you tap the land itself
@@ -94,7 +114,7 @@ export class Play extends Phaser.Scene{
    for(const q of this.pets)Object.assign(q,{x0:q.x,y0:q.y,f:false,t:Math.random()*2,vx:0,vy:0,love:0,img:put(LOOK(q,0),q.x,q.y),sh:this.add.image(q.x,q.y,this.tex(q.k==='hen'?A.SHADE(5,1):q.k==='kal'?A.SHADE(16,4):A.SHADE(PASTOL(q.k)?11:8,2))).setDepth(1)});for(const q of this.pets)this.still.push(q.sh);
   }else if(map==='bayan'){
    this.still.push(this.add.image(-B.LEFT,-B.TOP,this.tex(B.GROUND())).setOrigin(0).setDepth(0));
-   if(S.kain?.b>1)put(B.KAINAN(S.kain.b>2,kainan.pangalan()),128,560,40);if(st.mayPondo('silungan'))put(B.SILUNGAN(),88,288,22);if(st.mayPondo('sorbetes')){put(B.SORBETES(),262,448,10);put(A.person(A.WHO.sorbetero,'d'),283,450);}if(st.mayPondo('aklatan'))put(B.AKLATAN(),290,572,26);put(B.SIMBAHAN(),208,130);put(B.PANADERYA(st.tapos('pan')),348,130);if(st.tapos('esk'))put(G.HALAMANAN(),40,191).setDepth(190);const kort=st.tapos('kort');if(kort){this.still.push(this.add.image(98,608,this.tex(G.KORT())).setDepth(.5));put(G.RING(),56,607,6);put(G.POSTE(),24,591,4);put(G.POSTE(),168,591,4);}this.still.push(this.add.image(16,134,this.tex(B.BAKURAN())).setOrigin(0).setDepth(.6));put(B.ESKWELA(),66,134);put(B.WATAWAT(),70,171);this.pilahan();this.hc=this.add.image(372,192,this.tex(B.HEALTH(st.healthBukas()))).setOrigin(.5,1).setDepth(191);this.nars=put(A.person(A.WHO.tess,'d'),362,193);this.tabing=this.add.image(192,289,this.tex(B.TABING())).setOrigin(.5,1).setDepth(288);this.still.push(this.hc,this.tabing);put(B.RIZAL(),208,218);put(B.MERKADO(),112,462);put(B.MESA('isda'),56,485);put(B.MESA('gulay'),120,485);put(B.MESA('karne'),178,485);put(B.KARPINTERYA(),360,484);put(A.person(A.WHO.isko,'d'),360,469).setDepth(485);put(B.KARP_HARAP(),360,484).setDepth(486);this.dyipBayan=put(B.JEEP(),80,350,0);this.karatulaAyos(put);
+   if(S.kain?.b>1)put(B.KAINAN(S.kain.b>2,kainan.pangalan()),128,560,40);if(st.mayPondo('silungan'))put(B.SILUNGAN(),88,288,22);if(st.mayPondo('sorbetes')){put(B.SORBETES(),262,448,10);put(A.person(A.WHO.sorbetero,'d'),283,450);}if(st.mayPondo('aklatan'))put(B.AKLATAN(),290,572,26);put(B.SIMBAHAN(),208,130);put(B.PANADERYA(st.tapos('pan')),348,130);if(st.tapos('esk'))put(G.HALAMANAN(),32,222).setDepth(221);const kort=st.tapos('kort');if(kort){this.still.push(this.add.image(98,608,this.tex(G.KORT())).setDepth(.5));put(G.RING(),56,607,6);put(G.POSTE(),24,591,4);put(G.POSTE(),168,591,4);}this.still.push(this.add.image(16,134,this.tex(B.BAKURAN())).setOrigin(0).setDepth(.6));/* the school stands in the row of the church and the bakery; its flag is beside the way to the door, its garden on the grass below */put(B.ESKWELA(),66,130);put(B.WATAWAT(),131,157);this.pilahan();this.hc=this.add.image(372,192,this.tex(B.HEALTH(st.healthBukas()))).setOrigin(.5,1).setDepth(191);this.nars=put(A.person(A.WHO.tess,'d'),362,193);this.tabing=this.add.image(192,289,this.tex(B.TABING())).setOrigin(.5,1).setDepth(288);this.still.push(this.hc,this.tabing);put(B.RIZAL(),208,218);put(B.MERKADO(),112,462);put(B.MESA('isda'),56,485);put(B.MESA('gulay'),120,485);put(B.MESA('karne'),178,485);put(B.KARPINTERYA(),360,484);put(A.person(A.WHO.isko,'d'),360,469).setDepth(485);put(B.KARP_HARAP(),360,484).setDepth(486);this.dyipBayan=put(B.JEEP(),80,350,0);this.karatulaAyos(put);
    put(A.tree('mangga',true),40,270,13);put(A.tree('puno',false),378,254,13);put(B.BANGKO(),96,207);put(B.BANGKO(),320,207);put(B.ILAW(),120,287,4);put(B.ILAW(),312,287,4);put(B.BANGKA(),384,646);this.pistaBayan(put);this.karatulaDagat(put);put(A.tree('niyog',false),264,588,8);put(A.tree('niyog',false),408,572,8);put(A.tree('puno',false),250,262,13);put(A.tree('niyog',false),396,430,8);put(A.tree('puno',false),14,404,13);
    if(!kort)put(A.OBJ('rock'),56,606);if(!kort)for(const[x,y]of[[30,500],[58,512],[80,498],[104,520],[126,506],[70,546],[112,556],[44,562]])put(A.OBJ('weed'),x+16,y+80);
    // Totoy and Nene wait at the plaza to be hired for a month; other children then play at the old court
@@ -107,8 +127,9 @@ export class Play extends Phaser.Scene{
    MAPS.klase.upuan.forEach(([x,y],i)=>{if(i%3!==2)put(A.person(A.WHO[(i%2?'dalaga':'bata')+(i>3?1:0)],'u'),x*16+7,y*16+9);put(B.UPUAN(),x*16+9,y*16+15);});
   }else if(map==='gubat')this.pintaGubat(put);else if(map==='dagat')this.pintaDagat(put);
   else{
-   const B=M.malaki,[mx,my,ms]=M.mesa;this.still.push(this.add.image(0,0,this.tex(B?G.ROOM2():A.ROOM())).setOrigin(0).setDepth(0));put(A.BED(),33,78);put(B?G.KALAN2():A.KALAN(),B?200:104,64);put(B?G.APARADOR2():A.APARADOR(),B?262:163,66);put(G.PADER(),B?156:75,26).setDepth(1);put(G.BAUL(),25,110,11);for(let i=0;i<Math.min(3,Object.keys(S.kwento||{}).length+(S.salo?1:0));i++)put(G.KUWADRO(i),(B?188:90)+i*13,19).setDepth(1);B?put(G.MESA2(),188,128):put(A.TABLE(),80,111);if(st.bagongAraw())this.pistaPrutas(put,B);this.lolaLabas=st.lolaTinda();if(!this.lolaLabas)put(A.person(A.WHO.lola,'d'),...M.lola,7);if(st.guestsHere())S.guest.forEach((id,i)=>put(A.person(A.WHO[id],'d'),mx-(S.guest.length-1)*ms/2+i*ms,my));
+   const B=M.malaki,[mx,my,ms]=M.mesa;this.still.push(this.add.image(0,0,this.tex(B?G.ROOM2():A.ROOM())).setOrigin(0).setDepth(0));put(A.BED(B),33,78);put(B?G.KALAN2():A.KALAN(),B?200:104,64);put(B?G.APARADOR2():A.APARADOR(),B?262:163,66);put(G.PADER(),B?156:75,26).setDepth(1);put(G.BAUL(),25,110,11);for(let i=0;i<Math.min(3,Object.keys(S.kwento||{}).length+(S.salo?1:0));i++)put(G.KUWADRO(i),(B?188:90)+i*13,19).setDepth(1);B?put(G.MESA2(),188,128):put(A.TABLE(),80,111);if(st.bagongAraw())this.pistaPrutas(put,B);this.lolaLabas=st.lolaTinda();if(!this.lolaLabas)put(A.person(A.WHO.lola,'d'),...M.lola,7);if(st.guestsHere())S.guest.forEach((id,i)=>put(A.person(A.WHO[id],'d'),mx-(S.guest.length-1)*ms/2+i*ms,my));
   }
+  this.bint=[];{const L=this.loob();this.cameras.main.setBackgroundColor(L?'#3e2832':'#1c120c');if(L)for(const[k,w,x,y]of L.bintana)this.bint.push([1,2].map(ph=>{const i=this.add.image(x,y,this.tex(PL.BINTANA(k,w,ph))).setOrigin(0).setDepth(.5).setAlpha(0);this.still.push(i);return i;}));}
   this.ligawin();this.cam();ui.hud();
   // Mang Isko was paid: the new part goes up as soon as you are home
   if(this.lipatan)return;
@@ -121,8 +142,8 @@ export class Play extends Phaser.Scene{
  // ---- version 154: the plaza on Flores de Mayo (the arch and Reyna Elena) and at New Year (the banner and the Media Noche table)
  pistaPrutas(put,malaki){put(malaki?B.PRUTAS():B.PRUTASITO(),malaki?188:80,malaki?113:99).setDepth(malaki?129:112);} // round fruits on the dining table
  pistaBayan(put){
-  if(st.flores()){put(B.PLORERA(),186,134);put(B.ARKO(),196,280,30);put(B.REYNA(),184,279,7);put(B.KONSORTE(),209,279,7);for(const[i,x,y]of[[0,151,279],[1,161,310],[3,224,310],[2,246,296]])put(B.ALAYBATA(i),x,y,7);}
-  else if(st.bagongAraw()){put(B.MEDYANOCHE(),196,290,30);for(const[i,x,y,k]of[[0,149,269,1],[1,149,304,1],[2,245,298,0],[3,275,298,0]])put(B.TOROTOT(i,!!k),x,y,7);}}
+  if(st.flores()){put(B.PLORERA(),186,134);put(B.ARKO(),196,280,30);put(B.REYNA(),184,279,7);put(B.KONSORTE(),209,279,7);for(const[i,x,y]of[[0,151,279],[1,161,pinta?312:310]/* painted: two dots down, clear of the child above */,[3,pinta?226:224,310]/* painted: two dots right, clear of the wider escort */,[2,246,296]])put(B.ALAYBATA(i),x,y,7);}
+  else if(st.bagongAraw()){put(B.MEDYANOCHE(),196,290,30);for(const[i,x,y,k]of[[0,149,269,1],[1,149,pinta?302:304,1]/* painted people are a hair taller: two dots up, so the child's feet stay clear of Mang Dong's head */,[2,245,298,0],[3,275,298,0]])put(B.TOROTOT(i,!!k),x,y,7);}}
  // ---- building takes days: scaffolding, lumber and a sign where it will stand, and helpers at work
  tayuan(put,dito){
   const M=this.M,l=st.ginagawa();
@@ -153,11 +174,14 @@ export class Play extends Phaser.Scene{
       this.saveT=.8;if(r!=='tubig')this.goal();ui.hud();if(q.id==='nene'&&r)ui.kuha(r,1);if(!st.gawain(q.id).length)ui.ibalita({k:'tapos'+q.id,p:'mukha:'+q.id,t:KATULONG[q.id].n+': Tapos na po!',s:'All done with the field.'});}}continue;}
    let to=this.M.kids[+(q.id==='nene')];if(q.go){if(!st.gawain(q.id).includes(q.go)){q.go=null;q.wait=0;continue;}const[x,y]=at(q.go);to=[x*16+(q.x<x*16+8?-1:17),y*16+13];}
    const dx=to[0]-q.x,dy=to[1]-q.y,m=Math.hypot(dx,dy),n=Math.min(m,92*dt);if(m>.6){q.x+=dx/m*n;q.y+=dy/m*n;q.mv=true;q.t+=dt*10;q.d=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):dy>0?'d':'u';}else if(q.go){q.d=at(q.go)[0]*16+8>q.x?'r':'l';q.w=.26;}else q.d='d';}}
+ // the ! over somebody who has something for you: x = the middle, y = the top. Painted: a round badge like the speaker, and it waits while your own head is where it would be
+ tandang(v,x,y){if(!v.makinis){x-=3;R(v,'#2b1a12',x-1,y-1,7,13);R(v,'#ffd257',x,y,5,11);R(v,'#8a3d1c',x+2,y+2,1,4);R(v,'#8a3d1c',x+2,y+8,1,1);return;}
+  const p=this.p,c=y+5;if(this.me.visible&&Math.abs(p.x-x)<13&&c>p.y-46&&c<p.y+4)return;v.ell('rgba(59,37,48,.18)',x,c+.9,5.6);v.ell('#f4e6c8',x,c,5.6);v.ell('#d9b25f',x,c,4.7);v.guhit('#7a2f3a',x,c-2.3,x,c+.5,1.5);v.ell('#7a2f3a',x,c+2.6,.85);}
  bataPaint(v){for(const q of this.kids){q.img.setVisible(q.on);q.sh.setVisible(q.on);if(!q.on)continue;q.img.setTexture(this.tex(A.person(A.WHO[q.id],q.d,q.mv?[1,0,3,2][Math.floor(q.t)%4]:0,q.w>0?'work':''))).setPosition(snap(q.x),snap(q.y)+1).setDepth(q.y);q.sh.setPosition(snap(q.x),snap(q.y-1));
-  if(this.live&&q.many&&!this.mode&&!st.upahan(q.id)&&!this.kids.some(a=>a!==q&&a.many&&a.y<q.y&&!st.upahan(a.id))){const x=q.x-3,y=q.y-46+Math.round(Math.sin(this.T*4+q.y));R(v,'#2b1a12',x-1,y-1,7,13);R(v,'#ffd257',x,y,5,11);R(v,'#8a3d1c',x+2,y+2,1,4);R(v,'#8a3d1c',x+2,y+8,1,1);}}}
+  if(this.live&&q.many&&!this.mode&&!st.upahan(q.id)&&!this.kids.some(a=>a!==q&&a.many&&a.y<q.y&&!st.upahan(a.id))){this.tandang(v,q.x,q.y-46+Math.round(Math.sin(this.T*4+q.y)));}}}
  // ---- decorating: tap the grass to place it, tap a placed thing to put it away, tap the path to walk there
  // which decoration is under the finger: its tiles, or the top of a tall one
- palAt(t){const l=st.S.palamuti;let i=st.naroon(t.x,t.y);if(i<0)i=l.findIndex(([k,a,b])=>{const c=G.PALA(k),X=a*16+PALAMUTI[k].w*8,Y=b*16+16;return c.height>20&&Math.abs(t.wx-X)<c.width/2&&t.wy<Y&&t.wy>Y-c.height;});return i;}
+ palAt(t){const l=st.S.palamuti;let i=st.naroon(t.x,t.y);if(i<0)i=l.findIndex(([k,a,b])=>{const c=G.PALA(k),z=c._s||1,X=a*16+PALAMUTI[k].w*8,Y=b*16+16;return c.height/z>20&&Math.abs(t.wx-X)<c.width/z/2&&t.wy<Y&&t.wy>Y-c.height/z;});return i;}
  // the Palamuti tool: like planting, pick one in the tray, then tap the grass. It never takes anything away
  // ---- version 103: drag a decoration. A see-through copy follows the finger, green where it fits and red where it does not; letting go places it
  multoPuwede(k){return k?.startsWith('punla_')?(st.S.punla?.[k.slice(6)]|0)>0:!!PALAMUTI[k]&&k!=='batong'&&(st.S.gamit[k]|0)>0;}
@@ -215,7 +239,7 @@ export class Play extends Phaser.Scene{
   if(!c){if(this.objs[k]){this.objs[k].destroy();delete this.objs[k];}return;}
   const i=this.objs[k]||(this.objs[k]=this.add.image(0,0,this.tex(c)).setOrigin(.5,1));i.setTexture(this.tex(c)).setPosition(x*16+8,y*16+b+1).setDepth(y*16+b);
  }
- tile(x,y){const hit=new Set();for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(x+a>=0&&y+b>=0&&x+a<this.M.w&&y+b<this.M.h)hit.add(this.ground(x+a,y+b).k);for(const k of hit)this.textures.get(k).refresh();this.sprite(x+','+y);}
+ tile(x,y){if(this.map!=='farm')return;const hit=new Set();for(let b=-1;b<2;b++)for(let a=-1;a<2;a++)if(x+a>=0&&y+b>=0&&x+a<this.M.w&&y+b<this.M.h)hit.add(this.ground(x+a,y+b).k);for(const k of hit)this.textures.get(k).refresh();this.sprite(x+','+y);}
  // room below the farm: the tool belt, and the seed tray too once there are beds down there
  baba(d){return this.map==='gubat'?90*d:this.map!=='farm'?0:(this.M.baba||st.S.gawa>2?175:90)*d;}
  cam(){const V=this.scale,c=this.cameras.main,z=view.z,f=(v,s,m)=>snap(m<s?(m-s)/2:Math.max(0,Math.min(m-s,v-s/2)));if(c.zoom!==z)c.setOrigin(0,0).setZoom(z);const w=this.M.w*16,h=this.M.h*16,W=V.width/z,H=V.height/z,d=(devicePixelRatio||1)/z,p=this.tutok||this.p,
@@ -244,11 +268,11 @@ export class Play extends Phaser.Scene{
  // a spot you just worked on from afar comes in from the edge: the view makes room around it, and glides back to the farmer a few seconds after
  sulyap(wx,wy){if(!this.at||!this.M.grid)return;/* version 134: only when the spot is at the very edge or behind the top strip or the tray. Before, any tap in the top or bottom quarter of a phone slid the whole view */const c=this.cameras.main,W=c.width/c.zoom,H=c.height/c.zoom,d=(devicePixelRatio||1)/c.zoom,m=20,mt=Math.min(90*d,H*.3)+16,mb=Math.min(this.baba(d),H*.5)+16;let X=this.at.x,Y=this.at.y;if(wx<X+m)X=wx-m;else if(wx>X+W-m)X=wx-W+m;if(wy<Y+mt)Y=wy-mt;else if(wy>Y+H-mb)Y=wy-H+mb;if(X===this.at.x&&Y===this.at.y)return;this.silipX=X;this.silipY=Y;this.silipT=4;}
  // ---- version 64: two rows of grass and trees above the farm, so the roof clears the buttons
- itaas(put){const M=this.M,c=document.createElement('canvas'),g=c.getContext('2d');c.width=M.w*16;c.height=32;g.translate(0,32);const P={ground:(x,y)=>M.ground(x,0)==='w'?'w':'g'};for(let y=-2;y<0;y++)for(let x=0;x<M.w;x++)A.drawTile(g,x,y,P,{},st.S.season);
-  if(this.textures.exists('itaas'))this.textures.remove('itaas');this.textures.addCanvas('itaas',c);this.still.push(this.add.image(0,-32,'itaas').setOrigin(0).setDepth(0));
+ itaas(put){const M=this.M,c=document.createElement('canvas'),g=c.getContext('2d');{const s=pinta?PK:1;c.width=M.w*16*s;c.height=32*s;if(pinta)c._s=s;g.scale(s,s);}g.translate(0,32);const P={ground:(x,y)=>M.ground(x,0)==='w'?'w':'g'};for(let y=-2;y<0;y++)for(let x=0;x<M.w;x++)A.drawTile(g,x,y,P,{},st.S.season);
+  if(this.textures.exists('itaas'))this.textures.remove('itaas');{const t=this.textures.addCanvas('itaas',c);if(c._s)pino(t,c);}this.still.push(this.add.image(0,-32,'itaas').setOrigin(0).setDepth(0));
   for(let x=1;x<M.w;x+=2)if(P.ground(x,0)!=='w')put(A.tree(x%4===1?'puno':'mangga',false),x*16+((x>>1)%2?6:12),((x>>1)%3)*3-4,13);}
  // ---- the flag ceremony: in the morning the pupils stand in two lines, then march in. Only to look at: nothing waits for it
- pilahan(){this.pila=null;if(st.S.min>=600||this.martsa===st.today())return;const l=[['celia',81,147,'d']];[30,46,92,108].forEach((x,i)=>[154,170].forEach((y,j)=>l.push([(i<2?'bata':'dalaga')+(i+j)%2,x,y,'u'])));
+ pilahan(){this.pila=null;if(st.S.min>=600||this.martsa===st.today())return;const l=[['celia',69,147,'d']];[30,46,92,108].forEach((x,i)=>[154,170].forEach((y,j)=>l.push([(i<2?'bata':'dalaga')+(i+j)%2,x,y,'u'])));
   this.pila={t:0,l:l.map(([who,x,y,d])=>{const img=this.add.image(x,y+1,this.tex(A.person(A.WHO[who],d))).setOrigin(.5,1).setDepth(y);this.still.push(img);return{who,x,y,img};})};}
  pilaStep(dt){const P=this.pila;if(!P)return;const p=this.p;if(!P.t&&!(p.x<166&&p.y<240))return;P.t+=dt;let left=0;
   P.l.forEach((q,i)=>{if(!q.img.visible)return;left++;if(P.t<2+i*.3)return;const tx=Math.abs(q.x-66)>6&&q.y>140?q.x:66,ty=tx===66?132:140,dx=tx-q.x,dy=ty-q.y,m=Math.hypot(dx,dy),n=Math.min(m,40*dt);
@@ -568,19 +592,26 @@ export class Play extends Phaser.Scene{
   if(this.map==='farm'&&this.live&&!this.mode&&!this.lipatan&&(ui.tool()[0]==='tubig'||(ui.tool()[0]==='binhi'&&ui.seedReady()&&S.seed==='patubig')))for(const k in S.grid)if(S.grid[k].t==='patubig'){const[x,y]=k.split(',').map(Number),X=x*16-16,Y=y*16-16;for(let i=0;i<48;i+=6){R(u,'#bfeaff',X+i,Y,3,1);R(u,'#bfeaff',X+i+2,Y+47,3,1);R(u,'#bfeaff',X,Y+i+2,1,3);R(u,'#bfeaff',X+47,Y+i,1,3);}}
   if(this.mode==='plow'&&!this.cur){const r=this.row||this.best,on=!!this.row;if(r&&r.l){const a=Math.min(...r.l)*16,b=Math.max(...r.l)*16+16,y=r.y*16,d=r.l.length>1?Math.sign(r.l[1]-r.l[0]):1,c=on?'#ffd257':'#ffffff';R(v,on?'rgba(255,210,87,.5)':'rgba(255,255,255,.22)',a,y,b-a,16);for(let i=a;i<b;i+=6){const w=on?6:3;R(v,c,i,y,Math.min(w,b-i),1);R(v,c,i,y+15,Math.min(w,b-i),1);}R(v,c,a,y,1,16);R(v,c,b-1,y,1,16);const lit=(this.T*6|0)%r.l.length;r.l.forEach((t,i)=>{const x=t*16+8,k=i===lit?'#e5503f':c;for(let j=0;j<4;j++){R(v,k,x+d*(j-2),y+4+j,2,1);R(v,k,x+d*(j-2),y+11-j,2,1);}});}else if(r&&r.no){const X=r.x*16,Y=r.y*16;for(let i=0;i<12;i++){R(v,'#e5503f',X+2+i,Y+2+i,2,1);R(v,'#e5503f',X+13-i,Y+2+i,2,1);}}}
   for(const q of this.pend){const X=q.x*16,Y=q.y*16;for(const[m,n]of[[0,0],[1,0],[0,1],[1,1]]){const x=X+m*15,y=Y+n*15;R(v,'#ffd257',m?x-4:x,y,5,1);R(v,'#ffd257',x,n?y-4:y,1,5);}}
-  if(this.map==='house'&&st.lolaWaits()){const[lx,ly]=this.M.lola,y=ly-49+Math.round(Math.sin(this.T*4));R(v,'#2b1a12',lx-3,y-1,7,13);R(v,'#ffd257',lx-2,y,5,11);R(v,'#8a3d1c',lx,y+2,1,4);R(v,'#8a3d1c',lx,y+8,1,1);}
+  if(this.map==='house'&&st.lolaWaits()){const[lx,ly]=this.M.lola,y=ly-49+Math.round(Math.sin(this.T*4));this.tandang(v,lx+1,y);}
   if(this.map==='bayan'){const b=st.healthBukas();this.hc.setTexture(this.tex(B.HEALTH(b)));this.nars.setVisible(b);this.tabing.setVisible(st.naipasa(23)&&!st.pistahan());}
-  if(this.map==='bayan')for(const q of this.M.spots){if(!q.x||!q.who||!(st.lessonFor(q.who)||st.offerFrom(q.who)||st.kuwento(q.who)||(q.who==='joy'&&!st.likhaNote()))||(st.guestsHere()&&S.guest.includes(q.who)))continue;const x=q.x-3,y=q.y-48+Math.round(Math.sin(this.T*4+q.x));R(v,'#2b1a12',x-1,y-1,7,13);R(v,'#ffd257',x,y,5,11);R(v,'#8a3d1c',x+2,y+2,1,4);R(v,'#8a3d1c',x+2,y+8,1,1);}
-  if(this.map==='farm'&&!st.visiting())for(const[w,x,y]of[['nena',...dito('S',160,306)],['dong',...dito('J',328,334)]])if(this.live&&st.kuwento(w)){const Y=y+Math.round(Math.sin(this.T*4));R(v,'#2b1a12',x-4,Y-1,7,13);R(v,'#ffd257',x-3,Y,5,11);R(v,'#8a3d1c',x-1,Y+2,1,4);R(v,'#8a3d1c',x-1,Y+8,1,1);}
+  if(this.map==='bayan')for(const q of this.M.spots){if(!q.x||!q.who||!(st.lessonFor(q.who)||st.offerFrom(q.who)||st.kuwento(q.who)||(q.who==='joy'&&!st.likhaNote()))||(st.guestsHere()&&S.guest.includes(q.who)))continue;this.tandang(v,q.x,q.y-48+Math.round(Math.sin(this.T*4+q.x)));}
+  if(this.map==='farm'&&!st.visiting())for(const[w,x,y]of[['nena',...dito('S',160,306)],['dong',...dito('J',328,334)]])if(this.live&&st.kuwento(w)){this.tandang(v,x,y+Math.round(Math.sin(this.T*4)));}
   if(this.map==='farm'&&S.gawa>0)G.usok(v,...dito('B',24,70),this.T);if(this.map==='bayan'&&st.tapos('pan'))G.usok(v,372,62,this.T);if(this.map==='farm'&&this.boat)this.boat.setY(this.M.bangka[1]+1+Math.round(Math.sin(this.T*1.6)*2));
   this.gabayPaint(v,cx,cy,W,H);this.silip();this.ligawPaint();if(this.map==='gubat')this.gubatPaint(u,v,cx,cy,W,H);if(this.map==='dagat')this.dagatPaint(v,cx,cy,W,H);
   for(const q of this.parts)R(v,q.c,q.x,q.y,2,2);
   const m=S.min,k=this.sky,n=(a,b)=>Math.max(0,Math.min(1,(m-a)/b)),dusk=n(990,90),night=n(1080,90);
   if(this.map!=='house'&&this.map!=='taas'&&this.map!=='klase'){
+   if(pinta&&!S.rain&&!night)R(k,'rgba(255,196,110,.06)',0,0,W,H);
    if(S.rain){R(k,'rgba(50,70,110,.22)',0,0,W,H);for(let i=0;i<70;i++){const x=(A.N(i,1)*W+this.T*-40+9999)%W,y=(A.N(i,2)*H+this.T*(230+i%5*20))%H;R(k,'rgba(205,232,255,.65)',x,y,1,5);}}
-   if(dusk&&night<1)R(k,`rgba(240,120,40,${(.24*dusk*(1-night)).toFixed(3)})`,0,0,W,H);
-   if(night&&this.map==='gubat')this.dilim(k,cx,cy,W,H,night);else if(night){const up=S.gawa>3?16:0;R(k,`rgba(24,28,92,${(.5*night).toFixed(3)})`,0,0,W,H);if(this.map==='bayan'&&st.tapos('kort'))for(const x of[24,168]){R(k,`rgba(255,240,180,${night.toFixed(2)})`,x-5-cx,546-cy,4,3);R(k,`rgba(255,240,180,${night.toFixed(2)})`,x+1-cx,546-cy,4,3);O(k,`rgba(255,230,150,${(.13*night).toFixed(3)})`,x-cx,580-cy,46,40);}const[bx,by]=this.map==='farm'?dito('B',0,0):[0,0];if(up&&this.map==='farm')for(const x of[78,130])R(k,`rgba(255,224,138,${night.toFixed(2)})`,bx+x-5-cx,by+91-cy,10,10);if(this.map==='bayan')for(const x of[120,312]){R(k,`rgba(255,240,180,${night.toFixed(2)})`,x-3-cx,251-cy,7,7);O(k,`rgba(255,220,120,${(.2*night).toFixed(3)})`,x-cx,256-cy,20,18);}else if(this.map==='farm'){for(const[q,x,y]of S.palamuti||[])if(q==='parol'||q==='sulo'){const X=x*16+8-cx,Y=y*16-(q==='sulo'?12:8)-cy,on=st.sindi(),b=on?1+Math.sin(this.T*3+x)*.06:.35,r=on?34:22;O(k,`rgba(255,220,120,${(.16*night*b).toFixed(3)})`,X,Y,r,r);O(k,`rgba(255,220,120,${(.24*night*b).toFixed(3)})`,X,Y,r*.6,r*.6);O(k,`rgba(255,240,190,${(.8*night*(on?1:.5)).toFixed(2)})`,X,Y,3,3);}for(const x of[81,127]){R(k,`rgba(255,224,138,${night.toFixed(2)})`,bx+x-4-cx,by+73-up-cy,11,10);O(k,`rgba(255,210,87,${(.16*night).toFixed(3)})`,bx+x+1-cx,by+80-up-cy,16,14);}}}
+   /* painted maps: a light golden evening, and the lamps and windows come on at dusk already, so the light is warm and not an even brown */
+   const nl=pinta?Math.max(night,dusk*.9):night;
+   if(dusk&&night<1)R(k,pinta?`rgba(255,150,70,${(.11*dusk*(1-night)).toFixed(3)})`:`rgba(240,120,40,${(.24*dusk*(1-night)).toFixed(3)})`,0,0,W,H);
+   if(night&&this.map==='gubat')this.dilim(k,cx,cy,W,H,night);else if(nl){const up=S.gawa>3?16:0;R(k,pinta?`rgba(58,40,96,${(.46*night).toFixed(3)})`:`rgba(24,28,92,${(.5*night).toFixed(3)})`,0,0,W,H);if(this.map==='bayan'&&st.tapos('kort'))for(const x of[24,168]){R(k,`rgba(255,240,180,${nl.toFixed(2)})`,x-5-cx,546-cy,4,3);R(k,`rgba(255,240,180,${nl.toFixed(2)})`,x+1-cx,546-cy,4,3);sinag(k,'255,230,150',.13*nl,x-cx,580-cy,46,40);}const[bx,by]=this.map==='farm'?dito('B',0,0):[0,0];if(up&&this.map==='farm')for(const x of[78,130])if(pinta){/* the painted stone house: arched windows, and the bars stay to be seen */const c=`rgba(255,224,138,${(.72*nl).toFixed(2)})`;arko(k,c,bx+x-4.65-cx,by+90.6-cy);}else R(k,`rgba(255,224,138,${nl.toFixed(2)})`,bx+x-5-cx,by+91-cy,10,10);if(this.map==='bayan'&&pinta){/* the painted town: round lamp lights, and lit windows where somebody is in */for(const x of[120,312]){sinag(k,'255,220,120',.2*nl,x-cx,255-cy,20,18);k.ell(`rgba(255,240,180,${nl.toFixed(2)})`,x-cx,253-cy,4,4.2);}const c=`rgba(255,224,138,${(.9*nl).toFixed(2)})`;for(const[x,y,w,h,a]of B.GABI({pan:st.tapos('pan'),aklatan:st.mayPondo('aklatan')})){if(a)k.ell(c,x+w/2-cx,y+w/2-cy,w/2,w/2);R(k,c,x-cx,y+(a?w/2:0)-cy,w,h-(a?w/2:0));}}else if(this.map==='bayan')for(const x of[120,312]){R(k,`rgba(255,240,180,${nl.toFixed(2)})`,x-3-cx,251-cy,7,7);O(k,`rgba(255,220,120,${(.2*nl).toFixed(3)})`,x-cx,256-cy,20,18);}else if(this.map==='farm'){for(const[q,x,y]of S.palamuti||[])if(q==='parol'||q==='sulo'){const X=x*16+8-cx,Y=y*16-(q==='sulo'?12:8)-cy,on=st.sindi(),b=on?1+Math.sin(this.T*3+x)*.06:.35,r=on?34:22;sinag(k,'255,220,120',.16*nl*b,X,Y,r,r);sinag(k,'255,220,120',.24*nl*b,X,Y,r*.6,r*.6);O(k,`rgba(255,240,190,${(.8*nl*(on?1:.5)).toFixed(2)})`,X,Y,3,3);}for(const x of[81,127]){R(k,`rgba(255,224,138,${nl.toFixed(2)})`,bx+x-4-cx,by+73-up-cy,11,10);sinag(k,'255,210,87',.16*nl,bx+x+1-cx,by+80-up-cy,16,14);}if(pinta){for(let i=0;i<6;i++)O(k,`rgba(255,196,104,${(.04*nl).toFixed(3)})`,bx+104-cx,by+85-up-cy,66-i*9,44-i*6);if(S.gawa>0)for(let i=0;i<4;i++)O(k,`rgba(255,180,90,${(.06*nl).toFixed(3)})`,bx+24-cx,by+105-cy,26-i*5,19-i*4);}}}
   }
+  /* painted rooms: the windows turn with the hour, and the lamps and the fire give a warm light from dusk */
+  {const L=this.loob();if(L){const nl=Math.max(night,dusk*.9);for(const[d,g]of this.bint){d.setAlpha(dusk*(1-night));g.setAlpha(night);}if(nl){for(const[x,y,r,a,f]of L.ilaw){const b=f?1+Math.sin(this.T*3+x)*.07:1;for(let i=0;i<9;i++){const q=r*(1-i*.1);O(k,`rgba(255,196,104,${(.052*a*nl*b).toFixed(3)})`,x-cx,y-cy,q,q*.8);}}
+    const[x0,y0,x1,y1,b0,b1]=L.kahon,c='rgb(62,40,50)';R(k,c,0,0,W,y0-cy);R(k,c,0,y0-cy,x0-cx,H);R(k,c,x1-cx,y0-cy,W,H);R(k,c,x0-cx,y1-cy,b0-x0,H);R(k,c,b1-cx,y1-cy,x1-b1,H);R(k,c,b0-cx,this.M.h*16-cy,b1-b0,H);}
+   if(dusk&&night<1)R(k,`rgba(255,150,70,${(.09*dusk*(1-night)).toFixed(3)})`,0,0,W,H);if(night)R(k,`rgba(58,40,96,${(.19*night).toFixed(3)})`,0,0,W,H);}}
   if(this.idle>=DIM)R(k,`rgba(20,14,30,${(Math.min(1,(this.idle-DIM)/2)*.55).toFixed(3)})`,0,0,W,H);
   if(this.fade){const t=this.fade.t,r=t<.38?1-t/.38:Math.max(0,(t-.42)/.43),q=Math.pow(Math.max(0,r),1.3)*Math.hypot(W,H),X=p.x-cx,Y=p.y-14-cy;for(let j=0;j<H;j+=2){const d=j-Y,h=q*q-d*d;if(h<=0)R(this.iris,'#1c120c',0,j,W,2);else{const w=Math.sqrt(h);R(this.iris,'#1c120c',0,j,Math.max(0,Math.round(X-w)),2);const e=Math.max(0,Math.round(X+w));if(e<W)R(this.iris,'#1c120c',e,j,W-e,2);}}}
  }

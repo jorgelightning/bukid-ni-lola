@@ -1,5 +1,5 @@
 // The screens for friends who play: share your farm, add a friend, visit.
-import*as A from'./art.js';
+import{A}from'./pintamenu.js';
 import*as st from'./state.js';
 import*as D from'./dalaw.js';
 import{petsaText}from'./petsa.js';

@@ -1,7 +1,7 @@
 // Version 153: how words are set. One way to show the English of a Tagalog word, wherever it stands: right after it,
 // soft brown and one size smaller (.en in style.css). The words themselves do not change, only how they look.
-// LETRA is the font for text drawn inside the game picture, the same as --titik in style.css
-export const LETRA='"Jersey 15","Bukid Tanda",monospace';
+// LETRA is the font for text drawn inside the game picture, the same as --pamagat in style.css
+export const LETRA='"Bukid Tanda",Georgia,"Noto Serif","Times New Roman",serif,"Bukid Piso"';
 const en=t=>{const e=document.createElement('span');e.className='en';e.textContent=t;return e;};
 // "Hila na! (pull now!)" cut into [words, is it the meaning]
 export const hati=t=>String(t).split(/(\((?:[a-z]|[A-Z][a-z]* )[^()]*\))/).filter(Boolean).map(x=>[x,/^\([a-z]|^\([A-Z][a-z]* .*\)$/.test(x)]);

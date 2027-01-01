@@ -1,10 +1,10 @@
 // Lola's guide: the first steps on the farm, one at a time with an arrow, and short picture lessons to open any time.
-import*as A from'./art.js';
+import{R,O,L,N}from'./art.js';import{A,PINTA}from'./pintamenu.js';import{damuhan}from'./pintalaro.js';import{MAPA}from'./pinta.js';import{PA}from'./pintabukid.js';
 import*as st from'./state.js';
 import{MAPS}from'./maps.js';
 import{ui}from'./ui.js';
 import{sfx}from'./audio.js';
-const{R,O,L,N}=A,TAU=Math.PI*2;
+const TAU=Math.PI*2;
 // ---- the first steps. k = what is counted, n = how many, tool = the one you need, at = where the arrow points
 const lapit=(s,ok,up=0)=>{let b=null,bd=1e9;const g=st.S.grid;for(const k in g){if(!ok(g[k]))continue;const[x,y]=k.split(',').map(Number),d=Math.hypot(x*16+8-s.p.x,y*16+8-s.p.y);if(d<bd){bd=d;b=[x*16+8,y*16-up,y*16+8];}}return b;},
  lugar=(id,up)=>{const q=MAPS.farm.spots.find(a=>a.id===id).hit;return[(q[0]+q[2]+1)*8,q[1]*16-up,(q[1]+q[3]+1)*8];},
@@ -19,7 +19,7 @@ export const HAKBANG=[
  {k:'sold',n:1,tool:'kamay',t:'Sell something at the crate',s:'Now we earn some pesos. Here are 3 [kamatis] from my basket. Tap the crate by the house and sell one. It takes almost anything.',at:()=>lugar('crate',14),una:()=>{st.add('kamatis',3);ui.kuha('kamatis',3);}}];
 const ilan=q=>Math.min(q.n,st.S.stat[q.k]||0);
 // ---- small pictures for the lessons, 132 x 100
-const W_=132,H_=100,bg=g=>{R(g,'#86cf5a',0,0,W_,H_);for(let i=0;i<26;i++)R(g,i%3?'#6dbb49':'#a5e070',N(i,3)*W_,N(i,7)*H_,1,3);},
+const W_=132,H_=100,bg=g=>{if(PINTA)return damuhan(g);R(g,'#86cf5a',0,0,W_,H_);for(let i=0;i<26;i++)R(g,i%3?'#6dbb49':'#a5e070',N(i,3)*W_,N(i,7)*H_,1,3);},
  put=(g,im,x,y,s=1)=>{g.imageSmoothingEnabled=false;const w=im.width*s,h=im.height*s;g.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h);},
  lupa=(g,x,y,wet)=>{R(g,wet?'#7d4c2b':'#a86f42',x,y,24,20);R(g,wet?'#64391f':'#8a5632',x,y+5,24,1);R(g,wet?'#64391f':'#8a5632',x,y+12,24,1);R(g,wet?'#925c36':'#c08a58',x,y+1,24,1);},
  tap=(g,x,y,q)=>{if(q>0&&q<1){g.globalAlpha=1-q;g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,y,4+q*12,0,TAU);g.stroke();g.globalAlpha=1;}},
@@ -84,7 +84,7 @@ export const gabayan={
   const d=Math.hypot(p.x-q.x,p.y-q.y);if(!q.to&&(d>64||d<13)){const c=[[28,4],[-28,4],[24,20],[-24,20],[0,30],[0,-30]].map(([a,b])=>[p.x+a,p.y+b]).filter(([x,y])=>this.free(x,y)&&!S.grid[Math.floor(x/16)+','+Math.floor((y-4)/16)]).sort((a,b)=>Math.hypot(a[0]-q.x,a[1]-q.y)-Math.hypot(b[0]-q.x,b[1]-q.y));if(c[0]&&(d>64||this.T%2<.1))q.to=c[0];}
   let fr=0;if(q.to){const x=q.to[0]-q.x,y=q.to[1]-q.y,m=Math.hypot(x,y),n=Math.min(m,(m>140?170:96)*dt);if(m<1)q.to=null;else{q.x+=x/m*n;q.y+=y/m*n;q.t+=dt*8;fr=[1,0,3,2][(q.t|0)%4];q.d=Math.abs(x)>Math.abs(y)?(x>0?'r':'l'):y>0?'d':'u';}}
   if(!q.to)q.d=Math.abs(p.x-q.x)>Math.abs(p.y-q.y)?(p.x>q.x?'r':'l'):p.y>q.y?'d':'u';
-  l.setTexture(this.tex(A.person(A.WHO.lola,q.d,fr))).setPosition(Math.round(q.x),Math.round(q.y)+1).setDepth(q.y);
+  l.setTexture(this.tex((MAPA[this.map]?PA:A).person(A.WHO.lola,q.d,fr))).setPosition(Math.round(q.x),Math.round(q.y)+1).setDepth(q.y);
   if((this.gT=(this.gT||0)-dt)<0){this.gT=.3;this.dito=HAKBANG[S.gabay-1]?.at(this);ui.gabayIlaw();
    const k=HAKBANG[S.gabay-1];if(!busy&&!this.act&&!this.cur&&!this.q.length&&!this.fade&&!this.hold&&!this.pend.length&&(!k||ilan(k)>=k.n||!this.dito)){sfx('good');ui.susunod();}}},
  // a tap on the arrow counts as a tap on the thing it points at, also when that is off the screen
@@ -93,6 +93,12 @@ export const gabayan={
  gabayPaint(v,cx,cy,W,H){
   if(!st.S.gabay||!this.live||ui.busy()||this.fade||!['farm','house'].includes(this.map))return this.pana=null;const a=this.map==='house'?[MAPS.house.start[0],MAPS.house.start[1]+6]:this.dito;if(!a)return this.pana=null;
   const bob=Math.round(Math.sin(this.T*6)*2),m=22,x0=cx+m,x1=cx+W-m,y0=cy+H*.23,y1=cy+H*.8,on=a[0]>cx+6&&a[0]<cx+W-6&&a[1]>y0-10&&a[1]<y1+20;
-  let x=a[0],y=a[1]-9+bob,dx=0,dy=1;if(!on){x=Math.max(x0,Math.min(x1,a[0]));y=Math.max(y0,Math.min(y1,a[1]));const X=a[0]-this.p.x,Y=a[1]-this.p.y,n=Math.hypot(X,Y)||1;dx=X/n;dy=Y/n;x+=dx*bob;y+=dy*bob;}
-  this.pana=[x,y];const ln=(c,a,b,e,f,w)=>L(v,c,a-w/2,b-w/2,e-w/2,f-w/2,w),tri=(c,s)=>{for(let i=0;i<=8+s;i++){const w=(8+s-i)*.95,qx=x+dx*(i-s*.4),qy=y+dy*(i-s*.4);ln(c,qx-dy*w,qy+dx*w,qx+dy*w,qy-dx*w,2);}ln(c,x-dx*(9+s/3),y-dy*(9+s/3),x,y,s?9:5);};tri('#2b1a12',3);tri('#ffd257',0);}
+  let x=a[0],y=a[1]-9+bob,dx=0,dy=1;if(!on){x=Math.max(x0,Math.min(x1,a[0]));y=Math.max(y0,Math.min(y1,a[1]));/* the arrow at the edge points from where it is to the place itself, not from where you stand: a place straight to the right reads as straight right */const X=a[0]-x,Y=(a[2]??a[1])-y,n=Math.hypot(X,Y)||1;dx=X/n;dy=Y/n;x+=dx*bob;y+=dy*bob;}
+  this.pana=[x,y];
+  if(v.makinis){/* painted: one soft gold arrow with a cream edge and a shadow, no dark line; the place itself glows while it is in view */
+   const P=(f,s)=>[x+dx*f-dy*s,y+dy*f+dx*s],tri=(a,b,c)=>v.g.fillTriangle(a[0],a[1],b[0],b[1],c[0],c[1]),
+    hugis=(c,k,oy)=>{v.fillStyle=c;y+=oy;tri(P(10+k*1.6,0),P(-.5-k,7.5+k),P(-.5-k,-7.5-k));tri(P(0,3+k),P(0,-3-k),P(-10,3+k));tri(P(0,-3-k),P(-10,3+k),P(-10,-3-k));const e=P(-10,0);v.g.fillCircle(e[0],e[1],3+k);y-=oy;};
+   if(on){const q=.5+.5*Math.sin(this.T*6);v.fillStyle='rgba(255,232,150,'+(.2+.22*q).toFixed(2)+')';v.g.fillEllipse(a[0],(a[2]??a[1]+8),19+q*5,11+q*3);}
+   hugis('rgba(59,37,48,.26)',1.4,1.6);hugis('#fff4d8',1.4,0);hugis('#eea736',0,0);v.fillStyle='#f8c860';tri(P(8,0),P(1,5),P(1,-1));return;}
+  const ln=(c,a,b,e,f,w)=>L(v,c,a-w/2,b-w/2,e-w/2,f-w/2,w),tri=(c,s)=>{for(let i=0;i<=8+s;i++){const w=(8+s-i)*.95,qx=x+dx*(i-s*.4),qy=y+dy*(i-s*.4);ln(c,qx-dy*w,qy+dx*w,qx+dy*w,qy-dx*w,2);}ln(c,x-dx*(9+s/3),y-dy*(9+s/3),x,y,s?9:5);};tri('#2b1a12',3);tri('#ffd257',0);}
 };

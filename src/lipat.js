@@ -1,13 +1,13 @@
 // Version 124: placing the big things Mang Isko moves or builds (poso, balon, punlaan, tindahan), and since version 125 the pond you dig with Mang Ben. You are still in the bayan; only the view
 // goes to your farm. The thing hangs from your finger like a decoration does: green where it fits, red where it does not. The rules are in state.js
-import*as A from'./art.js';
-import*as G from'./gusali.js';
+import{A,G,gawa}from'./pintamenu.js';
 import*as st from'./state.js';
 import{MAPS}from'./maps.js';
 import{ui}from'./ui.js';
 import{sfx}from'./audio.js';
+const totoo=c=>c._p?c._p():c; // over the painted farm hangs the painted thing
 // a pond of its real size, drawn as the farm draws one
-const LAWA=()=>{const[w,h]=st.HAWAK.lawa.laki,c=document.createElement('canvas');c.width=w*16;c.height=h*16;const g=c.getContext('2d'),sa=(x,y)=>x>=0&&y>=0&&x<w&&y<h,M={...MAPS.farm,ground:(x,y)=>sa(x,y)?'w':'g',lawa:sa};for(let y=0;y<h;y++)for(let x=0;x<w;x++)A.drawTile(g,x,y,M,{},st.S.season);c._k='hawak-lawa'+st.S.season;return c;};
+const LAWA=()=>{const[w,h]=st.HAWAK.lawa.laki,sa=(x,y)=>x>=0&&y>=0&&x<w&&y<h,M={...MAPS.farm,ground:(x,y)=>sa(x,y)?'w':'g',lawa:sa},c=gawa(w*16,h*16,4,(g,A)=>{for(let y=0;y<h;y++)for(let x=0;x<w;x++)A.drawTile(g,x,y,M,{},st.S.season);});c._k='hawak-lawa'+st.S.season;return c;};
 export const lipatan={
  // o = {k: which one of st.HAWAK, tanong and oo: the question and its yes, gawin(x,y): pay and move, '' or why not, tapos: after it is done, balik: after changing your mind}
  lipatSimula(o){if(this.fade||this.lipatan)return;ui.closeAll();this.stop();this.keys=[];this.hold=false;sfx('door');const p=this.p;
@@ -17,7 +17,7 @@ export const lipatan={
  lipatPasok(){const L=this.lipatan,k=L.k,q=st.HAWAK[k],[x,y]=q.una()||[1,4],[w,h]=q.laki,X=x*16+w*8,Y=(y+h)*16;this.enter('farm',X,Y,'d');Object.assign(this.p,{x:X,y:Y});this.off=null;L.cam=null;
   this.malaki[k]?.setAlpha(.3);L.libre=new Set();const F=MAPS.farm;for(let b=4;b<F.h-1;b++)for(let a=0;a<F.w;a++)if(!q.tile(a,b))L.libre.add(a+','+b);
   const c=k==='poso'?A.OBJ('poso'):k==='balon'?G.BALON():k==='punla'?G.PUNLAAN():k==='lawa'?LAWA():this.tindaPic();
-  this.multoAlis();this.multo={k,t:null,ok:false,img:this.add.image(0,0,this.tex(c)).setOrigin(.5,1).setAlpha(.78).setDepth(9e5),kahon:this.add.rectangle(0,0,w*16,h*16,0x3fbf4f,.45).setOrigin(0).setDepth(k==='lawa'?9e5+1:9e5-1).setStrokeStyle(1,0xfffdf5,.9)};this.lipatLagay(x,y);},
+  this.multoAlis();this.multo={k,t:null,ok:false,img:this.add.image(0,0,this.tex(totoo(c))).setOrigin(.5,1).setAlpha(.78).setDepth(9e5),kahon:this.add.rectangle(0,0,w*16,h*16,0x3fbf4f,.45).setOrigin(0).setDepth(k==='lawa'?9e5+1:9e5-1).setStrokeStyle(1,0xfffdf5,.9)};this.lipatLagay(x,y);},
  lipatLagay(x,y){const m=this.multo,q=st.HAWAK[m.k],[w,h]=q.laki;if(m.t&&m.t.x===x&&m.t.y===y)return;const r=q.kasya(x,y),dati=q.dati()?.join()===x+','+y;m.t={x,y};m.ok=r===true;m.msg=m.ok?'':r;
   m.img.setPosition(x*16+w*8,(y+h)*16+(m.k==='punla'?3:0)).setTint(m.ok||dati?0xffffff:0xff8a7a);m.kahon.setPosition(x*16,y*16).setFillStyle(m.ok?0x3fbf4f:dati?0xffd257:0xe5503f,m.ok||dati?m.k==='lawa'?.2:.45:.75);if(m.k==='lawa')m.kahon.setStrokeStyle(3,m.ok?0x2fd33f:0xc22a1c,1);},
  lipatAbala(){return!!this.fade||this.lipatan.tapos_||!!document.querySelector('.veil,.talkveil');},

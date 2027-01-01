@@ -2,8 +2,7 @@
 // Every screen that gives something uses premyo (inside a panel) or abot (the short note), so they all read the same way.
 // r: piso, puso (names of people, or {id:how many}), gamit ({item:how many}), lakas, max (the lakas bar, for good),
 // pagod (lakas used up), iba (other lines, each [picture, words])
-import*as A from'./art.js';
-import*as G from'./gusali.js';
+import{A,G,kambal,KIDLAT}from'./pintamenu.js';
 import*as st from'./state.js';
 const ILAN=(n,w)=>n+' '+w+(n===1?'':'s');
 export const linya=r=>{const l=[],puso=Array.isArray(r.puso)?Object.fromEntries(r.puso.map(id=>[id,1])):r.puso||{};
@@ -30,7 +29,7 @@ rey:[['piso','+₱1,000'],['flag','Your name on the stone']],
 joy:[['item:s_kamatis','+5 seeds every month']],
 kai:[['lakas','Riding the waves no longer uses your lakas']]};
 const kidlat=(k,c,d)=>()=>A.mk(18,18,g=>{for(const[x,y,w]of[[9,1,5],[8,3,5],[7,5,5],[6,7,8],[8,9,5],[7,11,4],[6,13,3],[5,15,2]]){A.R(g,d,x-1,y,w+2,3);}for(const[x,y,w]of[[9,1,5],[8,3,5],[7,5,5],[6,7,8],[8,9,5],[7,11,4],[6,13,3],[5,15,2]])A.R(g,c,x,y,w,2);});
-const larawan=k=>k==='lakas'?A.art('prlakas',kidlat(k,'#5cb83f','#24582a')):k==='pagod'?A.art('prpagod',kidlat(k,'#c9a98a','#7a4c2a')):k.startsWith('item:d_')?A.plate(st.info(k.slice(5)).pl):k.startsWith('item:')?A.icon(k.slice(5)):G.tanda(k);
+const larawan=k=>k==='lakas'?kambal(A.art('prlakas',kidlat(k,'#5cb83f','#24582a')),()=>KIDLAT(k)):k==='pagod'?kambal(A.art('prpagod',kidlat(k,'#c9a98a','#7a4c2a')),()=>KIDLAT(k)):k.startsWith('item:d_')?A.plate(st.info(k.slice(5)).pl):k.startsWith('item:')?A.icon(k.slice(5)):G.tanda(k);
 export const premyo=({h,pic})=>({
  // the list, for a panel or a talk
  premyo(r){const l=linya(r);return l.length?h('ul.premyo',{},l.map(([p,t])=>{const c=larawan(p);return h('li'+(p==='pagod'?'.pagod':''),{},pic(c,22/Math.max(c.width,c.height)),h('span',{},t));})):null;},

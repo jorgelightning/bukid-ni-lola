@@ -1,9 +1,8 @@
 // Screens for the gubat: the first visit, getting close to a wild animal, the book of animals,
 // who comes out at night, and the buttons at the bottom while you are there.
 import{isulat}from'./titik.js';
-import*as A from'./art.js';
+import{A,H,PINTA,lona}from'./pintamenu.js';import*as PU from'./pintagubat.js';
 import*as st from'./state.js';
-import*as H from'./hayop.js';
 import{ITEMS}from'./data.js';
 import{LIGAW,NILALANG,GABI_HINT}from'./lang.js';
 import{sfx}from'./audio.js';
@@ -23,7 +22,7 @@ export const ESTILO={usa:'hakbang',bayawak:'hakbang',unggoy:'abot',palaka:'lapag
 const put=(g,c,x,y)=>g.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height));
 const linis=t=>t.replace(/\|[a-z]+/g,''),halo=l=>{const o=l.slice();for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}return o;};
 // the forest behind the animal, drawn once for each visit
-const likod=(id,gabi)=>mk(CW,CH,g=>{const s=IDS.indexOf(id)*7;R(g,'#68b04c',0,0,CW,CH);for(let i=0;i<420;i++)R(g,i%3?'#569a40':'#86c862',N(i,3+s)*CW,N(i,7+s)*CH,1,2);for(const[x,y,k]of[[10,70,'mangga'],[52,62,'puno'],[148,76,'puno']])put(g,A.tree(k,false),x,y);put(g,H.KAW(),92,72);put(g,H.KAW(),75,68);
+const likod=(id,gabi)=>PINTA?PU.likod(CW,CH,IDS.indexOf(id)*7,gabi):mk(CW,CH,g=>{const s=IDS.indexOf(id)*7;R(g,'#68b04c',0,0,CW,CH);for(let i=0;i<420;i++)R(g,i%3?'#569a40':'#86c862',N(i,3+s)*CW,N(i,7+s)*CH,1,2);for(const[x,y,k]of[[10,70,'mangga'],[52,62,'puno'],[148,76,'puno']])put(g,A.tree(k,false),x,y);put(g,H.KAW(),92,72);put(g,H.KAW(),75,68);
  R(g,'#c9a56a',0,101,CW,20);for(let i=0;i<22;i++)R(g,'#b08a50',N(i,4)*150,102+N(i,8)*17,4,1);if(gabi){R(g,'rgba(22,24,84,.5)',0,0,CW,CH);for(const r of[34,24])O(g,'rgba(255,250,210,.12)',118,86,r,r*.82);}},null);
 export const ligaw=({h,pic,btn,panel,close,after,words,keepScroll})=>{
  const gabiHanay=(NK,sel,pick)=>h('div.four.libro.gabihan',{},NK.map(k=>h('button',{type:'button','aria-pressed':String(k===sel),'aria-label':NILALANG[k][0]+', '+NILALANG[k][1],onclick:()=>pick(k)},h('span.kuha',{},pic(nil(k),44/Math.max(nil(k).width,nil(k).height))),h('span',{},NILALANG[k][0]))));
@@ -37,7 +36,7 @@ export const ligaw=({h,pic,btn,panel,close,after,words,keepScroll})=>{
  // ---- close to an animal. The first time: walk softly, then say what it is. Later: what does the sentence mean?
  ligawan(id,z){
   const L=LIGAW[id],una=!st.kilala(id);if(!una&&st.regaloNgayon(id)){sfx('pet');this.toast(linis(L[2])+(st.S.lang>1?'':' '+L[3]),{x:z.X,y:z.Y});return;}
-  const gabi=GABI.includes(id),cv=h('canvas',{width:CW,height:CH,role:'img','aria-label':'A wild animal in the forest'}),g=cv.getContext('2d'),bg=likod(id,gabi),sabi=h('p.res',{role:'status'},''),pili=h('div.tatlo.alin',{hidden:true}),foot=h('div.menu',{}),hd=()=>box.querySelector('h2'),E=ESTILO[id];g.imageSmoothingEnabled=false;
+  const gabi=GABI.includes(id),cv=h('canvas',{width:CW,height:CH,role:'img','aria-label':'A wild animal in the forest'}),g=lona(cv),bg=likod(id,gabi),sabi=h('p.res',{role:'status'},''),pili=h('div.tatlo.alin',{hidden:true}),foot=h('div.menu',{}),hd=()=>box.querySelector('h2'),E=ESTILO[id];g.imageSmoothingEnabled=false;
   let fase=una?'lapit':'salita',d=una?0:3,look=0,next=unangTingin(),plan=[],duda=false,me=una?14:62,run=-9,T=0,t0=performance.now(),last=t0,raf=0,note='',hold=false,pr=0,air=0,hingal=0,tutok=0,pigilT=0,lp='kita',lt=0,spot=Math.random()*3|0,yanig=-1,ilan=0,nahanap=0,mali=-1,lakad=false,kaway=false;const an=tanghal(cv),ab=abot(),tagoNa=()=>{lp='tago';lt=0;ilan=0;plan=taguan(spot,nahanap);plan.unshift({s:spot,t:nahanap?.5:.68});yanig=spot;};cv._t=()=>({spot,plan,look,d,pr,lp,tigil:ab.tigil}); // for the play tests
   const up=()=>{hold=false;},key=e=>{if(fase!=='lapit'||(E!=='abot'&&E!=='hinga')||(e.key!==' '&&e.key!=='Enter'))return;e.preventDefault();e.stopPropagation();if(e.type==='keydown'){if(!e.repeat)hold=true;}else hold=false;};
   addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('keydown',key,true);addEventListener('keyup',key,true);
@@ -61,14 +60,14 @@ export const ligaw=({h,pic,btn,panel,close,after,words,keepScroll})=>{
   const salita=()=>{const l=halo([id,...halo(IDS.filter(k=>k!==id)).slice(0,2)]);isulat(sabi,'“'+linis(L[2])+'” What does it mean?');foot.replaceChildren(...hintay(l.map(k=>btn(LIGAW[k][3],()=>{if(k!==id){sfx('no');isulat(sabi,'Not that one. “'+linis(L[2])+'” Try again.');return;}tama();},'plain')),600));};
   const tama=()=>{fase='kilala';run=T;const r=st.nakilala(id);paalam=()=>{if(r.r)this.kuha(...r.r);if(r.una)this.ibalita({k:'ligaw'+id,p:'hayop:'+id,t:L[0]+' is in your book',s:st.kilalaLahat()+' of 8 wild animals found.',g:'libro'},true);};sfx('goal');isulat(hd(),L[0]+': '+L[1]);
    if(r.una){st.learn([id]);}else this.grew(st.use([id]));
-   foot.replaceChildren();isulat(sabi,'You wave to each other. '+LAKTAW);an.wakas((g,p)=>{kaway=p>.2&&(p*8|0)%3>0;draw();if(p>.45)for(const x of[me,E==='lapag'?SX[spot]:118])puso(g,Math.round(x),Math.round(70-(p-.45)*26));},()=>{kaway=false;const help=h('p.help',{role:'status'},L[3]);sabi.replaceChildren(...words('['+L[2]+']',help));foot.replaceChildren(help,h('p.note',{},r.una?(r.lahat?'You have met all eight wild animals!':'It is in your book now. '+st.kilalaLahat()+' of 8 found.'):r.r?'It showed you something good.':'It is happy to see you.'),r.r?this.premyo({gamit:{[r.r[0]]:r.r[1]}}):null,btn(r.lahat?'Ang galing!':'Paalam! (Goodbye!)',()=>tapos()));after();});};
-  const SX=[42,90,138],damo=(x,y,s)=>{x+=s?Math.round(Math.sin(T*42)*2):0;O(g,'#2f7a2c',x,y-6,14,9);O(g,'#4f9a36',x-5,y-10,7,5);O(g,'#4f9a36',x+6,y-9,6,5);O(g,'#86c862',x-2,y-12,3,2);};
+   foot.replaceChildren();isulat(sabi,'You wave to each other. '+LAKTAW);an.wakas((g,p)=>{kaway=p>.2&&(p*8|0)%3>0;draw();if(p>.45)for(const x of[me,E==='lapag'?SX[spot]:118])puso(g,Math.round(x),Math.round(70-(p-.45)*26));},()=>{kaway=false;const help=h('p.help',{role:'status'},L[3]);sabi.replaceChildren(...words('['+L[2]+']',help));foot.replaceChildren(help,h('p.note',{},r.una?(r.lahat?'You have met all eight wild animals!':'It is in your book now. '+st.kilalaLahat()+' of 8 found.'):r.r?'It showed you something good.':'It is happy to see you.'),...(r.r?[this.premyo({gamit:{[r.r[0]]:r.r[1]}})]:[]),btn(r.lahat?'Ang galing!':'Paalam! (Goodbye!)',()=>tapos()));after();});};
+  const SX=[42,90,138],damo=(x,y,s)=>{x+=s?Math.round(Math.sin(T*42)*2):0;if(PINTA)return PU.palumpong(g,x,y);O(g,'#2f7a2c',x,y-6,14,9);O(g,'#4f9a36',x-5,y-10,7,5);O(g,'#4f9a36',x+6,y-9,6,5);O(g,'#86c862',x-2,y-12,3,2);};
   const draw=()=>{const got=fase==='kilala',kita=fase!=='lapit',q=T-run,up=look===2||kita?1:0,c=H.HAY[id](up),lapag=E==='lapag',sanga=H.SANGA_SA.includes(id)&&!lapag,taas=lapag&&id!=='palaka';let x=118,y=sanga?92:100;g.drawImage(bg,0,0);
-   if(lapag){const by=taas?66:102;x=SX[spot];y=by-2;if(taas)for(const sx of SX){R(g,'#5a3a1c',sx-1,by,3,36);R(g,'#7a5228',sx-1,by,1,36);}
+   if(lapag){const by=taas?66:102;x=SX[spot];y=by-2;if(taas)for(const sx of SX){if(PINTA){PU.poste(g,sx,by);continue;}R(g,'#5a3a1c',sx-1,by,3,36);R(g,'#7a5228',sx-1,by,1,36);}
     const tago=fase==='lapit'&&(lp==='tago'||lp==='hula'||lp==='wala');if(!tago){if(id==='paniki')y+=Math.sin(T*5)*2;if(got)y-=Math.abs(Math.sin(T*6))*5;put(g,c,x,y-(fase==='lapit'&&lp==='labas'?6:taas?8:0));}
     SX.forEach((sx,i)=>{if(tago||i!==spot)damo(sx,by,tago&&i===yanig);if(lp==='wala'&&i===mali&&fase==='lapit'){R(g,'#e5503f',sx-4,by-22,9,2);}});
     if(fase==='lapit'&&lp==='wala'){const f=H.ANINO(id);g.globalAlpha=.8;put(g,f,SX[spot],by-12);g.globalAlpha=1;}}
-   else{if(sanga){R(g,'#5a3a1c',96,93,60,5);R(g,'#7a5228',96,93,60,2);R(g,'#4f9a36',100,90,8,3);}
+   else{if(sanga&&PINTA)PU.sanga(g);else if(sanga){R(g,'#5a3a1c',96,93,60,5);R(g,'#7a5228',96,93,60,2);R(g,'#4f9a36',100,90,8,3);}
     if(E==='abot'&&una){const e=fase==='lapit'?pr:1,hop=Math.abs(Math.sin(e*9.42))*5*(e<1?1:0);x=118-(118-(me+24))*e;y=92+Math.min(1,e*4)*8-hop;}
     if(id==='paniki')y=88+Math.sin(T*5)*3;if(got&&['palaka','usa','kalaw','unggoy'].includes(id))y-=Math.abs(Math.sin(T*6))*5;
     if(!sanga||E==='abot')O(g,'rgba(40,60,30,.25)',x,101,14,3);if(!got&&q<.6&&fase==='lapit')x+=Math.sin(q*40)*2;put(g,c,x,y);}

@@ -4,7 +4,8 @@ import*as A from'./art.js';
 import*as B from'./bayan.js';
 import*as H from'./hayop.js';
 import*as st from'./state.js';
-import{KULAY,KABIBE}from'./surf.js';
+import{KULAY,KABIBE}from'./surf.js';import{PD}from'./pintadagat.js';import{PA,PB}from'./pintabukid.js';
+import{MAPA}from'./pinta.js';import{PH}from'./pintabukid.js';
 
 import{TABLA,ALON}from'./lang.js';
 import{ui}from'./ui.js';
@@ -29,16 +30,18 @@ const GUHIT=(k,i)=>art('dalon'+k+i,()=>mk(330,30,g=>{const h=[4,7,11][k];for(let
 const BULA=()=>art('dbula',()=>mk(330,14,g=>{for(let x=0;x<330;x+=2){const y=5+Math.round(Math.sin(x/17)*2);R(g,'#d9bf80',x,y-4,2,5);R(g,'#fffdf5',x,y,2,2);R(g,'#9fdcf0',x,y+2,2,3);}},null));
 // ---- on the beach
 const LAKAD=[396,36*16+11],DITO=[18,10*16+11];
+const PIXEL={TAYO_T,KUBO,RAK,KAR,LUPA,GUHIT,BULA,KABIBE};
 export const dagat={
- karatulaDagat(put){put(H.KARATULA(true,'dagat'),380,589,5);},
+ karatulaDagat(put){put((MAPA[this.map]?PH:H).KARATULA(true,'dagat'),380,589,5);},
  saDagat(){this.go('dagat',...DITO,'r');this.fade.end=()=>{this.after();if(this.map!=='dagat')return;const una=st.learn(['dagat']).length;ui.toast(una?'Dalampasigan, the beach! Dagat means sea. Tap Kai to surf.':ALON[st.alonNgayon()][2]);};},
  saBayan(){this.go('bayan',...LAKAD,'l');this.fade.end=()=>this.after();},
  pintaDagat(put){
+  const pi=MAPA.dagat,{TAYO_T,KUBO,RAK,KAR,LUPA,GUHIT,BULA,KABIBE}=pi?PD:PIXEL,tree=(pi?PA:A).tree,person=(pi?PA:A).person,KARATULA=(pi?PH:H).KARATULA;
   const k=st.alonNgayon(),still=c=>{const i=this.add.image(0,0,this.tex(c)).setOrigin(0).setDepth(.2);this.still.push(i);return i;};still(LUPA()).setDepth(0);
   this.alonI=[0,1,2,3].map(i=>still(GUHIT(k,i)).setX(-5));this.bulaI=still(BULA()).setX(-5).setDepth(.4);
-  put(H.KARATULA(false,'bayan'),24,164,5);for(const[x,y]of[[300,126],[132,122],[40,118]])put(tree('niyog',false),x,y,8);
-  put(KUBO(),200,158,28);put(RAK(),88,146,0);for(let i=0;i<3;i++)put(TAYO_T(i),72+i*16,144).setDepth(146.5);put(KAR(k),264,158,4);put(B.BANGKA(),284,222);
-  this.kaiI=[put(TAYO_T(1),228,194),put(A.person(A.WHO.kai,'d'),214,192,7),this.still[this.still.length-1]];this.kabibeI={};this.M.kabibe.forEach(([x,y],i)=>{if(st.mayKabibe(i))this.kabibeI[i]=put(KABIBE(),x*16+8,y*16+11);});},
+  put(KARATULA(false,'bayan'),24,164,5);for(const[x,y]of[[300,126],[132,122],[40,118]])put(tree('niyog',false),x,y,8);
+  put(KUBO(),200,158,28);put(RAK(),88,146,0);for(let i=0;i<3;i++)put(TAYO_T(i),72+i*16,144).setDepth(146.5);put(KAR(k),264,158,4);put((pi?PB:B).BANGKA(),284,222);
+  this.kaiI=[put(TAYO_T(1),228,194),put(person(A.WHO.kai,'d'),214,192,7),this.still[this.still.length-1]];this.kabibeI={};this.M.kabibe.forEach(([x,y],i)=>{if(st.mayKabibe(i))this.kabibeI[i]=put(KABIBE(),x*16+8,y*16+11);});},
  tapDagat(t){let b=-1,bd=13;for(const i in this.kabibeI){const[x,y]=this.M.kabibe[i],d=hyp(x*16+8-t.wx,y*16+6-t.wy);if(d<bd){bd=d;b=+i;}}if(b<0)return false;const[x,y]=this.M.kabibe[b];this.stop();this.q=[{walk:1,kabibe:b,x,y,px:x*16+8,py:y*16+8}];sfx('tap');return true;},
  pulotKabibe(i){if(!st.pulutin(i))return;this.kabibeI[i].destroy();delete this.kabibeI[i];this.lift('kabibe',()=>{ui.kuha('kabibe',1);if(st.learn(['kabibe']).length)ui.toast('Kabibe means seashell.');this.after();});},
  tabla(i){st.S.alon.kulay=i;sfx('good');const w=['dilaw','asul','pula'][i];st.learn([w]);ui.toast(TABLA[i][0]+' means '+TABLA[i][1]+'. This is your board now.');this.after();},
@@ -50,6 +53,6 @@ export const dagat={
  dagatPaint(v,cx,cy,W,Hh){
   const T=this.T,up=st.gisingSiKai();this.alonI.forEach((m,i)=>{const q=(T*.07+i/4)%1;m.setY(Math.round((430-q*186)*4)/4).setAlpha(Math.min(1,q*5,(1-q)*5));});this.bulaI.setY(238+Math.round(Math.sin(T*1.1)*3*2)/2);
   for(const i of this.kaiI)i.setVisible(up);
-  if(up&&(!st.S.alam.surf||st.lessonFor('kai')||st.kuwento('kai'))){const y=144+Math.round(Math.sin(T*4));R(v,'#2b1a12',210,y-1,7,13);R(v,'#ffd257',211,y,5,11);R(v,'#8a3d1c',213,y+2,1,4);R(v,'#8a3d1c',213,y+8,1,1);}
-  R(v,'#2b1a12',69+st.S.alon.kulay*16,100+Math.round(Math.sin(T*4)),6,6);R(v,'#fffdf5',70+st.S.alon.kulay*16,101+Math.round(Math.sin(T*4)),4,4);
+  if(up&&(!st.S.alam.surf||st.lessonFor('kai')||st.kuwento('kai'))){const y=144+Math.round(Math.sin(T*4));this.tandang(v,214,y);}
+  if(MAPA.dagat){const x=72+st.S.alon.kulay*16,y=103+Math.round(Math.sin(T*4));O(v,'#2b1a12',x,y+.6,3.2,3.2);O(v,'#ffd257',x,y,2.5,2.5);}else{R(v,'#2b1a12',69+st.S.alon.kulay*16,100+Math.round(Math.sin(T*4)),6,6);R(v,'#fffdf5',70+st.S.alon.kulay*16,101+Math.round(Math.sin(T*4)),4,4);}
   for(let i=0;i<2;i++){const x=(T*11+i*170)%370-20,y=90+i*22+Math.sin(T+i)*3,f=Math.sin(T*6+i)>0?1:0;L(v,'#fffdf5',x,y-f*2,x+4,y);L(v,'#fffdf5',x+4,y,x+8,y-f*2);}}};

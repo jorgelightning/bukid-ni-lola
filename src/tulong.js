@@ -1,7 +1,6 @@
 // Screens from the testers' ideas: the list of three cards, easy to see, the helpers, decorations,
 // food set aside for the feast, and making a Tagalog sentence. The rules are in state.js, the Tagalog in lang.js
-import*as A from'./art.js';
-import*as G from'./gusali.js';
+import{A,G}from'./pintamenu.js';
 import*as st from'./state.js';
 import{BUWAN,DAYS}from'./petsa.js';
 import{ITEMS,DISH,CROPS,GRUPO,GOALS}from'./data.js';
@@ -9,7 +8,7 @@ import{KATULONG,PROYEKTO}from'./pangarap.js';
 import{TULONG,LISTA}from'./lang.js';
 import{BUKSAN}from'./tahanan.js';
 import{sfx}from'./audio.js';
-import{HAY}from'./hayop.js';
+import{H}from'./pintamenu.js';const{HAY}=H;
 // a picture for each kind of goal
 const IKON={sold:()=>G.tanda('piso'),egg:()=>A.icon('itlog'),bayo:()=>A.icon('palay'),tree:()=>A.icon('mangga'),alaga:()=>A.HAYOP('pusa',0,true),kal:()=>A.KAL(0,true),araro:()=>A.KAL(0,true),upa:()=>A.FACE('totoy'),utos:()=>A.FACE('lola'),ripe:()=>A.icon('binhi'),tipon:()=>A.icon('kawayan'),ligaw:()=>HAY.unggoy(0),palamuti:()=>G.PALA('paso'),kalendaryo:()=>G.PADER(),gawa:()=>A.icon('maso'),
  rice:()=>A.icon('kanin'),cook:()=>A.plate('sinangag'),dinner:()=>A.plate('tinola'),dishes:()=>A.plate('adobo'),fiesta:()=>G.tanda('flag'),banga:()=>G.tanda('banga'),bukas:()=>G.tanda('banga'),tabi:()=>A.plate('lechon'),

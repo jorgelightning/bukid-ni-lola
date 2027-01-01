@@ -1,10 +1,10 @@
 // Version 121: every menu with food in it is laid out like the store: cells to pick from on top, the one you picked
 // described below, then how many, and the button that does it, always in the same place
-import*as A from'./art.js';
+import{A,kambal,PAKO as PINTANG_PAKO}from'./pintamenu.js';
 import*as st from'./state.js';
 import{ITEMS,DISH,ANTAS,LUTO}from'./data.js';
 import{sfx}from'./audio.js';
-const PAKO=()=>A.art('pako',()=>A.mk(14,16,g=>{A.R(g,'#6a1a10',3,0,8,2);A.R(g,'#6a1a10',2,2,10,6);A.R(g,'#6a1a10',1,7,12,3);A.R(g,'#e5503f',4,1,6,1);A.R(g,'#e5503f',4,2,6,5);A.R(g,'#e5503f',2,8,10,1);A.R(g,'#f7a79c',5,2,2,5);A.R(g,'#8a8f98',6,10,2,5);}));
+const PAKO=()=>kambal(A.art('pako',()=>A.mk(14,16,g=>{A.R(g,'#6a1a10',3,0,8,2);A.R(g,'#6a1a10',2,2,10,6);A.R(g,'#6a1a10',1,7,12,3);A.R(g,'#e5503f',4,1,6,1);A.R(g,'#e5503f',4,2,6,5);A.R(g,'#e5503f',2,8,10,1);A.R(g,'#f7a79c',5,2,2,5);A.R(g,'#8a8f98',6,10,2,5);})),PINTANG_PAKO);
 // version 129: the counter being held down, and when the last hold ended (the tap that comes after a hold does not count)
 let diin=null,bitaw=-1e9;
 export const hapag=({h,pic,item,btn,stars,panel,close,after,peso,keepScroll,gold,where})=>{
@@ -52,7 +52,7 @@ export const hapag=({h,pic,item,btn,stars,panel,close,after,peso,keepScroll,gold
   panel('Lola’s kalan',[h('div.tabs.bulsa.luto',{role:'tablist'},[['ulam','Ulam','with rice'],['inom','Inumin','drinks'],['iba','Iba pa','other']].map(([k,a,b])=>{const u=all.filter(q=>kind(q)===k).sort((x,y)=>DISH[x].after-DISH[y].after)[0];return h('button',{type:'button',role:'tab','aria-selected':String(k===tab),onclick:()=>{sfx('tap');this.kitchen('',k);}},pins.some(q=>kind(q)===k)?this.pako():null,u?pic(A.plate(u),1.25):null,h('span',{},a),h('small',{},b));})),
    tab==='inom'?h('p.note',{},'Serve a drink with dinner for +1 heart, or drink it yourself for lakas.'):null,
    this.selda_([...ids.filter(k=>una(k)<1).map(isa),tab==='inom'?null:kanin(),...ids.filter(k=>una(k)&&!far.includes(k)).map(isa)]),
-   far.length?h('p.note.kd-later',{},'🔒 Cook '+next+' more new '+(next>1?'dishes':'dish')+' and Lola teaches you more. '+far.length+' '+(far.length>1?'dishes wait':'dish waits')+' here.'):null],
+   far.length?h('p.note.kd-later',{},h('i.kandado',{'aria-hidden':'true'}),' Cook '+next+' more new '+(next>1?'dishes':'dish')+' and Lola teaches you more. '+far.length+' '+(far.length>1?'dishes wait':'dish waits')+' here.'):null],
    {side:gold(),foot:sel==='kanin'?this.kaninFoot(n,go,tab):this.lutoFoot(sel,n,go,tab)});
  },
  kaninFoot(n,go,tab){

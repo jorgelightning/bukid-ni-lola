@@ -1,22 +1,21 @@
 // Screens for a neighbor who asks for help (bayanihan the other way) and for pasalubong. The rules are in state.js
-import*as A from'./art.js';
+import{A,G,emo,kambal,TULONG}from'./pintamenu.js';
 import*as st from'./state.js';
 import{FOLK,TAO,ALAGA,ITEMS}from'./data.js';
 import{PAKI,SAGOT_TULONG as S_T,PASA,LESSON,USAP,greet,KUMUSTA_SAGOT,KUMUSTA_TUGON}from'./lang.js';
 import{GAWAAN,BUWAN,DAYS}from'./petsa.js';
 import{KAINAN}from'./kainan.js';
-import{PALA}from'./gusali.js';
 import{sfx}from'./audio.js';
 const PAMAGAT={kubo:'Lipat-bahay: moving the nipa hut',ani:'Ani: the harvest',bakod:'Bakod: mending the fence'},
  GAWA={kubo:'You all lifted Mang Ben’s hut on bamboo poles and walked it to its new spot. Then everyone ate together.',ani:'You picked and filled the baskets until the field was done. Then everyone shared the kanin.',bakod:'You cut, tied and set the new posts. The barangay fence stands straight again.'},
  DALA={kubo:'1 kanin and 1 ulam, for merienda',ani:'2 kanin, for merienda',bakod:'3 kahoy, for the posts'};
 // the neighbors at work
-const larawan=k=>A.art('tulong'+k,()=>A.mk(176,92,g=>{const R=A.R,W=A.WHO,J=st.TULONG[k],p=(w,x,y,d='d',f=0,q='')=>g.drawImage(A.person(W[w],d,f,q),x,y);
+const{PALA}=G,larawan=k=>kambal(A.art('tulong'+k,()=>A.mk(176,92,g=>{const R=A.R,W=A.WHO,J=st.TULONG[k],p=(w,x,y,d='d',f=0,q='')=>g.drawImage(A.person(W[w],d,f,q),x,y);
  R(g,A.GRASS[0][0],0,0,176,92);for(let i=0;i<40;i++)R(g,A.GRASS[0][1],A.N(i,3)*172,A.N(3,i)*88,1,2);R(g,'#efd196',0,76,176,12);
  if(k==='kubo'){const c=A.KUBO();g.drawImage(c,Math.round(88-c.width/2),Math.max(0,56-c.height));R(g,'#c9974f',24,52,128,3);R(g,'#8a5a35',24,55,128,1);}
  else if(k==='ani'){for(let j=0;j<3;j++){R(g,'#a86f42',20,22+j*16,136,9);for(let i=0;i<11;i++)g.drawImage(A.cropArt('kamatis',3),22+i*12,12+j*16);}}
  else{for(let i=0;i<12;i++){R(g,'#7a4c2a',14+i*13,28,4,24);R(g,'#c08a58',15+i*13,28,2,22);}R(g,'#9a6c3a',12,33,152,3);R(g,'#9a6c3a',12,43,152,3);}
- const at=[[20,52,'r'],[134,52,'l'],[52,58,'u'],[104,58,'u']];J.may.forEach((w,i)=>p(w,at[i][0],at[i][1],at[i][2],i%2?1:3,'work'));p('me',78,62,'u',1,'work');}));
+ const at=[[20,52,'r'],[134,52,'l'],[52,58,'u'],[104,58,'u']];J.may.forEach((w,i)=>p(w,at[i][0],at[i][1],at[i][2],i%2?1:3,'work'));p('me',78,62,'u',1,'work');})),()=>TULONG(k,st.TULONG[k].may));
 // ---- version 128: everyone you talk to has the same menu, up to three tabs. What a person can do for you is worked out here,
 // without any screen, so the rules can be tested. A row: k its name, n plain English, t the Tagalog you say, en what that means,
 // sub a few words more, no the reason it must wait (then it is grey), hot needs you today, p its picture
@@ -96,7 +95,7 @@ export const tulungan=({h,pic,btn,panel,close,after,tabs,hearBtn,sabiKo=()=>{},w
    may.length>1?h('div.tabs.bulsa.tatlo',{role:'tablist'},may.map(q=>h('button',{type:'button',role:'tab','aria-selected':String(q===cur),'aria-label':q.n+(q.hot?', something for you today':''),onclick:()=>{sfx('tap');muli(q.k);}},this.larawanNg(q.p,28),h('span',{},q.n),q.hot?h('b.pulatuldok',{'aria-hidden':'true'}):null))):null,
    body],{cls:'kausap',tabi:id?this.hearts(id):null,ilalim:hint?h('p.biyaya',{},hint):null,onclose:labas,foot});
  },
- larawanNg(p,n){const[k,x]=String(p||'💬').split(':'),c=k==='item'?A.icon(x):k==='puno'?A.tree(x,true):k==='pala'?PALA(x):k==='mukha'?A.FACE(x):null;return c?pic(c,n/Math.max(c.width,c.height)):h('i',{'aria-hidden':'true',style:'font-size:var(--emo'+(n<24?1:n<44?2:3)+')'},p||'💬');},
+ larawanNg(p,n){const[k,x]=String(p||'💬').split(':'),c=k==='item'?A.icon(x):k==='puno'?A.tree(x,true):k==='pala'?PALA(x):k==='mukha'?A.FACE(x):emo(p||'💬');return c?pic(c,n/Math.max(c.width,c.height)):h('i',{'aria-hidden':'true',style:'font-size:var(--emo'+(n<24?1:n<44?2:3)+')'},p||'💬');},
  // one row for each thing you can say: a picture, plain English in big letters, and the Tagalog you say, with its speaker
  hilera(l,gawa){const una=l.find(r=>!r.no);
   return h('div.hilera',{},l.map(r=>h('div.sabihin'+(r===una?'.una':'')+(r.no?'.wala':''),{},h('button',{type:'button','aria-disabled':r.no?'true':null,onclick:()=>{if(r.no){sfx('no');return this.toast(r.bakit||r.no[0].toUpperCase()+r.no.slice(1)+'.');}sfx('tap');sabiKo(r.t);close();r.go?r.go():gawa(r.k);}},

@@ -1,11 +1,11 @@
 // Surfing: you ride the face of a curling wave, seen from the side. Kai calls a direction in Tagalog and you steer there. Nobody falls, a wrong turn is only a wobble.
 // The beach itself is in dagat.js, the rules are in state.js.
 import{isulat}from'./titik.js';
-import*as A from'./art.js';
 import*as st from'./state.js';
 import{TAWAG,ALON}from'./lang.js';
 import{sfx,sabiKusa}from'./audio.js';
 import{tanghal,LAKTAW}from'./bungad.js';
+import{A,PINTA,lona}from'./pintamenu.js';import{pintaSurf as PS}from'./pintadagat.js';
 const{R,O,N,mk,art,tree,person,WHO}=A;
 // version 110: the wave curls behind you (on the left) and you ride up and down its face. The calls: 0 Taas (up), 1 Gitna (middle), 2 Baba (down),
 // 3 Kaliwa (left: a cutback, back toward the curl to slow down), 4 Kanan (right: race ahead of the curl). PUWESTO = where the shell of each call waits
@@ -29,10 +29,10 @@ const tabing=(g,T)=>{const B=148;R(g,'#3f9ed0',0,0,SW,B);R(g,'#58b6e0',0,60,SW,B
  for(const yy of[34,78])for(let i=0;i<SW;i+=3)R(g,'rgba(255,255,255,.55)',i,yy+Math.round(Math.sin(i/11+T*1.6+yy)*3),3,2);
  R(g,'#ecd29a',0,B,SW,SH-B);for(let i=0;i<40;i++)R(g,i%2?'#d9b877':'#f6e3b4',N(i,9)*SW,B+6+N(9,i)*(SH-B-8),2,1);for(let i=0;i<SW;i+=2){const w=Math.round(Math.sin(i/9+T*2)*3+Math.sin(T*1.3)*3);R(g,'#fffdf5',i,B-3+w,2,5);R(g,'#bfe6f4',i,B-6+w,2,3);}};
 // version 122: before you say Tara, you stand on the sand and talk with Kai. Nobody is on a wave yet
-export const usapan=(g,T)=>{tabing(g,T);const y=186,tayo=(x,k)=>{R(g,'#2b1a12',x-2,y-31,5,27);R(g,k[0],x-1,y-30,3,25);R(g,k[1],x,y-24,1,12);},sabi=Math.sin(T*3)>0;
+export const usapan=(g,T)=>{if(PINTA)return PS.usapan(g,T);tabing(g,T);const y=186,tayo=(x,k)=>{R(g,'#2b1a12',x-2,y-31,5,27);R(g,k[0],x-1,y-30,3,25);R(g,k[1],x,y-24,1,12);},sabi=Math.sin(T*3)>0;
  tayo(46,KULAY[0]);tayo(112,KULAY[1]);const ako=person(WHO.me,'r',0),kai=person(WHO.kai,'l',sabi?1:0);g.drawImage(ako,60-(ako.width>>1),y-ako.height);g.drawImage(kai,98-(kai.width>>1),y-kai.height);
  const by=y-kai.height-17+(sabi?0:1);R(g,'#2b1a12',85,by-1,28,13);R(g,'#fffdf5',86,by,26,11);R(g,'#2b1a12',96,by+12,3,2);R(g,'#fffdf5',96,by+11,3,2);for(let i=0;i<3;i++)R(g,'#2b1a12',91+i*7,by+4-((T*3|0)%3===i?1:0),3,3);};
-export const dalampasigan=(g,p,uwi,T)=>{const B=148;tabing(g,T);
+export const dalampasigan=(g,p,uwi,T)=>{if(PINTA)return PS.dalampasigan(g,p,uwi,T);const B=148;tabing(g,T);
  const kul=KULAY[0],x=78,board=(y,ry)=>{O(g,'#2b1a12',x,y,7,ry+1);O(g,kul[0],x,y,6,ry);R(g,kul[1],x-1,y-ry+2,2,ry*2-4);};
  if(!uwi){if(p<.22){const y=Math.round(188-(188-B)*(p/.22)),im=person(WHO.me,'u',(T*8|0)%2,'lift');R(g,'#2b1a12',x+9,y-30,5,26);R(g,kul[0],x+10,y-29,3,24);g.drawImage(im,x-(im.width>>1),y-im.height);}
   else{const u=(p-.22)/.78,y=Math.round(B-6-(B-36)*u),s=Math.sin(T*9);board(y,13);const im=person(WHO.me,'u',0,'work');g.save();g.beginPath();g.rect(x-12,y-16,24,18);g.clip();g.drawImage(im,x-(im.width>>1),y-18);g.restore();for(const d of[-1,1]){const on=d*s>0;R(g,'#f2c79a',x+d*9,y-2+(on?3:-3),3,4);if(on)for(let i=0;i<3;i++)R(g,'#fff',x+d*(12+i*2),y+4+i*2,2,2);}}}
@@ -41,7 +41,7 @@ export const dalampasigan=(g,p,uwi,T)=>{const B=148;tabing(g,T);
 export const KABIBE=()=>art('kabibe',()=>mk(12,11,g=>{O(g,'#ffd9c9',6,5,4,3);R(g,'#f08a78',4,3,1,5);R(g,'#f08a78',6,2,1,6);R(g,'#f08a78',8,3,1,5);R(g,'#f2a48c',5,8,3,2);}));
 const put=(g,c,x,y)=>g.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.height));
 // o: x, y = where you are, tx, ty = where your finger is, rows = the shells coming (k = which call, p = 0 far away, 1 = here), call = what Kai calls now, wob = wobbling, sc = how far the water moved, curl = how close the curl is (0 to 1)
-export const alonan=(g,o)=>{
+export const alonan=(g,o)=>{if(PINTA)return PS.alonan(g,{k:st.S?.alon?.kulay||0,...o});
  const{T,x=78,y=128,rows=[],call=null,wob=false,sc=T*40,fx=[],ilaw=false,tx=x,ty=y,curl=0,vy=(ty-y)*4,bakas=[]}=o;g.imageSmoothingEnabled=false;
  // sky, the far sea, and Kai on a sandbar
  R(g,'#a9def2',0,0,SW,60);O(g,'#ffd257',134,16,8,8);R(g,'#57b8e0',0,46,SW,14);for(let i=0;i<12;i++)R(g,'#8fd8f0',N(i,3)*150,48+N(i,7)*9,8,1);
@@ -78,7 +78,7 @@ export const surf=({h,pic,btn,stars,panel,close,after})=>({
  sakayAlon(p){
   const S=st.S;if(!st.gisingSiKai()){sfx('no');return this.toast('Kai goes home at 6 pm. Nobody surfs in the dark. Come back in the morning.');}
   if(!S.met.kai)return this.tao('kai');if(!p&&!S.alam.surf)return this.alamin('surf',q=>this.sakayAlon(q));
-  const cv=h('canvas',{width:SW,height:SH,role:'img','aria-label':'You ride a curling wave. Kai calls the way.'}),g=cv.getContext('2d'),tawag=h('b.tawag',{'aria-hidden':'true',hidden:true},''),step=h('h3',{},''),tatak=h('b.tatak',{'aria-hidden':'true'},''),tabi=h('div.sakaytabi',{}),hakbang=t=>{isulat(step,t);isulat(tatak,t);},res=h('p.res',{role:'status'},''),
+  const cv=h('canvas',{width:SW,height:SH,role:'img','aria-label':'You ride a curling wave. Kai calls the way.'}),g=lona(cv),z=cv._z||1,tawag=h('b.tawag',{'aria-hidden':'true',hidden:true},''),step=h('h3',{},''),tatak=h('b.tatak',{'aria-hidden':'true'},''),tabi=h('div.sakaytabi',{}),hakbang=t=>{isulat(step,t);isulat(tatak,t);},res=h('p.res',{role:'status'},''),
    go=btn('',()=>simula(),'big'),out=btn('Not now',()=>quit(),'plain'),more=btn('Paano?',()=>{quit();this.turo('surf',()=>this.sakayAlon('learn'));},'plain'),ing=btn('',()=>{S.alon.eng=eng()?0:1;salin();if(call)sigaw(call.k);},'plain'),note=st.alonNote(),laki=st.alonNgayon(),bilis=[[34,41],[38,46],[42,51]][laki];
   const eng=()=>S.alon.eng??(S.lang<2?1:0),salin=()=>{ing.textContent='English: '+(eng()?'on':'off');ing.setAttribute('aria-pressed',String(!!eng()));};
   let mode='ready',T=0,x=78,y=128,tx=78,ty=128,dako=1,hawak=null,sc=0,rows=[],fx=[],l=[],i=0,call=null,wait=0,wob=-9,tama=0,kab=0,tapos=0,alam=[],curl=0,liko=[],dati=128,dy=0,ikot=0,vx=0,vy=0,bakas=[],bT=0,mali=null;const an=tanghal(cv);
@@ -101,7 +101,7 @@ export const surf=({h,pic,btn,stars,panel,close,after})=>({
   // version 121: on a phone there is a drawn pad under the picture for the thumb. Its little board shows where you steer. A thumb on the wave itself still works: then a round window beside it shows the surfer under it
   const HILA=1.4,kapit=e=>{const r=cv.getBoundingClientRect();hawak={id:e.pointerId,x:e.clientX,y:e.clientY,tx,ty,daliri:e.pointerType==='touch'&&e.clientY<r.bottom&&e.clientX>r.left&&e.clientX<r.right?[0,0]:null};saanDaliri(e);},saanDaliri=e=>{if(!hawak.daliri)return;const r=cv.getBoundingClientRect(),k=SW/r.width;hawak.daliri=[(e.clientX-r.left)*k,(e.clientY-r.top)*k];};
   const pad=()=>!!hila.offsetParent,galawPad=()=>{pato.style.left=(tx-14)/(SW-28)*100+'%';pato.style.top=(ty-80)/96*100+'%';hila.classList.toggle('hawak',!!hawak&&!hawak.daliri);};
-  const silip=()=>{const[a,b]=hawak?.daliri||[];if(a==null||Math.hypot(a-x,b-y)>34)return;const q=b>112?[Math.max(27,Math.min(SW-27,x)),b-62]:[a<SW/2?a+58:a-58,Math.max(28,b)],n=25;g.save();O(g,'#2b1a12',q[0],q[1],n+2);O(g,'#ffd257',q[0],q[1],n+1);g.beginPath();g.arc(Math.round(q[0]),Math.round(q[1]),n,0,7);g.clip();g.drawImage(cv,Math.round(x-n),Math.round(y-n-12),n*2,n*2,Math.round(q[0]-n),Math.round(q[1]-n),n*2,n*2);g.restore();};
+  const silip=()=>{const[a,b]=hawak?.daliri||[];if(a==null||Math.hypot(a-x,b-y)>34)return;const q=b>112?[Math.max(27,Math.min(SW-27,x)),b-62]:[a<SW/2?a+58:a-58,Math.max(28,b)],n=25;g.save();O(g,'#2b1a12',q[0],q[1],n+2);O(g,'#ffd257',q[0],q[1],n+1);g.beginPath();g.arc(Math.round(q[0]),Math.round(q[1]),n,0,7);g.clip();(z>1?g.drawImage0:g.drawImage).call(g,cv,Math.round((x-n)*z),Math.round((y-n-12)*z),n*2*z,n*2*z,Math.round(q[0]-n),Math.round(q[1]-n),n*2,n*2);g.restore();};
   const dito=e=>{saanDaliri(e);const r=cv.getBoundingClientRect(),k=SW/r.width*HILA;lipat(()=>{tx=Math.max(14,Math.min(SW-14,hawak.tx+(e.clientX-hawak.x)*k));ty=Math.max(80,Math.min(176,hawak.ty+(e.clientY-hawak.y)*k));});if(tx<=14||tx>=SW-14){hawak.x=e.clientX;hawak.tx=tx;}if(ty<=80||ty>=176){hawak.y=e.clientY;hawak.ty=ty;}};
   const key=e=>{const k={ArrowUp:0,' ':1,ArrowDown:2,ArrowLeft:3,ArrowRight:4}[e.key];if(k==null||mode==='ready'||mode==='end')return;if(e.key===' '&&document.activeElement?.tagName==='BUTTON'&&document.activeElement!==go)return;e.preventDefault();e.stopPropagation();if(!e.repeat)tapik(k);};
   const pato=h('i',{}),hila=h('div.hila',{'aria-hidden':'true'},h('span',{},'Dito ang hinlalaki: thumb here'),h('div',{},pato)),lugar=h('div.cooking.laro.surf',{},h('div.dagatan',{},cv,tawag,tatak),h('div',{},step,res),hila);lugar.style.touchAction='none';lugar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();if(mode!=='learn'&&mode!=='go')return;try{lugar.setPointerCapture(e.pointerId);}catch{}kapit(e);});

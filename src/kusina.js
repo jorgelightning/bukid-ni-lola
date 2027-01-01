@@ -1,7 +1,7 @@
 // Cooking with your hands. Every dish has three steps, and no two dishes have the same three.
 // Nothing here has a clock, and nothing can be ruined: a dish always comes out.
 // Careful hands give more stars. Misses, rushing and spills give fewer (sablay below).
-import*as A from'./art.js';
+import{A,PINTA}from'./pintamenu.js';import*as PL from'./pintaluto.js';
 const{R,O,L,N,mk,art}=A,hyp=Math.hypot;
 export const KW=156,KH=192;
 // slips in one step: a free ones are forgiven, then 2 more give .7, more than that .4
@@ -126,8 +126,8 @@ const SLOT=[[24,74],[132,74],[24,166],[132,166],[21,120],[135,120],[78,50]];
 const ALL=(()=>{let n=0;for(let i=-5;i<6;i++)for(let j=-4;j<5;j++)if(hyp(i*9/34,j*8/21)<1)n++;return n;})();
 // ---- one step. tell(v) is called once, with how well it went (0 to 1); say(text) is a word from Lola
 export class Hakbang{
- constructor(step,{bihasa=false,tell,say,sfx=()=>{},name=k=>k,tier=0,rng=Math.random,avoid=[],sagot=()=>{},hirap=0}){
-  Object.assign(this,{m:step[0],k:step[1],list:step[4],bihasa,tell,say,sfx,name,sagot,tier,q:{},T:0,W:0,mv:[],down:false,x:0,y:0,done:0,V:vary(rng,hirap)});
+ constructor(step,{ulam='',bihasa=false,tell,say,sfx=()=>{},name=k=>k,tier=0,rng=Math.random,avoid=[],sagot=()=>{},hirap=0}){
+  Object.assign(this,{m:step[0],k:step[1],list:step[4],ulam,bihasa,tell,say,sfx,name,sagot,tier,q:{},T:0,W:0,mv:[],down:false,x:0,y:0,done:0,V:vary(rng,hirap)});
   // ingredients: Lola asks for them in a shuffled order. The tray holds the real ones and a few look-alikes, in any places
   if(this.m==='lagay'){this.ask=shuffle(this.list,rng);const n=Math.min(SLOT.length-this.list.length,tier<1?1:tier<3?2:3);this.list=shuffle([...this.ask,...pangaw(this.ask,n,rng,avoid)],rng);this.spot=this.list.map((_,i)=>SLOT[i]);}}
  ok(v,wait=0){if(this.done)return;this.done=this.T+.001;this.v=v;setTimeout(()=>this.tell(v),wait);}
@@ -174,7 +174,7 @@ export class Hakbang{
   if(m==='paypay'){q.h=Math.max(0,(q.h||0)-dt*.3);if(q.h>.4&&q.h<(this.bihasa?.94:.88))q.g=(q.g||0)+dt/this.V.fire;if(q.h>=.97&&this.T-(q.hp??-9)>1.4){q.hp=this.T;q.hot=(q.hot||0)+1;this.say('Too hot! Let it rest a little.');}if(q.g>=1)this.ok(sablay(q.hot||0,1),200);}
   if((m==='piga'||m==='kayod'||m==='balat')&&this.rate()>MABILIS*(this.bihasa?1.4:1))this.rush(.9);
   if(m==='huwag'){q.d=Math.min(1,(q.d||0)+dt/this.V.wait);if(q.d>=1)this.ok(sablay(q.bad||0),200);}}
- draw(g){const live=!this.done,H=live&&!this.q.used;wood(g);GUHIT[this.m](g,this,H,this.T*1.1%1,this.down&&live,live);if(this.done)spark(g,78,110,this.T-this.done,16);}
+ draw(g){const live=!this.done,H=live&&!this.q.used;if(PINTA){PL.saIkon(A.icon);return PL.hakbang(g,this,H,this.T*1.1%1,this.down&&live,live);}wood(g);GUHIT[this.m](g,this,H,this.T*1.1%1,this.down&&live,live);if(this.done)spark(g,78,110,this.T-this.done,16);}
 }
 // ---- how each step looks. H = nobody has touched it yet, so the white hand shows the move; c = its beat
 const GUHIT={

@@ -1,5 +1,5 @@
 // Screens for the new land below the farm: buying a piece, clearing it, and what it becomes. The rules are in state.js
-import*as A from'./art.js';
+import{A,gawa,lapat}from'./pintamenu.js';
 import*as st from'./state.js';
 import{FRUIT,MAPS,loteRect,saLote,punoNg}from'./maps.js';
 import{ITEMS}from'./data.js';
@@ -10,13 +10,13 @@ const larawanBukid=(i,look)=>{const F=MAPS.farm,S=st.S,x0=3,y0=F.h0,W=24,H=9,any
  const M={...F,ground:(x,y)=>{const j=saLote(F,x,y);return j<0?F.ground(x,y):anyo(j)===4?'w':'g';}};
  for(let j=0;j<3;j++){const[a,b,c,d]=loteRect(F,j),k=anyo(j),bago=j===i&&!!look;
   for(let y=b;y<=d;y++)for(let x=a;x<=c;x++){const o=S.grid[x+','+y];if(bago){if(k===1)grid[x+','+y]={t:'soil'};}else if(o&&k===1)grid[x+','+y]=o;}
-  if(k===0)for(const[t,x,y]of st.ligawLote(j))put(A.OBJ(t),x*16+8,y*16+16);
-  if(k===3)punoNg(F,j).forEach(([x,y],n)=>put(A.tree(bago?TANIM[n]:FRUIT[S.lupa[j].puno?.[n]]?S.lupa[j].puno[n]:'mangga',bago),x*16+8,y*16+15));}
- for(const[t,x,y]of F.trees0)if(y>=y0&&y<=y0+H&&x>=x0-1&&x<=x0+W)put(A.tree(t,false),x*16+8,y*16+15);
- for(const k in grid){const o=grid[k],[x,y]=k.split(',').map(Number);if(o.t==='soil'){if(o.k)put(A.cropArt(o.k,st.stage(o)),x*16+8,y*16+14);}else put(A.OBJ(o.t==='egg'?'itlog':o.t),x*16+8,y*16+15);}
- const c=document.createElement('canvas');c.width=W*16;c.height=H*16;const g=c.getContext('2d');g.translate(-x0*16,-y0*16);
+  if(k===0)for(const[t,x,y]of st.ligawLote(j))put(A=>A.OBJ(t),x*16+8,y*16+16);
+  if(k===3)punoNg(F,j).forEach(([x,y],n)=>put(A=>A.tree(bago?TANIM[n]:FRUIT[S.lupa[j].puno?.[n]]?S.lupa[j].puno[n]:'mangga',bago),x*16+8,y*16+15));}
+ for(const[t,x,y]of F.trees0)if(y>=y0&&y<=y0+H&&x>=x0-1&&x<=x0+W)put(A=>A.tree(t,false),x*16+8,y*16+15);
+ for(const k in grid){const o=grid[k],[x,y]=k.split(',').map(Number);if(o.t==='soil'){if(o.k)put(A=>A.cropArt(o.k,st.stage(o)),x*16+8,y*16+14);}else put(A=>A.OBJ(o.t==='egg'?'itlog':o.t),x*16+8,y*16+15);}
+ return gawa(W*16,H*16,3,(g,A)=>{g.translate(-x0*16,-y0*16);
  for(let y=y0;y<y0+H;y++)for(let x=x0;x<x0+W;x++)A.drawTile(g,x,y,M,grid,S.season);
- for(const[b,im,x]of l.sort((p,q)=>p[0]-q[0]))g.drawImage(im,Math.round(x-im.width/2),Math.round(b+1-im.height));return c;};
+ for(const[b,f,x]of l.sort((p,q)=>p[0]-q[0])){const im=f(A),s=im._s||1;lapat(g,im,Math.round(x-im.width/s/2),Math.round(b+1-im.height/s));}});};
 const piraso=i=>'left:'+(1/24*100).toFixed(2)+'%;top:'+((3+2*i)/9*100).toFixed(2)+'%;width:'+(23/24*100).toFixed(2)+'%;height:'+(2/9*100).toFixed(2)+'%';
 export const lupa=({h,pic,item,btn,panel,close,after,peso,gold,hearBtn})=>({
  // after anything on the land changes: draw the farm again and save

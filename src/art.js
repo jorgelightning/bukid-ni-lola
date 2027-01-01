@@ -1,10 +1,11 @@
 import{DISH}from"./data.js";
 import{CLASSIC,PARTS,SKIN,CLOTH,drawMe,signText}from"./anyo.js";
 // All art is drawn in code: no image files to load.
-const R=(g,c,x,y,w=1,h=1)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);};
-const O=(g,c,cx,cy,rx,ry=rx)=>{for(let j=-ry;j<=ry;j++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(j*j)/((ry+.4)*(ry+.4)))));R(g,c,cx-w,cy+j,w*2+1,1);}};
+// on a painted screen the scene's pen (g.makinis) draws these same marks smooth: see Pen in play.js
+const R=(g,c,x,y,w=1,h=1)=>{if(g.makinis)return g.kahon(c,x,y,w,h);g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);};
+const O=(g,c,cx,cy,rx,ry=rx)=>{if(g.makinis)return g.ell(c,cx+.5,cy+.5,rx+.5,ry+.5);for(let j=-ry;j<=ry;j++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(j*j)/((ry+.4)*(ry+.4)))));R(g,c,cx-w,cy+j,w*2+1,1);}};
 const N=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5;return s-Math.floor(s);};
-const L=(g,c,x0,y0,x1,y1,t=1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let i=0;i<=n;i++)R(g,c,x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,t,t);};
+const L=(g,c,x0,y0,x1,y1,t=1)=>{if(g.makinis)return g.guhit(c,x0+t/2,y0+t/2,x1+t/2,y1+t/2,t);const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let i=0;i<=n;i++)R(g,c,x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,t,t);};
 const ICON={
 kanin:g=>{O(g,'#4a6a9a',8,11,6,4);O(g,'#7fa3d0',8,9,6,3);O(g,'#ffffff',8,7,5,3);R(g,'#e6dfc8',5,7,2,1);R(g,'#e6dfc8',9,5,2,1);R(g,'#e6dfc8',8,8,2,1);R(g,'#f4d23a',6,12,4,1);},
 bangus:g=>{O(g,'#8fa3b0',7,8,6,3);O(g,'#d5dfe5',7,9,5,2);R(g,'#5d7380',3,6,7,1);R(g,'#8fa3b0',12,5,3,2);R(g,'#8fa3b0',12,10,3,2);R(g,'#8fa3b0',12,7,2,3);R(g,'#1d2a33',3,7,1,1);R(g,'#b8c8d1',6,8,1,2);R(g,'#b8c8d1',9,8,1,2);},

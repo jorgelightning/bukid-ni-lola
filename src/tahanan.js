@@ -1,9 +1,9 @@
 // Screens for the things to hope for: kalendaryo, pagandahin, balik-sigla, the jars, the baul, the story scenes,
 // making things with the children, and liga. The rules are in state.js, the words in pangarap.js, the pictures in gusali.js
 import{isulat}from'./titik.js';
-import*as A from'./art.js';
-import*as B from'./bayan.js';
-import*as G from'./gusali.js';
+import{A,B,G,Z,eksena,lona}from'./pintamenu.js';
+
+
 import*as st from'./state.js';
 import*as K from'./kainan.js';
 import{ITEMS,DISH,SEASONS,SEASON_NOTE,CROPS}from'./data.js';
@@ -184,7 +184,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  // free throws: the dots reach out and come back. Tap when they end in the ring
  bola(p){
   if(!p&&!st.S.alam.bola)return this.alamin('bola',q=>this.bola(q));
-  const cv=h('canvas',{width:132,height:100,role:'img','aria-label':'Throwing a ball at the ring'}),g=cv.getContext('2d'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),go=btn('',()=>tap(),'big'),out=btn('Not now',()=>quit(),'plain'),more=btn('Paano?',()=>{quit();this.turo('bola',()=>this.bola('learn'));},'plain'),pay=st.ligaPays(),[sabi,sabihin]=sigaw(h),NG=st.person('rey').n;let mode='learn',e=70,ph=0,n=0,hits=0,fly=null,good=false,last=0,dir=1,daya=new Set(),lipat=0,tagal=0,bilis=1.15;const an=tanghal(cv);
+  const cv=h('canvas',{width:132,height:100,role:'img','aria-label':'Throwing a ball at the ring'}),g=lona(cv),step=h('h3',{},''),res=h('p.res',{role:'status'},''),go=btn('',()=>tap(),'big'),out=btn('Not now',()=>quit(),'plain'),more=btn('Paano?',()=>{quit();this.turo('bola',()=>this.bola('learn'));},'plain'),pay=st.ligaPays(),[sabi,sabihin]=sigaw(h),NG=st.person('rey').n;let mode='learn',e=70,ph=0,n=0,hits=0,fly=null,good=false,last=0,dir=1,daya=new Set(),lipat=0,tagal=0,bilis=1.15;const an=tanghal(cv);
   const alis=kumpas(k=>{if(k==='taas'&&(mode==='learn'||mode==='go'))tap();},cv);
   const quit=()=>{stop();alis();removeEventListener('keydown',key,true);close();after();},key=q=>{if((q.key===' '||q.key==='Enter')&&document.activeElement!==out&&document.activeElement!==more){q.preventDefault();q.stopPropagation();if(!q.repeat)tap();}};
   const learn=()=>{mode='learn';more.hidden=go.hidden=true;isulat(step,'Practice');isulat(res,'The dots reach out and come back. Swipe up anywhere to shoot when the last dot is in the ring.');go.textContent='Shoot';};
@@ -229,7 +229,7 @@ export const tahanan=({h,pic,item,btn,stars,panel,close,after,tabs,keepScroll,pe
  },
  // ---- a scene at 10 hearts
  kuwento(id,then){
-  const K=KUWENTO[id],cv=h('canvas',{width:156,height:112,role:'img','aria-label':K.n}),g=cv.getContext('2d');let i=0;const stop=loop(T=>{g.imageSmoothingEnabled=false;G.eksena(g,id,i,T);},cv,()=>{});
+  const K=KUWENTO[id],cv=h('canvas',{width:156*Z,height:112*Z,role:'img','aria-label':K.n}),g=cv.getContext('2d');g.scale(Z,Z);let i=0;const stop=loop(T=>{g.imageSmoothingEnabled=Z>1;eksena(g,id,i,T);},cv,()=>{});
   const ulam=k=>Object.keys(st.S.inv).find(q=>q.startsWith('d_'+k+'_')),body=h('div.kuwento',{},cv,h('div.handa',{})),foot=h('div.menu',{});
   const end=()=>{stop();st.tapusin(id);sfx('goal');after();panel(K.n,h('div.served',{},pic(G.LARAWAN(id),3.2),h('p',{},K.photo),this.premyo({iba:INIWAN[id]}),h('p.note',{},'Photos are kept in Baul ni Lola.')),{small:true,locked:true,foot:btn('Salamat po',()=>{close();after();then&&then();})});};
   const show=()=>{const q=K.steps[i];body.lastChild.replaceChildren(pic(A.FACE(q.w),2.6,'face'),h('p',{'aria-live':'polite'},h('strong.red',{},(q.w==='lola'?'Lola':st.person(q.w).n)+': '),q.raw?q.t:'“'+q.t+'”'));

@@ -1,9 +1,8 @@
 // Version 146: ang Aklat ng Bukid. One book for every crop, fruit, fish, shell, animal and dish.
 // Finding a thing draws its picture (grey, like pencil). Naming it in Tagalog gives it its colors. Nothing is ever lost from it.
 // It took over the Cookbook, the book of wild animals and the fish half of Lola's baul. The rules are in state.js
-import*as A from'./art.js';
+import{A,H}from'./pintamenu.js';
 import*as st from'./state.js';
-import*as H from'./hayop.js';
 import{ITEMS,ENG,DISH,ALAGA,ANTAS,TIER}from'./data.js';
 import{W,LIGAW,NILALANG}from'./lang.js';
 import{ISDA}from'./pangarap.js';

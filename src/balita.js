@@ -1,7 +1,6 @@
 // What the game tells you while you play, kept small: things you pick up count under the bayong, short notes
 // float over your head, and news waits in the bell until you want it. The bayong with its five pockets is here too
-import*as A from'./art.js';
-import*as G from'./gusali.js';
+import{A,G,uri}from'./pintamenu.js';
 import*as st from'./state.js';
 import{CROPS,ITEMS,ENG,DISH,SEASONS}from'./data.js';
 import{BUKSAN}from'./tahanan.js';
@@ -43,7 +42,7 @@ export const balita=({h,pic,item,btn,stars,panel,close,after,peso,gold,keepScrol
  ibaba(){const e=$('kuha'),t=$('top').getBoundingClientRect();if(e.hidden)return;const b=$('bag').getBoundingClientRect();/* version 114: on a phone the bayong is at the bottom, so the count sits above it */if(b.top>innerHeight/2){e.style.top=Math.round(b.top-e.offsetHeight-6)+'px';return;}e.style.top=Math.round(Math.max(b.bottom,innerHeight>480&&t.height?t.bottom:0)+5)+'px';},
  // ---- the bell. k = what kind of news (the same kind on the same day is updated, not repeated), g = where a tap leads
  ibalita(q,tahimik){if(st.visiting())return;st.ibalita(q);if(!tahimik&&!st.S.alam.balita){st.S.alam.balita=1;this.ulap('News! Tap the bell to read it.');}this.kampana();},
- kampana(){const v=this.bagoV&&this.nakitaV()<this.bagoV?1:0,n=(st.S?.bago||0)+v,b=$('balita');$('bilang').hidden=!n;$('bilang').textContent=n>9?'9+':n;b.classList.toggle('bago',!!n);b.setAttribute('aria-label',n?'Balita: '+n+' new':'Balita: news');const i=b.firstElementChild;if(!i.src)i.src=A.url(G.tanda('kampana'));$('menu').classList.toggle('may',!!this.bagoV);},
+ kampana(){const v=this.bagoV&&this.nakitaV()<this.bagoV?1:0,n=(st.S?.bago||0)+v,b=$('balita');$('bilang').hidden=!n;$('bilang').textContent=n>9?'9+':n;b.classList.toggle('bago',!!n);b.setAttribute('aria-label',n?'Balita: '+n+' new':'Balita: news');const i=b.firstElementChild;if(!i.src)i.src=uri(G.tanda('kampana'),2);$('menu').classList.toggle('may',!!this.bagoV);},
  // the note at the top shows for a moment when it changes, then waits in the bell
  tiklop(e,stay){
   if(e.hidden)return;const now=performance.now(),k=e.textContent+'|'+st.S.day;if(stay){e._k=k;e._til=now;e._nakita=true;return;}

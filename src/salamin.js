@@ -1,7 +1,6 @@
 // The mirror: pick a look, make your own, and the wardrobe at home.
 import{say}from'./boses.js';
-import*as A from'./art.js';
-import*as B from'./bayan.js';
+import{A,B}from'./pintamenu.js';
 import*as st from'./state.js';
 import{SKIN,HAIRC,CLOTH,HAIR,HATS,TOPS,LEGS,EXTRA,READY,NAMES,SUIT,anyLook}from'./anyo.js';
 import{sfx}from'./audio.js';

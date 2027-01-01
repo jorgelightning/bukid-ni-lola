@@ -36,6 +36,6 @@ const tugtugin=async(l,ako)=>{const my=++turno;akin=ako;sfx('');parating++;try{c
 const narinig=new Map();export const bagoPa=(t,ngayonNa=Date.now())=>{const k=String(t),d=narinig.get(k);if(d!==undefined&&ngayonNa-d<300000)return false;narinig.set(k,ngayonNa);return true;};
 // the one door for everything that is said by itself. pilit = the sound is the question itself (listening), so only the voice switch counts
 export const kusaNa=(l,pilit=false)=>{l=[l].flat();if(!voiceOn()||!pilit&&!autoOn())return Promise.resolve('patay');try{globalThis.document?.dispatchEvent(new CustomEvent('kusa-sabi',{detail:l}));}catch(e){}return tugtugin(l,false);};
-export const hear=(t,ako=false)=>tugtugin([t],ako);
+export const hear=(t,ako=false)=>tugtugin([t].flat(),ako);
 // version 140: one line said by itself where people speak by themselves: the driver on the ride, the calls of the mini games. Only a new line is said, and only one that has a voice
 let hulingKusa='';export const sabiKusa=t=>{t=String(t||'').replace(/\s*\([^)]*\)\s*$/,'');/* 'Hintay... (wait)' is said as Hintay */if(!t||t===hulingKusa)return false;hulingKusa=t;if(!voiceOn()||!autoOn()||!hasVoice(t))return false;kusaNa(t);return true;};export const limotKusa=()=>{hulingKusa='';};

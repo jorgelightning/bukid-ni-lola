@@ -1,13 +1,15 @@
 // The gubat while you walk in it: what you can pick up, the animals, and the night. Mixed into the scene in play.js.
 // The rules are in state.js, the screens in ligaw.js. Night creatures live here only: none of this ever runs on the farm.
-import*as A from'./art.js';
+import*as A0 from'./art.js';
 import*as st from'./state.js';
-import*as H from'./hayop.js';
+import*as H0 from'./hayop.js';import{MAPA}from'./pinta.js';import{PA,PH}from'./pintabukid.js';import{PU}from'./pintagubat.js';import*as PM from'./pintagamit.js';
 import{MAPS,SONA}from'./maps.js';
 import{LIGAW,LUGAR_G,W}from'./lang.js';
 import{ui}from'./ui.js';
 import{sfx}from'./audio.js';
-const{R,O,L}=A,hyp=Math.hypot,snapN=Math.round;
+// the painted twin of a picture where there is one, on a painted map (stage 5). The animal that visits the farm is painted too
+const pinta=()=>MAPA[ui.scene?.map],halili=(o,p)=>new Proxy({},{get:(_,k)=>pinta()&&k in p?p[k]:o[k]}),A=halili(A0,PA),H=halili(H0,{...PU,...PH,HAY:PM.HAY,RAMO:PM.RAMO,DUW:PM.DUW,KAPRE:PM.KAPRE,HIVE:PM.HIVE,KABU:PM.KABU});
+const{R,O,L}=A0,hyp=Math.hypot,snapN=Math.round;
 const GILID_A=8,GILID_B=344,TAAS=124,BABA=568; // how far creatures can go
 const LIWANAG=46; // how far the light of an apoy reaches
 export const gubat={
@@ -105,9 +107,10 @@ export const gubat={
  ligawPaint(){for(const q of this.ligaw||[]){const fly=q.id==='paniki'?Math.sin(this.T*5)*2-4:0,hop=q.id==='palaka'&&q.up?-Math.abs(Math.sin(this.T*8))*4:0;q.img.setTexture(this.tex(H.HAY[q.id](q.up))).setPosition(q.X,snapN(q.Y+1+fly+hop-(q.sanga&&q.id!=='paniki'?5:0)));}},
  gubatPaint(u,v,cx,cy,W,Hh){
   const T=this.T,p=this.p;for(let i=0;i<16;i++){const x=(i*37+T*14)%372-12,y=342+i*7%22;if(x>cx-8&&x<cx+W&&(x<152||x>196))R(u,'#8fd0ee',x,y,6,1);}
-  if(!this.gabiBa)for(let i=0;i<5;i++){const x=176+Math.sin(T*.4+i*2)*130,y=400+i*34+Math.cos(T*.7+i)*12;R(v,i%2?'#ffd257':'#fffdf5',x,y,2,1);R(v,i%2?'#ffd257':'#fffdf5',x+(Math.sin(T*18+i)>0?0:1),y-1,1,1);}
+  if(!this.gabiBa)for(let i=0;i<5;i++){const x=176+Math.sin(T*.4+i*2)*130,y=400+i*34+Math.cos(T*.7+i)*12;if(v.makinis){const w=.5+Math.abs(Math.sin(T*9+i))*.9;v.ell(i%2?'#d9b25f':'#f2a39b',x-w*.8,y,w,1.2);v.ell(i%2?'#d9b25f':'#f2a39b',x+w*.8,y,w,1.2);continue;}R(v,i%2?'#ffd257':'#fffdf5',x,y,2,1);R(v,i%2?'#ffd257':'#fffdf5',x+(Math.sin(T*18+i)>0?0:1),y-1,1,1);}
   else for(let i=0;i<16;i++){const b=Math.sin(T*2+i*1.9);if(b>.1)R(v,`rgba(230,255,138,${b.toFixed(2)})`,cx+A.N(i,3)*W+Math.sin(T+i)*6,cy+A.N(i,6)*Hh,2,2);}
-  if(this.siga){const{x,y}=this.siga;R(v,'#5a3419',x-7,y-2,14,3);R(v,'#7a4a26',x-5,y-4,10,2);for(let i=0;i<5;i++){const h=5+Math.abs(Math.sin(T*7+i*1.7))*7;R(v,['#ff7a3a','#ffb03a','#ffe07a','#ffb03a','#ff7a3a'][i],x-5+i*2,y-4-h,2,h);}}
+  if(this.siga&&v.makinis){const{x,y}=this.siga;/* the painted fire: crossed logs and five tongues that rise and fall as before */v.ell('rgba(255,190,90,.2)',x,y-6,16,12);v.guhit('#6f4530',x-7,y-.5,x+7,y-3,2.6);v.guhit('#8a5a3a',x-7,y-3,x+7,y-.5,2.6);for(const[c,k]of[['#d9663f',1],['#e9a04a',.72],['#fbe3a4',.42]])for(let i=0;i<5;i++){const h=(6+Math.abs(Math.sin(T*7+i*1.7))*8)*k,a=x+(i-2)*2.3*k;v.kulay(c);v.g.fillTriangle(a-2.6*k,y-4,a+2.6*k,y-4,a,y-4-h*1.25);v.g.fillEllipse(a,y-4,5.2*k,3.4*k);}}
+  else if(this.siga){const{x,y}=this.siga;R(v,'#5a3419',x-7,y-2,14,3);R(v,'#7a4a26',x-5,y-4,10,2);for(let i=0;i<5;i++){const h=5+Math.abs(Math.sin(T*7+i*1.7))*7;R(v,['#ff7a3a','#ffb03a','#ffe07a','#ffb03a','#ff7a3a'][i],x-5+i*2,y-4-h,2,h);}}
   for(const c of this.cr){const o=c.out?Math.max(0,1-(T-c.out)/.8):Math.min(1,c.age*2),f=c.f|0,i=c.k==='ramo'?H.RAMO(f%2):c.k==='duw'?H.DUW(f%2,c.got?1:0):H.KAPRE((f>>1)%2);
    c.img.setTexture(this.tex(i)).setFlipX(!c.l).setAlpha(o).setPosition(snapN(c.x+(c.s==='tutok'?Math.sin(T*50):0)),snapN(c.y)+1).setDepth(c.y);c.sh.setAlpha(o).setPosition(snapN(c.x),snapN(c.y)-1);
    if(c.out)continue;if(c.s==='tutok'){const q=T*10%2<1?'#ff5a4a':'#ffd257';for(let j=12;j<118;j+=5)R(v,q,c.x+c.vx*j-1,c.y-6+c.vy*j-1,3,3);}
@@ -115,8 +118,14 @@ export const gubat={
    if(c.k==='kapre')for(let j=0;j<3;j++){const z=(T*.5+j/3)%1;R(v,`rgba(230,230,235,${(.6*(1-z)).toFixed(2)})`,c.x+(c.l?-15:13)+Math.sin(T*2+j)*2,c.y-36-z*18,3,3);}}
   const s=(T-this.palo)/.3;if(s<1){const lf=p.d==='l'?-1:1,a=-1.9+s*2.4,hx=p.x+lf*5,hy=p.y-11,X=hx+Math.cos(a)*lf*24,Y=hy+Math.sin(a)*24;L(v,'#3b2414',hx,hy,hx+(X-hx)*.4,hy+(Y-hy)*.4,3);L(v,'#e6c36a',hx+(X-hx)*.4,hy+(Y-hy)*.4,X,Y,5);L(v,'#b98a35',hx+(X-hx)*.6,hy+(Y-hy)*.6,X,Y,1);}
   if(this.T-this.saktan<1)this.me.setAlpha(T*14%2<1?.35:1);else this.me.setAlpha(1);
-  if(this.bula!=null&&T-this.bula<1.4){const x=p.x-31,y=p.y-52;R(v,'#3b2414',x-1,y-1,64,14);R(v,'#fffdf5',x,y,62,12);R(v,'#fffdf5',p.x-2,y+12,4,3);this.tabiT.setVisible(true).setPosition(x+31,y+6);}else this.tabiT.setVisible(false);},
+  if(this.bula!=null&&T-this.bula<1.4){const x=p.x-31,y=p.y-52;if(v.makinis){v.kulay('#f4e6c8');v.g.fillRoundedRect(x-2,y-1,66,14,5);v.g.fillTriangle(p.x-3,y+12,p.x+3,y+12,p.x,y+17);}else{R(v,'#3b2414',x-1,y-1,64,14);R(v,'#fffdf5',x,y,62,12);R(v,'#fffdf5',p.x-2,y+12,4,3);}this.tabiT.setVisible(true).setPosition(x+31,y+6);}else this.tabiT.setVisible(false);},
  // the dark, with a soft round light around you and around the fire. Rows of rectangles, so it is cheap on a phone
  dilim(k,cx,cy,W,Hh,n){
-  const l=[[this.p.x-cx,this.p.y-12-cy,46]];if(this.siga)l.push([this.siga.x-cx,this.siga.y-6-cy,66+Math.sin(this.T*9)*1.5]);const c=`rgba(20,24,78,${(.2*n).toFixed(3)})`;R(k,c,0,0,W,Hh);
+  const l=[[this.p.x-cx,this.p.y-12-cy,46]];if(this.siga)l.push([this.siga.x-cx,this.siga.y-6-cy,66+Math.sin(this.T*9)*1.5]);const c=`rgba(20,24,78,${(.2*n).toFixed(3)})`;if(!k.makinis)R(k,c,0,0,W,Hh);
+  if(k.makinis){/* painted: fifteen faint rings that melt into one soft light, each edge a slanted line and not a stair, in the deep blue violet of a painted night */const c=`rgba(34,34,82,${(.0405*n).toFixed(4)})`,h=4,G=k.g;k.tuwid=true;R(k,`rgba(34,34,82,${(.2*n).toFixed(3)})`,0,0,W,Hh);k.fillStyle=c;const f=(x,y,w,h)=>{if(w>0&&h>0)G.fillRect(x,y,w,h);};
+   for(let s=1.12;s>.5;s-=.0415){const y0=Math.max(0,Math.min(...l.map(q=>q[1]-q[2]*s))),y1=Math.min(Hh,Math.max(...l.map(q=>q[1]+q[2]*s)));if(y1<=y0){f(0,0,W,Hh);continue;}
+    // the dark parts of one line across, between the lights: [from, to, from, to ...]
+    const dilim=y=>{const g=[];for(const[a,q,r]of l){const z=(r*s)**2-(y-q)**2;if(z>0){const w=Math.sqrt(z);g.push([a-w,a+w]);}}g.sort((a,b)=>a[0]-b[0]);const o=[];let x=0;for(const[a,e]of g){if(a>x)o.push(x,a);x=Math.max(x,e);}if(x<W)o.push(x,W);return o;};
+    f(0,0,W,y0);let y=y0,A_=dilim(y0+.01);for(;y<y1-.01;){const z=Math.min(y1,y+h),B_=dilim(z-(z===y1?.01:0));if(A_.length===B_.length)for(let i=0;i<A_.length;i+=2){const[a,b]=[A_[i],A_[i+1]],[p,q]=[B_[i],B_[i+1]];G.fillTriangle(a,y,b,y,q,z);G.fillTriangle(a,y,q,z,p,z);}else{const m=dilim((y+z)/2);for(let i=0;i<m.length;i+=2)f(m[i],y,m[i+1]-m[i],z-y);}y=z;A_=B_;}f(0,y1,W,Hh-y1);}
+   k.tuwid=false;return;}
   for(const s of[1,.76,.54])for(let y=0;y<Hh;y+=4){const g=[];for(const[a,b,r]of l){const q=(r*s)**2-(y+2-b)**2;if(q>0){const w=Math.sqrt(q);g.push([Math.round(a-w),Math.round(a+w)]);}}g.sort((a,b)=>a[0]-b[0]);let x=0;for(const[a,b]of g){if(a>x)R(k,c,x,y,a-x,4);x=Math.max(x,b);}if(x<W)R(k,c,x,y,W-x,4);}}};

@@ -1,17 +1,16 @@
 // "Do you know this game?" Every mini game asks once. If not, someone explains what it is and how it goes,
 // one picture at a time, then you practice for free. "Paano?" in each game brings the lesson back.
 import{isulat}from'./titik.js';
-import*as A from'./art.js';
 import*as st from'./state.js';
 import{demo,HAKBANG,KW,KH}from'./kusina.js';
-import{hagis}from'./gusali.js';
 import{pond,court,board,sow}from'./laro.js';
 import{alonan,PUWESTO}from'./surf.js';
 import{ARAL}from'./gabay.js';
-const{R,O,N}=A;
+import{A,G,PINTA,lona}from'./pintamenu.js';import*as PG5 from'./pintalaro.js';
+const{R,O,N}=A,hagis=G.hagis;
 const tri=(t,d)=>{const q=t/d%2;return q<1?q:2-q;};
 // the sungka board, small: his bahay on top, his seven houses, your seven, your bahay at the bottom
-const tabla=(g,b,hot,glow)=>{R(g,'#86cf5a',0,0,132,100);R(g,'#2b1a12',3,4,126,92);R(g,'#8a5a35',5,6,122,88);R(g,'#a87245',5,6,122,2);
+const tabla=(g,b,hot,glow)=>{if(PINTA)return PG5.tabla(g,b,hot,glow);R(g,'#86cf5a',0,0,132,100);R(g,'#2b1a12',3,4,126,92);R(g,'#8a5a35',5,6,122,88);R(g,'#a87245',5,6,122,2);
  const hole=(x,y,w,h,n,i,c)=>{R(g,i===hot?'#ffd257':c||'#4a2d1a',x-1,y-1,w+2,h+2);R(g,'#5f3b20',x,y,w,h);const per=Math.floor(w/4);for(let j=0;j<Math.min(n,per*Math.floor(h/4));j++)R(g,j%3?'#fffdf5':'#f3ddaa',x+1+(j%per)*4,y+1+Math.floor(j/per)*4,3,3);};
  g.imageSmoothingEnabled=false;hole(20,10,92,12,b[15],15);for(let i=0;i<7;i++){hole(9+i*17,29,13,17,b[14-i],14-i);hole(9+i*17,54,13,17,b[i],i,glow?'#ffd257':'');}hole(20,78,92,12,b[7],7,glow?'#ffd257':'');};
 const run=(b0,i)=>{const r=sow(b0,0,i);return(g,t)=>{const k=Math.floor(t/.32)-2;tabla(g,k<0?b0:r.steps[Math.min(k%(r.steps.length+6),r.steps.length-1)][0],k<0?i:r.steps[Math.min(k%(r.steps.length+6),r.steps.length-1)][1]);};};
@@ -60,7 +59,7 @@ export const lessons=({h,pic,btn,panel,close,after})=>({
    {t:L.kid?'Oo, alam ko!':'Opo, alam ko po!',en:'yes, I know it',plain:true,go:yes}]});
  },
  turo(id,then,back){
-  const L=TURO[id]||{w:132,h:100,...ARAL[id]},cv=h('canvas',{width:L.w||132,height:L.h,role:'img','aria-label':L.e}),g=cv.getContext('2d'),a=h('h3',{},''),b=h('p.res',{role:'status'},''),num=h('span',{},''),prev=btn('Back',()=>turn(-1),'plain'),next=btn('Next',()=>turn(1));
+  const L=TURO[id]||{w:132,h:100,...ARAL[id]},cv=h('canvas',{width:L.w||132,height:L.h,role:'img','aria-label':L.e}),g=lona(cv),a=h('h3',{},''),b=h('p.res',{role:'status'},''),num=h('span',{},''),prev=btn('Back',()=>turn(-1),'plain'),next=btn('Next',()=>turn(1));
   const tag=L.tawag&&h('b.tawag',{'aria-hidden':'true',hidden:true},'');let i=0,t0=0,raf=0,bad=false;const N_=L.pages.length,off=()=>cancelAnimationFrame(raf);
   const show=()=>{isulat(a,L.pages[i][0]);isulat(b,L.pages[i][1]);num.textContent=(i+1)+' of '+N_;t0=performance.now();next.textContent=i<N_-1?'Next':back?'Got it':L.last||'Practice';prev.textContent=i?'Back':'Not now';};
   const turn=d=>{i+=d;if(i<0){off();close();return back?back():after();}if(i>=N_){off();close();return back?back():then();}show();};

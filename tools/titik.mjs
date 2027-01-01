@@ -1,30 +1,30 @@
-// Draws the signs the letter font (Jersey 15) does not have: ₱ ★ ♥ ✓ ✕ ☰ and arrows, on the same pixel grid, and writes vendor/tanda.ttf.
-// Run only when a sign changes: node tools/titik.mjs. One # is one pixel of the font: 27 of them make the height of a line. The last row of # sits on the line
+// Draws the signs the reading letters may not have on every phone: ₱ ★ ♥ ✓ ✕ ☰ and arrows, as smooth shapes, and writes vendor/tanda.ttf.
+// Run only when a sign changes: node tools/titik.mjs. 27 units are the size of a letter; a capital is about 18 high and stands on 0
 import{writeFileSync}from'node:fs';
+const U=50,ASC=1050,DES=-300,rnd=v=>Math.round(v*U)/U;
+// every shape is a ring of points, clockwise; a hole goes the other way round
+const cw=(l,hole)=>{const a=l.reduce((s,p,i)=>{const q=l[(i+1)%l.length];return s+p[0]*q[1]-q[0]*p[1];},0);return(a<0)===!hole?l:[...l].reverse();},
+ poly=(l,hole)=>cw(l.map(p=>p.map(rnd)),hole),box=(x,y,w,h,r=Math.min(w,h)/2)=>{const l=[];for(const[cx,cy,a]of[[x+w-r,y+h-r,0],[x+r,y+h-r,90],[x+r,y+r,180],[x+w-r,y+r,270]])for(let i=0;i<=4;i++){const t=(a+i*22.5)*Math.PI/180;l.push([cx+Math.cos(t)*r,cy+Math.sin(t)*r]);}return poly(l);},
+ dot=(x,y,r)=>box(x-r,y-r,r*2,r*2,r),bar=(x0,y0,x1,y1,w)=>{const a=Math.atan2(y1-y0,x1-x0),r=w/2,l=[];for(let i=0;i<=8;i++){const t=a-Math.PI/2+i*Math.PI/8;l.push([x1+Math.cos(t)*r,y1+Math.sin(t)*r]);}for(let i=0;i<=8;i++){const t=a+Math.PI/2+i*Math.PI/8;l.push([x0+Math.cos(t)*r,y0+Math.sin(t)*r]);}return poly(l);},
+ bilog=(l,r)=>{/* corners made round */const o=[];l.forEach((p,i)=>{const a=l[(i+l.length-1)%l.length],b=l[(i+1)%l.length],to=q=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);return[p[0]+(q[0]-p[0])*r/d,p[1]+(q[1]-p[1])*r/d];},A=to(a),B=to(b);for(let j=0;j<=4;j++){const t=j/4,u=1-t;o.push([u*u*A[0]+2*u*t*p[0]+t*t*B[0],u*u*A[1]+2*u*t*p[1]+t*t*B[1]]);}});return poly(o);},
+ mangkok=(x,cy,rx,ry,hole)=>{const l=[];for(let i=0;i<=14;i++){const t=(90-i*180/14)*Math.PI/180;l.push([x+Math.cos(t)*rx,cy+Math.sin(t)*ry]);}return poly(l,hole);};
 export const TANDA={
-'₱':['..########','..#########','##############','##############','..###....###','..###....###','##############','##############','..#########','..########','..###','..###','..###','..###','..###'],
-'★':['......##','......##','.....####','.....####','##############','##############','.############','...########','...########','..##########','..####..####','.###......###','.##........##'],
-'♥':['..###...###','.#####.#####','#############','#############','#############','.###########','..#########','...#######','....#####','.....###','......#',''],
-'✓':['...........###','..........####','.........####','###.....####','####...####','.####.####','..#######','...#####','....###','',''],
-'✕':['###.....###','####...####','.####.####','..#######','...#####','...#####','..#######','.####.####','####...####','###.....###',''],
-'☰':['#############','#############','#############','','','#############','#############','#############','','','#############','#############','#############',''],
-'≡':['#############','#############','#############','','','#############','#############','#############','','','#############','#############','#############',''],
-'▼':['#############','#############','.###########','..#########','...#######','....#####','.....###','......#','',''],
-'▾':['###########','###########','.#########','..#######','...#####','....###','.....#','','',''],
-'▸':['##','####','#####','######','#######','########','#######','######','#####','####','##','',''],
-'→':['.......##','.......####','........####','###############','###############','###############','........####','.......####','.......##','','',''],
-'⋯':['###..###..###','###..###..###','###..###..###','','','',''],
-'⋮':['###','###','###','','','###','###','###','','','###','###','###',''],
-};
-const U=50,ASC=1050,DES=-300;
-// the outline of the filled pixels, so no seams show when the letters are drawn small
-const balangkas=L=>{const H=L.length,on=(x,y)=>L[H-1-y]?.[x]==='#',E=new Map(),add=(a,b)=>{const k=a.join();E.has(k)?E.get(k).push(b):E.set(k,[b]);},W=Math.max(...L.map(r=>r.length));
- for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(on(x,y)){if(!on(x-1,y))add([x,y],[x,y+1]);if(!on(x,y+1))add([x,y+1],[x+1,y+1]);if(!on(x+1,y))add([x+1,y+1],[x+1,y]);if(!on(x,y-1))add([x+1,y],[x,y]);}
- const out=[];while(E.size){const s=[...E.keys()][0].split(',').map(Number);let p=s,d=null;const c=[];do{const k=p.join(),l=E.get(k);let i=0;if(l.length>1&&d)i=l.findIndex(q=>(q[0]-p[0])*d[1]-(q[1]-p[1])*d[0]>0);if(i<0)i=0;const n=l.splice(i,1)[0];if(!l.length)E.delete(k);const nd=[n[0]-p[0],n[1]-p[1]];if(!d||nd[0]!==d[0]||nd[1]!==d[1])c.push(p);d=nd;p=n;}while(p.join()!==s.join());out.push(c);}
- return{c:out,w:W};};
+'₱':{w:17,c:[box(3,0,3.6,18.4,.5),box(1,0,7.6,1.6,.5),box(1,16.8,6,1.6,.5),mangkok(6.4,12.6,8.6,5.8),mangkok(6.6,12.6,4.8,4.1,true),box(0,14.1,17,1.5,.6),box(0,10.8,17,1.5,.6)]},
+'★':{w:19,c:[bilog(Array.from({length:10},(_,i)=>{const a=(90-i*36)*Math.PI/180,r=i%2?4.6:10;return[9.5+Math.cos(a)*r,8.6+Math.sin(a)*r];}),1)]},
+'♥':{w:18,c:[poly(Array.from({length:36},(_,i)=>{const t=i/36*Math.PI*2;return[9+8.6*Math.sin(t)**3,9.6+.54*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))];}))]},
+'✓':{w:17,c:[bar(2,8,6.6,3,3),bar(6.6,3,15,14.4,3)]},
+'✕':{w:15,c:[bar(2.2,3,12.8,13.8,2.7),bar(2.2,13.8,12.8,3,2.7)]},
+'☰':{w:18,c:[0,1,2].map(i=>box(0,2+i*5.9,18,2.6))},
+'≡':{w:18,c:[0,1,2].map(i=>box(0,2+i*5.9,18,2.6))},
+'▼':{w:14,c:[bilog([[0,13],[14,13],[7,3]],1.6)]},
+'▾':{w:12,c:[bilog([[0,11.6],[12,11.6],[6,4]],1.4)]},
+'▸':{w:9,c:[bilog([[.6,14],[8.6,8],[.6,2]],1.4)]},
+'→':{w:19,c:[bar(1.4,8,16.6,8,2.4),bar(11.6,13,17.4,8,2.4),bar(11.6,3,17.4,8,2.4)]},
+'⋯':{w:17,c:[2,8.5,15].map(x=>dot(x,8,1.9))},
+'⋮':{w:4,c:[2,8,14].map(y=>dot(2,y,1.9))}};
 const u16=n=>[n>>8&255,n&255],i16=n=>u16(n&65535),u32=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255];
 export const gawin=()=>{
- const ks=Object.keys(TANDA).sort((a,b)=>a.codePointAt(0)-b.codePointAt(0)),G=[{c:[[[1,0],[1,15],[10,15],[10,0]]],w:11},...ks.map(k=>balangkas(TANDA[k]))],glyf=[],loca=[0],hmtx=[];let mp=0,mc=0,xM=0,yM=0,aw=0;
+ const ks=Object.keys(TANDA).sort((a,b)=>a.codePointAt(0)-b.codePointAt(0)),G=[{c:[[[1,0],[1,15],[10,15],[10,0]]],w:11},...ks.map(k=>TANDA[k])],glyf=[],loca=[0],hmtx=[];let mp=0,mc=0,xM=0,yM=0,aw=0;
  for(const g of G){const P=g.c.flat().map(([x,y])=>[(x+1)*U,y*U]),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),b=[...i16(g.c.length),...i16(Math.min(...xs)),...i16(Math.min(...ys)),...i16(Math.max(...xs)),...i16(Math.max(...ys))];let e=-1;for(const c of g.c){e+=c.length;b.push(...u16(e));}b.push(0,0);
   for(const p of P)b.push(1);let q=0;for(const x of xs){b.push(...i16(x-q));q=x;}q=0;for(const y of ys){b.push(...i16(y-q));q=y;}while(b.length%4)b.push(0);
   glyf.push(...b);loca.push(glyf.length);const w=(g.w+2)*U;hmtx.push(...u16(w),...i16(Math.min(...xs)));mp=Math.max(mp,P.length);mc=Math.max(mc,g.c.length);xM=Math.max(xM,...xs);yM=Math.max(yM,...ys);aw=Math.max(aw,w);}

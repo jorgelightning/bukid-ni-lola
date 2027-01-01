@@ -2,7 +2,7 @@
 // Nothing here starts a clock before the player presses a button. Without p, a game first asks if you know it (turo.js);
 // p is 'learn' for a free practice, or 'ready' to go straight in.
 import{isulat}from'./titik.js';
-import*as A from'./art.js';
+import{A,PINTA,lona}from'./pintamenu.js';import*as PG5 from'./pintalaro.js';
 import*as st from'./state.js';
 import{ITEMS}from'./data.js';
 import{ISDA}from'./pangarap.js';
@@ -14,7 +14,7 @@ const{R,O,L,N}=A;
 export const BOX=.32;
 // version 108: every mini game is played with the hand, not a button. A swipe up is a throw, a cast or a pull. The swipe is measured from the lowest point, so moving down first is fine. One swipe for each touch
 // version 109: in every mini game somebody calls the move in Tagalog, like Lola (Hintay, Bayo!) and Kai. sigaw(h) gives the line and a way to set it
-export const sigaw=h=>{const el=h('p.res.sigaw',{},'');let was=null;return[el,(t,hot)=>{if(t!==was){was=t;isulat(el,t);sabiKusa(t);}el.style.color=hot?'#b3471d':'';el.style.transform=hot?'scale(1.12)':'';}];};
+export const sigaw=h=>{const el=h('p.res.sigaw',{},'');let was=null;return[el,(t,hot)=>{if(t!==was){was=t;isulat(el,t);sabiKusa(t);}el.style.color=hot?'#85300f':'';el.style.transform=hot?'scale(1.12)':'';}];};
 // and every game has a trick now and then, like the wrong shapes in the pounding game. dalawa() picks the two throws of five that get one (never the first)
 export const dalawa=()=>{const l=[1,2,3,4],a=l.splice(Math.random()*4|0,1)[0];return new Set([a,l[Math.random()*3|0]]);};
 // version 127: a round is never the same twice.
@@ -59,7 +59,7 @@ const likodLawa=(g,T)=>{R(g,'#a9def2',0,0,132,16);R(g,'#86cf5a',0,14,132,22);for
  for(const y of[21,29]){R(g,'#a86f42',72,y,38,4);R(g,'#8a5a35',72,y+3,38,1);for(let i=0;i<6;i++){const x=75+i*6;R(g,'#3c8a34',x,y-4,1,5);R(g,'#5cb83f',x-1,y-4,3,2);if(i%2)R(g,'#e5402f',x+1,y-2,1,1);}}
  R(g,'#4fb3d6',0,37,132,67);for(let i=0;i<132;i+=2){const w=Math.round(Math.sin(i/9)*1.5+Math.sin(i/4));R(g,'#8a5a35',i,35+w,2,5);R(g,'#6dbb49',i,33+w,2,3);}talahib(g,66,38,T);talahib(g,111,39,T);};
 const pampang=(g,T)=>{for(let y=80;y<104;y++){const w=Math.round(46+Math.sin(y/3)*1.5-Math.max(0,86-y)*1.6+Math.max(0,y-94)*2.4);R(g,'#8a5a35',0,y,w+3,1);R(g,'#86cf5a',0,y,w,1);}for(let i=0;i<22;i++)R(g,i%2?'#6dbb49':'#a5e374',N(i,6)*42,84+N(6,i)*18,1,2);talahib(g,0,84,T);dahonLawa(g,74,97,true);dahonLawa(g,116,76,false);dahonLawa(g,68,46,false);};
-export const pond=(g,o)=>{const{T,mode,q,x=86,laki=2,lapit=0,ic}=o,reel=mode==='reel',hg=o.hagis??9,b=mode==='bite',prog=reel&&q?q.m:0;if(o.lawa)likodLawa(g,T);else{R(g,'#a9def2',0,0,132,30);for(let i=0;i<132;i++)R(g,'#6fa877',i,24-Math.sin(i/13)*4-Math.sin(i/5)*2,1,12);R(g,'#4fb3d6',0,30,132,74);}
+export const pond=(g,o)=>{if(PINTA)return PG5.pond(g,o);const{T,mode,q,x=86,laki=2,lapit=0,ic}=o,reel=mode==='reel',hg=o.hagis??9,b=mode==='bite',prog=reel&&q?q.m:0;if(o.lawa)likodLawa(g,T);else{R(g,'#a9def2',0,0,132,30);for(let i=0;i<132;i++)R(g,'#6fa877',i,24-Math.sin(i/13)*4-Math.sin(i/5)*2,1,12);R(g,'#4fb3d6',0,30,132,74);}
  for(let i=0;i<26;i++)R(g,i%2?'#7fcbe4':'#3fa0c6',(N(i,4)*140+T*3)%140-8,(o.lawa?41:33)+N(4,i)*(o.lawa?56:62),6,1);if(o.lawa)pampang(g,T);
  const far=reel?1-prog*.8:1,bx=Math.round(x-(x-58)*(1-far)+(reel?Math.sin(T*5)*4:0)),by=Math.round(50+(1-far)*26+(b?3+Math.sin(T*18)*2:Math.sin(T*2))+(o.kibot?Math.sin(T*26)*1.6:0));
  if(mode==='wait'&&lapit>0&&hg>=1)anino(g,bx+4+(1-lapit)*44,by+7+Math.sin(T*3)*2,laki,.2+lapit*.3);
@@ -76,7 +76,7 @@ export const pond=(g,o)=>{const{T,mode,q,x=86,laki=2,lapit=0,ic}=o,reel=mode==='
   const zt=Math.round(yy(q.z+q.box)),zb=Math.round(yy(q.z));R(g,q.in?'#8fe05c':'#c9e39a',X,zt,W,zb-zt);R(g,'#2b1a12',X,zt,W,1);R(g,'#2b1a12',X,zb-1,W,1);R(g,'rgba(255,255,255,.45)',X+1,zt+1,2,zb-zt-2);
   const fy=Math.round(yy(q.f));if(ic)g.drawImage(ic,X+W/2-7,fy-7,14,14);else{O(g,'#12384a',X+W/2-1,fy,[4,5,6][laki-1],[2,3,3][laki-1]);R(g,'#12384a',X+W/2+3,fy-2,3,5);}
   R(g,'#2b1a12',X+W+3,Y-1,8,Hh+2);R(g,'#8d6a42',X+W+4,Y,6,Hh);const mh=Math.round(Hh*q.m);R(g,q.m>.3?'#7cc455':'#e5503f',X+W+4,Y+Hh-mh,6,mh);}};
-export const court=(g,o)=>{const{a,fly,hit,cx,T,cheer}=o;R(g,'#86cf5a',0,0,132,100);for(let i=0;i<50;i++)R(g,i%2?'#6dbb49':'#a5e374',N(i,3)*130,N(i,7)*20,1,2);R(g,'#e6c88c',4,14,124,86);for(let i=0;i<90;i++)R(g,i%2?'#d1ae6c':'#f3ddaa',6+N(i,5)*118,16+N(5,i)*82,3,1);
+export const court=(g,o)=>{if(PINTA)return PG5.court(g,o);const{a,fly,hit,cx,T,cheer}=o;R(g,'#86cf5a',0,0,132,100);for(let i=0;i<50;i++)R(g,i%2?'#6dbb49':'#a5e374',N(i,3)*130,N(i,7)*20,1,2);R(g,'#e6c88c',4,14,124,86);for(let i=0;i<90;i++)R(g,i%2?'#d1ae6c':'#f3ddaa',6+N(i,5)*118,16+N(5,i)*82,3,1);
  const hop=k=>cheer?-Math.abs(Math.round(Math.sin(T*9+k)*5)):0;const bt=o.bata??1,la=bt<1?[1,0,3,2][(T*7|0)%4]:0;g.drawImage(A.person(A.WHO.totoy,bt<1?'r':'d',la),Math.round(1-(1-bt)*30),10+hop(0));g.drawImage(A.person(A.WHO.nene,bt<1?'l':'d',la),Math.round(105+(1-bt)*30),10+hop(1));
  for(let i=0;i<36;i++){const t=i/36*6.283;R(g,'#fffdf5',cx+Math.cos(t)*11,32+Math.sin(t)*5,1,1);}
  const k=hit==null?0:Math.min(1,hit*2.2),y=32-Math.sin(k*3.14)*16;if(k){O(g,'rgba(40,60,30,.25)',cx+k*13,34,5,1);R(g,'#2b1a12',cx+k*13-6,y-5,13,9);R(g,'#c9d1d6',cx+k*13-5,y-4,11,7);R(g,'#e5503f',cx+k*13-2,y-4,5,7);}else if(o.lata!==null){const u=o.lata||0;O(g,'rgba(40,60,30,.25)',cx,33,6,2);R(g,'#2b1a12',cx-5,19-u,11,14);R(g,'#c9d1d6',cx-4,20-u,9,12);R(g,'#e5503f',cx-4,23-u,9,6);R(g,'#fff',cx-3,24-u,2,4);}if(o.ako)return o.ako();
@@ -98,7 +98,7 @@ export const sinoUna=(r=Math.random)=>r()<.5?1:0;
 export const best=b=>{const l=[];for(let i=0;i<7;i++)if(b[i]){const r=sow(b,0,i);l.push([r.b[7]-b[7]+(r.again?3:0),i,r]);}return l.sort((x,y)=>y[0]-x[0])[0];}; // for the help button
 // ---- screens
 export const games=({h,pic,btn,stars,panel,close,after})=>{
- const canvas=(w,hh,label)=>{const cv=h('canvas',{width:w,height:hh,role:'img','aria-label':label});return[cv,cv.getContext('2d')];};
+ const canvas=(w,hh,label)=>{const cv=h('canvas',{width:w,height:hh,role:'img','aria-label':label});return[cv,lona(cv)];};
  // version 153: el is the picture of the game. When its screen is gone, whatever closed it, the loop ends and linis puts the listeners away
  const loop=(f,el,linis)=>{let raf=0,t0=performance.now(),last=t0;const go=n=>{if(!el.isConnected)return linis();raf=requestAnimationFrame(go);const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;f(dt,Math.max(0,(n-t0)/1000));};raf=requestAnimationFrame(go);return()=>cancelAnimationFrame(raf);};
  return{
@@ -111,7 +111,7 @@ export const games=({h,pic,btn,stars,panel,close,after})=>{
   const bago=!p&&!st.S.alam.isda2;st.S.alam.isda2=1; // an old save meets the new fishing with one free practice
   const[cv,g]=canvas(132,104,sarili?'Fishing at your own pond':'Fishing from the pier'),step=h('h3',{},''),res=h('p.res',{role:'status'},''),ngayon=h('div.kagat',{}),go=btn('',()=>{},'big'),out=btn('Enough for now',()=>{if(!slip())quit();},'plain'),more=btn('Paano?',()=>{if(slip())return;quit();this.turo('isda',()=>this.isda('learn',lawa));},'plain');let mode='ready',t=0,fish=null,q=null,hold=false,T=0,drill=p==='learn'||bago,held=false,upT=-9e9,tapos=-9e9,hg=9;const an=tanghal(cv);const slip=()=>performance.now()-upT<350; // letting go of the line is not a tap on the button that just appeared there
   const NG=sarili?'Lola':st.person('dong').n;let kT=0,kib=false;
-  const set=(m,a,b,c,hot)=>{mode=m;t=0;isulat(step,m==='ready'?a:NG+': '+a);step.style.color=m==='bite'?'#b3471d':'';isulat(res,b);isulat(go,c);go.classList.toggle('plain',!hot);go.hidden=true;out.hidden=m!=='ready';more.hidden=drill||m!=='ready';ngayon.hidden=drill||m!=='ready';};
+  const set=(m,a,b,c,hot)=>{mode=m;t=0;isulat(step,m==='ready'?a:NG+': '+a);step.style.color=m==='bite'?'#85300f':'';isulat(res,b);isulat(go,c);go.classList.toggle('plain',!hot);go.hidden=true;out.hidden=m!=='ready';more.hidden=drill||m!=='ready';ngayon.hidden=drill||m!=='ready';};
   // what is out right now. A fish you have not caught is a shadow, with one of Lolo's notes as a hint
   const lista=()=>{if(sarili){const d=nasa();return ngayon.replaceChildren(...(d?[h('p.note',{},h('strong',{},'In your pond: '),h('span.isda',{},pic(A.icon(d.k),1.25),d.n+' '+ITEMS[d.k][0]))]:[]));}const l=st.kagat(),B=st.S.baul,wala=Object.keys(ISDA).find(k=>!B[k]&&l.includes(k))||Object.keys(ISDA).find(k=>!B[k]);ngayon.replaceChildren(h('p.note',{},h('strong',{},'Biting now: '),l.map(k=>h('span.isda'+(B[k]?'':'.di'),{},pic(A.icon(k),1.25),B[k]?ITEMS[k][0]:'???'))),wala?h('p.note',{},'Lolo’s note on one you have not caught: “'+ISDA[wala].w+'”'):h('p.note',{},'You have caught every kind!'));};
   const ready=msg=>{if(drill)return set('ready',msg||(bago?'Fishing is new!':'Practice'),msg?'No harm done, this is practice. Keep your finger down to lift the green box, lift it off to drop it.':'This one is free, and the fish waits for you. Swipe up anywhere to cast the line.','Ihagis! (cast)',true);const n=bawal();lista();if(sarili)return set('ready',msg||'Palaisdaan',n||(nasa().g<3?'They are still small: big in '+st.ilangAraw(nasa())+' if you feed them every day. Swipe up to fish just for fun. What you catch goes back in the water.':'They are big! Swipe up anywhere to cast the line. Every one you catch is yours.'),'Ihagis! (cast)',!n);set('ready',msg||'Pangingisda',n||`Swipe up anywhere to cast the line, then wait for a bite. Uses ${st.CAST} lakas. Casts left today: ${st.castsLeft()}.`,n?'Done for today':'Ihagis! (cast)',!n);};

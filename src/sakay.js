@@ -4,6 +4,7 @@ import*as st from'./state.js';
 import{ui}from'./ui.js';
 import{sfx}from'./audio.js';
 import*as B from'./bayan.js';
+import{MAPA}from'./pinta.js';import{PA}from'./pintabukid.js';
 const{mk,art,R,O,L}=A;
 export const TAAS=17; // how high you sit
 // her front (d) and back (u). You sit behind her head, so these are drawn over you
@@ -59,7 +60,7 @@ export const sakay={
   const a=p.d==='l'?1:-1;for(const[x,y]of[[a*24,0],[-a*24,0],[0,14],[0,-16],[a*16,13],[-a*16,13],[a*16,-14],[-a*16,-14]])if(this.free(p.x+x,p.y+y)&&this.clearTo([p.x+x,p.y+y])){p.x+=x;p.y+=y;break;}
   if(!tahimik){sfx('pick');this.stop();}ui.hud();},
  // the picture of her while you ride
- larawan(q){const p=this.p,s=this.sakayan;return s&&s.up>=1&&(p.d==='u'||p.d==='d')&&!(this.act&&this.act.plow)?KALH(q.fr||0,p.d):A.KAL(q.fr||0,q.f);},
+ larawan(q){const p=this.p,s=this.sakayan;return s&&s.up>=1&&(p.d==='u'||p.d==='d')&&!(this.act&&this.act.plow)?(MAPA[this.map]?PA.KALH:KALH)(q.fr||0,p.d):(MAPA[this.map]?PA:A).KAL(q.fr||0,q.f);},
  // the araro behind her: up while you ride, in the soil while she pulls
  araroPaint(){
   const s=this.sakayan;if(!s||s.up<1||!(this.mode==='plow'||(this.act&&this.act.plow)))return;const g=this.toolG,p=this.p,on=!!this.act,d=p.d==='u'||p.d==='d'?0:p.d==='r'?1:-1,x=p.x,y=p.y;g.depth(p.y-.2);

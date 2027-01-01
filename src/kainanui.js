@@ -1,5 +1,5 @@
 // Screens for orders, the list of what people asked for, and the kainan in the bayan. The rules are in kainan.js
-import*as A from'./art.js';
+import{A}from'./pintamenu.js';
 import*as st from'./state.js';
 import*as K from'./kainan.js';
 import{DISH,ITEMS}from'./data.js';

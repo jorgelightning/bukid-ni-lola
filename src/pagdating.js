@@ -6,6 +6,8 @@ import*as B from'./bayan.js';
 import{letters}from'./anyo.js';
 import{sfx,sabiKusa,limotKusa,voiceReady,tinigPa}from'./audio.js';
 import{bahagi,lambot,puso}from'./bungad.js';
+import{PINTA,lona}from'./pintamenu.js';
+import{GUHIT as PINTADO}from'./pintauwi.js';
 const{R,O,L,N,mk,art,person,WHO}=A;
 // HABA = seconds of one step, TIGIL = the still moment after it. W, H = the picture
 export const HABA=8,TIGIL=1.2,W=176,H=132;
@@ -102,7 +104,7 @@ export const pagdating=({h,btn,panel,close,words})=>({
  // the first start of a new farm: the story, then the game's own first moments. Any other time it goes straight on
  pagdatingUna(then){if(nakita()||globalThis.dbg?.tulin)return then();this.pagdating(then);},
  pagdating(then){
-  const calm=!!globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches,cv=h('canvas',{width:W,height:H,role:'img'}),g=cv.getContext('2d'),
+  const calm=!!globalThis.matchMedia?.('(prefers-reduced-motion:reduce)').matches,cv=h('canvas',{width:W,height:H,role:'img'}),g=lona(cv),larawan=PINTA?PINTADO:GUHIT,
    bilang=h('span.dt-n',{}),sabi=h('p.dt-s',{}),line=h('div.line',{}),en=h('p.dt-en',{}),help=h('p.help',{role:'status'});
   let i=-1,t0=0,raf=0,hintay=0,tapos=false,ti=0;
   const wakas=()=>{if(tapos)return;tapos=true;cancelAnimationFrame(raf);limotKusa();close();then&&then();},
@@ -112,7 +114,7 @@ export const pagdating=({h,btn,panel,close,words})=>({
     // for the play tests: data-tigil="dyip:.4" holds that step at that moment until it is taken away
     {const t=cv.dataset.tigil;if(t){const[a,b]=t.split(':'),j=YUGTO.findIndex(q=>q.k===a);if(j>=0){if(j!==i)yugto(j);t0=n-b*HABA*1000;}}}
     const q=YUGTO[i],T=Math.max(0,n-t0)/1000,p=Math.min(1,T/HABA);cv.dataset.p=p.toFixed(2);
-    if(!calm)while(ti<q.tunog.length&&p>=q.tunog[ti][0])sfx(q.tunog[ti++][1]);g.imageSmoothingEnabled=false;GUHIT[q.k](g,calm?q.tahan:p,calm?0:T);
+    if(!calm)while(ti<q.tunog.length&&p>=q.tunog[ti][0])sfx(q.tunog[ti++][1]);g.imageSmoothingEnabled=false;larawan[q.k](g,calm?q.tahan:p,calm?0:T);
     // the next step waits for the line to be heard, and a little longer when a word was tapped
     if(T>=HABA+TIGIL&&n>=hintay&&(tinigPa()<=0||T>HABA+6)){if(i+1<YUGTO.length)yugto(i+1);else wakas();}};
   line.addEventListener('click',()=>{hintay=performance.now()+4000;},true);

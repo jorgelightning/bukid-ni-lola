@@ -1,7 +1,6 @@
 // Version 91: late in the game. A child you send to school each month writes back in Tagalog,
 // and the town gains new places with your help. The rules are in state.js; the pictures are in bayan.js
-import*as A from'./art.js';
-import*as B from'./bayan.js';
+import{A,B}from'./pintamenu.js';
 import*as st from'./state.js';
 import{sfx}from'./audio.js';
 // the letters: short, in the words a child would use. [Tagalog, English]
